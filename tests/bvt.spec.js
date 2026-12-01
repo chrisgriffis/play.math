@@ -1,0 +1,177 @@
+// BVT: happy path per playground plus coarse sad paths.
+// Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
+const { test, expect } = require('@playwright/test');
+
+const TABS = ['quaternions', 'padic', 'collatz', 'polynomials', 'mandelbrot', 'pendulum', 'newton', 'times', 'life'];
+
+test.beforeEach(async ({ page }, info) => {
+  info.errors = [];
+  page.on('pageerror', e => info.errors.push(String(e)));
+  // Third-party fonts are optional; never let them block or fail a run.
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+});
+
+test.afterEach(async ({ page }, info) => {
+  const bad = await page.evaluate(() =>
+    [...document.querySelectorAll('.read')].map(e => e.textContent).filter(t => /NaN|undefined|Infinity/.test(t)));
+  expect(bad, 'readouts must not show NaN / undefined / Infinity').toEqual([]);
+  expect(info.errors, 'no uncaught page errors').toEqual([]);
+  await expect(page.locator('#toast')).toBeHidden();
+});
+
+async function go(page, tab) {
+  await page.goto('/index.html#' + tab);
+  await expect(page.locator('#' + tab)).toHaveClass(/on/);
+  await page.waitForTimeout(400);
+}
+async function setRange(page, id, v) {
+  await page.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input')); }, [id, String(v)]);
+}
+
+/* ---------- happy paths ---------- */
+
+test('landing page shows nine tiles with loaded thumbnails and links work', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('#home')).toHaveClass(/on/);
+  const tiles = page.locator('.tile');
+  await expect(tiles).toHaveCount(9);
+  await page.waitForFunction(() => [...document.querySelectorAll('.tile img')].every(i => i.complete && i.naturalWidth > 0), null, { timeout: 15_000 }).catch(() => {});
+  for (const img of await page.locator('.tile img').all()) await img.scrollIntoViewIfNeeded();
+  const ok = await page.evaluate(() => [...document.querySelectorAll('.tile img')].every(i => i.naturalWidth > 0));
+  expect(ok, 'every thumbnail loads').toBe(true);
+  await tiles.nth(6).click();
+  await expect(page.locator('#newton')).toHaveClass(/on/);
+});
+
+test('share metadata is present', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.jpg$/);
+  const r = await page.request.get('/og.jpg');
+  expect(r.ok()).toBe(true);
+});
+
+for (const tab of TABS) {
+  test(`${tab}: opens and draws a non-empty canvas`, async ({ page }) => {
+    await go(page, tab);
+    const cv = page.locator(`#${tab} canvas`).first();
+    const box = await cv.boundingBox();
+    expect(box.width).toBeGreaterThan(100);
+    expect(box.height).toBeGreaterThan(100);
+    await page.waitForTimeout(tab === 'collatz' ? 2500 : 600);
+    const png = await page.locator(`#${tab} .fig`).first().screenshot();
+    expect(png.length, 'figure is not blank').toBeGreaterThan(6000);
+  });
+}
+
+test('quaternions: scenes switch and the readout tracks q', async ({ page }) => {
+  await go(page, 'quaternions');
+  await expect(page.locator('#qread')).toContainText('q =');
+  await page.click('#qscene [data-s=multiply]');
+  await setRange(page, 'q-th', 300);
+  await expect(page.locator('#qread')).toContainText('300');
+  await page.click('#qscene [data-s=slice]');
+  await expect(page.locator('#qread')).toContainText('slice');
+});
+
+test('p-adic: glide toward x zooms in and views switch', async ({ page }) => {
+  await go(page, 'padic');
+  await page.click('#pz-x');
+  await expect(page.locator('#pread')).toContainText('Zoomed in', { timeout: 5000 });
+  await page.click('#pview [data-v=tree]');
+  await expect(page.locator('#pcap')).toContainText('tree');
+});
+
+test('collatz: 3n+1 finds the 1-4-2 cycle', async ({ page }) => {
+  await go(page, 'collatz');
+  await expect(page.locator('#zread')).toContainText('1 → 4 → 2');
+});
+
+test('polynomials: a loop around a branch point reports a permutation', async ({ page }) => {
+  await go(page, 'polynomials');
+  await page.locator('#lbtns button').first().click();
+  await expect(page.locator('#lread')).toContainText('σ =', { timeout: 15_000 });
+});
+
+test('mandelbrot: switching to the Julia screen', async ({ page }) => {
+  await go(page, 'mandelbrot');
+  await page.click('#mmode [data-m="1"]');
+  await expect(page.locator('#mcap')).toContainText('Julia');
+});
+
+test('pendulum: time advances while visible', async ({ page }) => {
+  await go(page, 'pendulum');
+  await expect(page.locator('#dpread')).not.toContainText('t = 0.00', { timeout: 8000 });
+});
+
+test('newton: steps slider updates the readout', async ({ page }) => {
+  await go(page, 'newton');
+  await setRange(page, 'n-i', 7);
+  await expect(page.locator('#nread')).toContainText('7 steps');
+});
+
+test('times tables: m = 3 is a nephroid', async ({ page }) => {
+  await go(page, 'times');
+  await page.click('#t3');
+  await expect(page.locator('#tread')).toContainText('nephroid');
+});
+
+test('game of life: running advances generations', async ({ page }) => {
+  await go(page, 'life');
+  await page.click('#gol-play');
+  await expect(page.locator('#gol-read')).not.toContainText('generation 0 ', { timeout: 8000 });
+});
+
+/* ---------- sad paths ---------- */
+
+test('unknown route falls back to the landing page', async ({ page }) => {
+  await page.goto('/index.html#no-such-tab');
+  await expect(page.locator('#home')).toHaveClass(/on/);
+});
+
+test('p-adic: junk, divide-by-zero, huge and non-integral inputs are handled', async ({ page }) => {
+  await go(page, 'padic');
+  await page.fill('#px', 'abc');
+  await expect(page.locator('#pread')).toContainText('write an integer');
+  await page.fill('#px', '1/0');
+  await expect(page.locator('#pread')).toContainText('write an integer');
+  await page.fill('#px', '9'.repeat(150));
+  await page.fill('#py', '5/3');
+  await expect(page.locator('#pread')).toContainText('outside');
+});
+
+test('collatz: junk trace values and an all-escaping setting do not break', async ({ page }) => {
+  await go(page, 'collatz');
+  for (const v of ['-5', '0', 'abc', '1e30', '']) await page.fill('#zn', v);
+  await setRange(page, 'z-d', 3);
+  await page.waitForTimeout(1500);
+  await expect(page.locator('#zread')).toContainText('passed 10');
+});
+
+test('quaternions: all-zero components fall back to the identity', async ({ page }) => {
+  await go(page, 'quaternions');
+  await page.click('#qmode [data-m=raw]');
+  for (let i = 0; i < 4; i++) await setRange(page, 'q-r' + i, 0);
+  await expect(page.locator('#qread')).toContainText('q = 1.000');
+});
+
+test('newton and pendulum: extreme slider settings stay finite', async ({ page }) => {
+  await go(page, 'newton');
+  await setRange(page, 'n-k', 8); await setRange(page, 'n-i', 80); await setRange(page, 'n-ar', 2.5); await setRange(page, 'n-ai', -1.5);
+  await page.click('#npre2');
+  await go(page, 'pendulum');
+  await setRange(page, 'dp-m', 4); await setRange(page, 'dp-l', 0.3); await setRange(page, 'dp-s', 12);
+  await page.waitForTimeout(2500);
+  await expect(page.locator('#dpread')).toContainText('θ₁');
+});
+
+test('times tables and life: degenerate inputs', async ({ page }) => {
+  await go(page, 'times');
+  await setRange(page, 't-n', 10); await setRange(page, 't-m', 0);
+  await expect(page.locator('#tread')).toContainText('N = 10');
+  await go(page, 'life');
+  await page.click('#gol-clear');
+  await page.click('#gol-play');
+  await page.waitForTimeout(800);
+  await expect(page.locator('#gol-read')).toContainText('population 0');
+  await setRange(page, 'l-w', 240);
+});
