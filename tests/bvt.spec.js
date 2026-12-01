@@ -43,6 +43,11 @@ test('landing page shows nine tiles with loaded thumbnails and links work', asyn
   await expect(page.locator('#newton')).toHaveClass(/on/);
 });
 
+test('landing page links to the GitHub repo README', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('#home .lede a.repo')).toHaveAttribute('href', 'https://github.com/chrisgriffis/play.math#readme');
+});
+
 test('share metadata is present', async ({ page }) => {
   await page.goto('/index.html');
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.jpg$/);
