@@ -1,0 +1,12 @@
+{
+  "name": "play-math",
+  "private": true,
+  "description": "Math Explorer static site plus build-verification tests",
+  "scripts": {
+    "serve": "python3 -m http.server 4173 -d site",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

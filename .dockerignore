@@ -1,2 +1,9 @@
 .git
 *.md
+node_modules
+tests
+playwright-report
+test-results
+.github
+package*.json
+playwright.config.js
