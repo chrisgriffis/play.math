@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet, curious, chalk-on-blackboard; the math moves, the chrome stays still
+IDEA: an animated lecture blackboard - each tab is one living figure you can grab and bend
+PICTURE: large canvases drawn in 3b1b blues, yellows and teals on near-black
+COLOUR and TYPE: #0e0f12 ground, blue #58c4dd, yellow #f4d345, teal #5cd0b3, red #fc6255; STIX Two Text for math, Inter for controls
+LAYOUT: tab row, figures left with a control rail right; stacks under 900px as figure then controls
+*/
+:root{color-scheme:dark;--bg:#0e0f12;--panel:#16181d;--line:#2a2e36;--ink:#e8e6e1;--dim:#9aa0a8;--blue:#58c4dd;--yellow:#f4d345}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:12px max(3vw,14px);border-bottom:1px solid var(--line)}
+h1{font:600 28px/1.05 "STIX Two Text",Georgia,serif;margin:0}
+h1 i{color:var(--blue)}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:100%}
+nav a{flex:none;color:var(--dim);text-decoration:none;padding:0 15px;border-radius:999px;border:1px solid transparent;font-weight:500;min-height:44px;display:flex;align-items:center}
+nav a.on{color:#0b0c0e;background:var(--blue)}
+nav a:not(.on):hover{border-color:var(--line);color:var(--ink)}
+main>section{display:none;padding:16px max(3vw,14px) 48px;gap:16px;grid-template-columns:minmax(0,1fr) 330px;max-width:1500px;margin:0 auto}
+main>section.on{display:grid}
+@media(max-width:900px){main>section{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;gap:12px;align-content:start}
+.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;background:#08090b;border:1px solid var(--line);border-radius:12px;overflow:hidden;aspect-ratio:1/1;touch-action:none}
+.one .fig{width:min(100%,calc(100vh - 100px));justify-self:center}
+.fig.wide{aspect-ratio:4/3}.fig.strip{aspect-ratio:16/6;touch-action:auto}
+@media(max-width:600px){.fig.wide{aspect-ratio:1/1.05}.fig.strip{aspect-ratio:16/9}}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:12px;top:9px;font:italic 16px "STIX Two Text",serif;color:var(--dim);pointer-events:none;text-shadow:0 1px 3px #000}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;align-self:start}
+.ctl h2{font:600 24px/1.1 "STIX Two Text",serif;margin:0 0 6px}
+.ctl p{color:var(--dim);margin:0 0 10px;font-size:14px}
+.ctl h3{font:500 13px Inter,sans-serif;color:var(--dim);margin:14px 0 4px}
+.row{margin:6px 0}
+.row label{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim)}
+.row label b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blue);height:30px;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:500 14px Inter,sans-serif;color:var(--ink);background:#20232a;border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:42px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button.pri{background:var(--blue);color:#0b0c0e;border-color:var(--blue)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0}
+.seg button{flex:1;border:0;border-radius:0}
+.seg button.on{background:var(--blue);color:#0b0c0e}
+.inp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}
+.inp span{font:italic 17px "STIX Two Text",serif;color:var(--dim)}
+input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px}
+.read{font:16px/1.55 "STIX Two Text",serif;background:#0b0c0e;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px;overflow-x:auto}
+.read small{font:13px/1.5 Inter,sans-serif;color:var(--dim)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.note{font-size:13px;color:var(--dim);margin:12px 0 0}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Math <i>Explorer</i></h1>
+  <nav>
+    <a href="#quaternions" id="tab-quaternions">Quaternions</a>
+    <a href="#padic" id="tab-padic">p-adic balls</a>
+    <a href="#collatz" id="tab-collatz">Collatz family</a>
+    <a href="#polynomials" id="tab-polynomials">Polynomial roots</a>
+  </nav>
+</header>
+<main>
+
+<section id="quaternions">
+  <div class="figs two">
+    <div class="fig"><canvas id="qc1"></canvas><div class="cap">v ↦ q v q⁻¹ acting on ℝ³</div></div>
+    <div class="fig"><canvas id="qc2"></canvas><div class="cap">q on S³, projected from −1</div></div>
+  </div>
+  <aside class="ctl">
+    <h2>Hamilton's quaternions</h2>
+    <p>A unit quaternion q = cos(θ/2) + sin(θ/2)(x<i>i</i> + y<i>j</i> + z<i>k</i>) turns space by θ about the axis (x, y, z). On the right, the 3-sphere of unit quaternions is stereographically projected: 1 sits at the origin, ±<i>i</i>, ±<i>j</i>, ±<i>k</i> on the unit sphere, and −1 at infinity. Drag either figure to orbit.</p>
+    <div class="seg" id="qmode"><button data-m="axis" class="on">Axis + angle</button><button data-m="raw">Components</button></div>
+    <div id="qaxis"></div><div id="qraw" hidden></div>
+    <div class="btns"><button class="pri" id="qspin">Spin 0° → 720°</button><button id="qneg">q → −q</button><button id="qview">Reset view</button></div>
+    <div class="read" id="qread"></div>
+    <p class="note"><i>i</i>² = <i>j</i>² = <i>k</i>² = <i>ijk</i> = −1. Watch the double cover: at θ = 360° the cube is back where it started, but q = −1 has flown off to infinity. It takes 720° for q to come home.</p>
+  </aside>
+</section>
+
+<section id="padic">
+  <div class="figs one"><div class="fig"><canvas id="pc"></canvas><div class="cap">ℤₚ as nested balls; each ball splits into p by the next digit</div></div></div>
+  <aside class="ctl">
+    <h2>p-adic integers</h2>
+    <p>|x|ₚ = p<sup>−v</sup> where pᵛ is the largest power of p dividing x. Two numbers are close when they agree in many trailing base-p digits, so they sit in the same small ball. The p hues mark the digit chosen at each level.</p>
+    <div id="pslid"></div>
+    <div class="seg" id="pcol"><button data-c="level" class="on">Colour by each level's digit</button><button data-c="d0">by last digit d₀</button></div>
+    <div class="inp"><span>x =</span><input type="text" id="px" value="-1" aria-label="x" autocomplete="off"></div>
+    <div class="inp"><span>y =</span><input type="text" id="py" value="1/2" aria-label="y" autocomplete="off"></div>
+    <p class="note" style="margin:0">Integers or fractions like −1, 1/2, 243. Yellow traces x, teal traces y, white rings the smallest ball holding both.</p>
+    <h3>Animate a sequence</h3>
+    <div class="btns"><button id="sq-count">Count 0, 1, 2, …</button><button id="sq-pow">pⁿ → 0</button><button id="sq-geo">1 + p + … + pⁿ</button><button id="sq-stop">Stop</button></div>
+    <div class="read" id="pread"></div>
+  </aside>
+</section>
+
+<section id="collatz">
+  <div class="figs">
+    <div class="fig wide"><canvas id="zc"></canvas><canvas id="zo"></canvas><div class="cap" id="zcap">orbits of 1 … N, reversed, grown from their cycle</div></div>
+    <div class="fig strip"><canvas id="zt"></canvas></div>
+  </div>
+  <aside class="ctl">
+    <h2>Generalized Collatz</h2>
+    <p>T(n) = n / d if d divides n, otherwise q·n + c. Each orbit is drawn backwards from the cycle it falls into: turn one way on a division step, the other way on a q·n + c step. Orbits that share a tail share a branch.</p>
+    <div class="btns" id="zpre"></div>
+    <div id="zslid"></div>
+    <div class="inp"><span>trace n =</span><input type="text" id="zn" value="27" inputmode="numeric" aria-label="number to trace" autocomplete="off"></div>
+    <div class="btns"><button class="pri" id="zgrow">Regrow</button></div>
+    <div class="read" id="zread"></div>
+  </aside>
+</section>
+
+<section id="polynomials">
+  <div class="figs two">
+    <div class="fig"><canvas id="wc"></canvas><div class="cap">c-plane: drag c; ★ = branch points</div></div>
+    <div class="fig"><canvas id="rc"></canvas><div class="cap">z-plane: roots of f(z) = c</div></div>
+  </div>
+  <aside class="ctl">
+    <h2>Roots, branch points, monodromy</h2>
+    <p>f(z) = (z − r₁)⋯(z − rₙ). Rings ○ are the rᵢ (drag them). As you move c, the n solutions of f(z) = c move continuously. Two roots collide only when c hits a critical value f(ζ) where f′(ζ) = 0: those are the branch points ★. Carry c once around a ★ and two roots trade places. The n roots are the n sheets of the Riemann surface of f⁻¹ over c.</p>
+    <div id="lslid"></div>
+    <h3>Monodromy loops</h3>
+    <div class="btns" id="lbtns"></div>
+    <div class="btns"><button id="lall">Loop around all ★</button><button id="lzero">c → 0</button><button id="lclr">Clear trails</button><button id="lrand">New roots</button><button id="ldc">Domain colour: on</button></div>
+    <div class="read" id="lread"></div>
+    <p class="note">The background colours f(z) − c by its argument (hue) with brightness bands for each doubling of |f(z) − c|. All hues meet at every root. Looping around all branch points is a loop around ∞, where f behaves like zⁿ, so it cycles all n roots.</p>
+  </aside>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const C={blue:'#58c4dd',yellow:'#f4d345',teal:'#5cd0b3',red:'#fc6255',green:'#83c167',purple:'#b189c6',orange:'#ff8a3d',ink:'#e8e6e1',dim:'#9aa0a8',pale:'#cfe6ff'};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SER='"STIX Two Text",Georgia,serif';
+
+function canv(id,draw){const cv=$(id);const st={cv,ctx:cv.getContext('2d'),w:0,h:0,dpr:1,draw};
+  const ro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect();st.dpr=Math.min(devicePixelRatio||1,2);st.w=r.width;st.h=r.height;cv.width=Math.max(1,Math.round(r.width*st.dpr));cv.height=Math.max(1,Math.round(r.height*st.dpr));st.ctx.setTransform(st.dpr,0,0,st.dpr,0,0);if(st.w>0)st.draw();});
+  ro.observe(cv);return st}
+function slider(parent,o){const d=document.createElement('div');d.className='row';
+  d.innerHTML=`<label for="${o.id}"><span>${o.label}</span><b></b></label><input type="range" id="${o.id}" min="${o.min}" max="${o.max}" step="${o.step}" value="${o.value}">`;
+  parent.appendChild(d);const inp=d.querySelector('input'),out=d.querySelector('b'),fmt=o.fmt||(v=>v);
+  const show=()=>out.textContent=fmt(+inp.value);inp.addEventListener('input',()=>{show();o.on&&o.on(+inp.value)});show();
+  return{get v(){return +inp.value},set(v,silent){inp.value=v;show();if(!silent&&o.on)o.on(+inp.value)},el:inp,show}}
+function raf(fn){let p=false;return()=>{if(p)return;p=true;requestAnimationFrame(()=>{p=false;fn()})}}
+function pos(st,e){const r=st.cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+
+/* ================= QUATERNIONS ================= */
+const Q={mode:'axis',yaw:-0.8,pitch:0.42,raw:[1,0,0,0],trail:[],spin:null};
+const deg=v=>Math.round(v)+'°';
+const sAz=slider($('#qaxis'),{id:'q-az',label:'Axis azimuth',min:0,max:360,step:1,value:40,fmt:deg,on:qchg});
+const sEl=slider($('#qaxis'),{id:'q-el',label:'Axis elevation',min:-90,max:90,step:1,value:35,fmt:deg,on:qchg});
+const sTh=slider($('#qaxis'),{id:'q-th',label:'Angle θ (0 to 720°)',min:0,max:720,step:1,value:70,fmt:deg,on:qchg});
+const sR=['Real part a','i part b','j part c','k part d'].map((l,i)=>slider($('#qraw'),{id:'q-r'+i,label:l,min:-1,max:1,step:.01,value:i?0:1,fmt:v=>v.toFixed(2),on:()=>{Q.raw=sR.map(s=>s.v);qchg()}}));
+const qmul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+function qrot(q,v){const[w,x,y,z]=q;const tx=2*(y*v[2]-z*v[1]),ty=2*(z*v[0]-x*v[2]),tz=2*(x*v[1]-y*v[0]);
+  return[v[0]+w*tx+(y*tz-z*ty),v[1]+w*ty+(z*tx-x*tz),v[2]+w*tz+(x*ty-y*tx)]}
+function axisVec(){const az=sAz.v*Math.PI/180,el=sEl.v*Math.PI/180;return[Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)]}
+function qAt(th){const a=axisVec(),h=th*Math.PI/360,s=Math.sin(h);return[Math.cos(h),s*a[0],s*a[1],s*a[2]]}
+function getQ(){if(Q.mode==='axis')return qAt(sTh.v);const r=Q.raw,n=Math.hypot(...r);return n<1e-9?[1,0,0,0]:r.map(v=>v/n)}
+const stereo=q=>{const d=1+q[0];return d<1e-5?null:[q[1]/d,q[2]/d,q[3]/d]};
+function proj(st,p,S){const cy=Math.cos(Q.yaw),sy=Math.sin(Q.yaw),cp=Math.cos(Q.pitch),sp=Math.sin(Q.pitch);
+  const x1=p[0]*cy-p[1]*sy,y1=p[0]*sy+p[1]*cy,z1=p[2];const y2=y1*cp-z1*sp,z2=y1*sp+z1*cp;const f=7/(7+y2);
+  return[st.w/2+S*f*x1,st.h/2-S*f*z2,y2]}
+const AX=[[1,0,0],[0,1,0],[0,0,1]],AC=[C.red,C.green,C.blue];
+function tools(st,S){const g=st.ctx,P=p=>proj(st,p,S);
+  return{g,P,L(a,b,col,w,dash){const A=P(a),B=P(b);g.strokeStyle=col;g.lineWidth=w||1;g.setLineDash(dash||[]);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();g.setLineDash([])},
+    poly(pts,col,w){g.strokeStyle=col;g.lineWidth=w||1;g.beginPath();let pen=false;for(const p of pts){if(!p){pen=false;continue}const A=P(p);pen?g.lineTo(A[0],A[1]):g.moveTo(A[0],A[1]);pen=true}g.stroke()},
+    T(p,txt,col,size){const A=P(p);g.fillStyle=col;g.font=`italic ${size||17}px ${SER}`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,A[0],A[1])}}}
+function drawQ1(){const st=Q1;if(!st.w)return;const S=Math.min(st.w,st.h)*.26,{g,P,L,poly,T}=tools(st,S);g.clearRect(0,0,st.w,st.h);
+  const q=getQ();
+  for(let i=-2;i<=2;i++){L([i,-2,0],[i,2,0],'rgba(255,255,255,.06)');L([-2,i,0],[2,i,0],'rgba(255,255,255,.06)')}
+  AX.forEach((e,i)=>L([0,0,0],e.map(v=>v*1.9),AC[i]+'66',1,[3,5]));
+  const vq=Math.hypot(q[1],q[2],q[3]);const ax=Q.mode==='axis'?axisVec():vq>1e-6?[q[1]/vq,q[2]/vq,q[3]/vq]:null;
+  if(ax){L(ax.map(v=>-v*2.3),ax.map(v=>v*2.3),C.yellow,1.6,[7,5]);T(ax.map(v=>v*2.5),'axis',C.yellow,14)}
+  const s=.68,V=[];for(const x of[-s,s])for(const y of[-s,s])for(const z of[-s,s])V.push(P(qrot(q,[x,y,z])));
+  const F=[[0,1,3,2,0],[4,5,7,6,0],[0,1,5,4,1],[2,3,7,6,1],[0,2,6,4,2],[1,3,7,5,2]];
+  F.map(f=>({f,d:f.slice(0,4).reduce((a,k)=>a+V[k][2],0)})).sort((a,b)=>b.d-a.d).forEach(({f})=>{g.beginPath();f.slice(0,4).forEach((k,j)=>j?g.lineTo(V[k][0],V[k][1]):g.moveTo(V[k][0],V[k][1]));g.closePath();g.fillStyle=AC[f[4]]+'38';g.fill();g.strokeStyle=AC[f[4]]+'dd';g.lineWidth=1.3;g.stroke()});
+  if(Q.mode==='axis'){const pts=[];for(let k=0;k<=120;k++)pts.push(qrot(qAt(sTh.v*k/120),[1.45,0,0]));poly(pts,C.yellow,2)}
+  AX.forEach((e,i)=>{const t=qrot(q,e.map(v=>v*1.45));L([0,0,0],t,AC[i],2.6);const A=P(t);g.fillStyle=AC[i];g.beginPath();g.arc(A[0],A[1],4,0,7);g.fill();T(qrot(q,e.map(v=>v*1.72)),'xyz'[i],AC[i])});
+}
+function drawQ2(){const st=Q2;if(!st.w)return;const S=Math.min(st.w,st.h)*.2,{g,P,L,poly,T}=tools(st,S);g.clearRect(0,0,st.w,st.h);
+  for(let k=-2;k<=2;k++){const z=k/3,r=Math.sqrt(1-z*z);poly(Array.from({length:73},(_,i)=>{const a=i/72*2*Math.PI;return[r*Math.cos(a),r*Math.sin(a),z]}),'rgba(88,196,221,.2)')}
+  for(let k=0;k<6;k++){const a=k/6*Math.PI;poly(Array.from({length:73},(_,i)=>{const b=i/72*2*Math.PI;return[Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),Math.sin(b)]}),'rgba(88,196,221,.2)')}
+  AX.forEach((e,i)=>{L(e.map(v=>-v*3.2),e.map(v=>v*3.2),AC[i]+'99',1.2);const n='ijk'[i];T(e.map(v=>v*1.22),n,AC[i]);T(e.map(v=>-v*1.25),'−'+n,AC[i])});
+  T([0,0,-.18],'1',C.ink,16);
+  const q=getQ();const tr=[];
+  if(Q.mode==='axis'){for(let k=0;k<=240;k++){const p=stereo(qAt(sTh.v*k/240));tr.push(p&&Math.hypot(...p)<6?p:null)}}else tr.push(...Q.trail);
+  g.save();g.shadowColor=C.yellow;g.shadowBlur=6;poly(tr,C.yellow+'cc',2);g.restore();
+  const p=stereo(q);const r=p?Math.hypot(...p):Infinity;
+  if(p&&r<5){const A=P(p);g.save();g.shadowColor=C.yellow;g.shadowBlur=18;g.fillStyle=C.yellow;g.beginPath();g.arc(A[0],A[1],7,0,7);g.fill();g.restore();T(p.map(v=>v*(1+.28/Math.max(r,.3))+(r<.3?.22:0)),'q',C.yellow,19)}
+  else{g.fillStyle=C.yellow;g.font=`italic 16px ${SER}`;g.textAlign='center';g.fillText(p?'q is far out toward ∞':'q = −1 sits at infinity',st.w/2,st.h-18)}
+}
+function readQ(){const q=getQ(),f=v=>Math.abs(v).toFixed(3),sg=v=>v<0?'−':'+';const vq=Math.hypot(q[1],q[2],q[3]);
+  const th=Q.mode==='axis'?sTh.v:2*Math.atan2(vq,q[0])*180/Math.PI;const d=Math.tan(th*Math.PI/720);
+  $('#qread').innerHTML=`q = ${q[0]<0?'−':''}${f(q[0])} ${sg(q[1])} ${f(q[1])}<i>i</i> ${sg(q[2])} ${f(q[2])}<i>j</i> ${sg(q[3])} ${f(q[3])}<i>k</i><br>
+  <small>θ = ${th.toFixed(0)}°, so space turns by ${(th%360).toFixed(0)}°. Distance of q from 1 in the projection: tan(θ/4) = ${isFinite(d)&&Math.abs(d)<1e4?Math.abs(d).toFixed(3):'∞'}.${Q.mode==='raw'?` Raw |q| = ${Math.hypot(...Q.raw).toFixed(3)}, normalized.`:''}</small>`}
+function qchg(){if(Q.mode==='raw'){const p=stereo(getQ());Q.trail.push(p&&Math.hypot(...p)<6?p:null);if(Q.trail.length>300)Q.trail.shift()}reqQ()}
+const reqQ=raf(()=>{drawQ1();drawQ2();readQ()});
+const Q1=canv('#qc1',reqQ),Q2=canv('#qc2',reqQ);
+for(const st of[Q1,Q2]){let d=null;st.cv.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY];st.cv.setPointerCapture(e.pointerId)});
+  st.cv.addEventListener('pointermove',e=>{if(!d)return;Q.yaw+=(e.clientX-d[0])*.01;Q.pitch=Math.max(-1.45,Math.min(1.45,Q.pitch+(e.clientY-d[1])*.01));d=[e.clientX,e.clientY];reqQ()});
+  const up=()=>d=null;st.cv.addEventListener('pointerup',up);st.cv.addEventListener('pointercancel',up)}
+function stopSpin(){if(Q.spin){cancelAnimationFrame(Q.spin);Q.spin=null}}
+function setMode(m){if(m===Q.mode)return;const q=getQ();Q.mode=m;for(const b of $('#qmode').children)b.classList.toggle('on',b.dataset.m===m);
+  $('#qaxis').hidden=m!=='axis';$('#qraw').hidden=m!=='raw';
+  if(m==='raw'){Q.raw=q.slice();sR.forEach((s,i)=>s.set(q[i],true));Q.trail=[]}
+  else{const v=Math.hypot(q[1],q[2],q[3]);if(v>1e-6){sAz.set((Math.atan2(q[2],q[1])*180/Math.PI+360)%360,true);sEl.set(Math.asin(q[3]/v)*180/Math.PI,true)}sTh.set(2*Math.atan2(v,q[0])*180/Math.PI,true)}reqQ()}
+$('#qmode').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){stopSpin();setMode(m)}});
+for(const s of[sAz,sEl,sTh])s.el.addEventListener('pointerdown',stopSpin);
+$('#qspin').onclick=()=>{stopSpin();setMode('axis');const t0=performance.now(),dur=reduce?1:9000;
+  const step=t=>{const u=Math.min(1,(t-t0)/dur),e=u<.5?2*u*u:1-2*(1-u)*(1-u);sTh.set(e*720,true);reqQ();Q.spin=u<1?requestAnimationFrame(step):null};Q.spin=requestAnimationFrame(step)};
+$('#qneg').onclick=()=>{stopSpin();if(Q.mode==='axis')sTh.set((sTh.v+360)%720.0001,true);else{Q.raw=Q.raw.map(v=>-v);sR.forEach((s,i)=>s.set(Q.raw[i],true));qchg()}reqQ()};
+$('#qview').onclick=()=>{Q.yaw=-.8;Q.pitch=.42;reqQ()};
+
+/* ================= P-ADIC ================= */
+const PR=[2,3,5,7,11,13];
+const PA={p:3,k:4,col:'level',balls:null,off:null,X:null,Y:null,disp:null,seq:null};
+const sP=slider($('#pslid'),{id:'p-p',label:'Prime p',min:0,max:5,step:1,value:1,fmt:i=>PR[i],on:()=>{PA.p=PR[sP.v];fixDepth();pbuild();pupdate()}});
+const sK=slider($('#pslid'),{id:'p-k',label:'Depth (digits drawn)',min:1,max:9,step:1,value:4,on:v=>{PA.k=v;pbuild();pupdate()}});
+function fixDepth(){const m=Math.min(9,Math.floor(Math.log(20000)/Math.log(PA.p)));sK.el.max=m;if(PA.k>m){PA.k=m}sK.set(PA.k,true)}
+const hue=d=>`hsl(${(195+d*360/PA.p)%360} 72% 62%)`;
+const dch=d=>d<10?String(d):'ABC'[d-10];
+function pbuild(){const p=PA.p,K=PA.k,s=Math.sin(Math.PI/p),a=1/(1+s),r=.9*s/(1+s);PA.balls=[[{x:0,y:0,r:1}]];
+  for(let L=0;L<K;L++){const prev=PA.balls[L],next=new Array(prev.length*p),pl=p**L,base=-Math.PI/2+L*Math.PI/p;
+    for(let res=0;res<prev.length;res++){const B=prev[res];for(let d=0;d<p;d++){const t=base+2*Math.PI*d/p;next[res+d*pl]={x:B.x+B.r*a*Math.cos(t),y:B.y+B.r*a*Math.sin(t),r:B.r*r}}}
+    PA.balls.push(next)}pstatic()}
+function geomP(){const st=PC;return{R:Math.min(st.w,st.h)*.47,cx:st.w/2,cy:st.h/2}}
+function pstatic(){const st=PC;if(!st.w||!PA.balls)return;const oc=PA.off||(PA.off=document.createElement('canvas'));oc.width=st.cv.width;oc.height=st.cv.height;
+  const g=oc.getContext('2d');g.setTransform(st.dpr,0,0,st.dpr,0,0);const{R,cx,cy}=geomP(),p=PA.p;
+  for(let L=0;L<=PA.k;L++){const arr=PA.balls[L],pl=L?p**(L-1):1;
+    for(let res=0;res<arr.length;res++){const B=arr[res],rad=B.r*R;if(rad<.5)continue;const d=L===0?-1:PA.col==='level'?Math.floor(res/pl)%p:res%p;const col=d<0?'#ffffff':hue(d);
+      g.beginPath();g.arc(cx+B.x*R,cy+B.y*R,rad,0,7);g.globalAlpha=L===PA.k?.3:L===0?.03:.08;g.fillStyle=col;g.fill();g.globalAlpha=L===0?.35:.75;g.strokeStyle=col;g.lineWidth=Math.max(.5,2.2-L*.32);g.stroke()}}
+  g.globalAlpha=1;const arr=PA.balls[PA.k];g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(232,230,225,.8)';
+  for(let res=0;res<arr.length;res++){const B=arr[res],rad=B.r*R;if(rad<10)continue;g.font=`${Math.min(18,rad*.75)|0}px ${SER}`;g.fillText(res,cx+B.x*R,cy+B.y*R)}}
+const bgcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
+function parseQ(s){s=(s||'').replace(/\s+/g,'').replace(/[−–]/g,'-');if(!s)return null;const m=s.match(/^(-?\d+)(?:\/(-?\d+))?$/);if(!m)return undefined;
+  let a=BigInt(m[1]),b=BigInt(m[2]||'1');if(b===0n)return undefined;if(b<0n){a=-a;b=-b}const g=bgcd(a<0n?-a:a,b);return{a:a/g,b:b/g}}
+function vp(n,P){if(n<0n)n=-n;let v=0;while(n%P===0n){n/=P;v++}return v}
+function minv(a,M){let[r0,r1]=[((a%M)+M)%M,M],[s0,s1]=[1n,0n];while(r1){const q=r0/r1;[r0,r1]=[r1,r0-q*r1];[s0,s1]=[s1,s0-q*s1]}return((s0%M)+M)%M}
+function padic(x,D){const P=BigInt(PA.p);if(x.a===0n)return{v:Infinity,dig:Array(D).fill(0),mod:0n};const v=vp(x.a,P)-vp(x.b,P);if(v<0)return{v,out:true};
+  const M=P**BigInt(D);const mod=((x.a%M)+M)%M*minv(x.b,M)%M;const dig=[];let t=mod;for(let i=0;i<D;i++){dig.push(Number(t%P));t/=P}return{v,dig,mod}}
+function leafOf(info){if(!info||info.out)return null;const res=Number(info.mod%(BigInt(PA.p)**BigInt(PA.k)));return PA.balls[PA.k][res]}
+function pupdate(){const D=14;const xs=parseQ($('#px').value),ys=parseQ($('#py').value);PA.X=xs?padic(xs,D):null;PA.Y=ys?padic(ys,D):null;
+  const p=PA.p,ex=v=>v===Infinity?'0':v===0?'1':`${p}<sup>${v>0?'−':''}${Math.abs(v)}</sup>`;
+  const show=(nm,s,I)=>{if(s===undefined)return`<small>${nm}: write an integer or a fraction a/b.</small><br>`;if(!s)return'';
+    if(I.out)return`${nm}: |${nm}|<sub>${p}</sub> = ${ex(I.v)} &gt; 1, so ${nm} lies outside ℤ<sub>${p}</sub> (it needs digits after the p-adic point).<br>`;
+    return`${nm} = …${I.dig.slice().reverse().map(dch).join('')}<sub>(${p})</sub>&nbsp; |${nm}|<sub>${p}</sub> = ${ex(I.v)}<br>`};
+  let h=show('x',xs,PA.X)+show('y',ys,PA.Y);
+  if(xs&&ys&&!PA.X.out&&!PA.Y.out){const d={a:xs.a*ys.b-ys.a*xs.b,b:xs.b*ys.b};const v=d.a===0n?Infinity:vp(d.a,BigInt(p))-vp(d.b,BigInt(p));PA.common=v;
+    h+=`|x − y|<sub>${p}</sub> = ${ex(v)}<br><small>${v===Infinity?'x and y are the same p-adic number.':`They agree in the last ${v} digit${v===1?'':'s'}, so they share every ball down to level ${v}${v>PA.k?' (deeper than drawn)':''}.`}</small>`}else PA.common=null;
+  $('#pread').innerHTML=h||'<small>Enter x and y.</small>';
+  const L=leafOf(PA.X);if(L&&!PA.disp)PA.disp={x:L.x,y:L.y};reqP()}
+function pdraw(){const st=PC;if(!st.w||!PA.balls)return;const g=st.ctx,{R,cx,cy}=geomP();g.clearRect(0,0,st.w,st.h);if(PA.off)g.drawImage(PA.off,0,0,st.w,st.h);
+  const ring=(I,col,w)=>{if(!I||I.out)return;g.save();g.strokeStyle=col;g.shadowColor=col;g.shadowBlur=10;for(let L=1;L<=PA.k;L++){const B=PA.balls[L][Number(I.mod%(BigInt(PA.p)**BigInt(L)))];g.lineWidth=w*Math.max(.45,1-L*.08);g.beginPath();g.arc(cx+B.x*R,cy+B.y*R,B.r*R,0,7);g.stroke()}g.restore()};
+  ring(PA.Y,C.teal,2.6);ring(PA.X,C.yellow,3);
+  if(PA.common!=null&&PA.X&&!PA.X.out){const L=Math.min(PA.common,PA.k);const B=PA.balls[L][Number(PA.X.mod%(BigInt(PA.p)**BigInt(L)))];g.save();g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();g.arc(cx+B.x*R,cy+B.y*R,B.r*R+4,0,7);g.stroke();g.restore()}
+  const dot=(B,col,lab)=>{g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=16;g.beginPath();g.arc(cx+B.x*R,cy+B.y*R,Math.max(4,Math.min(8,B.r*R*.4)),0,7);g.fill();g.restore();g.fillStyle=col;g.font=`italic 18px ${SER}`;g.textAlign='left';g.fillText(lab,cx+B.x*R+10,cy+B.y*R-10)};
+  const ly=leafOf(PA.Y);if(ly)dot(ly,C.teal,'y');
+  const lx=leafOf(PA.X);if(lx){if(!PA.disp)PA.disp={x:lx.x,y:lx.y};const k=reduce?1:.16;PA.disp.x+=(lx.x-PA.disp.x)*k;PA.disp.y+=(lx.y-PA.disp.y)*k;dot({x:PA.disp.x,y:PA.disp.y,r:lx.r},C.yellow,'x');
+    if(Math.hypot(lx.x-PA.disp.x,lx.y-PA.disp.y)>1e-4)reqP()}}
+const reqP=raf(pdraw);
+const PC=canv('#pc',()=>{pstatic();pdraw()});
+$('#px').addEventListener('input',pupdate);$('#py').addEventListener('input',pupdate);
+$('#pcol').addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;PA.col=c;for(const b of $('#pcol').children)b.classList.toggle('on',b.dataset.c===c);pstatic();reqP()});
+function seqStop(){if(PA.seq){clearInterval(PA.seq);PA.seq=null}}
+function seqRun(gen,limit){seqStop();let n=0;const tick=()=>{const[x,y]=gen(n);$('#px').value=x;$('#py').value=y;pupdate();n++;if(limit!=null&&n>limit)seqStop()};tick();PA.seq=setInterval(tick,850)}
+$('#sq-count').onclick=()=>seqRun(n=>[String(n),''],null);
+$('#sq-pow').onclick=()=>seqRun(n=>[String(BigInt(PA.p)**BigInt(n)),'0'],PA.k+2);
+$('#sq-geo').onclick=()=>seqRun(n=>[String((BigInt(PA.p)**BigInt(n+1)-1n)/BigInt(PA.p-1)),`-1/${PA.p-1}`],PA.k+2);
+$('#sq-stop').onclick=seqStop;
+fixDepth();pbuild();pupdate();
+
+/* ================= COLLATZ ================= */
+const Z={q:3,c:1,d:2,N:1500,ae:8.6,ao:16,max:800,hl:27,orb:[],cycles:[],esc:[],depth:0,maxLen:0,raf:0,bb:null,fit:null,hlo:null,inited:false};
+const ZCOL=[C.pale,C.yellow,C.teal,C.red,C.purple,C.green,C.blue,C.orange];
+const PRESETS=[['3n+1',3,1,2],['3n−1',3,-1,2],['5n+1',5,1,2],['3n+5',3,5,2],['7n+1',7,1,2],['n/3 or 2n+1',2,1,3]];
+const zs=$('#zslid');let zt=0;const zsoon=f=>{clearTimeout(zt);zt=setTimeout(f,120)};
+const sq=slider(zs,{id:'z-q',label:'Multiplier q',min:1,max:15,step:1,value:3,on:v=>{Z.q=v;zsoon(zcompute)}});
+const sc=slider(zs,{id:'z-c',label:'Offset c',min:-9,max:9,step:1,value:1,on:v=>{Z.c=v;zsoon(zcompute)}});
+const sd=slider(zs,{id:'z-d',label:'Divisor d',min:2,max:5,step:1,value:2,on:v=>{Z.d=v;zsoon(zcompute)}});
+const sN=slider(zs,{id:'z-N',label:'Starting values 1 … N',min:50,max:5000,step:50,value:1500,on:v=>{Z.N=v;zsoon(zcompute)}});
+const sAe=slider(zs,{id:'z-ae',label:'Turn on division step',min:0,max:30,step:.1,value:8.6,fmt:v=>v.toFixed(1)+'°',on:v=>{Z.ae=v;zsoon(()=>{zgeom();zrender(true)})}});
+const sAo=slider(zs,{id:'z-ao',label:'Turn on q·n + c step',min:0,max:40,step:.1,value:16,fmt:v=>v.toFixed(1)+'°',on:v=>{Z.ao=v;zsoon(()=>{zgeom();zrender(true)})}});
+const sMx=slider(zs,{id:'z-mx',label:'Step limit',min:100,max:3000,step:100,value:800,on:v=>{Z.max=v;zsoon(zcompute)}});
+PRESETS.forEach(([n,q,c,d])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{Object.assign(Z,{q,c,d});sq.set(q,true);sc.set(c,true);sd.set(d,true);zcompute()};$('#zpre').appendChild(b)});
+const Tz=n=>n%Z.d===0?n/Z.d:Z.q*n+Z.c;
+function orbit(n){const seen=new Map(),tr=[];for(let s=0;s<=Z.max;s++){if(seen.has(n))return{tr,cyc:tr.slice(seen.get(n))};if(!Number.isSafeInteger(n)||Math.abs(n)>1e15)return{tr,esc:'big'};seen.set(n,tr.length);tr.push(n);n=Tz(n)}return{tr,esc:'steps'}}
+function canon(cy){let mi=0;for(let i=1;i<cy.length;i++)if(cy[i]<cy[mi])mi=i;const e=cy.slice(mi).concat(cy.slice(0,mi));return{key:e.join(','),root:e[0],elems:e}}
+function zcompute(){const cyc=new Map(),orb=[],esc=[];
+  for(let n=1;n<=Z.N;n++){const o=orbit(n);if(o.esc){esc.push([n,o.esc]);continue}const k=canon(o.cyc);let G=cyc.get(k.key);if(!G){G={...k,count:0};cyc.set(k.key,G)}G.count++;orb.push({n,path:o.tr.slice(0,o.tr.indexOf(k.root)+1),G})}
+  Z.orb=orb;Z.cycles=[...cyc.values()].sort((a,b)=>b.count-a.count);Z.cycles.forEach((G,i)=>G.col=ZCOL[i%ZCOL.length]);Z.esc=esc;Z.map=cyc;
+  zgeom();zstats();zrender(true)}
+function pathPts(path){const ae=Z.ae*Math.PI/180,ao=Z.ao*Math.PI/180,m=path.length,P=new Float32Array(m*2);let x=0,y=0,h=Math.PI/2;
+  for(let k=1;k<m;k++){const i=m-1-k;h+=path[i]%Z.d===0?ae:-ao;x+=Math.cos(h);y+=Math.sin(h);P[2*k]=x;P[2*k+1]=y}return P}
+function zgeom(){for(const G of Z.cycles)G.bb=[0,0,0,0];let ml=0;
+  for(const o of Z.orb){o.pts=pathPts(o.path);const b=o.G.bb,P=o.pts;for(let k=0;k<P.length;k+=2){const x=P[k],y=P[k+1];if(x<b[0])b[0]=x;if(x>b[1])b[1]=x;if(y<b[2])b[2]=y;if(y>b[3])b[3]=y}ml=Math.max(ml,P.length/2)}
+  let cur=0;const BB=[Infinity,-Infinity,Infinity,-Infinity];for(const G of Z.cycles){const w=G.bb[1]-G.bb[0];G.ox=cur-G.bb[0];cur+=w+Math.max(8,w*.08);BB[0]=Math.min(BB[0],G.bb[0]+G.ox);BB[1]=Math.max(BB[1],G.bb[1]+G.ox);BB[2]=Math.min(BB[2],G.bb[2]);BB[3]=Math.max(BB[3],G.bb[3])}
+  for(const o of Z.orb){const P=o.pts,ox=o.G.ox;for(let k=0;k<P.length;k+=2)P[k]+=ox}
+  Z.bb=Z.cycles.length?BB:[-1,1,-1,1];Z.maxLen=ml;zhl()}
+function zfit(){const st=ZS,b=Z.bb,bw=Math.max(1e-6,b[1]-b[0]),bh=Math.max(1e-6,b[3]-b[2]);const s=Math.min((st.w-40)/bw,(st.h-56)/bh);Z.fit={s,tx:st.w/2-s*(b[0]+b[1])/2,ty:st.h/2+12+s*(b[2]+b[3])/2}}
+function zstep(nd){const g=ZS.ctx,{s,tx,ty}=Z.fit,d0=Z.depth;g.save();g.globalCompositeOperation='lighter';g.lineWidth=1;g.globalAlpha=Math.min(.6,7/Math.sqrt(Z.orb.length+1));
+  for(const G of Z.cycles){g.strokeStyle=G.col;g.beginPath();for(const o of Z.orb){if(o.G!==G)continue;const P=o.pts,m=P.length/2;if(m-1<=d0)continue;const e=Math.min(nd,m-1);g.moveTo(tx+s*P[2*d0],ty-s*P[2*d0+1]);for(let k=d0+1;k<=e;k++)g.lineTo(tx+s*P[2*k],ty-s*P[2*k+1])}g.stroke()}
+  g.restore();Z.depth=nd}
+function zmarks(){const g=ZS.ctx,{s,tx,ty}=Z.fit;g.textAlign='center';g.font=`italic 14px ${SER}`;
+  Z.cycles.slice(0,8).forEach(G=>{const x=tx+s*G.ox,y=ty;g.fillStyle=G.col;g.beginPath();g.arc(x,y,4,0,7);g.fill();const t=G.elems.length>4?`{${G.elems.slice(0,3).join(', ')}, …}`:`{${G.elems.join(', ')}}`;g.fillText(t,x,y+18)})}
+function zframe(){const nd=Math.min(Z.maxLen,Z.depth+Math.max(1,Math.ceil(Z.maxLen/90)));zstep(nd);if(Z.depth<Z.maxLen)Z.raf=requestAnimationFrame(zframe);else{zmarks();zover()}}
+function zrender(anim){const st=ZS;if(!st.w)return;cancelAnimationFrame(Z.raf);st.ctx.clearRect(0,0,st.w,st.h);ZO.ctx.clearRect(0,0,ZO.w,ZO.h);zfit();Z.depth=0;
+  if(anim&&!reduce)Z.raf=requestAnimationFrame(zframe);else{zstep(Z.maxLen);zmarks();zover()}zchart()}
+function zhl(){const n=parseInt($('#zn').value,10);Z.hlo=null;if(!(n>=1&&n<=1e12))return;const o=orbit(n);Z.hlo={n,o};
+  if(!o.esc){const k=canon(o.cyc),G=Z.map&&Z.map.get(k.key);if(G&&G.ox!=null){const P=pathPts(o.tr.slice(0,o.tr.indexOf(k.root)+1));for(let i=0;i<P.length;i+=2)P[i]+=G.ox;Z.hlo.pts=P}}}
+function zover(){const st=ZO;if(!st.w||!Z.fit)return;const g=st.ctx,{s,tx,ty}=Z.fit;g.clearRect(0,0,st.w,st.h);const H=Z.hlo;if(!H||!H.pts)return;const P=H.pts,m=P.length/2;
+  g.save();g.strokeStyle=C.orange;g.lineWidth=2;g.shadowColor=C.orange;g.shadowBlur=10;g.beginPath();for(let k=0;k<m;k++){const x=tx+s*P[2*k],y=ty-s*P[2*k+1];k?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+  const x=tx+s*P[2*m-2],y=ty-s*P[2*m-1];g.fillStyle='#fff';g.shadowBlur=18;g.beginPath();g.arc(x,y,4.5,0,7);g.fill();g.restore();g.fillStyle=C.orange;g.font=`italic 17px ${SER}`;g.textAlign='left';g.fillText(H.n,x+9,y-8)}
+function zchart(){const st=ZT;if(!st.w)return;const g=st.ctx;g.clearRect(0,0,st.w,st.h);const H=Z.hlo;g.font=`14px Inter,sans-serif`;g.fillStyle=C.dim;
+  if(!H){g.fillText('Type a starting value n ≥ 1 to trace its orbit.',14,24);return}
+  const tr=H.o.tr,cs=H.o.cyc?tr.length-H.o.cyc.length:tr.length;const ys=tr.map(v=>Math.log10(Math.max(1,Math.abs(v))));const ymax=Math.max(1,...ys);
+  const L=46,R=14,T=34,B=24,W=st.w-L-R,Hh=st.h-T-B,X=i=>L+W*i/Math.max(1,tr.length-1),Y=v=>T+Hh*(1-v/ymax);
+  g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=1;g.textAlign='right';g.font=`12px Inter,sans-serif`;
+  for(let e=0;e<=Math.ceil(ymax);e+=Math.max(1,Math.ceil(ymax/4))){const y=Y(e);if(y<T-1)break;g.beginPath();g.moveTo(L,y);g.lineTo(L+W,y);g.stroke();g.fillText('10'+String(e).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]),L-6,y+4)}
+  g.lineWidth=2;g.strokeStyle=C.orange;g.beginPath();for(let i=0;i<Math.min(tr.length,cs+1);i++){i?g.lineTo(X(i),Y(ys[i])):g.moveTo(X(i),Y(ys[i]))}g.stroke();
+  if(H.o.cyc){g.strokeStyle=C.teal;g.beginPath();for(let i=cs;i<tr.length;i++){i>cs?g.lineTo(X(i),Y(ys[i])):g.moveTo(X(i),Y(ys[i]))}g.stroke()}
+  const pk=tr.reduce((a,v)=>Math.abs(v)>Math.abs(a)?v:a,tr[0]);g.textAlign='left';g.fillStyle=C.ink;g.font=`italic 16px ${SER}`;
+  const msg=H.o.esc?`${H.n}: passes 10¹⁵ or the step limit after ${tr.length} steps, still climbing`:`${H.n}: enters the cycle {${H.o.cyc.length>5?canon(H.o.cyc).elems.slice(0,4).join(', ')+', …':canon(H.o.cyc).elems.join(', ')}} after ${cs} steps, peak ${pk.toLocaleString()}`;
+  g.fillText(msg,L,22)}
+function zstats(){const N=Z.N,q=Z.q,c=Z.c,d=Z.d;let h='';
+  if(d===2&&q%2&&Math.abs(c)%2)h+=`<small>Heuristic: after each q·n + c step you divide by 2 about twice on average, so log n drifts by log(q/4) per odd step. Here q ${q<4?'&lt; 4: shrinking, so orbits should fall into cycles':'&gt; 4: growing, so most orbits should escape'}.</small><br>`;
+  else h+=`<small>No clean drift heuristic for this choice. Read the behaviour off the picture and the counts.</small><br>`;
+  h+=Z.cycles.slice(0,8).map(G=>`<span class="sw" style="background:${G.col}"></span>{${G.elems.length>8?G.elems.slice(0,8).join(' → ')+' → …':G.elems.join(' → ')}} <small>length ${G.elems.length}, reached by ${G.count} of ${N}</small>`).join('<br>');
+  if(Z.cycles.length>8)h+=`<br><small>+ ${Z.cycles.length-8} more cycles</small>`;
+  if(Z.esc.length)h+=`<br><span class="sw" style="background:${C.red}"></span>${Z.esc.length} start${Z.esc.length>1?'s':''} passed 10¹⁵ or the step limit (not drawn), e.g. ${Z.esc.slice(0,6).map(e=>e[0]).join(', ')}`;
+  $('#zread').innerHTML=h}
+const ZS=canv('#zc',()=>{if(!Z.inited)return;zrender(false)}),ZO=canv('#zo',()=>zover()),ZT=canv('#zt',()=>zchart());
+$('#zn').addEventListener('input',()=>{zhl();zover();zchart()});
+$('#zgrow').onclick=()=>zrender(true);
+
+/* ================= POLYNOMIALS ================= */
+const RC=[C.blue,C.yellow,C.red,C.green,C.purple,C.teal,C.orange];
+const PL={n:4,base:[],roots:[],c:[0,0],Rz:2.2,Rw:2,crit:[],cv:[],trails:[],ctrail:[],dcOn:true,anim:null,start:null,msg:''};
+const sDeg=slider($('#lslid'),{id:'l-n',label:'Degree n',min:2,max:7,step:1,value:4,on:v=>{PL.n=v;initRoots(false)}});
+const fz=z=>{let r=1,i=0;for(const b of PL.base){const ar=z[0]-b[0],ai=z[1]-b[1],t=r*ar-i*ai;i=r*ai+i*ar;r=t}return[r,i]};
+function expand(R){let a=[[1,0]];for(const r of R){const b=Array.from({length:a.length+1},()=>[0,0]);for(let k=0;k<a.length;k++){b[k+1][0]+=a[k][0];b[k+1][1]+=a[k][1];b[k][0]-=r[0]*a[k][0]-r[1]*a[k][1];b[k][1]-=r[0]*a[k][1]+r[1]*a[k][0]}a=b}return a}
+function horner(c,z){let r=0,i=0;for(let k=c.length-1;k>=0;k--){const t=r*z[0]-i*z[1]+c[k][0];i=r*z[1]+i*z[0]+c[k][1];r=t}return[r,i]}
+function polyRoots(c){const m=c.length-1;if(m<1)return[];if(m===1)return[[-c[0][0],-c[0][1]]];const z=[];let w=[1,0];for(let k=0;k<m;k++){z.push([w[0],w[1]]);w=[w[0]*.4-w[1]*.9,w[0]*.9+w[1]*.4]}
+  for(let it=0;it<300;it++){let mx=0;for(let i=0;i<m;i++){const p=horner(c,z[i]);let dr=1,di=0;for(let j=0;j<m;j++){if(j===i)continue;const ar=z[i][0]-z[j][0],ai=z[i][1]-z[j][1],t=dr*ar-di*ai;di=dr*ai+di*ar;dr=t}
+    const den=dr*dr+di*di||1e-30,qr=(p[0]*dr+p[1]*di)/den,qi=(p[1]*dr-p[0]*di)/den;z[i][0]-=qr;z[i][1]-=qi;mx=Math.max(mx,Math.abs(qr)+Math.abs(qi))}if(mx<1e-14)break}return z}
+function dk(R,c,iters){const n=R.length;for(let it=0;it<iters;it++){let mx=0;for(let i=0;i<n;i++){const z=R[i],f=fz(z);const gr=f[0]-c[0],gi=f[1]-c[1];let dr=1,di=0;
+  for(let j=0;j<n;j++){if(j===i)continue;const ar=z[0]-R[j][0],ai=z[1]-R[j][1],t=dr*ar-di*ai;di=dr*ai+di*ar;dr=t}const den=dr*dr+di*di||1e-30,qr=(gr*dr+gi*di)/den,qi=(gi*dr-gr*di)/den;z[0]-=qr;z[1]-=qi;mx=Math.max(mx,Math.abs(qr)+Math.abs(qi))}if(mx<1e-13)break}}
+function track(t,rec){const c0=PL.c.slice(),dx=t[0]-c0[0],dy=t[1]-c0[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(PL.Rw*.004)));
+  for(let k=1;k<=n;k++){PL.c=[c0[0]+dx*k/n,c0[1]+dy*k/n];dk(PL.roots,PL.c,14);if(rec&&(k===n||k%3===0)){PL.roots.forEach((r,i)=>{const T=PL.trails[i];T.push([r[0],r[1]]);if(T.length>2500)T.shift()});PL.ctrail.push(PL.c.slice());if(PL.ctrail.length>2500)PL.ctrail.shift()}}
+  PL.c=[t[0],t[1]];PL.dirty=true}
+function resetRoots(){const tgt=PL.c.slice();PL.roots=PL.base.map(r=>[r[0],r[1]]);PL.c=[0,0];track(tgt,false);PL.trails=PL.roots.map(()=>[]);PL.ctrail=[]}
+function prebuild(grow){const a=expand(PL.base),n=PL.n,b=[];for(let k=0;k<n;k++)b.push([a[k+1][0]*(k+1)/n,a[k+1][1]*(k+1)/n]);
+  PL.crit=polyRoots(b);PL.cv=PL.crit.map(fz);const m=Math.max(1,...PL.cv.map(v=>Math.hypot(v[0],v[1])),Math.hypot(...PL.c));const want=m*1.7;PL.Rw=grow?Math.max(PL.Rw,want):want;
+  resetRoots();buildLoops();PL.dirty=true;reqL()}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function cand(R){const n=PL.n,B=[];for(let k=0;k<n;k++){const a=2*Math.PI*(k+.15+(R()-.5)*.7)/n,r=.55+R()*1.05;B.push([r*Math.cos(a),r*Math.sin(a)])}return B}
+function spread(B){const old=PL.base;PL.base=B;const a=expand(B),n=PL.n,b=[];for(let k=0;k<n;k++)b.push([a[k+1][0]*(k+1)/n,a[k+1][1]*(k+1)/n]);const cv=polyRoots(b).map(fz);PL.base=old;
+  if(cv.length<2)return 1;let mn=Infinity,mx=1e-9;cv.forEach((u,i)=>{mx=Math.max(mx,Math.hypot(...u));cv.forEach((w,j)=>{if(j>i)mn=Math.min(mn,Math.hypot(u[0]-w[0],u[1]-w[1]))})});return mn/mx}
+function initRoots(rand){stopLoop();let best=null,bs=-1;for(let t=0;t<40;t++){const B=cand(rng(rand?(Math.random()*1e9|0):PL.n*97+t));const s=spread(B);if(s>bs){bs=s;best=B}}
+  PL.base=best;PL.c=[0,0];PL.msg='';prebuild(false)}
+function buildLoops(){const el=$('#lbtns');el.innerHTML='';PL.cv.forEach((b,k)=>{const bt=document.createElement('button');bt.textContent='Loop ★'+(k+1);bt.onclick=()=>{let dmin=Infinity;PL.cv.forEach((o,j)=>{if(j!==k)dmin=Math.min(dmin,Math.hypot(o[0]-b[0],o[1]-b[1]))});const rho=Math.min(isFinite(dmin)?dmin*.4:PL.Rw*.3,PL.Rw*.3);startLoop(b,Math.max(rho,1e-3),'★'+(k+1))};el.appendChild(bt)})}
+function stopLoop(){if(PL.anim){cancelAnimationFrame(PL.anim.raf);PL.anim=null}}
+function startLoop(b,rho,name){stopLoop();const c=PL.c.slice();let dx=c[0]-b[0],dy=c[1]-b[1],L=Math.hypot(dx,dy);if(L<1e-9){dx=1;dy=0;L=1}
+  const s=[b[0]+rho*dx/L,b[1]+rho*dy/L],a0=Math.atan2(dy,dx),pts=[];const seg=(A,B)=>{const k=Math.max(2,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/(PL.Rw*.012)));for(let i=1;i<=k;i++)pts.push([A[0]+(B[0]-A[0])*i/k,A[1]+(B[1]-A[1])*i/k])};
+  seg(c,s);for(let i=1;i<=360;i++){const a=a0+2*Math.PI*i/360;pts.push([b[0]+rho*Math.cos(a),b[1]+rho*Math.sin(a)])}seg(s,c);
+  PL.start=PL.roots.map(r=>r.slice());PL.trails=PL.roots.map(()=>[]);PL.ctrail=[];PL.msg=`Looping c around ${name}…`;
+  const t0=performance.now(),dur=reduce?10:5200;PL.anim={pts,i:0,name};const fr=t=>{const A=PL.anim;if(!A)return;const tgt=Math.min(pts.length,Math.floor((t-t0)/dur*pts.length)+1);while(A.i<tgt){track(pts[A.i],true);A.i++}
+    if(A.i>=pts.length){PL.anim=null;PL.msg=`After one loop around ${name}: σ = ${perm()}`}else A.raf=requestAnimationFrame(fr);reqL()};PL.anim.raf=requestAnimationFrame(fr)}
+function perm(){const S=PL.start,n=S.length;const sig=PL.roots.map(r=>{let bj=0,bd=Infinity;S.forEach((s,j)=>{const d=Math.hypot(r[0]-s[0],r[1]-s[1]);if(d<bd){bd=d;bj=j}});return bj});
+  const seen=Array(n).fill(false),cy=[];for(let i=0;i<n;i++){if(seen[i])continue;const c=[];let j=i;while(!seen[j]){seen[j]=true;c.push(j);j=sig[j]}if(c.length>1)cy.push(c)}
+  return cy.length?cy.map(c=>'('+c.map(i=>`<b style="color:${RC[i]}">${i+1}</b>`).join(' ')+')').join(''):'identity: every root came home'}
+const fmtc=z=>`${z[0].toFixed(2)} ${z[1]<0?'−':'+'} ${Math.abs(z[1]).toFixed(2)}<i>i</i>`;
+function hsv(h,s,v){const k=h*6,i=Math.floor(k),f=k-i,p=v*(1-s),q=v*(1-s*f),t=v*(1-s*(1-f));switch(i%6){case 0:return[v,t,p];case 1:return[q,v,p];case 2:return[p,v,t];case 3:return[p,q,v];case 4:return[t,p,v];default:return[v,p,q]}}
+function domain(){const st=RS,W=Math.max(1,Math.round(st.w/2)),H=Math.max(1,Math.round(st.h/2));const oc=PL.dc||(PL.dc=document.createElement('canvas'));
+  if(oc.width!==W||oc.height!==H){oc.width=W;oc.height=H;PL.img=oc.getContext('2d').createImageData(W,H)}const d=PL.img.data,s=Math.min(st.w,st.h)/(2*PL.Rz),B=PL.base,c=PL.c;let o=0;
+  for(let j=0;j<H;j++){const zy=-((2*j+1)-st.h/2)/s;for(let i=0;i<W;i++){const zx=((2*i+1)-st.w/2)/s;let gr=1,gi=0;for(const r of B){const ar=zx-r[0],ai=zy-r[1],t=gr*ar-gi*ai;gi=gr*ai+gi*ar;gr=t}gr-=c[0];gi-=c[1];
+    const h=(Math.atan2(gi,gr)/(2*Math.PI)+1)%1,m=Math.log2(gr*gr+gi*gi+1e-300)*.5,fr=m-Math.floor(m);const rgb=hsv(h,.62,.26+.4*fr);d[o++]=rgb[0]*255;d[o++]=rgb[1]*255;d[o++]=rgb[2]*255;d[o++]=255}}
+  oc.getContext('2d').putImageData(PL.img,0,0);PL.dirty=false}
+function plane(st,R,g){const s=Math.min(st.w,st.h)/(2*R),cx=st.w/2,cy=st.h/2;const S=z=>[cx+z[0]*s,cy-z[1]*s];const step=Math.pow(10,Math.floor(Math.log10(R)))/2;
+  g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.07)';g.beginPath();for(let v=-Math.ceil(R*1.6/step)*step;v<=R*1.6;v+=step){const a=S([v,0]),b=S([0,v]);g.moveTo(a[0],0);g.lineTo(a[0],st.h);g.moveTo(0,b[1]);g.lineTo(st.w,b[1])}g.stroke();
+  g.strokeStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(0,cy);g.lineTo(st.w,cy);g.moveTo(cx,0);g.lineTo(cx,st.h);g.stroke();return S}
+function star(g,x,y,r,col){g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=12;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;g.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a))}g.closePath();g.fill();g.restore()}
+function line(g,pts,S,col,w){if(pts.length<2)return;g.strokeStyle=col;g.lineWidth=w;g.beginPath();pts.forEach((p,i)=>{const A=S(p);i?g.lineTo(A[0],A[1]):g.moveTo(A[0],A[1])});g.stroke()}
+function drawW(){const st=WS;if(!st.w)return;const g=st.ctx;g.clearRect(0,0,st.w,st.h);const S=plane(st,PL.Rw,g);
+  if(PL.anim){g.setLineDash([4,5]);line(g,PL.anim.pts,S,'rgba(252,98,85,.35)',1.2);g.setLineDash([])}
+  line(g,PL.ctrail,S,C.red,2);
+  g.font=`italic 15px ${SER}`;g.textAlign='left';PL.cv.forEach((v,k)=>{const A=S(v);star(g,A[0],A[1],9,C.yellow);g.fillStyle=C.yellow;g.fillText('★'+(k+1),A[0]+10,A[1]-10)});
+  const O=S([0,0]);g.fillStyle=C.dim;g.fillText('0',O[0]+5,O[1]+16);
+  const A=S(PL.c);g.save();g.fillStyle=C.red;g.shadowColor=C.red;g.shadowBlur=14;g.beginPath();g.arc(A[0],A[1],8,0,7);g.fill();g.restore();g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(A[0],A[1],8,0,7);g.stroke();
+  g.fillStyle='#fff';g.font=`italic 18px ${SER}`;g.fillText('c',A[0]+12,A[1]+18)}
+function drawZ(){const st=RS;if(!st.w)return;const g=st.ctx;g.clearRect(0,0,st.w,st.h);if(PL.dcOn){if(PL.dirty)domain();g.imageSmoothingEnabled=true;g.drawImage(PL.dc,0,0,st.w,st.h)}
+  const S=plane(st,PL.Rz,g);g.strokeStyle=C.yellow;g.lineWidth=2;PL.crit.forEach(z=>{const A=S(z);g.beginPath();g.moveTo(A[0]-5,A[1]-5);g.lineTo(A[0]+5,A[1]+5);g.moveTo(A[0]+5,A[1]-5);g.lineTo(A[0]-5,A[1]+5);g.stroke()});
+  PL.base.forEach(r=>{const A=S(r);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;g.beginPath();g.arc(A[0],A[1],9,0,7);g.stroke()});
+  PL.trails.forEach((T,i)=>line(g,T,S,RC[i],2.2));
+  g.font=`600 12px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  PL.roots.forEach((r,i)=>{const A=S(r);g.save();g.fillStyle=RC[i];g.shadowColor=RC[i];g.shadowBlur=12;g.beginPath();g.arc(A[0],A[1],8,0,7);g.fill();g.restore();g.fillStyle='#0b0c0e';g.fillText(i+1,A[0],A[1]+.5)});g.textBaseline='alphabetic'}
+function readL(){$('#lread').innerHTML=`c = ${fmtc(PL.c)}<br><small>${PL.n} roots, ${PL.cv.length} branch points ★ (critical values f(ζ), marked × at ζ in the z-plane).</small>${PL.msg?'<br>'+PL.msg:''}`}
+const reqL=raf(()=>{drawW();drawZ();readL()});
+const WS=canv('#wc',reqL),RS=canv('#rc',()=>{PL.dirty=true;reqL()});
+const toPlane=(st,R,e)=>{const[x,y]=pos(st,e),s=Math.min(st.w,st.h)/(2*R);return[(x-st.w/2)/s,-(y-st.h/2)/s]};
+{let drag=false;WS.cv.addEventListener('pointerdown',e=>{stopLoop();PL.msg='';drag=true;WS.cv.setPointerCapture(e.pointerId);track(toPlane(WS,PL.Rw,e),true);reqL()});
+  WS.cv.addEventListener('pointermove',e=>{if(!drag)return;track(toPlane(WS,PL.Rw,e),true);reqL()});const up=()=>drag=false;WS.cv.addEventListener('pointerup',up);WS.cv.addEventListener('pointercancel',up)}
+{let di=-1;RS.cv.addEventListener('pointerdown',e=>{const[x,y]=pos(RS,e),s=Math.min(RS.w,RS.h)/(2*PL.Rz);di=-1;let best=22;PL.base.forEach((r,i)=>{const d=Math.hypot(RS.w/2+r[0]*s-x,RS.h/2-r[1]*s-y);if(d<best){best=d;di=i}});
+  if(di>=0){stopLoop();PL.msg='';RS.cv.setPointerCapture(e.pointerId)}});
+  RS.cv.addEventListener('pointermove',e=>{if(di<0)return;PL.base[di]=toPlane(RS,PL.Rz,e);prebuild(true)});const up=()=>{if(di>=0){di=-1;prebuild(false)}};RS.cv.addEventListener('pointerup',up);RS.cv.addEventListener('pointercancel',up)}
+$('#lall').onclick=()=>{const n=PL.cv.length||1;const ctr=PL.cv.reduce((a,v)=>[a[0]+v[0]/n,a[1]+v[1]/n],[0,0]);const R=Math.max(...PL.cv.map(v=>Math.hypot(v[0]-ctr[0],v[1]-ctr[1])),.1)+.25*PL.Rw;startLoop(ctr,R,'all branch points')};
+$('#lzero').onclick=()=>{stopLoop();PL.msg='';track([0,0],true);reqL()};
+$('#lclr').onclick=()=>{PL.trails=PL.roots.map(()=>[]);PL.ctrail=[];reqL()};
+$('#lrand').onclick=()=>initRoots(true);
+$('#ldc').onclick=e=>{PL.dcOn=!PL.dcOn;e.target.textContent='Domain colour: '+(PL.dcOn?'on':'off');PL.dirty=true;reqL()};
+initRoots(false);
+
+/* ================= ROUTING ================= */
+const TABS=['quaternions','padic','collatz','polynomials'];
+function route(){let h=location.hash.slice(1);if(!TABS.includes(h))h='quaternions';for(const t of TABS){$('#'+t).classList.toggle('on',t===h);$('#tab-'+t).classList.toggle('on',t===h)}
+  if(h==='collatz'&&!Z.inited){Z.inited=true;requestAnimationFrame(()=>zcompute())}}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
