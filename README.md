@@ -7,7 +7,7 @@ Live target: https://play.math.chrisgriffis.co
 
 ## Playgrounds
 
-Landing page: square tiles with live-captured thumbnails (site/thumbs/), one per playground.
+Landing page: ten square tiles with live-captured thumbnails (site/thumbs/), one per playground.
 
 - Quaternions: rotate / multiply / slice scenes. Drag the cube (trackball), drag q anywhere
   on the projected 3-sphere, drag the dashed circle to spin. Slice shows S3 passing through
@@ -23,6 +23,12 @@ Landing page: square tiles with live-captured thumbnails (site/thumbs/), one per
 - Newton fractal: draggable roots, relaxed step a (unstable region greyed), seed tracing.
 - Times tables: N points on a circle, join k to m*k mod N.
 - Game of Life: paint, stamp patterns (glider, gun, pulsar, ...), random fill with density.
+  A second "Fast engine (HashLife)" runs an infinite plane, skipping 2^j generations per
+  frame, with pan/zoom and RLE (B3/S23) import.
+- Riemann zeta: domain-coloured zeta(s) (WebGL2) with the critical strip and line, trivial
+  and nontrivial zeros marked; inset traces zeta(1/2 + it) with jumps to the first 10 zeros.
+
+On desktop a slim strip of tile thumbnails down the left edge switches playgrounds.
 
 Sims pause when you leave their tab unless "Run sims in background" is ticked.
 
@@ -55,6 +61,25 @@ One-time setup (Azure portal):
    Validate in the portal; a free managed TLS certificate is issued.
 
 Then re-run the workflow (Actions -> BVT -> Run workflow) or push to `main`.
+
+### Infrastructure as code (optional): GitHub OIDC -> Azure + Bicep
+
+`infra/main.bicep` describes the Static Web App (Free, tags family=chrisgriffis.co) and the
+optional custom domain. `.github/workflows/infra.yml` deploys it on changes under infra/ or on
+demand (Actions -> Infra -> Run workflow). Until the three secrets below exist, the job skips
+with a notice, so it is safe to have in the repo.
+
+One-time setup (Azure portal + GitHub):
+1. Entra ID -> App registrations -> New registration, name `gh-play-math` (single tenant).
+2. That app -> Certificates & secrets -> Federated credentials -> Add:
+   scenario "GitHub Actions deploying Azure resources", organization `chrisgriffis`,
+   repository `play.math`, entity type Environment, environment `production`.
+3. Resource group `rg-cgco-play-math` -> Access control (IAM) -> Add role assignment ->
+   Contributor -> the `gh-play-math` app.
+4. GitHub repo -> Settings -> Secrets and variables -> Actions -> add
+   `AZURE_CLIENT_ID` (app's Application ID), `AZURE_TENANT_ID` (Directory ID),
+   `AZURE_SUBSCRIPTION_ID`.
+No passwords or client secrets are stored; GitHub exchanges a short-lived token.
 
 ### Option B: Azure Container Apps (consumption plan, monthly free grant)
 

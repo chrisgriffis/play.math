@@ -2,7 +2,7 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['quaternions', 'padic', 'collatz', 'polynomials', 'mandelbrot', 'pendulum', 'newton', 'times', 'life'];
+const TABS = ['quaternions', 'padic', 'collatz', 'polynomials', 'mandelbrot', 'pendulum', 'newton', 'times', 'life', 'zeta'];
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
@@ -34,7 +34,7 @@ test('landing page shows nine tiles with loaded thumbnails and links work', asyn
   await page.goto('/index.html');
   await expect(page.locator('#home')).toHaveClass(/on/);
   const tiles = page.locator('.tile');
-  await expect(tiles).toHaveCount(9);
+  await expect(tiles).toHaveCount(10);
   await page.waitForFunction(() => [...document.querySelectorAll('.tile img')].every(i => i.complete && i.naturalWidth > 0), null, { timeout: 15_000 }).catch(() => {});
   for (const img of await page.locator('.tile img').all()) await img.scrollIntoViewIfNeeded();
   const ok = await page.evaluate(() => [...document.querySelectorAll('.tile img')].every(i => i.naturalWidth > 0));
@@ -171,7 +171,86 @@ test('background running is a per-sim option, not a global header toggle', async
   await page.uncheck('#bg-pendulum');
 });
 
+
+test('zeta: evaluator matches known values', async ({ page }) => {
+  await go(page, 'zeta');
+  const v = await page.evaluate(() => {
+    const z = window.mathExplorer.zeta;
+    return { two: z(2, 0), minus1: z(-1, 0), zero: z(0, 0), rho1: z(0.5, 14.134725), hundred: z(0.5, 100), pole: z(1, 0), trivial: z(-4, 0) };
+  });
+  expect(v.two[0]).toBeCloseTo(Math.PI ** 2 / 6, 9);
+  expect(v.minus1[0]).toBeCloseTo(-1 / 12, 9);
+  expect(v.zero[0]).toBeCloseTo(-0.5, 9);
+  expect(Math.hypot(...v.rho1)).toBeLessThan(1e-5);
+  expect(v.hundred[0]).toBeCloseTo(2.69261988568, 6);
+  expect(v.pole.pole).toBe(true);
+  expect(Math.hypot(...v.trivial)).toBeLessThan(1e-12);
+});
+
+test('zeta: jumping to a zero reports it and Play moves t', async ({ page }) => {
+  await go(page, 'zeta');
+  await page.locator('#z-zeros button').nth(2).click();
+  await expect(page.locator('#z-read')).toContainText('nontrivial zero');
+  const t1 = await page.locator('#z-t').inputValue();
+  await page.click('#z-play');
+  await page.waitForTimeout(800);
+  await page.click('#z-play');
+  expect(await page.locator('#z-t').inputValue()).not.toBe(t1);
+});
+
+test('gallery: strip on playgrounds (desktop), hidden on landing and phones', async ({ page }, info) => {
+  await go(page, 'newton');
+  const gal = page.locator('#gallery');
+  if (info.project.name === 'phone') { await expect(gal).toBeHidden(); return; }
+  await expect(gal).toBeVisible();
+  await expect(gal.locator('a')).toHaveCount(10);
+  await expect(gal.locator('a.on')).toHaveAttribute('href', '#newton');
+  await gal.locator('a[href="#zeta"]').click();
+  await expect(page.locator('#zeta')).toHaveClass(/on/);
+  await page.goto('/index.html');
+  await expect(gal).toBeHidden();
+});
+
+test('life: HashLife engine runs a gun and imports RLE', async ({ page }) => {
+  await go(page, 'life');
+  await page.click('#gol-eng [data-e=hl]');
+  await expect(page.locator('#gol-hl')).toBeVisible();
+  await page.click('#gol-clear');
+  await page.locator('#gol-pats button', { hasText: 'Gosper gun' }).click();
+  await setRange(page, 'l-j', 6);
+  await page.click('#gol-step'); await page.click('#gol-step');
+  await expect(page.locator('#gol-read')).toContainText('generation 128');
+  const pop = Number((await page.locator('#gol-read').innerText()).match(/population ([\d,]+)/)[1].replace(/,/g, ''));
+  expect(pop).toBeGreaterThan(36);
+  await page.fill('#gol-rle', 'x = 3, y = 3, rule = B3/S23\nbo$2bo$3o!');
+  await page.click('#gol-rle-load');
+  await expect(page.locator('#gol-read')).toContainText('Loaded 5 live cells');
+  await page.click('#gol-fit');
+  await page.click('#gol-eng [data-e=grid]');
+  await expect(page.locator('#gol-read')).toContainText('population 5');
+});
+
 /* ---------- sad paths ---------- */
+test('zeta and HashLife: bad inputs are reported, not thrown', async ({ page }) => {
+  await go(page, 'zeta');
+  const r = await page.evaluate(() => [window.mathExplorer.zeta(NaN, 0), window.mathExplorer.zeta(0.5, 1e6), window.mathExplorer.zeta(-1e9, 3)]);
+  for (const x of r) expect(x.out).toBe(true);
+  await go(page, 'life');
+  await page.click('#gol-eng [data-e=hl]');
+  for (const [txt, msg] of [['hello world', 'Could not load'], ['x = 3, y = 3, rule = B36/S23\nbo$2bo$3o!', 'not supported'], ['', 'Could not load'], ['bbb$!', 'no live cells']]) {
+    await page.fill('#gol-rle', txt);
+    await page.click('#gol-rle-load');
+    await expect(page.locator('#gol-read')).toContainText(msg);
+  }
+  await setRange(page, 'l-j', 24);
+  await page.click('#gol-step');
+  const big = Number((await page.locator('#gol-read').innerText()).match(/population ([\d,]+)/)[1].replace(/,/g, ''));
+  expect(big, 'failed imports keep the gun; 2^24 generations later it has millions of cells').toBeGreaterThan(1e6);
+  await page.click('#gol-clear');
+  await page.click('#gol-step');
+  await expect(page.locator('#gol-read')).toContainText('population 0');
+});
+
 
 test('unknown route falls back to the landing page', async ({ page }) => {
   await page.goto('/index.html#no-such-tab');
