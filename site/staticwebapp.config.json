@@ -1,13 +1,47 @@
 {
-  "navigationFallback": { "rewrite": "/index.html", "exclude": ["/thumbs/*", "/*.jpg", "/*.png", "/*.json"] },
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": [
+      "/*.jpg",
+      "/*.json",
+      "/*.png",
+      "/patterns/*",
+      "/thumbs/*"
+    ]
+  },
   "routes": [
-    { "route": "/thumbs/*", "headers": { "cache-control": "public, max-age=604800" } },
-    { "route": "/og.jpg", "headers": { "cache-control": "public, max-age=86400" } },
-    { "route": "/index.html", "headers": { "cache-control": "no-cache" } }
+    {
+      "route": "/thumbs/*",
+      "headers": {
+        "cache-control": "public, max-age=604800"
+      }
+    },
+    {
+      "route": "/og.jpg",
+      "headers": {
+        "cache-control": "public, max-age=86400"
+      }
+    },
+    {
+      "route": "/index.html",
+      "headers": {
+        "cache-control": "no-cache"
+      }
+    },
+    {
+      "route": "/patterns/*",
+      "headers": {
+        "cache-control": "public, max-age=604800"
+      }
+    }
   ],
   "globalHeaders": {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin"
   },
-  "mimeTypes": { ".json": "application/json" }
+  "mimeTypes": {
+    ".json": "application/json",
+    ".mc": "text/plain",
+    ".txt": "text/plain"
+  }
 }

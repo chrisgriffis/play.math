@@ -235,6 +235,17 @@ test('life: HashLife engine runs a gun and imports RLE', async ({ page }) => {
   await expect(page.locator('#gol-read')).toContainText('population 5');
 });
 
+test('game of life: Life in Life loads the metapixel galaxy on the fast engine and runs', async ({ page }) => {
+  await go(page, 'life');
+  await page.click('#gol-lil-pat');
+  await expect(page.locator('#gol-read')).toContainText('Life in Life', { timeout: 20_000 });
+  await expect(page.locator('#gol-eng [data-e=hl]')).toHaveClass(/on/);
+  await expect(page.locator('#l-w')).toBeHidden();
+  await page.click('#gol-play');
+  await expect(page.locator('#gol-read')).not.toContainText('generation 0 ', { timeout: 15_000 });
+  await page.click('#gol-play');
+});
+
 /* ---------- sad paths ---------- */
 test('zeta and HashLife: bad inputs are reported, not thrown', async ({ page }) => {
   await go(page, 'zeta');
@@ -296,6 +307,14 @@ test('newton and pendulum: extreme slider settings stay finite', async ({ page }
   await setRange(page, 'dp-m', 4); await setRange(page, 'dp-l', 0.3); await setRange(page, 'dp-s', 12);
   await page.waitForTimeout(2500);
   await expect(page.locator('#dpread')).toContainText('θ₁');
+});
+
+test('game of life: a broken macrocell paste is rejected cleanly', async ({ page }) => {
+  await go(page, 'life');
+  await page.click('#gol-eng [data-e=hl]');
+  await page.fill('#gol-rle', '[M2] (test)\n#R B3/S23\n4 9 9 9 9');
+  await page.click('#gol-rle-load');
+  await expect(page.locator('#gol-read')).toContainText('Could not load that pattern');
 });
 
 test('times tables and life: degenerate inputs', async ({ page }) => {
