@@ -61,16 +61,23 @@ main>section.on{display:grid}
 .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
 .fig{position:relative;background:#08090b;border:1px solid var(--line);border-radius:12px;overflow:hidden;aspect-ratio:1/1;touch-action:none}
-.one .fig{width:min(100%,calc(100vh - 100px));justify-self:center}
+
 .fig.wide{aspect-ratio:4/3}
 .stage .pane{position:absolute;overflow:hidden;background:#08090b}
 .stage .pane canvas{position:absolute;inset:0;width:100%;height:100%}
 .stage .pane.full{inset:0;z-index:1}
-.stage .pane.mini{right:10px;bottom:10px;width:min(34%,340px);aspect-ratio:1/1;z-index:2;border:1px solid rgba(255,255,255,.35);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.65);touch-action:none}
+.stage .pane.mini{right:10px;bottom:10px;width:min(27%,272px);aspect-ratio:1/1;z-index:2;border:1px solid rgba(255,255,255,.35);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.65);touch-action:none}
 .stage .pane.mini .cap{font-size:12.5px;left:8px;top:6px}
 .swap{position:absolute;right:16px;bottom:16px;z-index:3;width:36px;height:36px;min-height:36px;padding:0;border-radius:8px;background:rgba(20,22,27,.85);font-size:18px;line-height:1}
-@media(max-width:600px){.stage .pane.mini{width:44%;right:6px;bottom:6px}.swap{right:10px;bottom:10px}}
-#times .fig{width:min(100%,calc(100vh - 200px));justify-self:center}.fig.strip{aspect-ratio:16/6;touch-action:auto}
+@media(max-width:600px){.stage .pane.mini{width:35%;right:6px;bottom:6px}.swap{right:10px;bottom:10px}}
+#times .fig{width:min(100%,max(320px,calc(100vh - 200px)));justify-self:center}
+.figs{justify-items:center}
+.figs>.fig{width:100%}
+.figs>.fig.wide{width:min(100%,max(320px,calc((100vh - 110px)*4/3)))}
+.figs.one>.fig{width:min(100%,max(320px,calc(100vh - 110px)))}
+#collatz .figs>.fig.wide{width:min(100%,max(320px,calc((100vh - 300px)*4/3)))}
+#collatz .figs>.fig.strip{width:min(100%,max(320px,calc((100vh - 300px)*4/3)));aspect-ratio:auto;height:170px}
+@media(max-width:600px){.figs>.fig.wide,#collatz .figs>.fig.wide{width:100%}#collatz .figs>.fig.strip{width:100%;height:150px}}.fig.strip{aspect-ratio:16/6;touch-action:auto}
 @media(max-width:600px){.fig.wide{aspect-ratio:1/1.05}.fig.strip{aspect-ratio:16/9}}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .cap.bot{top:auto;bottom:9px}
@@ -265,11 +272,11 @@ h1 a{color:inherit;text-decoration:none}
 <p>Each point z is coloured by the direction of f(z) − c: red is one way, cyan the opposite. Every root is a point where all colours meet.</p><div><a href="https://en.wikipedia.org/wiki/Monodromy" target="_blank" rel="noopener">Monodromy on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Riemann_surface" target="_blank" rel="noopener">Riemann surfaces &rarr;</a><a href="https://en.wikipedia.org/wiki/Abel%E2%80%93Ruffini_theorem" target="_blank" rel="noopener">Abel–Ruffini theorem &rarr;</a></div></aside>
 </section>
 <section id="mandelbrot">
-  <div class="figs"><div class="fig wide"><canvas id="mgl"></canvas><canvas id="mov"></canvas><div class="cap" id="mcap">screen = c: the Mandelbrot set</div></div></div>
+  <div class="figs"><div class="fig wide"><canvas id="mgl"></canvas><canvas id="mov"></canvas><div class="cap" id="mcap">viewer = c: the Mandelbrot set</div></div></div>
   <aside class="ctl">
     <h2>Mandelbrot &amp; Julia</h2>
-    <p>Iterate z ↦ zⁿ + c starting from z₀. Pick which of c, z₀ or n the screen sweeps over, then drag the other two in their planes. Drag to pan; scroll or pinch to zoom.</p>
-    <div class="seg" id="mmode"><button data-m="0" class="on">screen = c</button><button data-m="1">screen = z₀</button><button data-m="2">screen = n</button></div>
+    <p>Iterate z ↦ zⁿ + c starting from z₀. Pick which of c, z₀ or n the viewer sweeps over, then drag the other two in their planes. Drag to pan; scroll or pinch to zoom.</p>
+    <div class="seg" id="mmode"><button data-m="0" class="on">viewer = c</button><button data-m="1">viewer = z₀</button><button data-m="2">viewer = n</button></div>
     <div class="pick" id="pk-c"><canvas></canvas></div>
     <div class="pick" id="pk-z"><canvas></canvas></div>
     <div class="pick" id="pk-n"><canvas></canvas></div>
@@ -282,8 +289,8 @@ h1 a{color:inherit;text-decoration:none}
   <aside class="plq" aria-label="About The Mandelbrot and Julia sets"><h2>The Mandelbrot and Julia sets</h2><div class="by">One line of arithmetic, infinitely deep</div><h3>The whole rule</h3>
 <p>Take a number z, square it, add a fixed number c. Do it again. And again. Either z stays trapped in a small region forever, or it runs away to infinity. That's all there is.</p>
 <h3>Two ways to ask the question</h3>
-<p><b>Mandelbrot set:</b> always start from z₀ = 0 and ask, for each c, "does it stay bounded?" The c's that do are coloured black. That's "screen = c".</p>
-<p><b>Julia set:</b> fix c and ask the same thing for every starting point z₀. That's "screen = z₀". Every c has its own Julia set, and the Mandelbrot set is the map of them all: when c is inside the black, its Julia set is one connected piece; when c is outside, the Julia set shatters into disconnected dust. Drag the c picker across the edge of the Mandelbrot set and watch it happen.</p>
+<p><b>Mandelbrot set:</b> always start from z₀ = 0 and ask, for each c, "does it stay bounded?" The c's that do are coloured black. That's "viewer = c".</p>
+<p><b>Julia set:</b> fix c and ask the same thing for every starting point z₀. That's "viewer = z₀". Every c has its own Julia set, and the Mandelbrot set is the map of them all: when c is inside the black, its Julia set is one connected piece; when c is outside, the Julia set shatters into disconnected dust. Drag the c picker across the edge of the Mandelbrot set and watch it happen.</p>
 <h3>What the colours mean</h3>
 <p>Black points never escape. Everything else is coloured by how quickly it flew off. All the detail lives on the boundary: zoom anywhere along the edge and it keeps going, with small warped copies of the whole set turning up everywhere, never exactly the same.</p>
 <h3>The exponent</h3>
@@ -926,7 +933,7 @@ function drawPick(k){const P=MB.P[k],st=P.st;if(!st||!st.w)return;const g=st.ctx
   const u=c2p(P.V,st,[0,0]),r1=st.h/(2*P.V.s);g.strokeStyle='rgba(220,230,255,.18)';g.setLineDash([3,4]);g.beginPath();g.arc(u[0],u[1],r1,0,7);g.stroke();g.setLineDash([]);
   g.fillStyle='#fff';g.font=`600 18px ${SER}`;g.textAlign='left';g.fillText(P.lab,10,24);
   const screen=MKEYS[MB.mode]===k;
-  if(screen){g.fillStyle='rgba(5,6,8,.72)';g.fillRect(0,0,st.w,st.h);g.fillStyle=C.dim;g.font=`italic 16px ${SER}`;g.textAlign='center';g.fillText('the main view sweeps this one',st.w/2,st.h/2);g.fillStyle='#fff';g.font=`600 18px ${SER}`;g.textAlign='left';g.fillText(P.lab,10,24);return}
+  if(screen){g.fillStyle='rgba(5,6,8,.72)';g.fillRect(0,0,st.w,st.h);g.fillStyle=C.dim;g.font=`italic 16px ${SER}`;g.textAlign='center';g.fillText('the viewer sweeps this one',st.w/2,st.h/2);g.fillStyle='#fff';g.font=`600 18px ${SER}`;g.textAlign='left';g.fillText(P.lab,10,24);return}
   const A=c2p(P.V,st,P.v);if(MB.drift&&MB.drift.k===k){const pr=12+5*Math.sin(performance.now()/160);g.strokeStyle=P.col;g.lineWidth=2;g.globalAlpha=.6;g.beginPath();g.arc(A[0],A[1],pr,0,7);g.stroke();g.globalAlpha=1}g.strokeStyle=P.col+'88';g.lineWidth=1;g.beginPath();g.moveTo(A[0],0);g.lineTo(A[0],st.h);g.moveTo(0,A[1]);g.lineTo(st.w,A[1]);g.stroke();
   g.save();g.fillStyle=P.col;g.shadowColor=P.col;g.shadowBlur=14;g.beginPath();g.arc(A[0],A[1],7,0,7);g.fill();g.restore();g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(A[0],A[1],7,0,7);g.stroke();
   g.fillStyle=P.col;g.font=`italic 15px ${SER}`;g.textAlign='left';g.fillText(fmtC(P.v),10,st.h-10)}
@@ -936,8 +943,8 @@ function mkPick(k,sel){const P=MB.P[k];const st=canv(sel+' canvas',()=>drawPick(
   st.cv.addEventListener('pointerdown',e=>{if(MKEYS[MB.mode]===k)return;stopDrift();dn=true;st.cv.setPointerCapture(e.pointerId);set(e)});
   st.cv.addEventListener('pointermove',e=>{if(dn)set(e)});const up=()=>dn=false;st.cv.addEventListener('pointerup',up);st.cv.addEventListener('pointercancel',up)}
 mkPick('c','#pk-c');mkPick('z','#pk-z');mkPick('n','#pk-n');
-function readM(){const nm=['c (each pixel)','z₀ (each pixel)','n (each pixel)'][MB.mode];$('#mread').innerHTML=`screen: ${nm}<br><small>c = ${fmtC(MB.P.c.v)}<br>z₀ = ${fmtC(MB.P.z.v)}<br>n = ${fmtC(MB.P.n.v)}${MB.P.n.v[1]!==0||MB.P.n.v[0]%1?' (non-integer n uses the principal branch of log, hence the seams)':''}<br>view centre ${fmtC([MB.V.cx,MB.V.cy])}</small>`}
-const reqM=raf(()=>{drawM();MKEYS.forEach(drawPick);readM();$('#mcap').textContent=['screen = c: the Mandelbrot set','screen = z₀: the Julia set for this c','screen = n: sweeping the exponent'][MB.mode]});
+function readM(){const nm=['c (each pixel)','z₀ (each pixel)','n (each pixel)'][MB.mode];$('#mread').innerHTML=`viewer: ${nm}<br><small>c = ${fmtC(MB.P.c.v)}<br>z₀ = ${fmtC(MB.P.z.v)}<br>n = ${fmtC(MB.P.n.v)}${MB.P.n.v[1]!==0||MB.P.n.v[0]%1?' (non-integer n uses the principal branch of log, hence the seams)':''}<br>view centre ${fmtC([MB.V.cx,MB.V.cy])}</small>`}
+const reqM=raf(()=>{drawM();MKEYS.forEach(drawPick);readM();$('#mcap').textContent=['viewer = c: the Mandelbrot set','viewer = z₀: the Julia set for this c','viewer = n: sweeping the exponent'][MB.mode]});
 panZoom(MO,MB.V,reqM,{minS:1.5e-5,maxS:12});
 $('#mmode').addEventListener('click',e=>{const m=e.target.dataset.m;if(m==null)return;MB.mode=+m;Object.assign(MB.V,MDEF[MB.mode]);stopDrift();for(const b of $('#mmode').children)b.classList.toggle('on',b.dataset.m===m);if(MKEYS[MB.mode]===MB.last)MB.last=MKEYS[(MB.mode+1)%3];stopDrift();reqM()});
 $('#mpal').addEventListener('click',e=>{const p=e.target.dataset.p;if(p==null)return;MB.pal=+p;for(const b of $('#mpal').children)b.classList.toggle('on',b.dataset.p===p);reqM()});
