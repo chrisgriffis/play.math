@@ -38,23 +38,30 @@ or with Docker:
 
 ## Deploy
 
-### Option A (recommended for a static page): Azure Static Web Apps, Free plan
+### Azure Static Web Apps (Free), deployed by GitHub Actions after BVT passes
 
-1. Portal -> Create Static Web App -> Plan: Free -> Source: GitHub ->
-   repo chrisgriffis/play.math, branch main.
-2. Build presets: Custom. App location: /site . Api location: (blank). Output: (blank).
-   Azure commits a GitHub Actions workflow and deploys on every push.
-3. Custom domain: Static Web App -> Custom domains -> Add -> play.math.chrisgriffis.co.
-4. At your DNS host for chrisgriffis.co add:
+The `deploy` job in `.github/workflows/bvt.yml` runs on every push to `main`, only after the
+`bvt` job passes. It uploads `site/` as-is (no build). Until the secret below exists, the
+job skips with a notice instead of failing.
+
+One-time setup (Azure portal):
+1. (Single subscription) use the rg-cgco- prefix and tag family=chrisgriffis.co as the namespace.
+2. Resource group `rg-cgco-play-math` (West US 2).
+3. Static Web App `swa-play-math`, plan Free, deployment source "Other".
+4. Manage deployment token -> copy -> GitHub repo Settings -> Secrets and variables ->
+   Actions -> New secret `AZURE_STATIC_WEB_APPS_API_TOKEN`.
+5. Custom domains -> Add `play.math.chrisgriffis.co`. At the DNS host for chrisgriffis.co:
        CNAME  play.math  ->  <generated-name>.azurestaticapps.net
-   Azure validates it and issues a free managed TLS cert.
+   Validate in the portal; a free managed TLS certificate is issued.
+
+Then re-run the workflow (Actions -> BVT -> Run workflow) or push to `main`.
 
 ### Option B: Azure Container Apps (consumption plan, monthly free grant)
 
-    az group create -n rg-math -l westus2
-    az containerapp up -n play-math -g rg-math --source . --ingress external --target-port 8080
+    az group create -n rg-cgco-play-math -l westus2
+    az containerapp up -n play-math -g rg-cgco-play-math --source . --ingress external --target-port 8080
     # scale to zero when idle:
-    az containerapp update -n play-math -g rg-math --min-replicas 0 --max-replicas 1
+    az containerapp update -n play-math -g rg-cgco-play-math --min-replicas 0 --max-replicas 1
 
 Custom domain: Container App -> Custom domains -> Add, managed certificate.
 DNS records:
