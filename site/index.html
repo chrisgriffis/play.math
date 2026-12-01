@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Math Explorer</title>
+<link rel="artifact-thumbnail" href="og.jpg">
+<meta name="description" content="Nine interactive math playgrounds: quaternions, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables and the Game of Life.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Math Explorer">
+<meta property="og:description" content="Nine interactive math playgrounds you can drag, zoom and break.">
+<meta property="og:url" content="https://play.math.chrisgriffis.co/">
+<meta property="og:image" content="https://play.math.chrisgriffis.co/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://play.math.chrisgriffis.co/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -17,6 +28,7 @@ LAYOUT: tab row, figures left with a control rail right; stacks under 900px as f
 */
 :root{color-scheme:dark;--bg:#0e0f12;--panel:#16181d;--line:#2a2e36;--ink:#e8e6e1;--dim:#9aa0a8;--blue:#58c4dd;--yellow:#f4d345}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 header{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:12px max(3vw,14px);border-bottom:1px solid var(--line)}
@@ -62,7 +74,14 @@ main>section.on{display:grid}
 .row{margin:6px 0}
 .row label{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim)}
 .row label b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--blue);height:30px;margin:0}
+input[type=range]{width:100%;height:30px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--trk,#3f8394)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--trk,#3f8394)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--blue);border:2px solid #0b0c0e;box-shadow:0 0 0 1px var(--blue)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--blue);border:2px solid #0b0c0e}
+input[type=range]:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.pick{position:relative;aspect-ratio:5/4;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:8px 0;background:#050608;touch-action:none}
+.pick canvas{position:absolute;inset:0;width:100%;height:100%}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 button{font:500 14px Inter,sans-serif;color:var(--ink);background:#20232a;border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:42px;cursor:pointer}
 button:hover{border-color:var(--blue)}
@@ -76,21 +95,48 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
 .read{font:16px/1.55 "STIX Two Text",serif;background:#0b0c0e;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px;overflow-x:auto}
 .read small{font:13px/1.5 Inter,sans-serif;color:var(--dim)}
 .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+#home{display:none;padding:18px max(2vw,14px) 48px;max-width:1760px;margin:0 auto}
+#home.on{display:block}
+#home .lede{font:italic 20px/1.3 "STIX Two Text",serif;color:var(--dim);margin:2px 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.tile{position:relative;display:block;aspect-ratio:1/1;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;color:#fff;text-decoration:none}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.82) 100%)}
+.tile .t{position:absolute;left:16px;right:16px;bottom:14px;z-index:1}
+.tile h2{font:600 24px/1.1 "STIX Two Text",serif;margin:0 0 4px}
+.tile p{margin:0;font-size:14.5px;line-height:1.4;color:#d8dbe0}
+.tile:hover img,.tile:focus-visible img{transform:scale(1.05)}
+.tile:hover{border-color:var(--blue)}
+@media(max-width:600px){.tiles{grid-template-columns:1fr 1fr;gap:10px}.tile h2{font-size:17px}.tile p{font-size:12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.tile .t{left:10px;right:10px;bottom:9px}#home .lede{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.tile img{transition:none}}
+h1 a{color:inherit;text-decoration:none}
+.bgopt{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;min-height:44px;margin-left:auto;cursor:pointer}.bgopt input{width:18px;height:18px;accent-color:var(--blue)}
+.legend{display:grid;gap:6px;margin-top:10px;font-size:13px;color:var(--dim)}.legend span{display:flex;align-items:center;gap:8px}.legend i{width:14px;height:14px;border-radius:3px;flex:none}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:#3a1d22;color:#ffd9dd;border:1px solid #fc6255;border-radius:10px;padding:10px 14px;max-width:min(560px,92vw);font-size:14px}
 .note{font-size:13px;color:var(--dim);margin:12px 0 0}
 :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 </style>
 </head>
 <body>
 <header>
-  <h1>Math <i>Explorer</i></h1>
+  <h1><a href="#home">Math <i>Explorer</i></a></h1>
   <nav>
     <a href="#quaternions" id="tab-quaternions">Quaternions</a>
     <a href="#padic" id="tab-padic">p-adic balls</a>
     <a href="#collatz" id="tab-collatz">Collatz family</a>
     <a href="#polynomials" id="tab-polynomials">Polynomial roots</a>
+    <a href="#mandelbrot" id="tab-mandelbrot">Mandelbrot &amp; Julia</a>
+    <a href="#pendulum" id="tab-pendulum">Double pendulum</a>
+    <a href="#newton" id="tab-newton">Newton fractal</a>
+    <a href="#times" id="tab-times">Times tables</a>
+    <a href="#life" id="tab-life">Game of Life</a>
   </nav>
+  <label class="bgopt"><input type="checkbox" id="bgrun"> Run sims in background</label>
 </header>
+<div id="toast" role="status" hidden></div>
 <main>
+<section id="home"><p class="lede">Nine playgrounds for ideas you can drag, zoom and break.</p><div class="tiles"><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a></div></section>
+
 
 <section id="quaternions">
   <div class="figs two">
@@ -105,7 +151,7 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
       <div class="seg" id="qact" hidden><button data-a="left" class="on">q · p</button><button data-a="right">p · q</button><button data-a="conj">q p q⁻¹</button></div>
       <div class="seg" id="qmode"><button data-m="axis" class="on">Axis + angle</button><button data-m="raw">Components</button></div>
       <div id="qaxis"></div><div id="qraw" hidden></div>
-      <div class="btns"><button class="pri" id="qspin">Spin 0° → 720°</button><button id="qneg">q → −q</button></div>
+      <div class="btns"><button class="pri" id="qspin">Spin 0° → 720°</button><button id="qneg">q → −q</button><button id="qlock">Drag q: free</button></div>
     </div>
     <div id="qslctl" hidden><div class="btns"><button class="pri" id="qpass">Pass S³ through our space</button></div></div>
     <div class="btns" style="margin-top:0"><button id="qview">Reset view</button></div>
@@ -130,17 +176,18 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
 </section>
 
 <section id="padic">
-  <div class="figs one"><div class="fig"><canvas id="pc"></canvas><div class="cap">ℤₚ as nested balls; each ball splits into p by the next digit</div></div></div>
+  <div class="figs one"><div class="fig"><canvas id="pc"></canvas><div class="cap" id="pcap">ℤₚ as nested balls; each ball splits into p by the next digit</div></div></div>
   <aside class="ctl">
     <h2>p-adic integers</h2>
-    <p>|x|ₚ = p<sup>−v</sup> where pᵛ is the largest power of p dividing x. Two numbers are close when they agree in many trailing base-p digits, so they sit in the same small ball. The p hues mark the digit chosen at each level.</p>
+    <p>|x|ₚ = p<sup>−v</sup> where pᵛ is the largest power of p dividing x. Two numbers are close when they agree in many trailing base-p digits. The p hues mark the digit chosen at each level.</p>
+    <div class="seg" id="pview"><button data-v="balls" class="on">Balls</button><button data-v="squares">Squares</button><button data-v="tree">Tree</button></div>
     <div id="pslid"></div>
-    <div class="btns"><button id="pz-x" class="pri">Zoom toward x</button><button id="pz-out">Zoom out</button><button id="pz-top">Back to ℤₚ</button></div>
-    <p class="note" style="margin:0 0 6px">Click a ball, scroll, or pinch to zoom. The view re-roots at each ball with exact integer arithmetic, down to 64 digits.</p>
+    <div class="btns" id="pzoom"><button id="pz-x" class="pri">Glide toward x</button><button id="pz-out">Zoom out</button><button id="pz-top">Back to ℤₚ</button></div>
+    <p class="note" id="pnote" style="margin:0 0 6px">Scroll, pinch or drag to move smoothly. Tap a ball to glide into it. The view re-centres on whatever ball you're inside, with exact integer arithmetic, down to 64 digits.</p>
     <div class="seg" id="pcol"><button data-c="level" class="on">Colour by each level's digit</button><button data-c="d0">by last digit d₀</button></div>
-    <div class="inp"><span>x =</span><input type="text" id="px" value="-1" aria-label="x" autocomplete="off"></div>
-    <div class="inp"><span>y =</span><input type="text" id="py" value="1/2" aria-label="y" autocomplete="off"></div>
-    <p class="note" style="margin:0">Integers or fractions like −1, 1/2, 243. Yellow traces x, teal traces y, white rings the smallest ball holding both.</p>
+    <div class="inp"><span>x =</span><input type="text" id="px" value="-1" aria-label="x" autocomplete="off" maxlength="160"></div>
+    <div class="inp"><span>y =</span><input type="text" id="py" value="1/2" aria-label="y" autocomplete="off" maxlength="160"></div>
+    <p class="note" style="margin:0">Integers or fractions like −1, 1/2, 243. Yellow traces x, teal traces y, white marks the smallest piece holding both.</p>
     <h3>Animate a sequence</h3>
     <div class="btns"><button id="sq-count">Count 0, 1, 2, …</button><button id="sq-pow">pⁿ → 0</button><button id="sq-geo">1 + p + … + pⁿ</button><button id="sq-stop">Stop</button></div>
     <div class="read" id="pread"></div>
@@ -150,7 +197,7 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
 <h3>Numbers that go on forever to the left</h3>
 <p>Decimals go on forever to the right: 3.14159… Here the digits go on forever to the <i>left</i>: …2222. Think of a car odometer: …99999 + 1 rolls every digit over to …00000. So …99999 behaves exactly like −1. In the 3-adics, −1 = …2222, the yellow x in the figure. And 1 + 2 + 4 + 8 + … genuinely adds up to −1 in the 2-adics, because the terms really do shrink.</p>
 <h3>What the picture is</h3>
-<p>Read a number's digits from the right. The last digit picks one of p big balls, the next digit picks a ball inside that one, and so on forever. Every p-adic integer is an infinite path down this nest. The geometry is alien: two balls either don't touch or one sits inside the other, every point of a ball is its centre, and every triangle has two equal sides.</p>
+<p>Read a number's digits from the right. The last digit picks one of p big balls, the next digit picks a ball inside that one, and so on forever. Every p-adic integer is an infinite path down this nest. The Squares view slices the same nest along alternating directions, so every two digits turn a square into a p × p grid. In 3D the same rule gives p × p × p cubes inside cubes. The Tree view draws the bare branching. The geometry is alien: two balls either don't touch or one sits inside the other, every point of a ball is its centre, and every triangle has two equal sides.</p>
 <h3>Why anyone cares</h3>
 <p>The ordinary reals fill the holes in the fractions using ordinary distance. The p-adics fill the same holes using prime distance, and Ostrowski proved these are the only options. Many hard equations get easy if you only ask about them "near p", and the answers for every prime can be stitched together. That local-to-global trick runs all through modern number theory, including Wiles's proof of Fermat's Last Theorem.</p><div><a href="https://en.wikipedia.org/wiki/P-adic_number" target="_blank" rel="noopener">p-adic numbers on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Ostrowski%27s_theorem" target="_blank" rel="noopener">Ostrowski's theorem &rarr;</a></div></aside>
 </section>
@@ -165,6 +212,7 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
     <p>T(n) = n / d if d divides n, otherwise q·n + c. Each orbit is drawn backwards from the cycle it falls into: turn one way on a division step, the other way on a q·n + c step. Orbits that share a tail share a branch.</p>
     <div class="btns" id="zpre"></div>
     <div id="zslid"></div>
+    <p class="note" style="margin:0 0 6px">Grey stretches on q, c and d: with the other two settings held fixed, most of the first 120 starts escape there.</p>
     <div class="inp"><span>trace n =</span><input type="text" id="zn" value="27" inputmode="numeric" aria-label="number to trace" autocomplete="off"></div>
     <div class="btns"><button class="pri" id="zgrow">Regrow</button></div>
     <div class="read" id="zread"></div>
@@ -206,6 +254,120 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
 <h3>Reading the colours</h3>
 <p>Each point z is coloured by the direction of f(z) − c: red is one way, cyan the opposite. Every root is a point where all colours meet.</p><div><a href="https://en.wikipedia.org/wiki/Monodromy" target="_blank" rel="noopener">Monodromy on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Riemann_surface" target="_blank" rel="noopener">Riemann surfaces &rarr;</a><a href="https://en.wikipedia.org/wiki/Abel%E2%80%93Ruffini_theorem" target="_blank" rel="noopener">Abel–Ruffini theorem &rarr;</a></div></aside>
 </section>
+<section id="mandelbrot">
+  <div class="figs"><div class="fig wide"><canvas id="mgl"></canvas><canvas id="mov"></canvas><div class="cap" id="mcap">screen = c: the Mandelbrot set</div></div></div>
+  <aside class="ctl">
+    <h2>Mandelbrot &amp; Julia</h2>
+    <p>Iterate z ↦ zⁿ + c starting from z₀. Pick which of c, z₀ or n the screen sweeps over, then drag the other two in their planes. Drag to pan; scroll or pinch to zoom.</p>
+    <div class="seg" id="mmode"><button data-m="0" class="on">screen = c</button><button data-m="1">screen = z₀</button><button data-m="2">screen = n</button></div>
+    <div class="pick" id="pk-c"><canvas></canvas></div>
+    <div class="pick" id="pk-z"><canvas></canvas></div>
+    <div class="pick" id="pk-n"><canvas></canvas></div>
+    <div id="mslid"></div>
+    <div class="seg" id="mpal"><button data-p="0" class="on">Blue-gold</button><button data-p="1">Ember</button><button data-p="2">Rainbow</button></div>
+    <div class="btns"><button id="mdrift" class="pri">Drift last-moved value</button><button id="mreset">Reset view</button><button id="mgrid">Lattice: off</button></div>
+    <div class="read" id="mread"></div>
+  </aside>
+  <aside class="plq" aria-label="About The Mandelbrot and Julia sets"><h2>The Mandelbrot and Julia sets</h2><div class="by">One line of arithmetic, infinitely deep</div><h3>The whole rule</h3>
+<p>Take a number z, square it, add a fixed number c. Do it again. And again. Either z stays trapped in a small region forever, or it runs away to infinity. That's all there is.</p>
+<h3>Two ways to ask the question</h3>
+<p><b>Mandelbrot set:</b> always start from z₀ = 0 and ask, for each c, "does it stay bounded?" The c's that do are coloured black. That's "screen = c".</p>
+<p><b>Julia set:</b> fix c and ask the same thing for every starting point z₀. That's "screen = z₀". Every c has its own Julia set, and the Mandelbrot set is the map of them all: when c is inside the black, its Julia set is one connected piece; when c is outside, the Julia set shatters into disconnected dust. Drag the c picker across the edge of the Mandelbrot set and watch it happen.</p>
+<h3>What the colours mean</h3>
+<p>Black points never escape. Everything else is coloured by how quickly it flew off. All the detail lives on the boundary: zoom anywhere along the edge and it keeps going, with small warped copies of the whole set turning up everywhere, never exactly the same.</p>
+<h3>The exponent</h3>
+<p>Swap z² for zⁿ and you get "multibrots" with n − 1-fold symmetry. A non-whole or complex n needs a logarithm, which has to be cut somewhere. That's the seam you'll see.</p>
+<h3>History</h3>
+<p>Fatou and Julia worked out the theory by hand in the 1910s with no pictures at all. Benoit Mandelbrot made the first famous computer images at IBM around 1980. Whether the set is "locally connected" (the MLC conjecture) is still unsolved.</p><div><a href="https://en.wikipedia.org/wiki/Mandelbrot_set" target="_blank" rel="noopener">Mandelbrot set &rarr;</a><a href="https://en.wikipedia.org/wiki/Julia_set" target="_blank" rel="noopener">Julia set &rarr;</a><a href="https://www.3blue1brown.com/lessons/holomorphic-dynamics" target="_blank" rel="noopener">3Blue1Brown: holomorphic dynamics &rarr;</a></div></aside>
+</section>
+
+<section id="pendulum">
+  <div class="figs two">
+    <div class="fig"><canvas id="dpc"></canvas><div class="cap">one pendulum (drag a bob to restart)</div></div>
+    <div class="fig"><canvas id="dpf"></canvas><canvas id="dpo"></canvas><div class="cap bot">every pixel a pendulum: θ₁ across, θ₂ up</div></div>
+  </div>
+  <aside class="ctl">
+    <h2>Double pendulum</h2>
+    <p>Right: 262,144 pendulums at once, one per pixel, each released from rest at its own pair of angles and coloured by where it is now. Left: a single one. Tap the fractal to load that pixel's pendulum.</p>
+    <div class="btns"><button class="pri" id="dpplay">Pause</button><button id="dpreset">Restart clock</button></div>
+    <div id="dpslid"></div>
+    <div class="seg" id="dpcol"><button data-c="0" class="on">Colour by angles</button><button data-c="1">Count flips</button></div>
+    <div class="btns"><button id="dpbound">No-flip boundary: on</button></div>
+    <div class="read" id="dpread"></div>
+  </aside>
+  <aside class="plq" aria-label="About The double pendulum"><h2>The double pendulum</h2><div class="by">Completely deterministic, and still impossible to predict</div><h3>The setup</h3>
+<p>Hang a pendulum from the end of another pendulum. Two angles describe it completely, and its equations of motion are known exactly. Nothing is random. Yet change the starting angle by a hair and, a few seconds later, the motion is completely different. That sensitivity is what "chaos" means.</p>
+<h3>What the right-hand picture is</h3>
+<p>Every pixel is its own double pendulum, released from rest. Across is the starting angle of the top arm θ₁, up is the lower arm θ₂, and the colour shows where its two angles are right now. At t = 0 it's a smooth gradient. Press play: where neighbouring pendulums move in step, the colours stay smooth. Where they diverge, the picture shreds into fine filaments. You're looking at chaos spreading across a map of all possible starts.</p>
+<h3>The calm middle</h3>
+<p>Low-energy starts near the centre stay orderly forever. Energy is conserved, and the lower arm can only flip over the top if the system started with enough of it. The dashed curve marks that limit for the current masses and lengths. Inside it, a flip is impossible, so those pendulums just swing.</p>
+<h3>Count flips</h3>
+<p>This colour mode shows how many full turns each pendulum has made. Black means it has never flipped. Watch the flipped region creep inward until it hits the dashed boundary.</p><div><a href="https://en.wikipedia.org/wiki/Double_pendulum" target="_blank" rel="noopener">Double pendulum &rarr;</a><a href="https://en.wikipedia.org/wiki/Chaos_theory" target="_blank" rel="noopener">Chaos theory &rarr;</a></div></aside>
+</section>
+
+<section id="newton">
+  <div class="figs"><div class="fig wide"><canvas id="ngl"></canvas><canvas id="nov"></canvas><div class="cap">drag roots ○; tap anywhere to trace Newton's steps</div></div></div>
+  <aside class="ctl">
+    <h2>Newton's fractal</h2>
+    <p>Every pixel is a starting guess z. Apply z ↦ z − a·f(z)/f′(z) repeatedly and colour the pixel by the root it lands on. Zero steps just colours by the nearest root.</p>
+    <div id="nslid"></div>
+    <p class="note" style="margin:0 0 6px">Greyed stretches of a: |a − 1| ≥ 1, where the roots stop attracting and most pixels never settle.</p>
+    <div class="btns"><button class="pri" id="nanim">Animate steps</button><button id="npre1">z³ − 1</button><button id="npre2">Trap: z³ − 2z + 2</button><button id="nrand">New roots</button><button id="nreset">Reset view</button><button id="nshade">Shading: on</button></div>
+    <div class="read" id="nread"></div>
+  </aside>
+  <aside class="plq" aria-label="About Newton's fractal"><h2>Newton's fractal</h2><div class="by">A root-finding recipe, set loose on the complex plane</div><h3>Newton's method</h3>
+<p>To solve f(z) = 0, start with a guess. Draw the tangent line at that point, slide down it to where it hits zero, and use that as the next guess. Repeat. Near a root this homes in astonishingly fast, which is why calculators and computers use it all the time.</p>
+<h3>Now do it everywhere</h3>
+<p>Start a guess at every point of the complex plane and colour each one by the root it ends up at. Set the steps to 0 and you get the obvious answer: each point takes the colour of its nearest root, with straight borders. Add steps and the borders explode into fractal lace.</p>
+<h3>The strangest part</h3>
+<p>With three or more roots, every point on the edge of one colour also touches every other colour. Zoom into any border, between any two colours, and all the colours keep showing up. Tap a point near a border to see how wildly a guess there gets thrown around.</p>
+<h3>Things to try</h3>
+<p>"Trap: z³ − 2z + 2" shows black regions where Newton never settles, bouncing forever between 0 and 1. The step size a turns this into "relaxed Newton". Outside |a − 1| &lt; 1 (the greyed slider stretches) the roots stop attracting and the method falls apart.</p>
+<p>Cayley asked about the complex version in 1879. Newton himself never saw any of this: he worked with real numbers.</p><div><a href="https://3blue1brown.com/lessons/newtons-fractal" target="_blank" rel="noopener">3Blue1Brown: Newton's fractal &rarr;</a><a href="https://en.wikipedia.org/wiki/Newton_fractal" target="_blank" rel="noopener">Newton fractal &rarr;</a></div></aside>
+</section>
+
+<section id="times">
+  <div class="figs one"><div class="fig"><canvas id="tc"></canvas></div></div>
+  <aside class="ctl">
+    <h2>Times tables on a ring</h2>
+    <p>Place N points around a circle, labelled 0, 1, …, N − 1. Join each k to m·k, wrapping past N. Fractional m works too: the end slides between points.</p>
+    <div id="tslid"></div>
+    <div class="btns"><button class="pri" id="tplay">Play m</button><button id="t2">m = 2</button><button id="t3">m = 3</button><button id="t51">m = 51, N = 200</button><button id="t99">m = 99, N = 200</button></div>
+    <div class="seg" id="tdisc"><button data-d="1" class="on">White disc</button><button data-d="0">Dark</button></div>
+    <div class="read" id="tread"></div>
+  </aside>
+  <aside class="plq" aria-label="About Times tables on a circle"><h2>Times tables on a circle</h2><div class="by">Multiplication draws a heart</div><h3>The recipe</h3>
+<p>Put N points evenly around a circle and number them 0, 1, 2, … N − 1. Pick a multiplier m. Draw a straight line from every point k to the point m·k, wrapping around when you pass N (that's arithmetic "mod N"). Nothing else.</p>
+<h3>What appears</h3>
+<p>With m = 2, a heart-shaped curve called a cardioid appears, even though every line is straight. Nobody drew a curve: it's the <i>envelope</i> the lines crowd against. With m = 3 you get a nephroid, the kidney-shaped glint of light you see in the bottom of a coffee cup. In general, multiplier m gives a curve with m − 1 cusps.</p>
+<h3>Why</h3>
+<p>Point k sits at an angle proportional to k, and m·k sits at m times that angle. So every line joins an angle t to the angle m·t. As t sweeps round, those lines wrap around exactly the curve traced by a point on a circle rolling around another circle: an epicycloid.</p>
+<h3>The Mandelbrot connection</h3>
+<p>The big main body of the Mandelbrot set (the Mandelbrot tab) is an exact cardioid: the same curve as m = 2. Mathologer's video pulls that thread. Press play to let m slide through fractions, or try m = 51 and m = 99 with N = 200.</p><div><a href="https://youtu.be/qhbuKbxJsk8" target="_blank" rel="noopener">Mathologer: Times Tables, Mandelbrot and the Heart of Mathematics &rarr;</a><a href="https://en.wikipedia.org/wiki/Cardioid" target="_blank" rel="noopener">Cardioid &rarr;</a></div></aside>
+</section>
+
+<section id="life">
+  <div class="figs"><div class="fig wide"><canvas id="gol-c"></canvas><div class="cap" id="gol-cap">paint cells: tap or drag</div></div></div>
+  <aside class="ctl">
+    <h2>Game of Life</h2>
+    <p>A live cell with 2 or 3 live neighbours survives. A dead cell with exactly 3 is born. Everything else dies. Paint a seed, then run it.</p>
+    <div class="btns"><button class="pri" id="gol-play">Run</button><button id="gol-step">Step</button><button id="gol-clear">Clear</button><button id="gol-rand">Random</button></div>
+    <div id="gol-slid"></div>
+    <h3>Stamp a pattern in the middle</h3>
+    <div class="btns" id="gol-pats"></div>
+    <div class="seg" id="gol-wrap"><button data-w="1" class="on">Wrap edges</button><button data-w="0">Hard edges</button></div>
+    <div class="read" id="gol-read"></div>
+    <div class="legend" aria-label="Cell colours"><span><i style="background:#f4d345"></i>born this generation</span><span><i style="background:#5cd0b3"></i>alive 1 to 3 generations</span><span><i style="background:#58c4dd"></i>alive 4 to 19</span><span><i style="background:#3b5f9e"></i>alive 20 or more (stable)</span></div>
+  </aside>
+  <aside class="plq" aria-label="About Conway's Game of Life"><h2>Conway's Game of Life</h2><div class="by">A zero-player game that turns out to be a computer</div><h3>The rules</h3>
+<p>A grid of cells, each alive or dead. Every tick, all cells update at once. A live cell with two or three live neighbours (of its eight) survives. A dead cell with exactly three live neighbours comes alive. Every other cell dies or stays dead. You only choose the starting pattern. After that you just watch.</p>
+<h3>What comes out</h3>
+<p>Some patterns die, some freeze, some blink forever. Some walk: the five-cell glider crawls diagonally across the grid. John Conway designed the rules in 1970 and offered a prize to anyone who could prove a pattern could grow forever. Bill Gosper won it with the glider gun, which spits out a new glider every 30 generations. It's stamped in when you open this tab.</p>
+<h3>Why mathematicians care</h3>
+<p>Gliders can carry signals and collide like logic gates, so Life can simulate any computer program: it is Turing complete. That means there's no general shortcut for questions like "will this pattern ever die out?" Sometimes the only way to know is to run it.</p>
+<h3>Things to try</h3>
+<p>Stamp the R-pentomino (five cells) and run it: it churns for over a thousand generations before settling. Diehard vanishes completely after 130. Turn off wrap-around to give the grid hard walls.</p><div><a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life" target="_blank" rel="noopener">Conway's Game of Life &rarr;</a><a href="https://conwaylife.com/wiki/Main_Page" target="_blank" rel="noopener">LifeWiki &rarr;</a></div></aside>
+</section>
 </main>
 
 <script>
@@ -223,7 +385,13 @@ function slider(parent,o){const d=document.createElement('div');d.className='row
   parent.appendChild(d);const inp=d.querySelector('input'),out=d.querySelector('b'),fmt=o.fmt||(v=>v);
   const show=()=>out.textContent=fmt(+inp.value);inp.addEventListener('input',()=>{show();o.on&&o.on(+inp.value)});show();
   return{get v(){return +inp.value},set(v,silent){inp.value=v;show();if(!silent&&o.on)o.on(+inp.value)},el:inp,show}}
-function raf(fn){let p=false;return()=>{if(p)return;p=true;requestAnimationFrame(()=>{p=false;fn()})}}
+function raf(fn){let p=false;return()=>{if(p)return;p=true;requestAnimationFrame(()=>{p=false;try{fn()}catch(e){report(e)}})}}
+function report(e){console.error(e);const t=document.getElementById('toast');if(!t)return;t.textContent='Something went wrong in this view: '+(e&&e.message||e)+'. Try Reset.';t.hidden=false;clearTimeout(report.t);report.t=setTimeout(()=>t.hidden=true,6000)}
+addEventListener('error',e=>report(e.error||e.message));addEventListener('unhandledrejection',e=>report(e.reason));
+function loop(fn){const f=t=>{try{fn(t)}catch(e){report(e)}requestAnimationFrame(f)};requestAnimationFrame(f)}
+const fin=v=>Number.isFinite(v);
+const BG={run:false};try{BG.run=localStorage.getItem('bgrun')==='1'}catch(e){}
+function active(id){return BG.run||(!document.hidden&&document.getElementById(id).classList.contains('on'))}
 function pos(st,e){const r=st.cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 
 /* ================= QUATERNIONS ================= */
@@ -324,8 +492,8 @@ function drawS3(){const st=Q2;const S=Math.min(st.w,st.h)*.2,TT=tools(st,S),{g,P
   const d=Q.scene==='rotate'?sp(q):one;if(d){TT.dot(d,PINK,6);const A=P(d);g.fillStyle=PINK;g.font=`italic 18px ${SER}`;const rt=A[0]>st.w-90;g.textAlign=rt?'right':'left';g.fillText(Q.scene==='rotate'?'q':Q.act==='conj'?'1 (fixed)':Q.act==='left'?'q·1':'1·q',A[0]+(rt?-10:10),A[1]-10)}
   else{g.fillStyle=PINK;g.font=`italic 15px ${SER}`;g.textAlign='center';g.fillText('q = −1 is at infinity',st.w/2,st.h-34)}
   readoutCanvas(g,st,q);inset(g,st,halfAngle())}
-const HELP={rotate:'Left: the rotation v ↦ q v q⁻¹ applied to a cube. Right: where q itself sits on the 3-sphere, squashed into 3D by stereographic projection, with 1 at the centre and −1 at infinity. The yellow line is the great circle through 1 and q. Left-multiplying by q slides 1 along it to q, and spins the dashed circle by the same angle θ/2 (white spokes). The inset shows the complex-number version of that angle.',
- multiply:'Now every point p of the 3-sphere moves. Drag θ: under q·p, the yellow circle slides along itself, the dashed circle turns, and the whole mesh is dragged through the projection, labels and all. At θ = 360°, q = −1 sends everything to its antipode. Switch to q p q⁻¹: now 1 stays put and the sphere of i, j, k turns rigidly. That is the rotation on the left.',
+const HELP={rotate:'Grab things: drag the cube to turn it, drag the pink q anywhere to pick any rotation (its direction is the axis, its distance the angle), drag the dashed circle to spin it, and drag empty space to orbit. Left: the rotation v ↦ q v q⁻¹ applied to a cube. Right: where q itself sits on the 3-sphere, squashed into 3D by stereographic projection, with 1 at the centre and −1 at infinity. The yellow line is the great circle through 1 and q. Left-multiplying by q slides 1 along it to q, and spins the dashed circle by the same angle θ/2 (white spokes). The inset shows the complex-number version of that angle.',
+ multiply:'Now every point p of the 3-sphere moves. Drag the pink point or the cube to steer q directly. Drag θ: under q·p, the yellow circle slides along itself, the dashed circle turns, and the whole mesh is dragged through the projection, labels and all. At θ = 360°, q = −1 sends everything to its antipode. Switch to q p q⁻¹: now 1 stays put and the sphere of i, j, k turns rigidly. That is the rotation on the left.',
  slice:'We can only see the 3-sphere one slice at a time. Cut it where the real part is w: the slice is an ordinary sphere of radius √(1 − w²). Sweep w and a ball appears from a point, swells, shrinks and vanishes, the way a ball passing through Flatland looks to a Flatlander (inset). Right: the same slices after projection. Starting from the point 1 they swell outward, and at w = −1 they reach infinity.'};
 function setScene(s){Q.scene=s;stopSpin();for(const b of $('#qscene').children)b.classList.toggle('on',b.dataset.s===s);$('#qhelp').textContent=HELP[s];
   $('#qrotctl').hidden=s==='slice';$('#qslctl').hidden=s!=='slice';$('#qact').hidden=s!=='multiply';
@@ -336,14 +504,43 @@ function readQ(){if(Q.scene==='slice'){const w=Q.w,r=Math.sqrt(Math.max(0,1-w*w)
 function qchg(){reqQ()}
 const reqQ=raf(()=>{if(Q1.w){Q.scene==='slice'?drawSliceLeft():drawCube()}if(Q2.w)drawS3();readQ()});
 const Q1=canv('#qc1',reqQ),Q2=canv('#qc2',reqQ);
-for(const st of[Q1,Q2]){let d=null;st.cv.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY];st.cv.setPointerCapture(e.pointerId)});
-  st.cv.addEventListener('pointermove',e=>{if(!d)return;Q.yaw+=(e.clientX-d[0])*.01;Q.pitch=Math.max(-1.45,Math.min(1.45,Q.pitch+(e.clientY-d[1])*.01));d=[e.clientX,e.clientY];reqQ()});
-  const up=()=>d=null;st.cv.addEventListener('pointerup',up);st.cv.addEventListener('pointercancel',up)}
+function unproj(st,S,X,Y,depth){const cy=Math.cos(Q.yaw),sy=Math.sin(Q.yaw),cp=Math.cos(Q.pitch),spp=Math.sin(Q.pitch),f=11/(11+depth);
+  const x1=(X-st.w/2)/(S*f),z2=-(Y-st.h/2)/(S*f),y2=depth;const y1=y2*cp+z2*spp,z1=-y2*spp+z2*cp;return[x1*cy+y1*sy,-x1*sy+y1*cy,z1]}
+function view2world(v){const cy=Math.cos(Q.yaw),sy=Math.sin(Q.yaw),cp=Math.cos(Q.pitch),spp=Math.sin(Q.pitch);const[x1,y2,z2]=v;const y1=y2*cp+z2*spp,z1=-y2*spp+z2*cp;return[x1*cy+y1*sy,-x1*sy+y1*cy,z1]}
+function setQuat(q){const n=Math.hypot(...q)||1;q=q.map(v=>v/n);
+  if(Q.mode==='raw'){Q.raw=q.slice();sR.forEach((s,i)=>s.set(q[i],true))}
+  else{const v=Math.hypot(q[1],q[2],q[3]);if(v>1e-6){sAz.set((Math.atan2(q[2],q[1])*180/Math.PI+360)%360,true);sEl.set(Math.asin(Math.max(-1,Math.min(1,q[3]/v)))*180/Math.PI,true)}sTh.set(2*Math.atan2(v,q[0])*180/Math.PI,true)}reqQ()}
+const S1=()=>Math.min(Q1.w,Q1.h)*.26,S2=()=>Math.min(Q2.w,Q2.h)*.2;
+/* right canvas: drag q, drag the dashed circle, or orbit */
+{const st=Q2;let mode=null,last=null,t0=0,th0=0,depth=0;
+  const qDraggable=()=>Q.scene==='rotate'||(Q.scene==='multiply'&&Q.act!=='conj');
+  st.cv.addEventListener('pointerdown',e=>{stopSpin();st.cv.setPointerCapture(e.pointerId);const[X,Y]=pos(st,e);last=[e.clientX,e.clientY];mode='orbit';if(Q.scene==='slice')return;
+    const q=getQ(),P=sp(q);if(P&&qDraggable()){const A=proj(st,P,S2());if(Math.hypot(A[0]-X,A[1]-Y)<18){mode='q';depth=A[2];return}}
+    if(Q.scene==='rotate'){const u=qAxis(q),[e1,e2]=perp(u);let best=1e9,bt=0;for(let k=0;k<240;k++){const t=2*Math.PI*k/240,p=[Math.cos(t)*e1[0]+Math.sin(t)*e2[0],Math.cos(t)*e1[1]+Math.sin(t)*e2[1],Math.cos(t)*e1[2]+Math.sin(t)*e2[2]],A=proj(st,p,S2()),d=Math.hypot(A[0]-X,A[1]-Y);if(d<best){best=d;bt=t}}
+      if(best<12){mode='ring';t0=bt;th0=halfAngle()*2;if(Q.mode!=='axis')setMode('axis')}}});
+  st.cv.addEventListener('pointermove',e=>{if(!mode)return;const[X,Y]=pos(st,e);
+    if(mode==='orbit'){Q.yaw+=(e.clientX-last[0])*.01;Q.pitch=Math.max(-1.45,Math.min(1.45,Q.pitch+(e.clientY-last[1])*.01));last=[e.clientX,e.clientY];reqQ();return}
+    if(mode==='q'){let P=unproj(st,S2(),X,Y,depth);if(Q.lockAxis){const u=qAxis(getQ()),t=P[0]*u[0]+P[1]*u[1]+P[2]*u[2];if(Q.mode!=='axis')setMode('axis');sTh.set(((4*Math.atan(t)*180/Math.PI)+720)%720,true);reqQ();return}
+      const r2=P[0]**2+P[1]**2+P[2]**2,n=1+r2;let q=[(1-r2)/n,2*P[0]/n,2*P[1]/n,2*P[2]/n];if(Q.scene==='multiply'&&Q.act==='right'){}setQuat(q);return}
+    if(mode==='ring'){const u=qAxis(getQ()),[e1,e2]=perp(u);let best=1e9,bt=0;for(let k=0;k<360;k++){const t=2*Math.PI*k/360,p=[Math.cos(t)*e1[0]+Math.sin(t)*e2[0],Math.cos(t)*e1[1]+Math.sin(t)*e2[1],Math.cos(t)*e1[2]+Math.sin(t)*e2[2]],A=proj(st,p,S2()),d=Math.hypot(A[0]-X,A[1]-Y);if(d<best){best=d;bt=t}}
+      let dt=bt-t0;dt=Math.atan2(Math.sin(dt),Math.cos(dt));t0=bt;th0=((th0+2*dt*180/Math.PI)%720+720)%720;sTh.set(th0,true);reqQ()}});
+  const up=()=>mode=null;st.cv.addEventListener('pointerup',up);st.cv.addEventListener('pointercancel',up);
+  st.cv.addEventListener('pointermove',e=>{if(mode||Q.scene==='slice')return;const[X,Y]=pos(st,e),P=sp(getQ());let c='grab';if(P){const A=proj(st,P,S2());if(Math.hypot(A[0]-X,A[1]-Y)<18)c='move'}st.cv.style.cursor=c})}
+/* left canvas: trackball the cube, or orbit */
+{const st=Q1;let mode=null,last=null,av=null;
+  const ball=(X,Y)=>{const R=S1()*1.25,x=(X-st.w/2)/R,y=-(Y-st.h/2)/R,d=x*x+y*y;const z=d<1?Math.sqrt(1-d):0,n=Math.hypot(x,y,z)||1;return view2world([x/n,-z/n,y/n])};
+  st.cv.addEventListener('pointerdown',e=>{stopSpin();st.cv.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY];const[X,Y]=pos(st,e);
+    if(Q.scene!=='slice'&&Math.hypot(X-st.w/2,Y-st.h/2)<S1()*1.05){mode='ball';av=ball(X,Y)}else mode='orbit'});
+  st.cv.addEventListener('pointermove',e=>{const[X,Y]=pos(st,e);if(!mode){st.cv.style.cursor=Q.scene!=='slice'&&Math.hypot(X-st.w/2,Y-st.h/2)<S1()*1.05?'move':'grab';return}
+    if(mode==='orbit'){Q.yaw+=(e.clientX-last[0])*.01;Q.pitch=Math.max(-1.45,Math.min(1.45,Q.pitch+(e.clientY-last[1])*.01));last=[e.clientX,e.clientY];reqQ();return}
+    const bv=ball(X,Y),ax=[av[1]*bv[2]-av[2]*bv[1],av[2]*bv[0]-av[0]*bv[2],av[0]*bv[1]-av[1]*bv[0]],sn=Math.hypot(...ax),cs=av[0]*bv[0]+av[1]*bv[1]+av[2]*bv[2];if(sn<1e-6)return;
+    const ang=Math.atan2(sn,cs),h=ang/2,r=[Math.cos(h),...ax.map(v=>v/sn*Math.sin(h))];setQuat(qmul(r,getQ()));av=bv});
+  const up=()=>mode=null;st.cv.addEventListener('pointerup',up);st.cv.addEventListener('pointercancel',up)}
 function stopSpin(){if(Q.spin){cancelAnimationFrame(Q.spin);Q.spin=null}}
 function setMode(m){if(m===Q.mode)return;const q=getQ();Q.mode=m;for(const b of $('#qmode').children)b.classList.toggle('on',b.dataset.m===m);
   $('#qaxis').hidden=m!=='axis';$('#qraw').hidden=m!=='raw';
   if(m==='raw'){Q.raw=q.slice();sR.forEach((s,i)=>s.set(q[i],true))}
-  else{const v=Math.hypot(q[1],q[2],q[3]);if(v>1e-6){sAz.set((Math.atan2(q[2],q[1])*180/Math.PI+360)%360,true);sEl.set(Math.asin(q[3]/v)*180/Math.PI,true)}sTh.set(2*Math.atan2(v,q[0])*180/Math.PI,true)}reqQ()}
+  else{const v=Math.hypot(q[1],q[2],q[3]);if(v>1e-6){sAz.set((Math.atan2(q[2],q[1])*180/Math.PI+360)%360,true);sEl.set(Math.asin(Math.max(-1,Math.min(1,q[3]/v)))*180/Math.PI,true)}sTh.set(2*Math.atan2(v,q[0])*180/Math.PI,true)}reqQ()}
 $('#qmode').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){stopSpin();setMode(m)}});
 $('#qscene').addEventListener('click',e=>{const s=e.target.dataset.s;if(s)setScene(s)});
 $('#qact').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;Q.act=a;for(const b of $('#qact').children)b.classList.toggle('on',b.dataset.a===a);reqQ()});
@@ -352,89 +549,140 @@ function animate(dur,fn){stopSpin();const t0=performance.now();const step=t=>{co
 $('#qspin').onclick=()=>{setMode('axis');animate(10000,u=>sTh.set(u*720,true))};
 $('#qpass').onclick=()=>animate(7000,u=>{Q.w=-1+2*u;sW.set(Q.w,true)});
 $('#qneg').onclick=()=>{stopSpin();if(Q.mode==='axis')sTh.set((sTh.v+360)%720.0001,true);else{Q.raw=Q.raw.map(v=>-v);sR.forEach((s,i)=>s.set(Q.raw[i],true))}reqQ()};
+$('#qlock').onclick=e=>{Q.lockAxis=!Q.lockAxis;e.target.textContent='Drag q: '+(Q.lockAxis?'along the line':'free')};
 $('#qview').onclick=()=>{Q.yaw=-.8;Q.pitch=.36;reqQ()};
 setScene('rotate');
 
 /* ================= P-ADIC ================= */
 const PR=[2,3,5,7,11,13],MAXL=64;
-const PA={p:3,k:4,col:'level',balls:null,off:null,X:null,Y:null,disp:null,seq:null,L0:0,res:0n,anim:null};
-const sP=slider($('#pslid'),{id:'p-p',label:'Prime p',min:0,max:5,step:1,value:1,fmt:i=>PR[i],on:()=>{PA.p=PR[sP.v];PA.L0=0;PA.res=0n;PA.disp=null;fixDepth();pbuild();pupdate()}});
-const sK=slider($('#pslid'),{id:'p-k',label:'Levels drawn below the view',min:1,max:9,step:1,value:4,on:v=>{PA.k=v;pbuild();pupdate()}});
-function fixDepth(){const m=Math.min(9,Math.floor(Math.log(20000)/Math.log(PA.p)));sK.el.max=m;if(PA.k>m)PA.k=m;sK.set(PA.k,true)}
+const PA={p:3,k:5,col:'level',view:'balls',X:null,Y:null,L0:0,res:0n,cam:{x:0,y:0,s:1},tw:null,seq:null,dot:null,common:null};
+const sP=slider($('#pslid'),{id:'p-p',label:'Prime p',min:0,max:5,step:1,value:1,fmt:i=>PR[i],on:()=>{PA.p=PR[sP.v];fixDepth();ptop();pupdate()}});
+const sK=slider($('#pslid'),{id:'p-k',label:'Tree depth',min:1,max:10,step:1,value:5,on:v=>{PA.k=v;reqP()}});
+function fixDepth(){const m=Math.max(1,Math.floor(Math.log(2200)/Math.log(PA.p)));sK.el.max=m;if(PA.k>m)PA.k=m;sK.set(PA.k,true)}
 const PB=()=>BigInt(PA.p),pw=n=>PB()**BigInt(n);
 const hue=d=>`hsl(${(195+d*360/PA.p)%360} 72% 62%)`;
 const dch=d=>d<10?String(d):'ABC'[d-10];
 function tail(v,n){let s='',t=v;for(let i=0;i<n;i++){s=dch(Number(t%PB()))+s;t/=PB()}return s}
 const labTxt=v=>v<1000000n?v.toString():'…'+tail(v,5);
-function pbuild(){const p=PA.p,K=PA.k,s=Math.sin(Math.PI/p),a=1/(1+s),r=.9*s/(1+s);PA.balls=[[{x:0,y:0,r:1}]];
-  for(let L=0;L<K;L++){const prev=PA.balls[L],next=new Array(prev.length*p),pl=p**L,base=-Math.PI/2+(L+PA.L0)*Math.PI/p;
-    for(let i=0;i<prev.length;i++){const B=prev[i];for(let d=0;d<p;d++){const t=base+2*Math.PI*d/p;next[i+d*pl]={x:B.x+B.r*a*Math.cos(t),y:B.y+B.r*a*Math.sin(t),r:B.r*r}}}
-    PA.balls.push(next)}pstatic()}
+const STEP=()=>PA.view==='squares'?2:1;
+/* children of a node at absolute level L, in that node's own frame (node = unit disk or the square [-1,1]^2) */
+function kids(L){const p=PA.p,out=[];
+  if(PA.view==='squares'){const sc=.94/p;for(let d1=0;d1<p;d1++)for(let d0=0;d0<p;d0++)out.push({ds:[d0,d1],x:-1+(2*d0+1)/p,y:1-(2*d1+1)/p,s:sc});return out}
+  const s=Math.sin(Math.PI/p),a=1/(1+s),r=.9*s/(1+s),base=-Math.PI/2+L*Math.PI/p;for(let d=0;d<p;d++){const t=base+2*Math.PI*d/p;out.push({ds:[d],x:a*Math.cos(t),y:a*Math.sin(t),s:r})}return out}
+const inShape=(px,py)=>PA.view==='squares'?Math.abs(px)<=1&&Math.abs(py)<=1:px*px+py*py<=1;
 function geomP(){const st=PC;return{R:Math.min(st.w,st.h)*.47,cx:st.w/2,cy:st.h/2}}
-function pstatic(){const st=PC;if(!st.w||!PA.balls)return;const oc=PA.off||(PA.off=document.createElement('canvas'));oc.width=st.cv.width;oc.height=st.cv.height;
-  const g=oc.getContext('2d');g.setTransform(st.dpr,0,0,st.dpr,0,0);const{R,cx,cy}=geomP(),p=PA.p,d0fix=PA.L0>0?Number(PA.res%PB()):-1;
-  for(let L=0;L<=PA.k;L++){const arr=PA.balls[L],pl=L?p**(L-1):1;
-    for(let i=0;i<arr.length;i++){const B=arr[i],rad=B.r*R;if(rad<.5)continue;const d=L===0?-1:PA.col==='level'?Math.floor(i/pl)%p:d0fix>=0?d0fix:i%p;const col=d<0?'#ffffff':hue(d);
-      g.beginPath();g.arc(cx+B.x*R,cy+B.y*R,rad,0,7);g.globalAlpha=L===PA.k?.3:L===0?.03:.08;g.fillStyle=col;g.fill();g.globalAlpha=L===0?.35:.75;g.strokeStyle=col;g.lineWidth=Math.max(.5,2.2-L*.32);g.stroke()}}
-  g.globalAlpha=1;const arr=PA.balls[PA.k],pl0=pw(PA.L0);g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(232,230,225,.85)';
-  for(let i=0;i<arr.length;i++){const B=arr[i],rad=B.r*R;if(rad<10)continue;const t=labTxt(PA.res+pl0*BigInt(i));g.font=`${Math.min(18,rad*.75,rad*2.2/Math.max(2,t.length))|0}px ${SER}`;g.fillText(t,cx+B.x*R,cy+B.y*R)}}
+function w2s(x,y){const{R,cx,cy}=geomP(),k=R/PA.cam.s;return[cx+(x-PA.cam.x)*k,cy+(y-PA.cam.y)*k]}
+function s2w(X,Y){const{R,cx,cy}=geomP(),k=PA.cam.s/R;return[PA.cam.x+(X-cx)*k,PA.cam.y+(Y-cy)*k]}
+function digitsAt(I,L,n){if(!I||I.out||!I.dig)return null;const o=[];for(let i=0;i<n;i++){const d=I.dig[L+i];if(d===undefined)return null;o.push(d)}return o}
+function inRoot(I){if(!I||I.out)return false;return I.mod%pw(PA.L0)===PA.res}
+function normalize(){const step=STEP();let guard=0;
+  while(guard++<200){if(PA.L0+step>MAXL){PA.cam.s=Math.max(PA.cam.s,.02);break}
+    const c=kids(PA.L0).find(k=>PA.cam.s<k.s*.9&&inShape((PA.cam.x-k.x)/k.s,(PA.cam.y-k.y)/k.s));if(!c)break;
+    PA.cam={x:(PA.cam.x-c.x)/c.s,y:(PA.cam.y-c.y)/c.s,s:PA.cam.s/c.s};c.ds.forEach((d,i)=>{PA.res+=pw(PA.L0+i)*BigInt(d)});PA.L0+=step;onReroot()}
+  while(PA.L0>=step&&PA.cam.s>1.5){PA.L0-=step;const ds=[];for(let i=0;i<step;i++)ds.push(Number((PA.res/pw(PA.L0+i))%PB()));PA.res%=pw(PA.L0);
+    const c=kids(PA.L0).find(k=>k.ds.every((d,i)=>d===ds[i]));PA.cam={x:c.x+PA.cam.x*c.s,y:c.y+PA.cam.y*c.s,s:PA.cam.s*c.s};onReroot()}
+  if(PA.L0===0){PA.cam.s=Math.min(PA.cam.s,1.4);PA.cam.x=Math.max(-1.4,Math.min(1.4,PA.cam.x));PA.cam.y=Math.max(-1.4,Math.min(1.4,PA.cam.y))}}
+let rerootPending=false;function onReroot(){rerootPending=true}
+function ptop(){PA.tw=null;PA.L0=0;PA.res=0n;PA.cam={x:0,y:0,s:1};PA.dot=null;reqP()}
+function glide(target){const c0={...PA.cam},s1=target.s;if(reduce){PA.cam={x:target.x,y:target.y,s:s1};normalize();pupdate();return}
+  PA.tw={c0,t:target,t0:performance.now()};reqP()}
+function stepTween(){const T=PA.tw;if(!T)return false;const u=Math.min(1,(performance.now()-T.t0)/700),e=u<.5?2*u*u:1-2*(1-u)*(1-u);
+  const ls=Math.log(T.c0.s)+(Math.log(T.t.s)-Math.log(T.c0.s))*e,s=Math.exp(ls),den=T.c0.s-T.t.s,f=Math.abs(den)<1e-12?e:(T.c0.s-s)/den;
+  PA.cam={x:T.c0.x+(T.t.x-T.c0.x)*f,y:T.c0.y+(T.t.y-T.c0.y)*f,s};if(u>=1){PA.tw=null;normalize();pupdate()}return true}
+/* drawing: balls / squares with continuous camera */
+function drawNest(g){const st=PC,{R}=geomP(),p=PA.p,sq=PA.view==='squares',step=STEP(),pl0=pw(PA.L0);let budget=40000;PA.xs=null;PA.ys=null;PA.cm=null;
+  const xin=inRoot(PA.X),yin=inRoot(PA.Y),comL=PA.common==null?-1:PA.common;
+  function node(ox,oy,sc,L,res,mx,my,dig,depth){if(--budget<0)return;const[X,Y]=w2s(ox,oy),rp=sc*R/PA.cam.s;
+    if(X+rp<0||Y+rp<0||X-rp>st.w||Y-rp>st.h||rp<.6)return;
+    const col=dig<0?'#ffffff':hue(PA.col==='level'?dig:Number(res%PB()));
+    g.beginPath();if(sq)g.rect(X-rp,Y-rp,2*rp,2*rp);else g.arc(X,Y,rp,0,7);
+    g.globalAlpha=dig<0?.03:Math.min(.22,.05+rp/900);g.fillStyle=col;g.fill();g.globalAlpha=dig<0?.4:.8;g.strokeStyle=col;g.lineWidth=Math.max(.5,Math.min(2.4,rp/40));g.stroke();g.globalAlpha=1;
+    if(mx){PA.xs={X,Y,rp}}if(my){PA.ys={X,Y,rp}}
+    if(mx&&my&&L<=comL+0)PA.cm={X,Y,rp};else if(mx&&my&&L<comL)PA.cm={X,Y,rp};
+    const childR=rp*(sq?.94/p:.9*Math.sin(Math.PI/p)/(1+Math.sin(Math.PI/p))),showLab=rp>12&&childR<12&&L>0;
+    if(childR<2.2){if(showLab)lab();return}
+    if(sq&&rp>8){g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=1;g.beginPath();for(let i=1;i<p;i++){const xx=X-rp+2*rp*i/p;g.moveTo(xx,Y-rp);g.lineTo(xx,Y+rp)}g.stroke()}
+    for(const k of kids(L)){const nds=k.ds;let r2=res,okx=mx,oky=my;nds.forEach((d,i)=>{r2+=pw(L+i)*BigInt(d)});
+      if(okx){const dx=digitsAt(PA.X,L,nds.length);okx=!!dx&&dx.every((d,i)=>d===nds[i])}if(oky){const dy=digitsAt(PA.Y,L,nds.length);oky=!!dy&&dy.every((d,i)=>d===nds[i])}
+      node(ox+k.x*sc,oy+k.y*sc,k.s*sc,L+nds.length,r2,okx,oky,nds[nds.length-1],depth+1)}
+    if(showLab)lab();
+    function lab(){const t=labTxt(res);g.fillStyle='rgba(235,233,228,.9)';g.font=`${Math.max(9,Math.min(16,rp*.5,rp*2.4/Math.max(2,t.length)))|0}px ${SER}`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,X,Y);g.textBaseline='alphabetic'}}
+  node(0,0,1,PA.L0,PA.res,xin,yin,-1,0);
+  const ring=(o,col,w)=>{if(!o)return;g.save();g.strokeStyle=col;g.shadowColor=col;g.shadowBlur=10;g.lineWidth=w;g.beginPath();if(sq)g.rect(o.X-o.rp,o.Y-o.rp,2*o.rp,2*o.rp);else g.arc(o.X,o.Y,o.rp,0,7);g.stroke();g.restore()};
+  ring(PA.ys,C.teal,2.5);ring(PA.xs,C.yellow,3);
+  if(PA.cm&&PA.common!=null&&PA.common!==Infinity){g.save();g.strokeStyle='#fff';g.setLineDash([6,4]);g.lineWidth=2;const o=PA.cm,pad=5;g.beginPath();if(sq)g.rect(o.X-o.rp-pad,o.Y-o.rp-pad,2*(o.rp+pad),2*(o.rp+pad));else g.arc(o.X,o.Y,o.rp+pad,0,7);g.stroke();g.restore()}
+  const dot=(o,col,l)=>{if(!o)return;g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=14;g.beginPath();g.arc(o.X,o.Y,Math.max(4,Math.min(8,o.rp*.35)),0,7);g.fill();g.restore();g.fillStyle=col;g.font=`italic 18px ${SER}`;g.textAlign='left';g.fillText(l,o.X+10,o.Y-10)};
+  if(PA.ys)dot(PA.ys,C.teal,'y');
+  if(PA.xs){const t=PA.xs;if(!PA.dot)PA.dot={X:t.X,Y:t.Y};const k=reduce?1:.2;PA.dot.X+=(t.X-PA.dot.X)*k;PA.dot.Y+=(t.Y-PA.dot.Y)*k;dot({X:PA.dot.X,Y:PA.dot.Y,rp:t.rp},C.yellow,'x');if(Math.hypot(t.X-PA.dot.X,t.Y-PA.dot.Y)>.5)reqP()}}
+function drawTree(g){const st=PC,p=PA.p,K=PA.k,N=p**K,padX=24,top=34,bot=st.h-40,W=st.w-2*padX,dy=(bot-top)/K;
+  const leafX=i=>padX+W*(i+.5)/N;const blockX=(start,width)=>padX+W*(start+width/2)/N;
+  const pathOf=I=>{if(!I||I.out)return null;return I.dig.slice(0,K)};const px=pathOf(PA.X),py=pathOf(PA.Y);
+  function rec(L,start,digs){const width=p**(K-L),x=blockX(start,width),y=top+L*dy;if(L===K)return;
+    for(let d=0;d<p;d++){const cs=start+d*p**(K-L-1),cw=p**(K-L-1),xx=blockX(cs,cw),yy=top+(L+1)*dy;const nd=digs.concat(d);
+      const onX=px&&nd.every((v,i)=>v===px[i]),onY=py&&nd.every((v,i)=>v===py[i]);
+      g.strokeStyle=onX?C.yellow:onY?C.teal:hue(d);g.globalAlpha=onX||onY?1:Math.max(.25,.85-L*.1);g.lineWidth=onX||onY?2.6:Math.max(.6,2-L*.25);g.beginPath();g.moveTo(x,y);g.lineTo(xx,yy);g.stroke();g.globalAlpha=1;rec(L+1,cs,nd)}}
+  rec(0,0,[]);
+  const nodeAt=(dg,L)=>{let start=0;for(let i=0;i<L;i++)start+=dg[i]*p**(K-1-i);return[blockX(start,p**(K-L)),top+L*dy]};
+  g.fillStyle='#fff';g.beginPath();g.arc(padX+W/2,top,4,0,7);g.fill();
+  if(px&&py&&PA.common!=null){const L=Math.min(PA.common===Infinity?K:PA.common,K),[x,y]=nodeAt(px,L);g.save();g.strokeStyle='#fff';g.setLineDash([5,4]);g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.stroke();g.restore()}
+  const sp=W/N;g.fillStyle='rgba(235,233,228,.85)';g.textAlign='center';
+  if(sp>=10){g.font=`${Math.min(13,sp*.8)|0}px ${SER}`;for(let i=0;i<N;i++){let r=0,t=i;const ds=[];for(let L=0;L<K;L++){ds.unshift(t%p);t=Math.floor(t/p)}ds.forEach((d,L)=>{r+=d*p**L});
+      const yy=bot+16;if(sp<22){g.save();g.translate(leafX(i),yy);g.rotate(-Math.PI/2);g.textAlign='right';g.fillText(String(r),0,4);g.restore()}else g.fillText(String(r),leafX(i),yy)}}
+  for(const[pth,col,l]of[[px,C.yellow,'x'],[py,C.teal,'y']]){if(!pth)continue;const[x,y]=nodeAt(pth,K);g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=12;g.beginPath();g.arc(x,y,5,0,7);g.fill();g.restore();g.fillStyle=col;g.font=`italic 17px ${SER}`;g.textAlign='center';g.fillText(l,x,y-10)}
+  g.fillStyle=C.dim;g.font=`italic 13px ${SER}`;g.textAlign='left';g.fillText('ℤₚ (root)',padX+W/2+8,top-8);g.textAlign='right';g.fillText(`each row = one more digit; leaves are residues mod ${p}^${K}`,st.w-12,st.h-8)}
+function pdraw(){const st=PC;if(!st.w)return;const g=st.ctx;g.fillStyle='#08090b';g.fillRect(0,0,st.w,st.h);
+  if(PA.view==='tree'){drawTree(g);return}
+  const anim=stepTween();drawNest(g);if(anim)reqP();
+  if(rerootPending){rerootPending=false;pupdate()}
+  g.fillStyle=C.dim;g.font=`italic 14px ${SER}`;g.textAlign='right';g.fillText(PA.L0?`inside the piece of numbers ending …${tail(PA.res,Math.min(PA.L0,10))} (${PA.L0} digit${PA.L0>1?'s':''} fixed)`:'tap to glide in; scroll or pinch to zoom',st.w-12,st.h-12)}
 const bgcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
-function parseQ(s){s=(s||'').replace(/\s+/g,'').replace(/[−–]/g,'-');if(!s)return null;const m=s.match(/^(-?\d+)(?:\/(-?\d+))?$/);if(!m)return undefined;
+function parseQ(s){s=(s||'').replace(/\s+/g,'').replace(/[−–]/g,'-');if(!s)return null;if(s.length>160)return undefined;const m=s.match(/^(-?\d+)(?:\/(-?\d+))?$/);if(!m)return undefined;
   let a=BigInt(m[1]),b=BigInt(m[2]||'1');if(b===0n)return undefined;if(b<0n){a=-a;b=-b}const g=bgcd(a<0n?-a:a,b);return{a:a/g,b:b/g}}
-function vp(n,P){if(n<0n)n=-n;let v=0;while(n%P===0n){n/=P;v++}return v}
+function vp(n,P){if(n<0n)n=-n;if(n===0n)return Infinity;let v=0;while(n%P===0n){n/=P;v++}return v}
 function minv(a,M){let[r0,r1]=[((a%M)+M)%M,M],[s0,s1]=[1n,0n];while(r1){const q=r0/r1;[r0,r1]=[r1,r0-q*r1];[s0,s1]=[s1,s0-q*s1]}return((s0%M)+M)%M}
 function padic(x,D){const P=PB();if(x.a===0n)return{v:Infinity,dig:Array(D).fill(0),mod:0n};const v=vp(x.a,P)-vp(x.b,P);if(v<0)return{v,out:true};
   const M=P**BigInt(D);const mod=((x.a%M)+M)%M*minv(x.b,M)%M;const dig=[];let t=mod;for(let i=0;i<D;i++){dig.push(Number(t%P));t/=P}return{v,dig,mod}}
-function relIdx(I,L){if(!I||I.out)return null;const pl0=pw(PA.L0);if(I.mod%pl0!==PA.res)return null;return Number((I.mod/pl0)%pw(L))}
-function leafOf(I){const i=relIdx(I,PA.k);return i==null?null:PA.balls[PA.k][i]}
-function pupdate(){const D=Math.max(16,PA.L0+PA.k+4);const xs=parseQ($('#px').value),ys=parseQ($('#py').value);PA.X=xs?padic(xs,D):null;PA.Y=ys?padic(ys,D):null;
+function pupdate(){const D=Math.max(24,PA.L0+48);const xs=parseQ($('#px').value),ys=parseQ($('#py').value);PA.X=xs?padic(xs,D):null;PA.Y=ys?padic(ys,D):null;
   const p=PA.p,ex=v=>v===Infinity?'0':v===0?'1':`${p}<sup>${v>0?'−':''}${Math.abs(v)}</sup>`;
-  const show=(nm,s,I)=>{if(s===undefined)return`<small>${nm}: write an integer or a fraction a/b.</small><br>`;if(!s)return'';
+  const show=(nm,s,I)=>{if(s===undefined)return`<small>${nm}: write an integer or a fraction a/b (up to 160 characters).</small><br>`;if(!s)return'';
     if(I.out)return`${nm}: |${nm}|<sub>${p}</sub> = ${ex(I.v)} &gt; 1, so ${nm} lies outside ℤ<sub>${p}</sub> (it needs digits after the p-adic point).<br>`;
-    return`${nm} = …${I.dig.slice(0,Math.min(I.dig.length,Math.max(14,PA.L0+3))).reverse().map(dch).join('')}<sub>(${p})</sub>&nbsp; |${nm}|<sub>${p}</sub> = ${ex(I.v)}${relIdx(I,0)==null?' <small>(outside this view)</small>':''}<br>`};
-  let h=PA.L0?`<small>Zoom level ${PA.L0}: every number in view ends in the digits …${tail(PA.res,PA.L0)}<sub>(${p})</sub>, i.e. is ≡ ${labTxt(PA.res)} mod ${p}<sup>${PA.L0}</sup>.</small><br>`:'';
+    return`${nm} = …${I.dig.slice(0,Math.min(I.dig.length,Math.max(14,PA.L0+3))).reverse().map(dch).join('')}<sub>(${p})</sub>&nbsp; |${nm}|<sub>${p}</sub> = ${ex(I.v)}${PA.view!=='tree'&&!inRoot(I)?' <small>(outside this view)</small>':''}<br>`};
+  let h=PA.L0&&PA.view!=='tree'?`<small>Zoomed in ${PA.L0} digits: every number in view ends in …${tail(PA.res,PA.L0)}<sub>(${p})</sub>.</small><br>`:'';
   h+=show('x',xs,PA.X)+show('y',ys,PA.Y);
   if(xs&&ys&&!PA.X.out&&!PA.Y.out){const d={a:xs.a*ys.b-ys.a*xs.b,b:xs.b*ys.b};const v=d.a===0n?Infinity:vp(d.a,PB())-vp(d.b,PB());PA.common=v;
-    h+=`|x − y|<sub>${p}</sub> = ${ex(v)}<br><small>${v===Infinity?'x and y are the same p-adic number.':`They agree in the last ${v} digit${v===1?'':'s'}, so they share every ball down to level ${v}.`}</small>`}else PA.common=null;
+    h+=`|x − y|<sub>${p}</sub> = ${ex(v)}<br><small>${v===Infinity?'x and y are the same p-adic number.':`They agree in the last ${v} digit${v===1?'':'s'}: the white mark is the smallest piece holding both.`}</small>`}else PA.common=null;
   $('#pread').innerHTML=h||'<small>Enter x and y.</small>';reqP()}
-function pdraw(){const st=PC;if(!st.w||!PA.balls)return;const g=st.ctx,{R,cx,cy}=geomP();g.clearRect(0,0,st.w,st.h);
-  if(PA.anim){const A=PA.anim,u=Math.min(1,(performance.now()-A.t0)/520),e=u<.5?2*u*u:1-2*(1-u)*(1-u),v=A.dir>0?e:1-e,k=1/A.B.r,kk=Math.pow(k,v),f=(kk-1)/(k-1);
-    const bx=cx+(A.B.x*R)*f,by=cy+(A.B.y*R)*f;g.save();g.translate(cx,cy);g.scale(kk,kk);g.translate(-bx,-by);if(PA.off)g.drawImage(PA.off,0,0,st.w,st.h);g.restore();
-    if(u<1)reqP();else{const d=A.done;PA.anim=null;d&&d();reqP()}return}
-  if(PA.off)g.drawImage(PA.off,0,0,st.w,st.h);
-  const ring=(I,col,w)=>{if(relIdx(I,0)==null)return;g.save();g.strokeStyle=col;g.shadowColor=col;g.shadowBlur=10;for(let L=1;L<=PA.k;L++){const B=PA.balls[L][relIdx(I,L)];g.lineWidth=w*Math.max(.45,1-L*.08);g.beginPath();g.arc(cx+B.x*R,cy+B.y*R,B.r*R,0,7);g.stroke()}g.restore()};
-  ring(PA.Y,C.teal,2.6);ring(PA.X,C.yellow,3);
-  if(PA.common!=null&&relIdx(PA.X,0)!=null){const L=PA.common-PA.L0;g.save();g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([6,4]);
-    if(L>=0&&relIdx(PA.Y,0)!=null){const Lr=Math.min(L,PA.k),B=PA.balls[Lr][relIdx(PA.X,Lr)];g.beginPath();g.arc(cx+B.x*R,cy+B.y*R,B.r*R+4,0,7);g.stroke()}g.restore()}
-  const dot=(B,col,lab)=>{g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=16;g.beginPath();g.arc(cx+B.x*R,cy+B.y*R,Math.max(4,Math.min(8,B.r*R*.4)),0,7);g.fill();g.restore();g.fillStyle=col;g.font=`italic 18px ${SER}`;g.textAlign='left';g.fillText(lab,cx+B.x*R+10,cy+B.y*R-10)};
-  const ly=leafOf(PA.Y);if(ly)dot(ly,C.teal,'y');
-  const lx=leafOf(PA.X);if(lx){if(!PA.disp)PA.disp={x:lx.x,y:lx.y};const k=reduce?1:.16;PA.disp.x+=(lx.x-PA.disp.x)*k;PA.disp.y+=(lx.y-PA.disp.y)*k;dot({x:PA.disp.x,y:PA.disp.y,r:lx.r},C.yellow,'x');
-    if(Math.hypot(lx.x-PA.disp.x,lx.y-PA.disp.y)>1e-4)reqP()}
-  g.fillStyle=C.dim;g.font=`italic 15px ${SER}`;g.textAlign='right';g.fillText(PA.L0?`zoom ${PA.L0}: numbers ending …${tail(PA.res,Math.min(PA.L0,8))}`:'click a ball to zoom in',st.w-12,st.h-12)}
 const reqP=raf(pdraw);
-const PC=canv('#pc',()=>{pstatic();pdraw()});
-function childAt(x,y){const{R,cx,cy}=geomP(),wx=(x-cx)/R,wy=(y-cy)/R;if(Math.hypot(wx,wy)>1)return-1;let best=-1,bd=Infinity;PA.balls[1].forEach((B,i)=>{const d=Math.hypot(wx-B.x,wy-B.y)/B.r;if(d<bd){bd=d;best=i}});return best}
-function zoomIn(d){if(PA.anim||PA.L0>=MAXL||d<0)return;const B=PA.balls[1][d];const fin=()=>{PA.res+=pw(PA.L0)*BigInt(d);PA.L0++;PA.disp=null;pbuild();pupdate()};if(reduce){fin();return}PA.anim={B,dir:1,t0:performance.now(),done:fin};reqP()}
-function zoomOut(){if(PA.anim||PA.L0===0)return;PA.L0--;const pl=pw(PA.L0),d=Number((PA.res/pl)%PB());PA.res%=pl;PA.disp=null;pbuild();pupdate();if(!reduce){PA.anim={B:PA.balls[1][d],dir:-1,t0:performance.now(),done:null};reqP()}}
-{const pts=new Map();let d0=0,pinched=false;
-  PC.cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,pos(PC,e));if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1])}});
-  PC.cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,pos(PC,e));if(pts.size!==2)return;const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);
-    if(d>d0*1.4){pinched=true;zoomIn(childAt((a[0]+b[0])/2,(a[1]+b[1])/2));d0=d}else if(d<d0*.7){pinched=true;zoomOut();d0=d}});
-  const up=e=>{pts.delete(e.pointerId)};PC.cv.addEventListener('pointerup',up);PC.cv.addEventListener('pointercancel',up);
-  PC.cv.addEventListener('click',e=>{if(pinched){if(!pts.size)pinched=false;return}const[x,y]=pos(PC,e);zoomIn(childAt(x,y))});
-  let last=0;PC.cv.addEventListener('wheel',e=>{e.preventDefault();const t=performance.now();if(PA.anim||t-last<300)return;last=t;if(e.deltaY<0){const[x,y]=pos(PC,e);zoomIn(childAt(x,y))}else zoomOut()},{passive:false})}
-$('#pz-out').onclick=zoomOut;
-$('#pz-top').onclick=()=>{if(PA.anim)return;PA.L0=0;PA.res=0n;PA.disp=null;pbuild();pupdate()};
-$('#pz-x').onclick=()=>{if(relIdx(PA.X,0)==null)return;zoomIn(Number((PA.X.mod/pw(PA.L0))%PB()))};
+const PC=canv('#pc',()=>reqP());
+function zoomAtScreen(X,Y,f){const[wx,wy]=s2w(X,Y);let ns=PA.cam.s*f;if(PA.L0===0)ns=Math.min(ns,1.4);const k=ns/PA.cam.s;PA.cam.x=wx+(PA.cam.x-wx)*k;PA.cam.y=wy+(PA.cam.y-wy)*k;PA.cam.s=ns;
+  if(f<1&&PA.view==='balls'){const ks=kids(PA.L0);if(!ks.some(c=>inShape((PA.cam.x-c.x)/c.s,(PA.cam.y-c.y)/c.s))){let b=ks[0],bd=Infinity;for(const c of ks){const d=Math.hypot(PA.cam.x-c.x,PA.cam.y-c.y)-c.s;if(d<bd){bd=d;b=c}}if(PA.cam.s<b.s*2.5){PA.cam.x+=(b.x-PA.cam.x)*.18;PA.cam.y+=(b.y-PA.cam.y)*.18}}}normalize();reqP()}
+function tapTarget(X,Y){const{R}=geomP();let[wx,wy]=s2w(X,Y),ox=0,oy=0,sc=1,L=PA.L0;
+  for(let i=0;i<8;i++){const lx=(wx-ox)/sc,ly=(wy-oy)/sc;const k=kids(L).find(k=>inShape((lx-k.x)/k.s,(ly-k.y)/k.s));if(!k)return null;const nx=ox+k.x*sc,ny=oy+k.y*sc,ns=k.s*sc;
+    if(ns*R/PA.cam.s<R*.55)return{x:nx,y:ny,s:ns*1.08};ox=nx;oy=ny;sc=ns;L+=k.ds.length}return null}
+{const pts=new Map();let d0=0,moved=false,last=null;const cv=PC.cv;
+  cv.addEventListener('pointerdown',e=>{if(PA.view==='tree')return;cv.setPointerCapture(e.pointerId);PA.tw=null;const p=pos(PC,e);pts.set(e.pointerId,p);moved=false;last=p;if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))}});
+  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pos(PC,e);pts.set(e.pointerId,p);
+    if(pts.size===2){const[a,b]=[...pts.values()],d=Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]));zoomAtScreen((a[0]+b[0])/2,(a[1]+b[1])/2,d0/d);d0=d;moved=true;return}
+    if(Math.hypot(p[0]-last[0],p[1]-last[1])>3||moved){const{R}=geomP(),k=PA.cam.s/R;PA.cam.x-=(p[0]-last[0])*k;PA.cam.y-=(p[1]-last[1])*k;last=p;moved=true;normalize();reqP()}});
+  const up=e=>{if(!pts.has(e.pointerId))return;const p=pos(PC,e);pts.delete(e.pointerId);if(!pts.size&&!moved&&PA.view!=='tree'){const t=tapTarget(p[0],p[1]);if(t)glide(t)}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId)});
+  cv.addEventListener('wheel',e=>{if(PA.view==='tree')return;e.preventDefault();PA.tw=null;const[X,Y]=pos(PC,e);zoomAtScreen(X,Y,Math.pow(1.0015,e.deltaY))},{passive:false})}
+$('#pz-out').onclick=()=>{const c=PA.cam;glide({x:c.x,y:c.y,s:c.s*PA.p**STEP()*1.2})};
+$('#pz-top').onclick=()=>{if(PA.L0===0){glide({x:0,y:0,s:1})}else{ptop();pupdate()}};
+$('#pz-x').onclick=()=>{if(!inRoot(PA.X)){ptop();pupdate();return}const t=PA.xs;if(!t)return;const[wx,wy]=s2w(t.X,t.Y),ws=t.rp*PA.cam.s/geomP().R;
+  const ds=digitsAt(PA.X,PA.L0,1);glide(PA.cam.s>ws*1.5?{x:wx,y:wy,s:ws*1.08}:{x:wx,y:wy,s:ws/PA.p})};
+$('#pview').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;PA.view=v;for(const b of $('#pview').children)b.classList.toggle('on',b.dataset.v===v);
+  sK.el.parentNode.hidden=v!=='tree';$('#pzoom').hidden=v==='tree';$('#pnote').hidden=v==='tree';
+  $('#pcap').textContent={balls:'ℤₚ as nested balls; each ball splits into p by the next digit',squares:'ℤₚ as nested squares: each square splits into p × p by the next two digits',tree:'ℤₚ as a tree: x and y are close when their branches split late'}[v];ptop();pupdate()});
 $('#px').addEventListener('input',pupdate);$('#py').addEventListener('input',pupdate);
-$('#pcol').addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;PA.col=c;for(const b of $('#pcol').children)b.classList.toggle('on',b.dataset.c===c);pstatic();reqP()});
+$('#pcol').addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;PA.col=c;for(const b of $('#pcol').children)b.classList.toggle('on',b.dataset.c===c);reqP()});
 function seqStop(){if(PA.seq){clearInterval(PA.seq);PA.seq=null}}
-function seqRun(gen,limit){seqStop();let n=0;const tick=()=>{const[x,y]=gen(n);$('#px').value=x;$('#py').value=y;pupdate();n++;if(limit!=null&&n>limit)seqStop()};tick();PA.seq=setInterval(tick,850)}
+function seqRun(gen,limit){seqStop();let n=0;const tick=()=>{if(!active('padic'))return;const[x,y]=gen(n);$('#px').value=x;$('#py').value=y;pupdate();n++;if(limit!=null&&n>limit)seqStop()};tick();PA.seq=setInterval(tick,850)}
 $('#sq-count').onclick=()=>seqRun(n=>[String(n),''],null);
-$('#sq-pow').onclick=()=>seqRun(n=>[String(PB()**BigInt(n)),'0'],PA.k+2);
-$('#sq-geo').onclick=()=>seqRun(n=>[String((PB()**BigInt(n+1)-1n)/BigInt(PA.p-1)),`-1/${PA.p-1}`],PA.k+2);
+$('#sq-pow').onclick=()=>seqRun(n=>[String(PB()**BigInt(n)),'0'],10);
+$('#sq-geo').onclick=()=>seqRun(n=>[String((PB()**BigInt(n+1)-1n)/BigInt(PA.p-1)),`-1/${PA.p-1}`],10);
 $('#sq-stop').onclick=seqStop;
-fixDepth();pbuild();pupdate();
+fixDepth();sK.el.parentNode.hidden=true;pupdate();
 
 /* ================= COLLATZ ================= */
 const Z={q:3,c:1,d:2,N:1500,ae:8.6,ao:16,max:800,hl:27,orb:[],cycles:[],esc:[],depth:0,maxLen:0,raf:0,bb:null,fit:null,hlo:null,inited:false};
@@ -455,7 +703,7 @@ function canon(cy){let mi=0;for(let i=1;i<cy.length;i++)if(cy[i]<cy[mi])mi=i;con
 function zcompute(){const cyc=new Map(),orb=[],esc=[];
   for(let n=1;n<=Z.N;n++){const o=orbit(n);if(o.esc){esc.push([n,o.esc]);continue}const k=canon(o.cyc);let G=cyc.get(k.key);if(!G){G={...k,count:0};cyc.set(k.key,G)}G.count++;orb.push({n,path:o.tr.slice(0,o.tr.indexOf(k.root)+1),G})}
   Z.orb=orb;Z.cycles=[...cyc.values()].sort((a,b)=>b.count-a.count);Z.cycles.forEach((G,i)=>G.col=ZCOL[i%ZCOL.length]);Z.esc=esc;Z.map=cyc;
-  zgeom();zstats();zrender(true)}
+  zgeom();zstats();zrender(true);zzones()}
 function pathPts(path){const ae=Z.ae*Math.PI/180,ao=Z.ao*Math.PI/180,m=path.length,P=new Float32Array(m*2);let x=0,y=0,h=Math.PI/2;
   for(let k=1;k<m;k++){const i=m-1-k;h+=path[i]%Z.d===0?ae:-ao;x+=Math.cos(h);y+=Math.sin(h);P[2*k]=x;P[2*k+1]=y}return P}
 function zgeom(){for(const G of Z.cycles)G.bb=[0,0,0,0];let ml=0;
@@ -467,12 +715,12 @@ function zfit(){const st=ZS,b=Z.bb,bw=Math.max(1e-6,b[1]-b[0]),bh=Math.max(1e-6,
 function zstep(nd){const g=ZS.ctx,{s,tx,ty}=Z.fit,d0=Z.depth;g.save();g.globalCompositeOperation='lighter';g.lineWidth=1;g.globalAlpha=Math.min(.6,7/Math.sqrt(Z.orb.length+1));
   for(const G of Z.cycles){g.strokeStyle=G.col;g.beginPath();for(const o of Z.orb){if(o.G!==G)continue;const P=o.pts,m=P.length/2;if(m-1<=d0)continue;const e=Math.min(nd,m-1);g.moveTo(tx+s*P[2*d0],ty-s*P[2*d0+1]);for(let k=d0+1;k<=e;k++)g.lineTo(tx+s*P[2*k],ty-s*P[2*k+1])}g.stroke()}
   g.restore();Z.depth=nd}
-function zmarks(){const g=ZS.ctx,{s,tx,ty}=Z.fit;g.textAlign='center';g.font=`italic 14px ${SER}`;
+function zmarks(){const g=ZS.ctx,{s,tx,ty}=Z.fit;if(!Z.orb.length){g.fillStyle=C.dim;g.font=`italic 18px ${SER}`;g.textAlign='center';g.fillText('Every start escaped: nothing settles into a cycle, so there is no tree to grow.',ZS.w/2,ZS.h/2-10);g.font=`15px Inter,sans-serif`;g.fillText('Move the sliders back into their teal stretches.',ZS.w/2,ZS.h/2+16);return}g.textAlign='center';g.font=`italic 14px ${SER}`;
   Z.cycles.slice(0,8).forEach(G=>{const x=tx+s*G.ox,y=ty;g.fillStyle=G.col;g.beginPath();g.arc(x,y,4,0,7);g.fill();const t=G.elems.length>4?`{${G.elems.slice(0,3).join(', ')}, …}`:`{${G.elems.join(', ')}}`;g.fillText(t,x,y+18)})}
 function zframe(){const nd=Math.min(Z.maxLen,Z.depth+Math.max(1,Math.ceil(Z.maxLen/90)));zstep(nd);if(Z.depth<Z.maxLen)Z.raf=requestAnimationFrame(zframe);else{zmarks();zover()}}
 function zrender(anim){const st=ZS;if(!st.w)return;cancelAnimationFrame(Z.raf);st.ctx.clearRect(0,0,st.w,st.h);ZO.ctx.clearRect(0,0,ZO.w,ZO.h);zfit();Z.depth=0;
   if(anim&&!reduce)Z.raf=requestAnimationFrame(zframe);else{zstep(Z.maxLen);zmarks();zover()}zchart()}
-function zhl(){const n=parseInt($('#zn').value,10);Z.hlo=null;if(!(n>=1&&n<=1e12))return;const o=orbit(n);Z.hlo={n,o};
+function zhl(){const n=Number(String($('#zn').value).trim().slice(0,16));Z.hlo=null;if(!(Number.isInteger(n)&&n>=1&&n<=1e12))return;const o=orbit(n);Z.hlo={n,o};
   if(!o.esc){const k=canon(o.cyc),G=Z.map&&Z.map.get(k.key);if(G&&G.ox!=null){const P=pathPts(o.tr.slice(0,o.tr.indexOf(k.root)+1));for(let i=0;i<P.length;i+=2)P[i]+=G.ox;Z.hlo.pts=P}}}
 function zover(){const st=ZO;if(!st.w||!Z.fit)return;const g=st.ctx,{s,tx,ty}=Z.fit;g.clearRect(0,0,st.w,st.h);const H=Z.hlo;if(!H||!H.pts)return;const P=H.pts,m=P.length/2;
   g.save();g.strokeStyle=C.orange;g.lineWidth=2;g.shadowColor=C.orange;g.shadowBlur=10;g.beginPath();for(let k=0;k<m;k++){const x=tx+s*P[2*k],y=ty-s*P[2*k+1];k?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
@@ -511,12 +759,12 @@ function polyRoots(c){const m=c.length-1;if(m<1)return[];if(m===1)return[[-c[0][
     const den=dr*dr+di*di||1e-30,qr=(p[0]*dr+p[1]*di)/den,qi=(p[1]*dr-p[0]*di)/den;z[i][0]-=qr;z[i][1]-=qi;mx=Math.max(mx,Math.abs(qr)+Math.abs(qi))}if(mx<1e-14)break}return z}
 function dk(R,c,iters){const n=R.length;for(let it=0;it<iters;it++){let mx=0;for(let i=0;i<n;i++){const z=R[i],f=fz(z);const gr=f[0]-c[0],gi=f[1]-c[1];let dr=1,di=0;
   for(let j=0;j<n;j++){if(j===i)continue;const ar=z[0]-R[j][0],ai=z[1]-R[j][1],t=dr*ar-di*ai;di=dr*ai+di*ar;dr=t}const den=dr*dr+di*di||1e-30,qr=(gr*dr+gi*di)/den,qi=(gi*dr-gr*di)/den;z[0]-=qr;z[1]-=qi;mx=Math.max(mx,Math.abs(qr)+Math.abs(qi))}if(mx<1e-13)break}}
-function track(t,rec){const c0=PL.c.slice(),dx=t[0]-c0[0],dy=t[1]-c0[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(PL.Rw*.004)));
+function track(t,rec){if(!fin(t[0])||!fin(t[1]))return;const c0=PL.c.slice(),dx=t[0]-c0[0],dy=t[1]-c0[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(PL.Rw*.004)));
   for(let k=1;k<=n;k++){PL.c=[c0[0]+dx*k/n,c0[1]+dy*k/n];dk(PL.roots,PL.c,14);if(rec&&(k===n||k%3===0)){PL.roots.forEach((r,i)=>{const T=PL.trails[i];T.push([r[0],r[1]]);if(T.length>2500)T.shift()});PL.ctrail.push(PL.c.slice());if(PL.ctrail.length>2500)PL.ctrail.shift()}}
-  PL.c=[t[0],t[1]];PL.dirty=true}
+  PL.c=[t[0],t[1]];PL.dirty=true;if(!PL.roots.every(r=>fin(r[0])&&fin(r[1]))){PL.roots=PL.base.map(r=>r.slice());const c=PL.c;PL.c=[0,0];if(fin(c[0])&&fin(c[1]))track(c,false)}}
 function resetRoots(){const tgt=PL.c.slice();PL.roots=PL.base.map(r=>[r[0],r[1]]);PL.c=[0,0];track(tgt,false);PL.trails=PL.roots.map(()=>[]);PL.ctrail=[]}
 function prebuild(grow){const a=expand(PL.base),n=PL.n,b=[];for(let k=0;k<n;k++)b.push([a[k+1][0]*(k+1)/n,a[k+1][1]*(k+1)/n]);
-  PL.crit=polyRoots(b);PL.cv=PL.crit.map(fz);const m=Math.max(1,...PL.cv.map(v=>Math.hypot(v[0],v[1])),Math.hypot(...PL.c));const want=m*1.7;PL.Rw=grow?Math.max(PL.Rw,want):want;
+  PL.crit=polyRoots(b).filter(z=>fin(z[0])&&fin(z[1]));PL.cv=PL.crit.map(fz).filter(z=>fin(z[0])&&fin(z[1]));const m=Math.max(1,...PL.cv.map(v=>Math.hypot(v[0],v[1])),Math.hypot(...PL.c));const want=m*1.7;PL.Rw=grow?Math.max(PL.Rw,want):want;
   resetRoots();buildLoops();PL.dirty=true;reqL()}
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function cand(R){const n=PL.n,B=[];for(let k=0;k<n;k++){const a=2*Math.PI*(k+.15+(R()-.5)*.7)/n,r=.55+R()*1.05;B.push([r*Math.cos(a),r*Math.sin(a)])}return B}
@@ -576,9 +824,304 @@ $('#lrand').onclick=()=>initRoots(true);
 $('#ldc').onclick=e=>{PL.dcOn=!PL.dcOn;e.target.textContent='Domain colour: '+(PL.dcOn?'on':'off');PL.dirty=true;reqL()};
 initRoots(false);
 
+/* ================= SHARED: complex views, WebGL, slider zones ================= */
+const cview=(cx,cy,s)=>({cx,cy,s});
+const c2p=(V,st,z)=>{const k=st.h/(2*V.s);return[st.w/2+(z[0]-V.cx)*k,st.h/2-(z[1]-V.cy)*k]};
+const p2c=(V,st,x,y)=>{const k=2*V.s/st.h;return[V.cx+(x-st.w/2)*k,V.cy-(y-st.h/2)*k]};
+function niceStep(span,n){const r=span/(n||6),p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function lattice(g,st,V,o){o=o||{};const step=niceStep(2*V.s,o.n),a=p2c(V,st,0,0),b=p2c(V,st,st.w,st.h);
+  const fmt=v=>{const r=Math.abs(v)<step*1e-6?'0':String(+v.toPrecision(6));return r.replace('-','−')};
+  g.lineWidth=1;g.strokeStyle=o.grid||'rgba(255,255,255,.12)';g.beginPath();
+  for(let x=Math.ceil(a[0]/step)*step;x<=b[0];x+=step){const X=Math.round(c2p(V,st,[x,0])[0])+.5;g.moveTo(X,0);g.lineTo(X,st.h)}
+  for(let y=Math.ceil(b[1]/step)*step;y<=a[1];y+=step){const Y=Math.round(c2p(V,st,[0,y])[1])+.5;g.moveTo(0,Y);g.lineTo(st.w,Y)}g.stroke();
+  const O=c2p(V,st,[0,0]);g.strokeStyle=o.axis||'rgba(255,255,255,.45)';g.beginPath();g.moveTo(0,O[1]);g.lineTo(st.w,O[1]);g.moveTo(O[0],0);g.lineTo(O[0],st.h);g.stroke();
+  if(o.labels===false)return;g.fillStyle=o.lab||'rgba(255,255,255,.62)';g.font=`italic ${o.fs||13}px ${SER}`;g.textAlign='center';g.textBaseline='alphabetic';
+  const ly=Math.min(Math.max(O[1]+15,15),st.h-5);for(let x=Math.ceil(a[0]/step)*step;x<=b[0];x+=step){if(Math.abs(x)<step/2)continue;g.fillText(fmt(x),c2p(V,st,[x,0])[0],ly)}
+  const lx=Math.min(Math.max(O[0]+5,5),st.w-46);g.textAlign='left';for(let y=Math.ceil(b[1]/step)*step;y<=a[1];y+=step){if(Math.abs(y)<step/2)continue;const t=Math.abs(Math.abs(y)-1)<1e-9?(y<0?'−i':'i'):fmt(y)+'i';g.fillText(t,lx,c2p(V,st,[0,y])[1]-4)}}
+function panZoom(st,V,on,o){o=o||{};const pts=new Map();let mode=null,start=null,pinch=null,moved=false;const el=st.cv;
+  function zoomAt(c,ns){ns=Math.min(o.maxS||10,Math.max(o.minS||2e-5,ns));const k=ns/V.s;V.cx=c[0]+(V.cx-c[0])*k;V.cy=c[1]+(V.cy-c[1])*k;V.s=ns;on()}
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const p=pos(st,e);pts.set(e.pointerId,p);moved=false;
+    if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),s:V.s,c:p2c(V,st,(a[0]+b[0])/2,(a[1]+b[1])/2)};mode='pinch';return}
+    const h=o.hit&&o.hit(p);if(h){mode=h;return}mode='pan';start={p,cx:V.cx,cy:V.cy}});
+  el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pos(st,e);pts.set(e.pointerId,p);
+    if(mode==='pinch'&&pts.size===2){const[a,b]=[...pts.values()];zoomAt(pinch.c,pinch.s*pinch.d/Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])));moved=true;return}
+    if(mode==='pan'){const k=2*V.s/st.h,dx=p[0]-start.p[0],dy=p[1]-start.p[1];if(Math.hypot(dx,dy)>4)moved=true;if(moved){V.cx=start.cx-dx*k;V.cy=start.cy+dy*k;on()}return}
+    if(typeof mode==='function')mode(p2c(V,st,p[0],p[1]))});
+  const up=e=>{if(!pts.has(e.pointerId))return;const p=pos(st,e);pts.delete(e.pointerId);if(!pts.size){if(mode==='pan'&&!moved&&o.tap)o.tap(p2c(V,st,p[0],p[1]));if(typeof mode==='function'&&o.release)o.release();mode=null}};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{e.preventDefault();const p=pos(st,e);zoomAt(p2c(V,st,p[0],p[1]),V.s*Math.pow(1.0016,e.deltaY))},{passive:false});
+  return{zoomAt}}
+function glCanv(id,draw){const cv=$(id);const gl=cv.getContext('webgl2',{antialias:false,premultipliedAlpha:false});const st={cv,gl,w:0,h:0,dpr:1,draw};
+  if(!gl)st.fail=true;
+  new ResizeObserver(()=>{const r=cv.getBoundingClientRect();st.dpr=Math.min(devicePixelRatio||1,2);st.w=r.width;st.h=r.height;cv.width=Math.max(1,Math.round(r.width*st.dpr));cv.height=Math.max(1,Math.round(r.height*st.dpr));if(st.w>0)draw()}).observe(cv);return st}
+const VS=`#version 300 es
+in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
+function glProg(gl,fs){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);const loc=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);gl.bindVertexArray(null);
+  const U={};return{p,u:k=>U[k]!==undefined?U[k]:(U[k]=gl.getUniformLocation(p,k)),draw(){gl.useProgram(p);gl.bindVertexArray(vao);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.bindVertexArray(null)}}}
+const GLSL_C=`vec2 cmul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
+vec2 cdiv(vec2 a,vec2 b){float d=max(dot(b,b),1e-30);return vec2(a.x*b.x+a.y*b.y,a.y*b.x-a.x*b.y)/d;}`;
+function noGL(st,msg){if(!st.w)return;const g=st.ctx;g.clearRect(0,0,st.w,st.h);g.fillStyle=C.dim;g.font=`italic 17px ${SER}`;g.textAlign='center';g.fillText(msg||'This view needs WebGL2, which this browser did not provide.',st.w/2,st.h/2)}
+/* grey out the stretches of a slider that give poor results */
+function zones(sl,bad,samples){const el=sl.el,min=+el.min,max=+el.max,step=+el.step;let vals=[];
+  if(samples){for(let i=0;i<=samples;i++)vals.push(min+(max-min)*i/samples)}else for(let v=min;v<=max+step*1e-6;v+=step)vals.push(+v.toFixed(6));
+  const n=vals.length-1||1,segs=vals.map((v,i)=>{const a=Math.max(0,(i-.5)/n*100),b=Math.min(100,(i+.5)/n*100),c=bad(v)?'#25282e':'#3f8394';return`${c} ${a.toFixed(2)}% ${b.toFixed(2)}%`});
+  el.style.setProperty('--trk',`linear-gradient(90deg,${segs.join(',')})`)}
+
+/* ================= COLLATZ: grey zones + empty-state ================= */
+function escFrac(q,c,d){let esc=0;const N=120;for(let n=1;n<=N;n++){let x=n;const seen=new Set();let s=0,bad=false;for(;s<300;s++){if(seen.has(x))break;if(Math.abs(x)>1e12||!Number.isSafeInteger(x)){bad=true;break}seen.add(x);x=x%d===0?x/d:q*x+c}if(bad||s>=300)esc++}return esc/N}
+function zzones(){zones(sq,v=>escFrac(v,Z.c,Z.d)>.5);zones(sc,v=>escFrac(Z.q,v,Z.d)>.5);zones(sd,v=>escFrac(Z.q,Z.c,v)>.5)}
+
+/* ================= MANDELBROT / JULIA ================= */
+const MB={mode:0,iter:300,pal:0,grid:false,last:'c',drift:null,V:cview(-.6,0,1.3),
+  P:{c:{lab:'c',v:[-.7269,.1889],V:cview(-.4,0,1.4),col:C.yellow},z:{lab:'z₀ (initial value)',v:[0,0],V:cview(0,0,1.4),col:C.teal},n:{lab:'n (exponent)',v:[2,0],V:cview(2.4,0,2.6),col:PINK}}};
+const MKEYS=['c','z','n'],MDEF=[cview(-.6,0,1.3),cview(0,0,1.5),cview(2.5,0,3)];
+const FS_M=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;
+uniform vec2 uRes,uCenter,uC,uZ0,uN;uniform float uScale;uniform int uMode,uIter,uPal;
+${GLSL_C}
+vec2 cpow(vec2 z,vec2 n){float r=length(z);if(r<1e-30)return vec2(0.);float th=atan(z.y,z.x),lr=log(r);float m=exp(n.x*lr-n.y*th),b=n.y*lr+n.x*th;return m*vec2(cos(b),sin(b));}
+vec3 pal(float t){t=clamp(t,0.,1.);
+  if(uPal==0){vec3 a=vec3(.03,.05,.12),b=vec3(.10,.33,.55),c=vec3(.35,.77,.87),d=vec3(.98,.86,.35);return t<.4?mix(a,b,t/.4):t<.75?mix(b,c,(t-.4)/.35):mix(c,d,(t-.75)/.25);}
+  if(uPal==1){vec3 a=vec3(.05,.02,.06),b=vec3(.45,.06,.32),c=vec3(.95,.38,.18),d=vec3(1.,.9,.6);return t<.4?mix(a,b,t/.4):t<.75?mix(b,c,(t-.4)/.35):mix(c,d,(t-.75)/.25);}
+  return .5+.5*cos(6.2831*(t*1.5+vec3(0.,.33,.67)));}
+void main(){vec2 p=uCenter+(gl_FragCoord.xy-.5*uRes)*(2.*uScale/uRes.y);
+  vec2 c=uC,z=uZ0,n=uN;if(uMode==0)c=p;else if(uMode==1)z=p;else n=p;
+  float nr=floor(n.x+.5);bool ip=abs(n.y)<1e-5&&abs(n.x-nr)<1e-5&&nr>=1.&&nr<=12.;int ni=int(nr);
+  int i;const float R=1e3;
+  for(i=0;i<5000;i++){if(i>=uIter||dot(z,z)>R*R)break;
+    if(ip){vec2 w=z;for(int k=1;k<12;k++){if(k>=ni)break;w=cmul(w,z);}z=w+c;}else z=cpow(z,n)+c;}
+  if(i>=uIter){o=vec4(.012,.014,.02,1.);return;}
+  float ln=log(max(length(n),1.05));float sm=float(i)+1.-log(max(log(length(z)),1e-6))/ln;
+  float t=1.-abs(fract(sm/48.)*2.-1.);o=vec4(pal(t),1.);}`;
+const MG=glCanv('#mgl',()=>reqM()),MO=canv('#mov',()=>reqM());let MPROG=null;
+try{if(!MG.fail)MPROG=glProg(MG.gl,FS_M)}catch(e){console.error(e);MG.fail=true}
+const sMit=slider($('#mslid'),{id:'m-it',label:'Iterations',min:50,max:3000,step:50,value:300,on:v=>{MB.iter=v;reqM()}});
+function drawM(){if(MG.fail){noGL(MO);return}if(!MG.w||MG.lost)return;const gl=MG.gl;gl.viewport(0,0,MG.cv.width,MG.cv.height);gl.useProgram(MPROG.p);
+  gl.uniform2f(MPROG.u('uRes'),MG.cv.width,MG.cv.height);gl.uniform2f(MPROG.u('uCenter'),MB.V.cx,MB.V.cy);gl.uniform1f(MPROG.u('uScale'),MB.V.s);
+  gl.uniform2fv(MPROG.u('uC'),MB.P.c.v);gl.uniform2fv(MPROG.u('uZ0'),MB.P.z.v);gl.uniform2fv(MPROG.u('uN'),MB.P.n.v);gl.uniform1i(MPROG.u('uMode'),MB.mode);gl.uniform1i(MPROG.u('uIter'),MB.iter);gl.uniform1i(MPROG.u('uPal'),MB.pal);MPROG.draw();
+  const g=MO.ctx;g.clearRect(0,0,MO.w,MO.h);if(MB.grid)lattice(g,MO,MB.V,{grid:'rgba(255,255,255,.14)'});
+  const z=(MB.V.s<1e-4)?'  (near the GPU single-precision floor)':'';g.fillStyle='rgba(255,255,255,.7)';g.font=`italic 14px ${SER}`;g.textAlign='right';g.fillText(`zoom ×${(MDEF[MB.mode].s/MB.V.s).toPrecision(3)}${z}`,MO.w-12,MO.h-12)}
+function drawPick(k){const P=MB.P[k],st=P.st;if(!st||!st.w)return;const g=st.ctx;g.fillStyle='#050608';g.fillRect(0,0,st.w,st.h);
+  lattice(g,st,P.V,{grid:'rgba(220,230,255,.13)',axis:'rgba(220,230,255,.5)',fs:11,n:5});
+  const u=c2p(P.V,st,[0,0]),r1=st.h/(2*P.V.s);g.strokeStyle='rgba(220,230,255,.18)';g.setLineDash([3,4]);g.beginPath();g.arc(u[0],u[1],r1,0,7);g.stroke();g.setLineDash([]);
+  g.fillStyle='#fff';g.font=`600 18px ${SER}`;g.textAlign='left';g.fillText(P.lab,10,24);
+  const screen=MKEYS[MB.mode]===k;
+  if(screen){g.fillStyle='rgba(5,6,8,.72)';g.fillRect(0,0,st.w,st.h);g.fillStyle=C.dim;g.font=`italic 16px ${SER}`;g.textAlign='center';g.fillText('the main view sweeps this one',st.w/2,st.h/2);g.fillStyle='#fff';g.font=`600 18px ${SER}`;g.textAlign='left';g.fillText(P.lab,10,24);return}
+  const A=c2p(P.V,st,P.v);g.strokeStyle=P.col+'88';g.lineWidth=1;g.beginPath();g.moveTo(A[0],0);g.lineTo(A[0],st.h);g.moveTo(0,A[1]);g.lineTo(st.w,A[1]);g.stroke();
+  g.save();g.fillStyle=P.col;g.shadowColor=P.col;g.shadowBlur=14;g.beginPath();g.arc(A[0],A[1],7,0,7);g.fill();g.restore();g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(A[0],A[1],7,0,7);g.stroke();
+  g.fillStyle=P.col;g.font=`italic 15px ${SER}`;g.textAlign='left';g.fillText(fmtC(P.v),10,st.h-10)}
+const fmtC=z=>`${z[0]<0?'−':''}${Math.abs(z[0]).toFixed(4)} ${z[1]<0?'−':'+'} ${Math.abs(z[1]).toFixed(4)}i`;
+function mkPick(k,sel){const P=MB.P[k];const st=canv(sel+' canvas',()=>drawPick(k));P.st=st;let dn=false;
+  const set=e=>{let v=p2c(P.V,st,...pos(st,e));if(k==='n'){const r=Math.round(v[0]);if(Math.abs(v[0]-r)<.08&&Math.abs(v[1])<.08)v=[r,0]}P.v=v;MB.last=k;reqM()};
+  st.cv.addEventListener('pointerdown',e=>{if(MKEYS[MB.mode]===k)return;stopDrift();dn=true;st.cv.setPointerCapture(e.pointerId);set(e)});
+  st.cv.addEventListener('pointermove',e=>{if(dn)set(e)});const up=()=>dn=false;st.cv.addEventListener('pointerup',up);st.cv.addEventListener('pointercancel',up)}
+mkPick('c','#pk-c');mkPick('z','#pk-z');mkPick('n','#pk-n');
+function readM(){const nm=['c (each pixel)','z₀ (each pixel)','n (each pixel)'][MB.mode];$('#mread').innerHTML=`screen: ${nm}<br><small>c = ${fmtC(MB.P.c.v)}<br>z₀ = ${fmtC(MB.P.z.v)}<br>n = ${fmtC(MB.P.n.v)}${MB.P.n.v[1]!==0||MB.P.n.v[0]%1?' (non-integer n uses the principal branch of log, hence the seams)':''}<br>view centre ${fmtC([MB.V.cx,MB.V.cy])}</small>`}
+const reqM=raf(()=>{drawM();MKEYS.forEach(drawPick);readM();$('#mcap').textContent=['screen = c: the Mandelbrot set','screen = z₀: the Julia set for this c','screen = n: sweeping the exponent'][MB.mode]});
+panZoom(MO,MB.V,reqM,{minS:1.5e-5,maxS:12});
+$('#mmode').addEventListener('click',e=>{const m=e.target.dataset.m;if(m==null)return;MB.mode=+m;Object.assign(MB.V,MDEF[MB.mode]);stopDrift();for(const b of $('#mmode').children)b.classList.toggle('on',b.dataset.m===m);if(MKEYS[MB.mode]===MB.last)MB.last=MKEYS[(MB.mode+1)%3];reqM()});
+$('#mpal').addEventListener('click',e=>{const p=e.target.dataset.p;if(p==null)return;MB.pal=+p;for(const b of $('#mpal').children)b.classList.toggle('on',b.dataset.p===p);reqM()});
+$('#mreset').onclick=()=>{Object.assign(MB.V,MDEF[MB.mode]);reqM()};
+$('#mgrid').onclick=e=>{MB.grid=!MB.grid;e.target.textContent='Lattice: '+(MB.grid?'on':'off');reqM()};
+function stopDrift(){if(MB.drift){cancelAnimationFrame(MB.drift.raf);MB.drift=null;$('#mdrift').textContent='Drift last-moved value'}}
+$('#mdrift').onclick=()=>{if(MB.drift){stopDrift();return}const k=MB.last,P=MB.P[k],base=P.v.slice(),r=P.V.s*(k==='n'?.12:.035),t0=performance.now();$('#mdrift').textContent='Stop drifting';
+  let acc=0,lt=t0;const f=t=>{if(active('mandelbrot'))acc+=(t-lt)/1000;lt=t;const a=acc*.9;P.v=[base[0]+r*Math.cos(a)-r,base[1]+r*Math.sin(a)];reqM();MB.drift.raf=requestAnimationFrame(f)};MB.drift={raf:requestAnimationFrame(f)}};
+
+/* ================= DOUBLE PENDULUM ================= */
+const DP={N:512,run:true,col:0,t:0,speed:2,M:1,L:1,dt:.01,init:[2.2,1.4],s:null,trail:[],bound:true,cpu:null};
+const sDs=slider($('#dpslid'),{id:'dp-s',label:'Speed (steps per frame)',min:1,max:12,step:1,value:2,on:v=>DP.speed=v});
+const sDm=slider($('#dpslid'),{id:'dp-m',label:'Mass ratio m₂ / m₁',min:.2,max:4,step:.05,value:1,fmt:v=>v.toFixed(2),on:v=>{DP.M=v;dpRestart()}});
+const sDl=slider($('#dpslid'),{id:'dp-l',label:'Length ratio l₂ / l₁',min:.3,max:2.5,step:.05,value:1,fmt:v=>v.toFixed(2),on:v=>{DP.L=v;dpRestart()}});
+const GRAV=9.81;
+function dpDer(s){const[t1,t2,w1,w2]=s,m1=1,m2=DP.M,l1=1,l2=DP.L,d=t1-t2,den=2*m1+m2-m2*Math.cos(2*d);
+  const a1=(-GRAV*(2*m1+m2)*Math.sin(t1)-m2*GRAV*Math.sin(t1-2*t2)-2*Math.sin(d)*m2*(w2*w2*l2+w1*w1*l1*Math.cos(d)))/(l1*den);
+  const a2=(2*Math.sin(d)*(w1*w1*l1*(m1+m2)+GRAV*(m1+m2)*Math.cos(t1)+w2*w2*l2*m2*Math.cos(d)))/(l2*den);return[w1,w2,a1,a2]}
+function dpRK(s,h){const ad=(a,b,k)=>a.map((x,i)=>x+k*b[i]);const k1=dpDer(s),k2=dpDer(ad(s,k1,h/2)),k3=dpDer(ad(s,k2,h/2)),k4=dpDer(ad(s,k3,h));return s.map((x,i)=>x+h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]))}
+const FS_DER=`const float G=9.81;uniform float uM,uL;
+vec4 der(vec4 s){float m1=1.,m2=uM,l1=1.,l2=uL,d=s.x-s.y,den=2.*m1+m2-m2*cos(2.*d);
+  float a1=(-G*(2.*m1+m2)*sin(s.x)-m2*G*sin(s.x-2.*s.y)-2.*sin(d)*m2*(s.w*s.w*l2+s.z*s.z*l1*cos(d)))/(l1*den);
+  float a2=(2.*sin(d)*(s.z*s.z*l1*(m1+m2)+G*(m1+m2)*cos(s.x)+s.w*s.w*l2*m2*cos(d)))/(l2*den);return vec4(s.z,s.w,a1,a2);}`;
+const FS_INIT=`#version 300 es
+precision highp float;out vec4 o;uniform float uN;void main(){vec2 f=gl_FragCoord.xy/uN;o=vec4(-3.14159265+6.2831853*f.x,-3.14159265+6.2831853*f.y,0.,0.);}`;
+const FS_STEP=`#version 300 es
+precision highp float;out vec4 o;uniform sampler2D uS;uniform float uDt;uniform int uK;
+${FS_DER}
+void main(){vec4 s=texelFetch(uS,ivec2(gl_FragCoord.xy),0);for(int i=0;i<64;i++){if(i>=uK)break;vec4 k1=der(s),k2=der(s+.5*uDt*k1),k3=der(s+.5*uDt*k2),k4=der(s+uDt*k3);s+=uDt/6.*(k1+2.*k2+2.*k3+k4);}o=s;}`;
+const FS_SHOW=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D uS;uniform float uN;uniform int uCol;
+void main(){vec4 s=texelFetch(uS,ivec2(clamp(v*uN,0.,uN-1.)),0);vec3 col;
+  if(uCol==0){vec3 a=.5+.5*cos(s.x+vec3(0.,2.094,4.189));vec3 b=.5+.5*cos(s.y+vec3(1.2,3.294,5.389));col=pow(mix(a,b,.5)*1.12,vec3(.85));}
+  else{float n=floor((abs(s.y)+3.14159)/6.28318)+floor((abs(s.x)+3.14159)/6.28318);col=n<.5?vec3(.02,.025,.04):.5+.5*cos(6.2831*(n*.11+vec3(.55,.75,.95)));}
+  o=vec4(col,1.);}`;
+const DG=glCanv('#dpf',()=>dpShow()),DO=canv('#dpo',()=>dpOverlay()),DC=canv('#dpc',()=>dpDrawSingle());
+const DPG={};
+function dpInitGL(){if(DG.fail)return;const gl=DG.gl;if(!gl.getExtension('EXT_color_buffer_float')){DG.fail=true;return}
+  try{DPG.init=glProg(gl,FS_INIT);DPG.step=glProg(gl,FS_STEP);DPG.show=glProg(gl,FS_SHOW)}catch(e){console.error(e);DG.fail=true;return}
+  const mk=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,DP.N,DP.N,0,gl.RGBA,gl.FLOAT,null);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f}};
+  DPG.a=mk();DPG.b=mk();if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){DG.fail=true}gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+dpInitGL();
+if(DG.fail){DP.N=128;DP.cpu=new Float32Array(DP.N*DP.N*4)}
+function dpRestart(){DP.t=0;DP.s=[DP.init[0],DP.init[1],0,0];DP.trail=[];
+  if(DG.fail){const N=DP.N,S=DP.cpu;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const o=4*(j*N+i);S[o]=-Math.PI+2*Math.PI*(i+.5)/N;S[o+1]=-Math.PI+2*Math.PI*(j+.5)/N;S[o+2]=0;S[o+3]=0}}
+  else{const gl=DG.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,DPG.a.f);gl.viewport(0,0,DP.N,DP.N);gl.useProgram(DPG.init.p);gl.uniform1f(DPG.init.u('uN'),DP.N);DPG.init.draw();gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+  dpShow();dpOverlay();dpDrawSingle();dpRead()}
+function dpStep(k){if(DG.fail){const N=DP.N,S=DP.cpu;for(let p=0;p<N*N;p++){let s=[S[4*p],S[4*p+1],S[4*p+2],S[4*p+3]];for(let i=0;i<k;i++)s=dpRK(s,DP.dt);S[4*p]=s[0];S[4*p+1]=s[1];S[4*p+2]=s[2];S[4*p+3]=s[3]}}
+  else{const gl=DG.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,DPG.b.f);gl.viewport(0,0,DP.N,DP.N);gl.useProgram(DPG.step.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,DPG.a.t);
+    gl.uniform1i(DPG.step.u('uS'),0);gl.uniform1f(DPG.step.u('uDt'),DP.dt);gl.uniform1i(DPG.step.u('uK'),k);gl.uniform1f(DPG.step.u('uM'),DP.M);gl.uniform1f(DPG.step.u('uL'),DP.L);DPG.step.draw();
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);const t=DPG.a;DPG.a=DPG.b;DPG.b=t}
+  for(let i=0;i<k;i++)DP.s=dpRK(DP.s,DP.dt);DP.t+=k*DP.dt}
+function dpColour(s){if(DP.col===0){const a=[0,2.094,4.189].map(o=>.5+.5*Math.cos(s[0]+o)),b=[1.2,3.294,5.389].map(o=>.5+.5*Math.cos(s[1]+o));return a.map((x,i)=>Math.pow(Math.min(1,(x+b[i])/2*1.12),.85)*255)}
+  const n=Math.floor((Math.abs(s[1])+Math.PI)/(2*Math.PI))+Math.floor((Math.abs(s[0])+Math.PI)/(2*Math.PI));return n<.5?[5,6,10]:[.55,.75,.95].map(o=>(.5+.5*Math.cos(2*Math.PI*(n*.11+o)))*255)}
+function dpShow(){if(DG.fail){const st=DO;if(!st.w||!DP.cpu)return;const N=DP.N,img=st.ctx.createImageData(N,N),S=DP.cpu;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const p=j*N+i,c=dpColour([S[4*p],S[4*p+1]]),o=4*((N-1-j)*N+i);img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255}
+    DP.img=img;return}
+  if(!DG.w)return;const gl=DG.gl;gl.viewport(0,0,DG.cv.width,DG.cv.height);gl.useProgram(DPG.show.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,DPG.a.t);gl.uniform1i(DPG.show.u('uS'),0);gl.uniform1f(DPG.show.u('uN'),DP.N);gl.uniform1i(DPG.show.u('uCol'),DP.col);DPG.show.draw()}
+const wrapA=a=>((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+function dpOverlay(){const st=DO;if(!st.w)return;const g=st.ctx;g.clearRect(0,0,st.w,st.h);
+  if(DG.fail&&DP.img){const tmp=DP.tmp||(DP.tmp=document.createElement('canvas'));tmp.width=DP.N;tmp.height=DP.N;tmp.getContext('2d').putImageData(DP.img,0,0);g.imageSmoothingEnabled=false;g.drawImage(tmp,0,0,st.w,st.h)}
+  const X=a=>(a+Math.PI)/(2*Math.PI)*st.w,Y=b=>(1-(b+Math.PI)/(2*Math.PI))*st.h;
+  if(DP.bound){const A=1+DP.M,B=DP.M*DP.L,K=A-B;g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.5;g.setLineDash([6,5]);
+    for(const sgn of[1,-1]){g.beginPath();let pen=false;for(let i=0;i<=400;i++){const t1=-Math.PI+2*Math.PI*i/400,r=(K-A*Math.cos(t1))/B;if(Math.abs(r)>1){pen=false;continue}const t2=sgn*Math.acos(r);pen?g.lineTo(X(t1),Y(t2)):g.moveTo(X(t1),Y(t2));pen=true}g.stroke()}g.setLineDash([])}
+  const mx=X(wrapA(DP.init[0])),my=Y(wrapA(DP.init[1]));g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(mx-12,my);g.lineTo(mx-4,my);g.moveTo(mx+4,my);g.lineTo(mx+12,my);g.moveTo(mx,my-12);g.lineTo(mx,my-4);g.moveTo(mx,my+4);g.lineTo(mx,my+12);g.stroke();
+  g.fillStyle='rgba(255,255,255,.75)';g.font=`italic 14px ${SER}`;g.textAlign='right';g.fillText(`t = ${DP.t.toFixed(1)} s`,st.w-10,22)}
+function dpPos(s){const st=DC,sc=Math.min(st.w,st.h)*.42/(1+DP.L),ox=st.w/2,oy=st.h/2;const x1=ox+sc*Math.sin(s[0]),y1=oy+sc*Math.cos(s[0]),x2=x1+sc*DP.L*Math.sin(s[1]),y2=y1+sc*DP.L*Math.cos(s[1]);return{ox,oy,x1,y1,x2,y2,sc}}
+function dpDrawSingle(){const st=DC;if(!st.w||!DP.s)return;const g=st.ctx;g.fillStyle='#07080a';g.fillRect(0,0,st.w,st.h);const P=dpPos(DP.s);
+  if(DP.trail.length>1){for(let i=1;i<DP.trail.length;i++){const a=DP.trail[i-1],b=DP.trail[i];g.strokeStyle=`rgba(123,127,214,${(i/DP.trail.length)*.9})`;g.lineWidth=2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}
+  g.strokeStyle='#8a8ee6';g.lineWidth=3;g.beginPath();g.moveTo(P.ox,P.oy);g.lineTo(P.x1,P.y1);g.lineTo(P.x2,P.y2);g.stroke();
+  g.fillStyle='#07080a';g.strokeStyle='#8a8ee6';g.lineWidth=2.5;for(const[x,y,r]of[[P.ox,P.oy,3],[P.x1,P.y1,6+3*Math.cbrt(1)],[P.x2,P.y2,6+3*Math.cbrt(DP.M)]]){g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke()}}
+function dpRead(){$('#dpread').innerHTML=`t = ${DP.t.toFixed(2)} s &nbsp; θ₁ = ${(wrapA(DP.s[0])*180/Math.PI).toFixed(0)}°, θ₂ = ${(wrapA(DP.s[1])*180/Math.PI).toFixed(0)}°<br><small>Started from θ₁ = ${(DP.init[0]*180/Math.PI).toFixed(0)}°, θ₂ = ${(DP.init[1]*180/Math.PI).toFixed(0)}° (white cross). ${DP.bound?'Inside the dashed curve the lower arm can never flip: there is not enough energy.':''}${DG.fail?' Running on the CPU at 128 × 128 (GPU float textures unavailable).':''}</small>`}
+function dpLoop(){if(DP.lost)return;if(active('pendulum')&&DP.run&&DP.s){dpStep(DP.speed);const P=dpPos(DP.s);DP.trail.push([P.x2,P.y2]);if(DP.trail.length>260)DP.trail.shift();dpShow();dpOverlay();dpDrawSingle();if(Math.round(DP.t*100)%10<DP.speed)dpRead()}}
+$('#dpplay').onclick=e=>{DP.run=!DP.run;e.target.textContent=DP.run?'Pause':'Play'};
+$('#dpreset').onclick=dpRestart;
+$('#dpbound').onclick=e=>{DP.bound=!DP.bound;e.target.textContent='No-flip boundary: '+(DP.bound?'on':'off');dpOverlay();dpRead()};
+$('#dpcol').addEventListener('click',e=>{const c=e.target.dataset.c;if(c==null)return;DP.col=+c;for(const b of $('#dpcol').children)b.classList.toggle('on',b.dataset.c===c);dpShow();dpOverlay()});
+DO.cv.addEventListener('pointerdown',e=>{const[x,y]=pos(DO,e);const t1=-Math.PI+2*Math.PI*x/DO.w,t2=Math.PI-2*Math.PI*y/DO.h;DP.init=[t1,t2];let s=[t1,t2,0,0];if(DP.t>600){dpRestart();return}const n=Math.round(DP.t/DP.dt);for(let i=0;i<n;i++)s=dpRK(s,DP.dt);DP.s=s;DP.trail=[];dpOverlay();dpDrawSingle();dpRead()});
+{let which=0;DC.cv.addEventListener('pointerdown',e=>{const[x,y]=pos(DC,e),P=dpPos(DP.s);which=Math.hypot(x-P.x2,y-P.y2)<26?2:Math.hypot(x-P.x1,y-P.y1)<26?1:0;if(which){DC.cv.setPointerCapture(e.pointerId);DP.run=false}});
+  DC.cv.addEventListener('pointermove',e=>{if(!which)return;const[x,y]=pos(DC,e),P=dpPos(DP.s);if(which===1)DP.init[0]=Math.atan2(x-P.ox,y-P.oy);else DP.init[1]=Math.atan2(x-P.x1,y-P.y1);DP.s=[DP.init[0],DP.init[1],0,0];DP.trail=[];dpDrawSingle();dpOverlay()});
+  const up=()=>{if(!which)return;which=0;DP.run=true;$('#dpplay').textContent='Pause';dpRestart()};DC.cv.addEventListener('pointerup',up);DC.cv.addEventListener('pointercancel',up)}
+dpRestart();loop(dpLoop);
+
+/* ================= NEWTON FRACTAL ================= */
+const NCOL=['#1b6d82','#3f7a32','#262b57','#3b1546','#2c9ab3','#7b5b1e','#5c2e70','#24604f'];
+const NW={roots:[],V:cview(0,0,2.2),iter:30,a:[1,0],shade:true,seed:null,anim:null};
+const FS_N=`#version 300 es
+precision highp float;out vec4 o;uniform vec2 uRes,uCenter,uA;uniform float uScale;uniform vec2 uR[8];uniform vec3 uCol[8];uniform int uK,uIter,uShade;
+${GLSL_C}
+void main(){vec2 z=uCenter+(gl_FragCoord.xy-.5*uRes)*(2.*uScale/uRes.y);int k=0;
+  for(int i=0;i<300;i++){if(i>=uIter)break;vec2 s=vec2(0.);bool hit=false;for(int j=0;j<8;j++){if(j>=uK)break;vec2 d=z-uR[j];float dd=dot(d,d);if(dd<1e-14){hit=true;break;}s+=vec2(d.x,-d.y)/dd;}if(hit)break;
+    vec2 st=cmul(uA,vec2(s.x,-s.y)/max(dot(s,s),1e-30));z-=st;k=i+1;if(dot(st,st)<1e-12)break;}
+  int b=0;float bd=1e9;for(int j=0;j<8;j++){if(j>=uK)break;float d=distance(z,uR[j]);if(d<bd){bd=d;b=j;}}
+  vec3 col=uCol[0];for(int j=0;j<8;j++){if(j==b)col=uCol[j];}
+  if(uIter>=20&&bd>1e-3)col=vec3(.015,.015,.02);
+  else if(uShade==1&&uIter>0){float f=1.-exp(-float(k)/7.);col=mix(col,min(col*2.1+.08,vec3(1.)),smoothstep(.35,1.,f)*.85);}
+  o=vec4(col,1.);}`;
+const NG=glCanv('#ngl',()=>reqN()),NO=canv('#nov',()=>reqN());let NPROG=null;try{if(!NG.fail)NPROG=glProg(NG.gl,FS_N)}catch(e){console.error(e);NG.fail=true}
+const hex3=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const sNk=slider($('#nslid'),{id:'n-k',label:'Number of roots',min:2,max:8,step:1,value:5,on:v=>{nInit(v);reqN()}});
+const sNi=slider($('#nslid'),{id:'n-i',label:'Newton steps',min:0,max:80,step:1,value:30,on:v=>{NW.iter=v;stopNAnim();reqN()}});
+const sNar=slider($('#nslid'),{id:'n-ar',label:'Step size a (real part)',min:-.5,max:2.5,step:.01,value:1,fmt:v=>v.toFixed(2),on:v=>{NW.a[0]=v;nZones();reqN()}});
+const sNai=slider($('#nslid'),{id:'n-ai',label:'Step size a (imaginary part)',min:-1.5,max:1.5,step:.01,value:0,fmt:v=>v.toFixed(2),on:v=>{NW.a[1]=v;nZones();reqN()}});
+function nZones(){zones(sNar,v=>Math.hypot(v-1,NW.a[1])>=1,150);zones(sNai,v=>Math.hypot(NW.a[0]-1,v)>=1,150)}
+function nInit(k){NW.roots=[];for(let i=0;i<k;i++){const a=2*Math.PI*i/k+.3+.25*Math.sin(i*2.7),r=1.15+.35*Math.sin(i*1.9+.4);NW.roots.push([r*Math.cos(a),r*Math.sin(a)])}NW.seed=null}
+function nStep(z){let sr=0,si=0;for(const r of NW.roots){const dx=z[0]-r[0],dy=z[1]-r[1],d=dx*dx+dy*dy;if(d<1e-20)return z.slice();sr+=dx/d;si+=-dy/d}const d=sr*sr+si*si;if(d<1e-300)return[NaN,NaN];const ir=sr/d,ii=-si/d;return[z[0]-(NW.a[0]*ir-NW.a[1]*ii),z[1]-(NW.a[0]*ii+NW.a[1]*ir)]}
+function drawN(){const g=NO.ctx;if(NG.fail){noGL(NO);return}if(!NG.w||NG.lost)return;const gl=NG.gl;gl.viewport(0,0,NG.cv.width,NG.cv.height);gl.useProgram(NPROG.p);
+  gl.uniform2f(NPROG.u('uRes'),NG.cv.width,NG.cv.height);gl.uniform2f(NPROG.u('uCenter'),NW.V.cx,NW.V.cy);gl.uniform1f(NPROG.u('uScale'),NW.V.s);gl.uniform2fv(NPROG.u('uA'),NW.a);
+  const R=new Float32Array(16),Cc=new Float32Array(24);NW.roots.forEach((r,i)=>{R[2*i]=r[0];R[2*i+1]=r[1]});NCOL.forEach((h,i)=>Cc.set(hex3(h),3*i));
+  gl.uniform2fv(NPROG.u('uR'),R);gl.uniform3fv(NPROG.u('uCol'),Cc);gl.uniform1i(NPROG.u('uK'),NW.roots.length);gl.uniform1i(NPROG.u('uIter'),NW.iter);gl.uniform1i(NPROG.u('uShade'),NW.shade?1:0);NPROG.draw();
+  g.clearRect(0,0,NO.w,NO.h);lattice(g,NO,NW.V,{grid:'rgba(255,255,255,.16)',axis:'rgba(255,255,255,.5)',fs:15});
+  if(NW.seed){let z=NW.seed.slice();const pts=[z];for(let i=0;i<Math.max(NW.iter,1)&&i<80;i++){z=nStep(z);if(!fin(z[0])||!fin(z[1])||Math.hypot(z[0],z[1])>1e6)break;pts.push(z);if(Math.hypot(...pts[pts.length-1].map((v,j)=>v-pts[pts.length-2][j]))<1e-7)break}
+    g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.5;g.beginPath();pts.forEach((p,i)=>{const A=c2p(NW.V,NO,p);i?g.lineTo(A[0],A[1]):g.moveTo(A[0],A[1])});g.stroke();
+    pts.forEach((p,i)=>{const A=c2p(NW.V,NO,p);g.fillStyle=i?'#fff':C.yellow;g.beginPath();g.arc(A[0],A[1],i?3:5,0,7);g.fill()})}
+  NW.roots.forEach((r,i)=>{const A=c2p(NW.V,NO,r);g.lineWidth=5;g.strokeStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(A[0],A[1],10,0,7);g.stroke();g.lineWidth=2.5;g.strokeStyle='#000';g.beginPath();g.arc(A[0],A[1],10,0,7);g.stroke()})}
+function readN(){$('#nread').innerHTML=`f(z) = ${NW.roots.map((_,i)=>`(z − r<sub>${i+1}</sub>)`).join('')}<br><small>${NW.iter} step${NW.iter===1?'':'s'} · a = ${fmtC(NW.a)}. Black (from 20 steps up) = no root reached.${NW.seed?` Seed ${fmtC(NW.seed)}.`:' Tap the plane to trace one seed.'}</small>`}
+const reqN=raf(()=>{drawN();readN()});
+let nDrag=-1;
+panZoom(NO,NW.V,reqN,{minS:1e-4,maxS:20,hit:p=>{let best=-1,bd=16;NW.roots.forEach((r,i)=>{const A=c2p(NW.V,NO,r),d=Math.hypot(A[0]-p[0],A[1]-p[1]);if(d<bd){bd=d;best=i}});if(best<0)return null;nDrag=best;return z=>{NW.roots[nDrag]=z;reqN()}},
+  tap:z=>{NW.seed=z;reqN()}});
+function stopNAnim(){if(NW.anim){cancelAnimationFrame(NW.anim);NW.anim=null}}
+$('#nanim').onclick=()=>{stopNAnim();const max=Math.max(+sNi.v||30,12),t0=performance.now();const f=t=>{const k=Math.min(max,Math.floor((t-t0)/450));NW.iter=k;sNi.set(k,true);reqN();NW.anim=k<max?requestAnimationFrame(f):null};NW.anim=requestAnimationFrame(f)};
+$('#npre1').onclick=()=>{sNk.set(3,true);NW.roots=[0,1,2].map(i=>[Math.cos(2*Math.PI*i/3),Math.sin(2*Math.PI*i/3)]);NW.seed=null;Object.assign(NW.V,cview(0,0,2));reqN()};
+$('#npre2').onclick=()=>{sNk.set(3,true);NW.roots=polyRoots([[2,0],[-2,0],[0,0],[1,0]]);NW.seed=[0,0];Object.assign(NW.V,cview(0,0,2.2));reqN()};
+$('#nrand').onclick=()=>{NW.roots=NW.roots.map(()=>[(Math.random()*2-1)*1.8,(Math.random()*2-1)*1.5]);NW.seed=null;reqN()};
+$('#nreset').onclick=()=>{Object.assign(NW.V,cview(0,0,2.2));reqN()};
+$('#nshade').onclick=e=>{NW.shade=!NW.shade;e.target.textContent='Shading: '+(NW.shade?'on':'off');reqN()};
+nInit(5);nZones();
+
+/* ================= TIMES TABLES ================= */
+const TT={N:200,m:2,play:false,disc:true,last:0};
+const sTN=slider($('#tslid'),{id:'t-n',label:'Points N',min:10,max:1000,step:1,value:200,on:v=>{TT.N=v;reqT()}});
+const sTm=slider($('#tslid'),{id:'t-m',label:'Multiplier m',min:0,max:100,step:.01,value:2,fmt:v=>v.toFixed(2),on:v=>{TT.m=v;reqT()}});
+const sTv=slider($('#tslid'),{id:'t-v',label:'Play speed (m per second)',min:.01,max:2,step:.01,value:.15,fmt:v=>v.toFixed(2)});
+const TS=canv('#tc',()=>reqT());
+function drawT(){const st=TS;if(!st.w)return;const g=st.ctx,N=TT.N,m=TT.m,R=Math.min(st.w,st.h)*.45,cx=st.w/2,cy=st.h/2;g.fillStyle='#000';g.fillRect(0,0,st.w,st.h);
+  if(TT.disc){g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,R*1.035,0,7);g.fill()}else{g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke()}
+  const P=k=>{const a=Math.PI+2*Math.PI*k/N;return[cx+R*Math.cos(a),cy-R*Math.sin(a)]};
+  const hue=(m*41)%360;g.strokeStyle=TT.disc?`hsla(${hue},95%,48%,.85)`:`hsla(${hue},90%,66%,.7)`;g.lineWidth=N>500?.6:1;g.beginPath();
+  for(let k=0;k<N;k++){const a=P(k),b=P((m*k)%N);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke();
+  g.fillStyle=C.red;const r=N>600?1.1:N>300?1.6:2.2;for(let k=0;k<N;k++){const a=P(k);g.beginPath();g.arc(a[0],a[1],r,0,7);g.fill()}}
+function readT(){const m=TT.m,mi=Math.round(m),near=Math.abs(m-mi)<.02&&mi>=2;const nm={2:'a cardioid (one cusp)',3:'a nephroid (two cusps)'}[mi]||`an epicycloid with ${mi-1} cusps`;
+  $('#tread').innerHTML=`m = ${m.toFixed(2)}, N = ${TT.N}<br><small>${near?`Near the integer ${mi}: the chords outline ${nm}, if N is large compared with m.`:'Between integers the picture morphs from one cusp-count to the next.'}</small>`}
+const reqT=raf(()=>{drawT();readT()});
+loop(t=>{if(TT.play&&active('times')){const dt=Math.min(.05,Math.max(0,(t-TT.last)/1000));TT.m=(TT.m+sTv.v*dt)%100;sTm.set(TT.m,true);reqT()}TT.last=t});
+$('#tplay').onclick=e=>{TT.play=!TT.play;e.target.textContent=TT.play?'Pause':'Play m'};
+const tset=(m,N)=>{TT.m=m;sTm.set(m,true);if(N){TT.N=N;sTN.set(N,true)}reqT()};
+$('#t2').onclick=()=>tset(2);$('#t3').onclick=()=>tset(3);$('#t51').onclick=()=>tset(51,200);$('#t99').onclick=()=>tset(99,200);
+$('#tdisc').addEventListener('click',e=>{const d=e.target.dataset.d;if(d==null)return;TT.disc=d==='1';for(const b of $('#tdisc').children)b.classList.toggle('on',b.dataset.d===d);reqT()});
+
+/* ================= GAME OF LIFE ================= */
+const LF={W:120,H:75,a:null,age:null,run:false,gen:0,wrap:true,speed:12,acc:0,last:0};
+const PATS={
+  'Glider':['.O.','..O','OOO'],
+  'Spaceship':['.O..O','O....','O...O','OOOO.'],
+  'R-pentomino':['.OO','OO.','.O.'],
+  'Acorn':['.O.....','...O...','OO..OOO'],
+  'Diehard':['......O.','OO......','.O...OOO'],
+  'Pulsar':['..OOO...OOO..','.............','O....O.O....O','O....O.O....O','O....O.O....O','..OOO...OOO..','.............','..OOO...OOO..','O....O.O....O','O....O.O....O','O....O.O....O','.............','..OOO...OOO..'],
+  'Gosper gun':['........................O...........','......................O.O...........','............OO......OO............OO','...........O...O....OO............OO','OO........O.....O...OO..............','OO........O...O.OO....O.O...........','..........O.....O.......O...........','...........O...O....................','............OO......................']};
+const sLw=slider($('#gol-slid'),{id:'l-w',label:'Grid width (cells)',min:40,max:240,step:10,value:120,on:v=>{lResize(v)}});
+const sLs=slider($('#gol-slid'),{id:'l-s',label:'Speed (generations per second)',min:1,max:60,step:1,value:12,on:v=>LF.speed=v});
+const sLd=slider($('#gol-slid'),{id:'l-d',label:'Random fill density',min:.02,max:.9,step:.01,value:.3,fmt:v=>Math.round(v*100)+'%'});
+const LS=canv('#gol-c',()=>{lResize(LF.W,true)});
+function lResize(W,keep){const st=LS;const H=st.w?Math.max(10,Math.round(W*st.h/st.w)):Math.round(W*.62);const a=new Uint8Array(W*H),ag=new Uint16Array(W*H);
+  if(LF.a&&keep!==false){const ox=Math.floor((W-LF.W)/2),oy=Math.floor((H-LF.H)/2);for(let y=0;y<LF.H;y++)for(let x=0;x<LF.W;x++){const nx=x+ox,ny=y+oy;if(nx>=0&&ny>=0&&nx<W&&ny<H){a[ny*W+nx]=LF.a[y*LF.W+x];ag[ny*W+nx]=LF.age[y*LF.W+x]}}}
+  LF.W=W;LF.H=H;LF.a=a;LF.age=ag;reqLF()}
+function lStep(){const W=LF.W,H=LF.H,a=LF.a,b=new Uint8Array(W*H),ag=LF.age;for(let y=0;y<H;y++)for(let x=0;x<W;x++){let n=0;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;let X=x+dx,Y=y+dy;if(LF.wrap){X=(X+W)%W;Y=(Y+H)%H}else if(X<0||Y<0||X>=W||Y>=H)continue;n+=a[Y*W+X]}
+  const i=y*W+x,v=a[i]?(n===2||n===3?1:0):(n===3?1:0);b[i]=v;ag[i]=v?(a[i]?Math.min(ag[i]+1,999):0):0}LF.a=b;LF.gen++}
+function drawL(){const st=LS;if(!st.w||!LF.a)return;const g=st.ctx,W=LF.W,H=LF.H,cs=Math.min(st.w/W,st.h/H),ox=(st.w-cs*W)/2,oy=(st.h-cs*H)/2;g.fillStyle='#060709';g.fillRect(0,0,st.w,st.h);
+  if(cs>=6){g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;g.beginPath();for(let x=0;x<=W;x++){g.moveTo(ox+x*cs,oy);g.lineTo(ox+x*cs,oy+H*cs)}for(let y=0;y<=H;y++){g.moveTo(ox,oy+y*cs);g.lineTo(ox+W*cs,oy+y*cs)}g.stroke()}
+  let pop=0;const pad=cs>4?1:0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!LF.a[i])continue;pop++;const ag=LF.age[i];g.fillStyle=ag<1?C.yellow:ag<4?C.teal:ag<20?C.blue:'#3b5f9e';g.fillRect(ox+x*cs+pad,oy+y*cs+pad,cs-2*pad,cs-2*pad)}
+  LF.pop=pop;$('#gol-read').innerHTML=`generation ${LF.gen} · population ${pop}<br><small>Grid ${W} × ${H}${LF.wrap?', edges wrap around (a torus)':''}.</small>`}
+const reqLF=raf(drawL);
+function lLoop(t){if(LF.run&&active('life')){LF.acc+=Math.min(.25,Math.max(0,(t-LF.last)/1000))*LF.speed;let n=0;while(LF.acc>=1&&n<8){lStep();LF.acc-=1;n++}if(n)reqLF()}LF.last=t}loop(lLoop);
+function lCell(e){const st=LS,[x,y]=pos(st,e),cs=Math.min(st.w/LF.W,st.h/LF.H),ox=(st.w-cs*LF.W)/2,oy=(st.h-cs*LF.H)/2,cx=Math.floor((x-ox)/cs),cy=Math.floor((y-oy)/cs);return cx>=0&&cy>=0&&cx<LF.W&&cy<LF.H?cy*LF.W+cx:-1}
+{let paint=-1;LS.cv.addEventListener('pointerdown',e=>{const i=lCell(e);if(i<0)return;LS.cv.setPointerCapture(e.pointerId);paint=LF.a[i]?0:1;LF.a[i]=paint;LF.age[i]=0;reqLF()});
+  LS.cv.addEventListener('pointermove',e=>{if(paint<0)return;const i=lCell(e);if(i>=0){LF.a[i]=paint;LF.age[i]=0;reqLF()}});const up=()=>paint=-1;LS.cv.addEventListener('pointerup',up);LS.cv.addEventListener('pointercancel',up)}
+$('#gol-play').onclick=e=>{LF.run=!LF.run;e.target.textContent=LF.run?'Pause':'Run'};
+$('#gol-step').onclick=()=>{lStep();reqLF()};
+$('#gol-clear').onclick=()=>{LF.a.fill(0);LF.age.fill(0);LF.gen=0;reqLF()};
+$('#gol-rand').onclick=()=>{for(let i=0;i<LF.a.length;i++){LF.a[i]=Math.random()<sLd.v?1:0;LF.age[i]=0}LF.gen=0;reqLF()};
+$('#gol-wrap').addEventListener('click',e=>{const w=e.target.dataset.w;if(w==null)return;LF.wrap=w==='1';for(const b of $('#gol-wrap').children)b.classList.toggle('on',b.dataset.w===w);reqLF()});
+Object.entries(PATS).forEach(([name,rows])=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{const h=rows.length,w=rows[0].length,x0=Math.floor((LF.W-w)/2),y0=Math.floor((LF.H-h)/2);
+  rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='O'){const X=x0+x,Y=y0+y;if(X>=0&&Y>=0&&X<LF.W&&Y<LF.H){LF.a[Y*LF.W+X]=1;LF.age[Y*LF.W+X]=0}}}));reqLF()};$('#gol-pats').appendChild(b)});
+lResize(120,false);(()=>{const rows=PATS['Gosper gun'];const x0=4,y0=4;rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='O')LF.a[(y0+y)*LF.W+x0+x]=1}))})();
+
+/* ================= GPU context loss ================= */
+function guardGL(st,ov,rebuild,name){if(st.fail)return;st.cv.addEventListener('webglcontextlost',e=>{e.preventDefault();st.lost=true;report(name+': the GPU reset (often from heavy settings on a phone). It will recover; lower the iterations if it repeats');if(ov&&ov.w){const g=ov.ctx;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,ov.w,ov.h)}});
+  st.cv.addEventListener('webglcontextrestored',()=>{try{rebuild();st.lost=false;st.draw()}catch(e){report(e)}})}
+guardGL(MG,MO,()=>{MPROG=glProg(MG.gl,FS_M)},'Mandelbrot');
+guardGL(NG,NO,()=>{NPROG=glProg(NG.gl,FS_N)},'Newton');
+guardGL(DG,DO,()=>{dpInitGL();DP.lost=false;dpRestart()},'Double pendulum');
+DG.cv.addEventListener('webglcontextlost',()=>{DP.lost=true});
+
+{const cb=$('#bgrun');cb.checked=BG.run;cb.addEventListener('change',()=>{BG.run=cb.checked;try{localStorage.setItem('bgrun',BG.run?'1':'0')}catch(e){}})}
 /* ================= ROUTING ================= */
-const TABS=['quaternions','padic','collatz','polynomials'];
-function route(){let h=location.hash.slice(1);if(!TABS.includes(h))h='quaternions';for(const t of TABS){$('#'+t).classList.toggle('on',t===h);$('#tab-'+t).classList.toggle('on',t===h)}
+const TABS=['home','quaternions','padic','collatz','polynomials','mandelbrot','pendulum','newton','times','life'];
+function route(){let h=location.hash.slice(1);if(!TABS.includes(h))h='home';for(const t of TABS){$('#'+t).classList.toggle('on',t===h);const tb=$('#tab-'+t);if(tb)tb.classList.toggle('on',t===h)}scrollTo(0,0);
   if(h==='collatz'&&!Z.inited){Z.inited=true;requestAnimationFrame(()=>zcompute())}}
 addEventListener('hashchange',route);route();
 }

@@ -7,14 +7,24 @@ Live target: https://play.math.chrisgriffis.co
 
 ## Playgrounds
 
-- Quaternions: axis/angle or raw components; v -> q v q^-1 on a cube, plus q on S^3
-  via stereographic projection from -1. Spin 0 -> 720 deg shows the double cover.
-- p-adic balls: Z_p drawn as nested balls (p hues), trace x and y, see |x - y|_p,
-  animate counting, p^n -> 0, and 1 + p + ... + p^n -> 1/(1-p).
-- Generalized Collatz: T(n) = n/d if d | n else q*n + c. Reversed-orbit "seaweed"
-  tree per cycle, cycle census, escape count, orbit chart for a traced n.
-- Polynomial roots: f(z) = prod(z - r_i), solve f(z) = c. Drag c around branch
-  points (critical values) and watch roots permute (monodromy); domain coloring.
+Landing page: square tiles with live-captured thumbnails (site/thumbs/), one per playground.
+
+- Quaternions: rotate / multiply / slice scenes. Drag the cube (trackball), drag q anywhere
+  on the projected 3-sphere, drag the dashed circle to spin. Slice shows S3 passing through
+  3-space with a Flatland inset.
+- p-adic numbers: balls, squares and tree views of Z_p. Smooth zoom with exact BigInt
+  re-rooting to 64 digits. Trace x and y, see |x - y|_p, animate sequences.
+- Generalized Collatz: T(n) = n/d if d | n else q*n + c. Seaweed tree per cycle, cycle census,
+  orbit chart. Slider stretches where most orbits escape are greyed out.
+- Polynomial roots: drag c around branch points and watch roots permute (monodromy).
+- Mandelbrot & Julia: z -> z^n + c with complex-plane pickers for c, z0 and n (WebGL2).
+- Double pendulum: 512 x 512 pendulums simulated on the GPU (RK4), plus a single pendulum
+  and the energy no-flip boundary. CPU fallback without float render targets.
+- Newton fractal: draggable roots, relaxed step a (unstable region greyed), seed tracing.
+- Times tables: N points on a circle, join k to m*k mod N.
+- Game of Life: paint, stamp patterns (glider, gun, pulsar, ...), random fill with density.
+
+Sims pause when you leave their tab unless "Run sims in background" is ticked.
 
 ## Run locally
 
