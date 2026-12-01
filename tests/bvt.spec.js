@@ -159,6 +159,18 @@ test('quaternions: pass S3 sweeps w and can be stopped', async ({ page }) => {
   await expect(page.locator('#qpass')).toContainText('Pass');
 });
 
+
+test('background running is a per-sim option, not a global header toggle', async ({ page }) => {
+  await go(page, 'pendulum');
+  await expect(page.locator('header .bgopt')).toHaveCount(0);
+  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
+  await page.check('#bg-pendulum');
+  await page.goto('/index.html#times');
+  await go(page, 'pendulum');
+  await expect(page.locator('#bg-pendulum')).toBeChecked();
+  await page.uncheck('#bg-pendulum');
+});
+
 /* ---------- sad paths ---------- */
 
 test('unknown route falls back to the landing page', async ({ page }) => {

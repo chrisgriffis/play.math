@@ -118,7 +118,7 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
 @media(max-width:600px){.tiles{grid-template-columns:1fr 1fr;gap:10px}.tile h2{font-size:17px}.tile p{font-size:12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.tile .t{left:10px;right:10px;bottom:9px}#home .lede{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.tile img{transition:none}}
 h1 a{color:inherit;text-decoration:none}
-.bgopt{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;min-height:44px;margin-left:auto;cursor:pointer}.bgopt input{width:18px;height:18px;accent-color:var(--blue)}
+.bgopt{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;min-height:44px;cursor:pointer}.bgopt input{width:18px;height:18px;accent-color:var(--blue)}
 .legend{display:grid;gap:6px;margin-top:10px;font-size:13px;color:var(--dim)}.legend span{display:flex;align-items:center;gap:8px}.legend i{width:14px;height:14px;border-radius:3px;flex:none}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:#3a1d22;color:#ffd9dd;border:1px solid #fc6255;border-radius:10px;padding:10px 14px;max-width:min(560px,92vw);font-size:14px}
 .note{font-size:13px;color:var(--dim);margin:12px 0 0}
@@ -139,7 +139,6 @@ h1 a{color:inherit;text-decoration:none}
     <a href="#times" id="tab-times">Times tables</a>
     <a href="#life" id="tab-life">Game of Life</a>
   </nav>
-  <label class="bgopt"><input type="checkbox" id="bgrun"> Run sims in background</label>
 </header>
 <div id="toast" role="status" hidden></div>
 <main>
@@ -199,6 +198,7 @@ h1 a{color:inherit;text-decoration:none}
     <p class="note" style="margin:0">Integers or fractions like −1, 1/2, 243. Yellow traces x, teal traces y, white marks the smallest piece holding both.</p>
     <h3>Animate a sequence</h3>
     <div class="btns"><button id="sq-count">Count 0, 1, 2, …</button><button id="sq-pow">pⁿ → 0</button><button id="sq-geo">1 + p + … + pⁿ</button><button id="sq-stop">Stop</button></div>
+    <label class="bgopt"><input type="checkbox" data-bg="padic" id="bg-padic"> Keep running when I leave this tab</label>
     <div class="read" id="pread"></div>
   </aside>
   <aside class="plq" aria-label="About p-adic numbers"><h2>p-adic numbers</h2><div class="by">What if being divisible by p made a number small?</div><h3>The weird premise</h3>
@@ -276,6 +276,7 @@ h1 a{color:inherit;text-decoration:none}
     <div id="mslid"></div>
     <div class="seg" id="mpal"><button data-p="2" class="on">Rainbow</button><button data-p="0">Blue-gold</button><button data-p="1">Ember</button></div>
     <div class="btns"><button id="mdrift" class="pri">Drift z₀</button><button id="mreset">Reset view</button><button id="mgrid">Lattice: off</button></div>
+    <label class="bgopt"><input type="checkbox" data-bg="mandelbrot" id="bg-mandelbrot"> Keep running when I leave this tab</label>
     <div class="read" id="mread"></div>
   </aside>
   <aside class="plq" aria-label="About The Mandelbrot and Julia sets"><h2>The Mandelbrot and Julia sets</h2><div class="by">One line of arithmetic, infinitely deep</div><h3>The whole rule</h3>
@@ -301,6 +302,7 @@ h1 a{color:inherit;text-decoration:none}
     <h2>Double pendulum</h2>
     <p>262,144 pendulums at once, one per pixel, each released from rest at its own pair of angles and coloured by where it is now. The inset shows a single one.</p>
     <div class="btns"><button class="pri" id="dpplay">Pause</button><button id="dpreset">Restart clock</button></div>
+    <label class="bgopt"><input type="checkbox" data-bg="pendulum" id="bg-pendulum"> Keep running when I leave this tab</label>
     <div id="dpslid"></div>
     <div class="seg" id="dpcol"><button data-c="0" class="on">Colour by angles</button><button data-c="1">Count flips</button></div>
     <div class="btns"><button id="dpzin">Zoom in</button><button id="dpzout">Zoom out</button><button id="dpback">Back</button><button id="dpzreset">Whole map</button><button id="dpbound">No-flip boundary: on</button></div>
@@ -345,6 +347,7 @@ h1 a{color:inherit;text-decoration:none}
     <p>Place N points around a circle, labelled 0, 1, …, N − 1. Join each k to m·k, wrapping past N. Fractional m works too: the end slides between points.</p>
     <div id="tslid"></div>
     <div class="btns"><button class="pri" id="tplay">Play m</button><button id="t2">m = 2</button><button id="t3">m = 3</button><button id="t51">m = 51, N = 200</button><button id="t99">m = 99, N = 200</button></div>
+    <label class="bgopt"><input type="checkbox" data-bg="times" id="bg-times"> Keep running when I leave this tab</label>
     <div class="seg" id="tdisc"><button data-d="0" class="on">Dark</button><button data-d="1">White disc</button></div>
     <div class="read" id="tread"></div>
   </aside>
@@ -364,6 +367,7 @@ h1 a{color:inherit;text-decoration:none}
     <h2>Game of Life</h2>
     <p>A live cell with 2 or 3 live neighbours survives. A dead cell with exactly 3 is born. Everything else dies. Paint a seed, then run it.</p>
     <div class="btns"><button class="pri" id="gol-play">Run</button><button id="gol-step">Step</button><button id="gol-clear">Clear</button><button id="gol-rand">Random</button></div>
+    <label class="bgopt"><input type="checkbox" data-bg="life" id="bg-life"> Keep running when I leave this tab</label>
     <div id="gol-slid"></div>
     <h3>Stamp a pattern in the middle</h3>
     <div class="btns" id="gol-pats"></div>
@@ -402,8 +406,8 @@ function report(e){console.error(e);const t=document.getElementById('toast');if(
 addEventListener('error',e=>report(e.error||e.message));addEventListener('unhandledrejection',e=>report(e.reason));
 function loop(fn){const f=t=>{try{fn(t)}catch(e){report(e)}requestAnimationFrame(f)};requestAnimationFrame(f)}
 const fin=v=>Number.isFinite(v);
-const BG={run:false};try{BG.run=localStorage.getItem('bgrun')==='1'}catch(e){}
-function active(id){return BG.run||(!document.hidden&&document.getElementById(id).classList.contains('on'))}
+const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
+function active(id){return !!BGS[id]||(!document.hidden&&document.getElementById(id).classList.contains('on'))}
 function pos(st,e){const r=st.cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 
 /* ================= QUATERNIONS ================= */
@@ -1165,7 +1169,7 @@ guardGL(NG,NO,()=>{NPROG=glProg(NG.gl,FS_N)},'Newton');
 guardGL(DG,DO,()=>{dpInitGL();DP.lost=false;dpRestart()},'Double pendulum');
 DG.cv.addEventListener('webglcontextlost',()=>{DP.lost=true});
 
-{const cb=$('#bgrun');cb.checked=BG.run;cb.addEventListener('change',()=>{BG.run=cb.checked;try{localStorage.setItem('bgrun',BG.run?'1':'0')}catch(e){}})}
+document.querySelectorAll('input[data-bg]').forEach(cb=>{const k=cb.dataset.bg;cb.checked=!!BGS[k];cb.addEventListener('change',()=>{BGS[k]=cb.checked;try{localStorage.setItem('bg-'+k,cb.checked?'1':'0')}catch(e){}})});
 document.querySelectorAll('.stage .swap').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.closest('.stage').querySelectorAll(':scope>.pane').forEach(p=>{p.classList.toggle('full');p.classList.toggle('mini')})}));
 /* ================= ROUTING ================= */
 const TABS=['home','quaternions','padic','collatz','polynomials','mandelbrot','pendulum','newton','times','life'];
