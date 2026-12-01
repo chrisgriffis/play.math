@@ -264,6 +264,39 @@ test('game of life: a basic pattern after a mega demo returns to the grid engine
   await expect(page.locator('#gol-read')).toContainText('population 5');
 });
 
+test('polynomials: the main z-plane actually draws (domain colouring and roots)', async ({ page }) => {
+  await go(page, 'polynomials');
+  await page.waitForTimeout(800);
+  const varied = await page.evaluate(() => {
+    const c = document.getElementById('rc'), g = c.getContext('2d');
+    const d = g.getImageData(Math.floor(c.width * .2), Math.floor(c.height * .2), Math.floor(c.width * .4), Math.floor(c.height * .4)).data;
+    const seen = new Set(); for (let i = 0; i < d.length; i += 4 * 97) seen.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4);
+    return seen.size;
+  });
+  expect(varied, 'z-plane has many colours, not a blank canvas').toBeGreaterThan(20);
+});
+
+test('script hygiene: no two top-level functions share a name', async ({ page }) => {
+  await page.goto('/index.html');
+  const dups = await page.evaluate(() => {
+    const js = [...document.scripts].map(s => s.textContent).join('\n');
+    const names = [...js.matchAll(/(?<![\w.$])function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m => m[1]);
+    const nestedHelpers = new Set(['rec', 'expand']);
+    const c = {}; for (const n of names) c[n] = (c[n] || 0) + 1;
+    return Object.keys(c).filter(k => c[k] > 1 && !nestedHelpers.has(k));
+  });
+  expect(dups, 'a duplicate function declaration silently replaces the earlier one').toEqual([]);
+});
+
+test('switching tabs keeps the header and tab row in view', async ({ page }) => {
+  await page.goto('/index.html');
+  for (const tab of ['padic', 'polynomials', 'pendulum', 'times', 'zeta']) {
+    await page.evaluate(t => { location.hash = t }, tab);
+    await page.waitForTimeout(250);
+    expect(await page.evaluate(() => scrollY), tab).toBe(0);
+  }
+});
+
 /* ---------- sad paths ---------- */
 test('zeta and HashLife: bad inputs are reported, not thrown', async ({ page }) => {
   await go(page, 'zeta');
