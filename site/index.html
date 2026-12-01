@@ -26,9 +26,18 @@ nav{display:flex;gap:6px;overflow-x:auto;max-width:100%}
 nav a{flex:none;color:var(--dim);text-decoration:none;padding:0 15px;border-radius:999px;border:1px solid transparent;font-weight:500;min-height:44px;display:flex;align-items:center}
 nav a.on{color:#0b0c0e;background:var(--blue)}
 nav a:not(.on):hover{border-color:var(--line);color:var(--ink)}
-main>section{display:none;padding:16px max(3vw,14px) 48px;gap:16px;grid-template-columns:minmax(0,1fr) 330px;max-width:1500px;margin:0 auto}
+main>section{display:none;padding:16px max(2vw,14px) 48px;gap:16px;max-width:1760px;margin:0 auto;
+  grid-template-columns:310px minmax(0,1fr) 300px;grid-template-areas:"ctl fig plq";align-items:start}
 main>section.on{display:grid}
-@media(max-width:900px){main>section{grid-template-columns:minmax(0,1fr)}}
+.figs{grid-area:fig}.ctl{grid-area:ctl}.plq{grid-area:plq}
+@media(max-width:1320px){main>section{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"ctl fig" "ctl plq"}}
+@media(max-width:900px){main>section{grid-template-columns:minmax(0,1fr);grid-template-areas:"fig" "ctl" "plq"}}
+.plq{background:#131519;border:1px solid var(--line);border-radius:12px;padding:18px 20px 16px;font:15.5px/1.6 "STIX Two Text",Georgia,serif;color:#d9d6cf}
+.plq h2{font:600 23px/1.15 "STIX Two Text",serif;margin:0;color:var(--ink)}
+.plq .by{font:italic 15px/1.4 "STIX Two Text",serif;color:var(--dim);margin:4px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.plq p{margin:0 0 10px}
+.plq a{display:inline-flex;align-items:center;min-height:44px;color:var(--blue);font:500 14px Inter,sans-serif;text-decoration:none;margin-right:16px}
+.plq a:hover{text-decoration:underline}
 .figs{display:grid;gap:12px;align-content:start}
 .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -89,6 +98,9 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
     <div class="read" id="qread"></div>
     <p class="note"><i>i</i>² = <i>j</i>² = <i>k</i>² = <i>ijk</i> = −1. Watch the double cover: at θ = 360° the cube is back where it started, but q = −1 has flown off to infinity. It takes 720° for q to come home.</p>
   </aside>
+  <aside class="plq" aria-label="About Quaternions"><h2>Quaternions</h2><div class="by">William Rowan Hamilton, 16 October 1843, Broom Bridge, Dublin</div><p>Hamilton spent years trying to extend complex numbers to three dimensions and failed: no such number system exists. On a walk along the Royal Canal he realised that four dimensions work, if you give up commutativity. He carved <i>i</i>² = <i>j</i>² = <i>k</i>² = <i>ijk</i> = −1 into the stone of the bridge.</p>
+<p>The result was the first number system in which <i>ab</i> ≠ <i>ba</i>. Frobenius later proved that the reals, the complex numbers and the quaternions are the only finite-dimensional associative real division algebras.</p>
+<p>Unit quaternions form a 3-sphere that double covers the rotations of space. That makes them the standard way to store 3D orientation in games, spacecraft and robots, because they don't suffer from gimbal lock.</p><div><a href="https://en.wikipedia.org/wiki/Quaternion" target="_blank" rel="noopener">Quaternions on Wikipedia &rarr;</a><a href="https://eater.net/quaternions" target="_blank" rel="noopener">Interactive explorable (3Blue1Brown & Ben Eater) &rarr;</a></div></aside>
 </section>
 
 <section id="padic">
@@ -105,6 +117,9 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
     <div class="btns"><button id="sq-count">Count 0, 1, 2, …</button><button id="sq-pow">pⁿ → 0</button><button id="sq-geo">1 + p + … + pⁿ</button><button id="sq-stop">Stop</button></div>
     <div class="read" id="pread"></div>
   </aside>
+  <aside class="plq" aria-label="About p-adic numbers"><h2>p-adic numbers</h2><div class="by">Kurt Hensel, 1897; Alexander Ostrowski, 1916</div><p>Measure a number not by how big it is, but by how many times a prime p divides it. Under this rule, 1, p, p², p³, … shrink toward zero, and the series 1 + 2 + 4 + 8 + … really does converge, to −1.</p>
+<p>Completing the rationals with this distance gives the p-adic numbers ℚₚ. Ostrowski proved there is nothing else to find: up to equivalence, every way of measuring size on ℚ is either the ordinary absolute value or a p-adic one. The reals are one completion among infinitely many.</p>
+<p>Number theorists study equations one prime at a time, a "local" view, then assemble the answers. That idea runs through modern arithmetic, including Wiles's proof of Fermat's Last Theorem.</p><div><a href="https://en.wikipedia.org/wiki/P-adic_number" target="_blank" rel="noopener">p-adic numbers on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Ostrowski%27s_theorem" target="_blank" rel="noopener">Ostrowski's theorem &rarr;</a></div></aside>
 </section>
 
 <section id="collatz">
@@ -121,6 +136,9 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
     <div class="btns"><button class="pri" id="zgrow">Regrow</button></div>
     <div class="read" id="zread"></div>
   </aside>
+  <aside class="plq" aria-label="About The Collatz conjecture"><h2>The Collatz conjecture</h2><div class="by">Lothar Collatz, 1937; still open</div><p>Halve it if it is even; otherwise triple it and add one. The conjecture says every positive whole number eventually falls to 1. A child can check it by hand, and computers have checked it for every starting value up to about 3 × 10²⁰. Nobody can prove it.</p>
+<p>Paul Erdős reportedly said mathematics is not yet ready for such problems. In 2019 Terence Tao proved that almost all orbits eventually reach almost bounded values, which is the strongest result so far.</p>
+<p>The wider family is worse than hard. John Conway showed in 1972 that for general maps of this kind, no algorithm can decide where orbits end up. Change 3 to 5 and most orbits appear to escape to infinity.</p><div><a href="https://en.wikipedia.org/wiki/Collatz_conjecture" target="_blank" rel="noopener">Collatz conjecture on Wikipedia &rarr;</a><a href="https://arxiv.org/abs/1909.03562" target="_blank" rel="noopener">Tao's 2019 paper (arXiv) &rarr;</a></div></aside>
 </section>
 
 <section id="polynomials">
@@ -138,6 +156,9 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
     <div class="read" id="lread"></div>
     <p class="note">The background colours f(z) − c by its argument (hue) with brightness bands for each doubling of |f(z) − c|. All hues meet at every root. Looping around all branch points is a loop around ∞, where f behaves like zⁿ, so it cycles all n roots.</p>
   </aside>
+  <aside class="plq" aria-label="About Monodromy"><h2>Monodromy</h2><div class="by">Bernhard Riemann, 1850s; Vladimir Arnold, 1960s</div><p>The roots of a polynomial move continuously as you change its coefficients, but they have no fixed names. Drive a coefficient around a closed loop and come back to where you started: the polynomial is the same, but the roots can end up permuted. That permutation is the loop's monodromy.</p>
+<p>Riemann made this geometric. The roots, viewed over every value of c, sew together into a single surface (a Riemann surface) with n sheets, branching at the critical values. Walking around a branch point carries you onto another sheet.</p>
+<p>The loops generate a group of permutations, which for this kind of equation matches its Galois group. Arnold used exactly this braiding of roots to give a topological proof that the general quintic has no solution by radicals.</p><div><a href="https://en.wikipedia.org/wiki/Monodromy" target="_blank" rel="noopener">Monodromy on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Riemann_surface" target="_blank" rel="noopener">Riemann surfaces &rarr;</a></div></aside>
 </section>
 </main>
 
