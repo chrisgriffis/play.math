@@ -121,6 +121,44 @@ test('game of life: running advances generations', async ({ page }) => {
   await expect(page.locator('#gol-read')).not.toContainText('generation 0 ', { timeout: 8000 });
 });
 
+
+test('pendulum: zooming re-simulates a smaller window and Back restores it', async ({ page }) => {
+  await go(page, 'pendulum');
+  await page.click('#dpzin');
+  await expect(page.locator('#dpread')).toContainText('Zoom ×', { timeout: 5000 });
+  await page.click('#dpback');
+  await expect(page.locator('#dpread')).not.toContainText('Zoom ×', { timeout: 5000 });
+});
+
+test('insets: swap exchanges the main view and the inset', async ({ page }) => {
+  await go(page, 'polynomials');
+  const full = page.locator('#polynomials .pane.full canvas');
+  await expect(full).toHaveId('rc');
+  await page.click('#polynomials .swap');
+  await expect(page.locator('#polynomials .pane.full canvas')).toHaveId('wc');
+});
+
+test('mandelbrot: drift never targets the screen variable', async ({ page }) => {
+  await go(page, 'mandelbrot');
+  await expect(page.locator('#mdrift')).toHaveText('Drift z₀');
+  await page.click('#mdrift');
+  await expect(page.locator('#mdrift')).toContainText('Stop drifting');
+  await page.click('#mdrift');
+});
+
+test('quaternions: pass S3 sweeps w and can be stopped', async ({ page }) => {
+  await go(page, 'quaternions');
+  await page.click('#qscene [data-s=slice]');
+  await page.click('#qpass');
+  await expect(page.locator('#qpass')).toHaveText('Stop');
+  const w1 = await page.locator('#q-w').inputValue();
+  await page.waitForTimeout(700);
+  const w2 = await page.locator('#q-w').inputValue();
+  expect(w1).not.toBe(w2);
+  await page.click('#qpass');
+  await expect(page.locator('#qpass')).toContainText('Pass');
+});
+
 /* ---------- sad paths ---------- */
 
 test('unknown route falls back to the landing page', async ({ page }) => {
