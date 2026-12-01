@@ -399,7 +399,10 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
       <div id="gol-hlslid"></div>
       <div class="btns"><button id="gol-fit">Zoom to fit</button></div>
       <p class="note" style="margin:0 0 6px">Scroll, pinch or drag to move around. HashLife skips ahead 2ʲ generations at a time by reusing every piece of the pattern it has already worked out.</p>
-      <label for="gol-rle" class="note" style="display:block;margin:6px 0 4px">Paste a pattern in RLE format (B3/S23)</label>
+      <h3>Life in Life</h3>
+      <div class="btns" id="gol-lil"><button data-f="metapixel-galaxy">Galaxy of metapixels</button><button data-f="metapixel-p216-gun">Metapixel glider gun</button><button data-f="metapixel-parity64">Metapixel parity 64</button></div>
+      <p class="note" style="margin:0 0 8px">Each metapixel is a 2048 × 2048 block of ordinary cells (Brice Due's OTCA metapixel) that behaves like a single cell of a bigger Game of Life. One generation of the big game takes 35,328 ordinary generations. Zoom in to see the machinery. Patterns from <a href="https://sourceforge.net/projects/golly" target="_blank" rel="noopener" style="color:var(--blue)">Golly</a>, GPL-2.0.</p>
+      <label for="gol-rle" class="note" style="display:block;margin:6px 0 4px">Paste a pattern in RLE or Golly macrocell ([M2]) format (B3/S23)</label>
       <textarea id="gol-rle" rows="4" spellcheck="false" placeholder="x = 3, y = 3, rule = B3/S23&#10;bo$2bo$3o!"></textarea>
       <div class="btns"><button id="gol-rle-load">Load RLE</button></div>
     </div>
@@ -413,6 +416,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <h3>Why mathematicians care</h3>
 <p>Gliders can carry signals and collide like logic gates, so Life can simulate any computer program: it is Turing complete. That means there's no general shortcut for questions like "will this pattern ever die out?" Sometimes the only way to know is to run it.</p>
 <h3>Things to try</h3>
+<p>Switch to the fast engine and load "Life in Life": a Game of Life built out of 2048 × 2048-cell metapixels, each one running the rules for a single cell of a giant Game of Life. Life can simulate itself.</p>
 <p>Stamp the R-pentomino (five cells) and run it: it churns for over a thousand generations before settling. Diehard vanishes completely after 130. Turn off wrap-around to give the grid hard walls.</p><div><a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life" target="_blank" rel="noopener">Conway's Game of Life &rarr;</a><a href="https://conwaylife.com/wiki/Main_Page" target="_blank" rel="noopener">LifeWiki &rarr;</a></div></aside>
 </section>
 <section id="zeta">
@@ -1251,7 +1255,18 @@ const HL=(()=>{let map=new Map(),nid=2;const L0={k:0,pop:0,id:0},L1={k:0,pop:1,i
       const h=s/2;if(s<=1024&&n.pop===h*h*4){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+s);y1=Math.max(y1,y+s);return}
       const pad=s,box=[x0,y0,x1,y1];if(x>=x0&&y>=y0&&x+s<=x1&&y+s<=y1)return;rec(n.a,x,y,h);rec(n.b,x+h,y,h);rec(n.c,x,y+h,h);rec(n.d,x+h,y+h,h)})(U.root,-(2**(U.root.k-1)),-(2**(U.root.k-1)),2**U.root.k);
     return[x0,y0,x1,y1]}
-  return{U,setCell,clear,step,bbox,size:()=>map.size}})();
+  /* Golly macrocell ([M2]) loader: leaves are 8x8 (level 3) rows of . and * separated by $; other lines are "k nw ne sw se" */
+  function loadMC(txt){txt=String(txt||'');if(txt.length>8e6)throw new Error('pattern text is too large (over 8 MB)');const lines=txt.split(/\r?\n/);if(!/^\[M2\]/.test(lines[0]||''))throw new Error('not a macrocell file (missing [M2] header)');
+    const nodes=[null];
+    const leaf=t=>{const g=Array.from({length:8},()=>new Uint8Array(8));let x=0,y=0;for(const ch of t){if(ch==='$'){y++;x=0;if(y>8)throw new Error('leaf has more than 8 rows')}else if(ch==='*'){if(x>7||y>7)throw new Error('leaf is wider than 8');g[y][x++]=1}else if(ch==='.'){x++}else throw new Error(`unexpected character "${ch}" in a leaf`)}
+      const b=(x0,y0,k)=>{if(k===0)return g[y0][x0]?L1:L0;const h=2**(k-1);return join(b(x0,y0,k-1),b(x0+h,y0,k-1),b(x0,y0+h,k-1),b(x0+h,y0+h,k-1))};return b(0,0,3)};
+    for(let i=1;i<lines.length;i++){const t=lines[i].trim();if(!t)continue;if(t[0]==='#'){if(/^#R/.test(t)&&!/^#R\s+(b3\/s23|23\/3)\s*$/i.test(t))throw new Error(`rule ${t.slice(2).trim()} is not supported (only B3/S23)`);continue}
+      if(/^[.*$]+$/.test(t)){nodes.push(leaf(t));continue}
+      const m=t.match(/^(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)$/);if(!m)throw new Error(`cannot read line ${i+1}`);const k=+m[1];if(k<4||k>62)throw new Error(`bad level ${k} on line ${i+1}`);
+      const ch=[m[2],m[3],m[4],m[5]].map(v=>{const j=+v;if(j===0)return empty(k-1);const n=nodes[j];if(!n)throw new Error(`line ${i+1} refers to node ${j}, which is not defined yet`);if(n.k!==k-1)throw new Error(`level mismatch on line ${i+1}`);return n});
+      nodes.push(join(...ch));if(nodes.length>3e6)throw new Error('too many nodes')}
+    if(nodes.length<2)throw new Error('the file defines no nodes');U.root=nodes[nodes.length-1];U.gen=0;if(U.root.k<3)U.root=expand(U.root);return U.root}
+  return{U,setCell,clear,step,bbox,loadMC,size:()=>map.size}})();
 /* RLE (B3/S23 only) */
 function parseRLE(txt){txt=String(txt||'');if(txt.length>3e6)throw new Error('pattern text is too large (over 3 MB)');const lines=txt.split(/\r?\n/);let body='',rule=null;
   for(const l of lines){const t=l.trim();if(!t||t[0]==='#')continue;if(/^x\s*=/.test(t)){const m=t.match(/rule\s*=\s*([^\s,]+)/i);if(m)rule=m[1];continue}body+=t}
@@ -1275,17 +1290,24 @@ function drawHL(){const st=LS,g=st.ctx,cam=LF.cam,r=HL.U.root;g.fillStyle='#0607
     if(n.k===0||S<=2){const d=n.k===0?1:n.pop/(size*size);g.fillStyle=n.k===0?C.teal:`rgba(92,208,179,${Math.min(1,.3+.7*Math.sqrt(d))})`;const z=Math.max(S,1);g.fillRect(X+pad,Y+pad,z-2*pad,z-2*pad);return}
     const h=size/2;rec(n.a,x,y,h);rec(n.b,x+h,y,h);rec(n.c,x,y+h,h);rec(n.d,x+h,y+h,h)})(r,-(2**(r.k-1)),-(2**(r.k-1)),2**r.k);
   const p=r.pop;$('#gol-read').innerHTML=`generation ${HL.U.gen.toLocaleString()} · population ${p.toLocaleString()}<br><small>HashLife, infinite plane. Zoom ${cam.s>=1?cam.s.toFixed(1)+' px per cell':'1 px = '+Math.round(1/cam.s).toLocaleString()+' cells'} · ${HL.size().toLocaleString()} cached nodes.${LF.hlMsg?' '+LF.hlMsg:''}</small>`}
-function setEngine(e){if(e===LF.eng)return;LF.eng=e;for(const b of $('#gol-eng').children)b.classList.toggle('on',b.dataset.e===e);$('#gol-hl').hidden=e!=='hl';$('#gol-wrap').hidden=e==='hl';$('#gol-cap').textContent=e==='hl'?'infinite plane: drag to pan, scroll or pinch to zoom':'paint cells: tap or drag';
+function setEngine(e){if(e===LF.eng)return;LF.eng=e;sLw.el.parentNode.hidden=e==='hl';sLs.el.parentNode.hidden=e==='hl';for(const b of $('#gol-eng').children)b.classList.toggle('on',b.dataset.e===e);$('#gol-hl').hidden=e!=='hl';$('#gol-wrap').hidden=e==='hl';$('#gol-cap').textContent=e==='hl'?'infinite plane: drag to pan, scroll or pinch to zoom':'paint cells: tap or drag';
   if(e==='hl'){hlFromGrid();hlFit()}else hlToGrid();LF.hlMsg='';reqLF()}
 $('#gol-eng').addEventListener('click',e=>{const v=e.target.dataset.e;if(v)setEngine(v)});
-$('#gol-fit').onclick=()=>{hlFit();reqLF()};
-$('#gol-rle-load').onclick=()=>{try{const cells=parseRLE($('#gol-rle').value);HL.clear();hlStamp(cells);LF.hlMsg=`Loaded ${cells.length.toLocaleString()} live cells.`;hlFit()}catch(err){LF.hlMsg='Could not load that RLE: '+(err&&err.message||err)+'.'}reqLF()};
+$('#gol-fit').onclick=()=>{if(HL.U.root.pop>2e5)hlFitRoot();else hlFit();reqLF()};
+function hlFitRoot(){const st=LS,r=HL.U.root;LF.cam={x:0,y:0,s:Math.max(1e-7,Math.min(40,Math.min(st.w||600,st.h||400)/2**r.k*.98))}}
+$('#gol-rle-load').onclick=()=>{const t=$('#gol-rle').value;try{if(/^\s*\[M2\]/.test(t)){HL.clear();const r=HL.loadMC(t.trim());LF.hlMsg=`Loaded a macrocell pattern: ${r.pop.toLocaleString()} live cells.`;hlFitRoot()}else{const cells=parseRLE(t);HL.clear();hlStamp(cells);LF.hlMsg=`Loaded ${cells.length.toLocaleString()} live cells.`;hlFit()}}catch(err){LF.hlMsg='Could not load that pattern: '+(err&&err.message||err)+'.'}reqLF()};
+async function lilLoad(f,label,b){if(b)b.disabled=true;LF.hlMsg='Loading Life in Life…';reqLF();
+  try{const r=await fetch(`patterns/${f}.mc`);if(!r.ok)throw new Error(`HTTP ${r.status}`);const txt=await r.text();setEngine('hl');HL.clear();const root=HL.loadMC(txt);LF.run=false;$('#gol-play').textContent='Run';sLj.set(10,true);hlFitRoot();
+    LF.hlMsg=`Life in Life: ${label}, ${root.pop.toLocaleString()} live cells. Press Run; about 35 frames make one generation of the big game. Zoom in to see the machinery.`}
+  catch(err){LF.hlMsg='Could not load the pattern: '+(err&&err.message||err)+'.'}finally{if(b)b.disabled=false;reqLF()}}
+$('#gol-lil').addEventListener('click',e=>{const f=e.target.dataset.f;if(f)lilLoad(f,e.target.textContent.toLowerCase(),e.target)});
+{const b=document.createElement('button');b.id='gol-lil-pat';b.className='pri';b.textContent='Life in Life';b.title='Switches to the fast engine and loads a Game of Life built from Game of Life';b.onclick=()=>lilLoad('metapixel-galaxy','galaxy of metapixels',b);$('#gol-pats').appendChild(b)}
 /* route the existing buttons to the active engine */
 {const orig={step:$('#gol-step').onclick,clear:$('#gol-clear').onclick,rand:$('#gol-rand').onclick};
   $('#gol-step').onclick=()=>{if(LF.eng==='hl'){HL.step(sLj.v);reqLF()}else orig.step()};
   $('#gol-clear').onclick=()=>{if(LF.eng==='hl'){HL.clear();LF.hlMsg='';reqLF()}else orig.clear()};
   $('#gol-rand').onclick=()=>{if(LF.eng==='hl'){HL.clear();const n=128;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(Math.random()<sLd.v)HL.setCell(x-64,y-64,1);hlFit();reqLF()}else orig.rand()};
-  [...$('#gol-pats').children].forEach(b=>{const o=b.onclick,rows=PATS[b.textContent];b.onclick=()=>{if(LF.eng!=='hl'){o();return}const cells=[];rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='O')cells.push([x,y])}));hlStamp(cells);hlFit();reqLF()}})}
+  [...$('#gol-pats').children].forEach(b=>{const o=b.onclick,rows=PATS[b.textContent];if(!rows)return;b.onclick=()=>{if(LF.eng!=='hl'){o();return}const cells=[];rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='O')cells.push([x,y])}));hlStamp(cells);hlFit();reqLF()}})}
 /* pan / zoom in HashLife mode */
 {const pts=new Map();let last=null,d0=0;const cv=LS.cv;
   const zoomAt=(X,Y,f)=>{const st=LS,c=LF.cam,wx=c.x+(X-st.w/2)/c.s,wy=c.y+(Y-st.h/2)/c.s,ns=Math.max(1e-7,Math.min(60,c.s*f));c.x=wx-(X-st.w/2)/ns;c.y=wy-(Y-st.h/2)/ns;c.s=ns;reqLF()};
