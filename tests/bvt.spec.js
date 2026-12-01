@@ -255,6 +255,15 @@ test('game of life: Mega Lisp in Life loads the Lisp computer and steps', async 
   await expect(page.locator('#gol-read')).not.toContainText('generation 0 ', { timeout: 30_000 });
 });
 
+test('game of life: a basic pattern after a mega demo returns to the grid engine', async ({ page }) => {
+  await go(page, 'life');
+  await page.click('#gol-mega-life');
+  await expect(page.locator('#gol-read')).toContainText('Life in Life', { timeout: 20_000 });
+  await page.getByRole('button', { name: 'Glider', exact: true }).click();
+  await expect(page.locator('#gol-eng [data-e=grid]')).toHaveClass(/on/);
+  await expect(page.locator('#gol-read')).toContainText('population 5');
+});
+
 /* ---------- sad paths ---------- */
 test('zeta and HashLife: bad inputs are reported, not thrown', async ({ page }) => {
   await go(page, 'zeta');
