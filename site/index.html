@@ -393,6 +393,9 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <div id="gol-slid"></div>
     <h3>Stamp a pattern in the middle</h3>
     <div class="btns" id="gol-pats"></div>
+    <h3>Mega demos</h3>
+    <div class="btns" id="gol-mega"><button id="gol-mega-life" data-m="life">Mega: Life in Life</button><button id="gol-mega-lisp" data-m="lisp">Mega: Lisp in Life</button></div>
+    <p class="note" style="margin:0 0 8px">Both switch to the fast engine. Life in Life is a Game of Life built from 2048 × 2048-cell metapixels. Lisp in Life (Hikaru Ikuta) is a whole computer running a Lisp interpreter, loaded with the program <code>(print (* 3 14))</code>. It really runs, but printing 42 takes about 3.7 trillion generations (hours, and tens of GB of memory, even in Golly), so here you can explore and run it rather than wait for the answer.</p>
     <div class="seg" id="gol-wrap"><button data-w="1" class="on">Wrap edges</button><button data-w="0">Hard edges</button></div>
     <div class="seg" id="gol-eng"><button data-e="grid" class="on">Grid engine</button><button data-e="hl">Fast engine (HashLife)</button></div>
     <div id="gol-hl" hidden>
@@ -416,7 +419,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <h3>Why mathematicians care</h3>
 <p>Gliders can carry signals and collide like logic gates, so Life can simulate any computer program: it is Turing complete. That means there's no general shortcut for questions like "will this pattern ever die out?" Sometimes the only way to know is to run it.</p>
 <h3>Things to try</h3>
-<p>Switch to the fast engine and load "Life in Life": a Game of Life built out of 2048 × 2048-cell metapixels, each one running the rules for a single cell of a giant Game of Life. Life can simulate itself.</p>
+<p>Switch to the fast engine and load "Life in Life": a Game of Life built out of 2048 × 2048-cell metapixels, each one running the rules for a single cell of a giant Game of Life. Life can simulate itself. "Lisp in Life" goes further: a complete computer running a Lisp interpreter, built entirely from Game of Life cells.</p>
 <p>Stamp the R-pentomino (five cells) and run it: it churns for over a thousand generations before settling. Diehard vanishes completely after 130. Turn off wrap-around to give the grid hard walls.</p><div><a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life" target="_blank" rel="noopener">Conway's Game of Life &rarr;</a><a href="https://conwaylife.com/wiki/Main_Page" target="_blank" rel="noopener">LifeWiki &rarr;</a></div></aside>
 </section>
 <section id="zeta">
@@ -1223,6 +1226,7 @@ Object.entries(PATS).forEach(([name,rows])=>{const b=document.createElement('but
 lResize(120,false);(()=>{const rows=PATS['Gosper gun'];const x0=4,y0=4;rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='O')LF.a[(y0+y)*LF.W+x0+x]=1}))})();
 
 /* ================= HASHLIFE (fast engine) ================= */
+const HLCAP=(navigator.deviceMemory||4)>=8?1.5e6:6e5;
 const HL=(()=>{let map=new Map(),nid=2;const L0={k:0,pop:0,id:0},L1={k:0,pop:1,id:1},EMPTY=[L0];
   function join(a,b,c,d){const key=a.id+','+b.id+','+c.id+','+d.id;let n=map.get(key);if(n)return n;n={k:a.k+1,a,b,c,d,pop:a.pop+b.pop+c.pop+d.pop,id:nid++,r:null};map.set(key,n);return n}
   function empty(k){while(EMPTY.length<=k){const e=EMPTY[EMPTY.length-1];EMPTY.push(join(e,e,e,e))}return EMPTY[k]}
@@ -1246,7 +1250,7 @@ const HL=(()=>{let map=new Map(),nid=2;const L0={k:0,pop:0,id:0},L1={k:0,pop:1,i
       if(x<0)return join(n.a,n.b,rec(n.c,x+h,y-h),n.d);return join(n.a,n.b,n.c,rec(n.d,x-h,y-h))}
     U.root=rec(r,x,y)}
   function clear(){U.root=empty(3);U.gen=0}
-  function step(j){let r=U.root;while(r.k<j+3||!centred(r))r=expand(r);r=expand(r);U.root=succ(r,j);U.gen+=2**j;if(map.size>1.5e6)gc()}
+  function step(j){let r=U.root;while(r.k<j+3||!centred(r))r=expand(r);r=expand(r);U.root=succ(r,j);U.gen+=2**j;if(map.size>HLCAP)gc()}
   function gc(){const old=map;map=new Map();const memo=new Map();EMPTY.length=1;
     const intern=n=>{if(n.k===0)return n;const m=memo.get(n);if(m)return m;const x=join(intern(n.a),intern(n.b),intern(n.c),intern(n.d));memo.set(n,x);return x};U.root=intern(U.root);old.clear()}
   /* bounding box of live cells, in cell coordinates */
@@ -1266,7 +1270,13 @@ const HL=(()=>{let map=new Map(),nid=2;const L0={k:0,pop:0,id:0},L1={k:0,pop:1,i
       const ch=[m[2],m[3],m[4],m[5]].map(v=>{const j=+v;if(j===0)return empty(k-1);const n=nodes[j];if(!n)throw new Error(`line ${i+1} refers to node ${j}, which is not defined yet`);if(n.k!==k-1)throw new Error(`level mismatch on line ${i+1}`);return n});
       nodes.push(join(...ch));if(nodes.length>3e6)throw new Error('too many nodes')}
     if(nodes.length<2)throw new Error('the file defines no nodes');U.root=nodes[nodes.length-1];U.gen=0;if(U.root.k<3)U.root=expand(U.root);return U.root}
-  return{U,setCell,clear,step,bbox,loadMC,size:()=>map.size}})();
+  /* bounding box via the DAG: each distinct node is visited once */
+  function bboxFast(){const r=U.root;if(!r.pop)return null;const memo=new Map();
+    const bb=n=>{if(!n.pop)return null;if(n.k===0)return[0,0,1,1];let m=memo.get(n);if(m!==undefined)return m;const h=2**(n.k-1);let out=null;
+      for(const[c,ox,oy]of[[n.a,0,0],[n.b,h,0],[n.c,0,h],[n.d,h,h]]){const b=bb(c);if(!b)continue;const q=[b[0]+ox,b[1]+oy,b[2]+ox,b[3]+oy];out=out?[Math.min(out[0],q[0]),Math.min(out[1],q[1]),Math.max(out[2],q[2]),Math.max(out[3],q[3])]:q}
+      memo.set(n,out);return out};
+    const b=bb(r),o=-(2**(r.k-1));return[b[0]+o,b[1]+o,b[2]+o,b[3]+o]}
+  return{U,setCell,clear,step,bbox:bboxFast,loadMC,size:()=>map.size}})();
 /* RLE (B3/S23 only) */
 function parseRLE(txt){txt=String(txt||'');if(txt.length>3e6)throw new Error('pattern text is too large (over 3 MB)');const lines=txt.split(/\r?\n/);let body='',rule=null;
   for(const l of lines){const t=l.trim();if(!t||t[0]==='#')continue;if(/^x\s*=/.test(t)){const m=t.match(/rule\s*=\s*([^\s,]+)/i);if(m)rule=m[1];continue}body+=t}
@@ -1294,14 +1304,14 @@ function setEngine(e){if(e===LF.eng)return;LF.eng=e;sLw.el.parentNode.hidden=e==
   if(e==='hl'){hlFromGrid();hlFit()}else hlToGrid();LF.hlMsg='';reqLF()}
 $('#gol-eng').addEventListener('click',e=>{const v=e.target.dataset.e;if(v)setEngine(v)});
 $('#gol-fit').onclick=()=>{if(HL.U.root.pop>2e5)hlFitRoot();else hlFit();reqLF()};
-function hlFitRoot(){const st=LS,r=HL.U.root;LF.cam={x:0,y:0,s:Math.max(1e-7,Math.min(40,Math.min(st.w||600,st.h||400)/2**r.k*.98))}}
+function hlFitRoot(){hlFit()}
 $('#gol-rle-load').onclick=()=>{const t=$('#gol-rle').value;try{if(/^\s*\[M2\]/.test(t)){HL.clear();const r=HL.loadMC(t.trim());LF.hlMsg=`Loaded a macrocell pattern: ${r.pop.toLocaleString()} live cells.`;hlFitRoot()}else{const cells=parseRLE(t);HL.clear();hlStamp(cells);LF.hlMsg=`Loaded ${cells.length.toLocaleString()} live cells.`;hlFit()}}catch(err){LF.hlMsg='Could not load that pattern: '+(err&&err.message||err)+'.'}reqLF()};
-async function lilLoad(f,label,b){if(b)b.disabled=true;LF.hlMsg='Loading Life in Life…';reqLF();
+async function lilLoad(f,label,b,lisp){if(b)b.disabled=true;LF.hlMsg='Loading Life in Life…';reqLF();
   try{const r=await fetch(`patterns/${f}.mc`);if(!r.ok)throw new Error(`HTTP ${r.status}`);const txt=await r.text();setEngine('hl');HL.clear();const root=HL.loadMC(txt);LF.run=false;$('#gol-play').textContent='Run';sLj.set(10,true);hlFitRoot();
-    LF.hlMsg=`Life in Life: ${label}, ${root.pop.toLocaleString()} live cells. Press Run; about 35 frames make one generation of the big game. Zoom in to see the machinery.`}
+    LF.hlMsg=lisp?`Lisp in Life: a Lisp computer in the Game of Life, ${root.pop.toLocaleString()} live cells, loaded with (print (* 3 14)). Zoom in to find the CPU, RAM and ROM, each built from metapixels. Press Run to watch it compute.`:`Life in Life: ${label}, ${root.pop.toLocaleString()} live cells. Press Run; about 35 frames make one generation of the big game. Zoom in to see the machinery.`}
   catch(err){LF.hlMsg='Could not load the pattern: '+(err&&err.message||err)+'.'}finally{if(b)b.disabled=false;reqLF()}}
 $('#gol-lil').addEventListener('click',e=>{const f=e.target.dataset.f;if(f)lilLoad(f,e.target.textContent.toLowerCase(),e.target)});
-{const b=document.createElement('button');b.id='gol-lil-pat';b.className='pri';b.textContent='Life in Life';b.title='Switches to the fast engine and loads a Game of Life built from Game of Life';b.onclick=()=>lilLoad('metapixel-galaxy','galaxy of metapixels',b);$('#gol-pats').appendChild(b)}
+$('#gol-mega').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='life')lilLoad('metapixel-galaxy','galaxy of metapixels',b);else lilLoad('lisp-in-life-print','Lisp in Life',b,true)});
 /* route the existing buttons to the active engine */
 {const orig={step:$('#gol-step').onclick,clear:$('#gol-clear').onclick,rand:$('#gol-rand').onclick};
   $('#gol-step').onclick=()=>{if(LF.eng==='hl'){HL.step(sLj.v);reqLF()}else orig.step()};
