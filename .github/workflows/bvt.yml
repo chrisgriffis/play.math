@@ -25,7 +25,18 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - name: Browser (use the runner's preinstalled Chrome; no apt needed)
+        run: |
+          if [ -x /usr/bin/google-chrome ]; then
+            echo "PW_CHROME=/usr/bin/google-chrome" >> "$GITHUB_ENV"
+            /usr/bin/google-chrome --version
+            exit 0
+          fi
+          for i in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "install attempt $i failed; retrying in 15s"; sleep 15
+          done
+          exit 1
       - run: npx playwright test
         env:
           CI: "1"

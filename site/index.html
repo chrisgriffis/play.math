@@ -140,6 +140,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
   #gallery a:hover img,#gallery a.on img{opacity:1}
   #gallery a.on{border:2px solid var(--blue)}
 }
+#gol-mega{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#gol-mega button{white-space:normal;line-height:1.25;padding:8px 10px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:#3a1d22;color:#ffd9dd;border:1px solid #fc6255;border-radius:10px;padding:10px 14px;max-width:min(560px,92vw);font-size:14px}
 .note{font-size:13px;color:var(--dim);margin:12px 0 0}
 :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
@@ -150,7 +151,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
   <h1><a href="#home">Math <i>Explorer</i></a></h1>
   <nav>
     <a href="#quaternions" id="tab-quaternions">Quaternions</a>
-    <a href="#padic" id="tab-padic">p-adic balls</a>
+    <a href="#padic" id="tab-padic">p-adic numbers</a>
     <a href="#collatz" id="tab-collatz">Collatz family</a>
     <a href="#polynomials" id="tab-polynomials">Polynomial roots</a>
     <a href="#mandelbrot" id="tab-mandelbrot">Mandelbrot &amp; Julia</a>
@@ -210,7 +211,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
   <aside class="ctl">
     <h2>p-adic integers</h2>
     <p>|x|ₚ = p<sup>−v</sup> where pᵛ is the largest power of p dividing x. Two numbers are close when they agree in many trailing base-p digits. The p hues mark the digit chosen at each level.</p>
-    <div class="seg" id="pview"><button data-v="balls" class="on">Balls</button><button data-v="squares">Squares</button><button data-v="tree">Tree</button></div>
+    <div class="seg" id="pview"><button data-v="balls" class="on">Balls</button><button data-v="tree">Hyperbolic tree</button><button data-v="squares">Squares</button></div>
     <div id="pslid"></div>
     <div class="btns" id="pzoom"><button id="pz-x" class="pri">Glide toward x</button><button id="pz-out">Zoom out</button><button id="pz-top">Back to ℤₚ</button></div>
     <p class="note" id="pnote" style="margin:0 0 6px">Scroll, pinch or drag to move smoothly. Tap a ball to glide into it. The view re-centres on whatever ball you're inside, with exact integer arithmetic, down to 64 digits.</p>
@@ -228,7 +229,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <h3>Numbers that go on forever to the left</h3>
 <p>Decimals go on forever to the right: 3.14159… Here the digits go on forever to the <i>left</i>: …2222. Think of a car odometer: …99999 + 1 rolls every digit over to …00000. So …99999 behaves exactly like −1. In the 3-adics, −1 = …2222, the yellow x in the figure. And 1 + 2 + 4 + 8 + … genuinely adds up to −1 in the 2-adics, because the terms really do shrink.</p>
 <h3>What the picture is</h3>
-<p>Read a number's digits from the right. The last digit picks one of p big balls, the next digit picks a ball inside that one, and so on forever. Every p-adic integer is an infinite path down this nest. The Squares view slices the same nest along alternating directions, so every two digits turn a square into a p × p grid. In 3D the same rule gives p × p × p cubes inside cubes. The Tree view draws the bare branching. The geometry is alien: two balls either don't touch or one sits inside the other, every point of a ball is its centre, and every triangle has two equal sides.</p>
+<p>Read a number's digits from the right. The last digit picks one of p big balls, the next digit picks a ball inside that one, and so on forever. Every p-adic integer is an infinite path down this nest. The Squares view slices the same nest along alternating directions, so every two digits turn a square into a p × p grid. In 3D the same rule gives p × p × p cubes inside cubes. The Hyperbolic tree view draws the bare branching inside a disk: the root at the centre, every digit one ring further out, and the p-adic integers themselves living on the boundary circle. The geometry is alien: two balls either don't touch or one sits inside the other, every point of a ball is its centre, and every triangle has two equal sides.</p>
 <h3>Why anyone cares</h3>
 <p>The ordinary reals fill the holes in the fractions using ordinary distance. The p-adics fill the same holes using prime distance, and Ostrowski proved these are the only options. Many hard equations get easy if you only ask about them "near p", and the answers for every prime can be stitched together. That local-to-global trick runs all through modern number theory, including Wiles's proof of Fermat's Last Theorem.</p><div><a href="https://en.wikipedia.org/wiki/P-adic_number" target="_blank" rel="noopener">p-adic numbers on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Ostrowski%27s_theorem" target="_blank" rel="noopener">Ostrowski's theorem &rarr;</a></div></aside>
 </section>
@@ -695,22 +696,34 @@ function drawNest(g){const st=PC,{R}=geomP(),p=PA.p,sq=PA.view==='squares',step=
   const dot=(o,col,l)=>{if(!o)return;g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=14;g.beginPath();g.arc(o.X,o.Y,Math.max(4,Math.min(8,o.rp*.35)),0,7);g.fill();g.restore();g.fillStyle=col;g.font=`italic 18px ${SER}`;g.textAlign='left';g.fillText(l,o.X+10,o.Y-10)};
   if(PA.ys)dot(PA.ys,C.teal,'y');
   if(PA.xs){const t=PA.xs;if(!PA.dot)PA.dot={X:t.X,Y:t.Y};const k=reduce?1:.2;PA.dot.X+=(t.X-PA.dot.X)*k;PA.dot.Y+=(t.Y-PA.dot.Y)*k;dot({X:PA.dot.X,Y:PA.dot.Y,rp:t.rp},C.yellow,'x');if(Math.hypot(t.X-PA.dot.X,t.Y-PA.dot.Y)>.5)reqP()}}
-function drawTree(g){const st=PC,p=PA.p,K=PA.k,N=p**K,padX=24,top=34,bot=st.h-40,W=st.w-2*padX,dy=(bot-top)/K;
-  const leafX=i=>padX+W*(i+.5)/N;const blockX=(start,width)=>padX+W*(start+width/2)/N;
+function drawTree(g){const st=PC,p=PA.p,K=PA.k,N=p**K,small=st.w<520,cx=st.w/2,cy=st.h/2+(small?20:4),R=Math.min(st.w,st.h)*(small?.36:.43),A=.55,TH=Math.tanh(A*K);
+  /* node position: angle = centre of its block of leaves, radius grows like tanh(level) so levels crowd toward the boundary circle */
+  const at=(L,start,width)=>{const ang=-Math.PI/2+2*Math.PI*(start+width/2)/N,r=L===0?0:Math.tanh(A*L)/TH;return[r*Math.cos(ang),r*Math.sin(ang)]};
+  const S=z=>[cx+z[0]*R,cy+z[1]*R];
+  /* hyperbolic geodesic (Poincare disk) from u to v: arc of the circle through u, v and the inverse of u */
+  function geo(u,v){const[X1,Y1]=S(u);g.beginPath();g.moveTo(X1,Y1);const n2=u[0]*u[0]+u[1]*u[1],cr=u[0]*v[1]-u[1]*v[0];
+    if(n2<1e-9||Math.abs(cr)<1e-6){const[X2,Y2]=S(v);g.lineTo(X2,Y2);g.stroke();return}
+    const w=[u[0]/n2,u[1]/n2],ax=u[0],ay=u[1],bx=v[0],by=v[1],qx=w[0],qy=w[1],d=2*(ax*(by-qy)+bx*(qy-ay)+qx*(ay-by));
+    if(Math.abs(d)<1e-12){const[X2,Y2]=S(v);g.lineTo(X2,Y2);g.stroke();return}
+    const ux=((ax*ax+ay*ay)*(by-qy)+(bx*bx+by*by)*(qy-ay)+(qx*qx+qy*qy)*(ay-by))/d,uy=((ax*ax+ay*ay)*(qx-bx)+(bx*bx+by*by)*(ax-qx)+(qx*qx+qy*qy)*(bx-ax))/d,rad=Math.hypot(ax-ux,ay-uy);
+    if(!isFinite(rad)||rad>1e4){const[X2,Y2]=S(v);g.lineTo(X2,Y2);g.stroke();return}
+    const a1=Math.atan2(ay-uy,ax-ux),a2=Math.atan2(by-uy,bx-ux);let dl=a2-a1;while(dl>Math.PI)dl-=2*Math.PI;while(dl<-Math.PI)dl+=2*Math.PI;
+    g.beginPath();g.arc(cx+ux*R,cy+uy*R,rad*R,a1,a1+dl,dl<0);g.stroke()}
+  g.save();g.strokeStyle='rgba(255,255,255,.28)';g.setLineDash([3,5]);g.lineWidth=1;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();g.restore();
   const pathOf=I=>{if(!I||I.out)return null;return I.dig.slice(0,K)};const px=pathOf(PA.X),py=pathOf(PA.Y);
-  function rec(L,start,digs){const width=p**(K-L),x=blockX(start,width),y=top+L*dy;if(L===K)return;
-    for(let d=0;d<p;d++){const cs=start+d*p**(K-L-1),cw=p**(K-L-1),xx=blockX(cs,cw),yy=top+(L+1)*dy;const nd=digs.concat(d);
+  function rec(L,start,digs){if(L===K)return;const here=at(L,start,p**(K-L));
+    for(let d=0;d<p;d++){const cw=p**(K-L-1),cs=start+d*cw,nd=digs.concat(d),there=at(L+1,cs,cw);
       const onX=px&&nd.every((v,i)=>v===px[i]),onY=py&&nd.every((v,i)=>v===py[i]);
-      g.strokeStyle=onX?C.yellow:onY?C.teal:hue(d);g.globalAlpha=onX||onY?1:Math.max(.25,.85-L*.1);g.lineWidth=onX||onY?2.6:Math.max(.6,2-L*.25);g.beginPath();g.moveTo(x,y);g.lineTo(xx,yy);g.stroke();g.globalAlpha=1;rec(L+1,cs,nd)}}
+      g.strokeStyle=onX?C.yellow:onY?C.teal:hue(d);g.globalAlpha=onX||onY?1:Math.max(.3,.9-L*.1);g.lineWidth=onX||onY?2.6:Math.max(.5,2.4-L*.35);geo(here,there);g.globalAlpha=1;rec(L+1,cs,nd)}}
   rec(0,0,[]);
-  const nodeAt=(dg,L)=>{let start=0;for(let i=0;i<L;i++)start+=dg[i]*p**(K-1-i);return[blockX(start,p**(K-L)),top+L*dy]};
-  g.fillStyle='#fff';g.beginPath();g.arc(padX+W/2,top,4,0,7);g.fill();
+  const nodeAt=(dg,L)=>{let start=0;for(let i=0;i<L;i++)start+=dg[i]*p**(K-1-i);return S(at(L,start,p**(K-L)))};
+  g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,4,0,7);g.fill();
   if(px&&py&&PA.common!=null){const L=Math.min(PA.common===Infinity?K:PA.common,K),[x,y]=nodeAt(px,L);g.save();g.strokeStyle='#fff';g.setLineDash([5,4]);g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.stroke();g.restore()}
-  const sp=W/N;g.fillStyle='rgba(235,233,228,.85)';g.textAlign='center';
-  if(sp>=10){g.font=`${Math.min(13,sp*.8)|0}px ${SER}`;for(let i=0;i<N;i++){let r=0,t=i;const ds=[];for(let L=0;L<K;L++){ds.unshift(t%p);t=Math.floor(t/p)}ds.forEach((d,L)=>{r+=d*p**L});
-      const yy=bot+16;if(sp<22){g.save();g.translate(leafX(i),yy);g.rotate(-Math.PI/2);g.textAlign='right';g.fillText(String(r),0,4);g.restore()}else g.fillText(String(r),leafX(i),yy)}}
-  for(const[pth,col,l]of[[px,C.yellow,'x'],[py,C.teal,'y']]){if(!pth)continue;const[x,y]=nodeAt(pth,K);g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=12;g.beginPath();g.arc(x,y,5,0,7);g.fill();g.restore();g.fillStyle=col;g.font=`italic 17px ${SER}`;g.textAlign='center';g.fillText(l,x,y-10)}
-  g.fillStyle=C.dim;g.font=`italic 13px ${SER}`;g.textAlign='left';g.fillText('ℤₚ (root)',padX+W/2+8,top-8);g.textAlign='right';g.fillText(`each row = one more digit; leaves are residues mod ${p}^${K}`,st.w-12,st.h-8)}
+  const arcLen=2*Math.PI*R/N;if(arcLen>=11){g.fillStyle='rgba(235,233,228,.85)';g.font=`${Math.min(13,arcLen*.75)|0}px ${SER}`;g.textAlign='center';g.textBaseline='middle';
+    for(let i=0;i<N;i++){let t=i,r=0;const ds=[];for(let L=0;L<K;L++){ds.unshift(t%p);t=Math.floor(t/p)}ds.forEach((d,L)=>{r+=d*p**L});const ang=-Math.PI/2+2*Math.PI*(i+.5)/N;g.fillText(String(r),cx+(R+14)*Math.cos(ang),cy+(R+14)*Math.sin(ang))}g.textBaseline='alphabetic'}
+  for(const[pth,col,l]of[[px,C.yellow,'x'],[py,C.teal,'y']]){if(!pth)continue;const[x,y]=nodeAt(pth,K);g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=12;g.beginPath();g.arc(x,y,5,0,7);g.fill();g.restore();
+    const ang=Math.atan2(y-cy,x-cx);g.fillStyle=col;g.font=`italic 18px ${SER}`;g.textAlign='center';g.textBaseline='middle';g.fillText(l,cx+(R+(arcLen>=11?32:16))*Math.cos(ang),cy+(R+(arcLen>=11?32:16))*Math.sin(ang));g.textBaseline='alphabetic'}
+  if(!small){g.fillStyle=C.dim;g.font=`italic 13px ${SER}`;g.textAlign='right';g.fillText(`root ℤₚ at the centre; each ring is one more digit; the boundary circle holds residues mod ${p}^${K}`,st.w-12,st.h-10)}}
 function pdraw(){const st=PC;if(!st.w)return;const g=st.ctx;g.fillStyle='#08090b';g.fillRect(0,0,st.w,st.h);
   if(PA.view==='tree'){drawTree(g);return}
   const anim=stepTween();drawNest(g);if(anim)reqP();
@@ -754,7 +767,7 @@ $('#pz-x').onclick=()=>{if(!inRoot(PA.X)){ptop();pupdate();return}const t=PA.xs;
   const ds=digitsAt(PA.X,PA.L0,1);glide(PA.cam.s>ws*1.5?{x:wx,y:wy,s:ws*1.08}:{x:wx,y:wy,s:ws/PA.p})};
 $('#pview').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;PA.view=v;for(const b of $('#pview').children)b.classList.toggle('on',b.dataset.v===v);
   sK.el.parentNode.hidden=v!=='tree';$('#pzoom').hidden=v==='tree';$('#pnote').hidden=v==='tree';
-  $('#pcap').textContent={balls:'ℤₚ as nested balls; each ball splits into p by the next digit',squares:'ℤₚ as nested squares: each square splits into p × p by the next two digits',tree:'ℤₚ as a tree: x and y are close when their branches split late'}[v];ptop();pupdate()});
+  $('#pcap').textContent={balls:'ℤₚ as nested balls; each ball splits into p by the next digit',squares:'ℤₚ as nested squares: each square splits into p × p by the next two digits',tree:'ℤₚ as a tree in the hyperbolic disk: x and y are close when their branches split late'}[v];ptop();pupdate()});
 $('#px').addEventListener('input',pupdate);$('#py').addEventListener('input',pupdate);
 $('#pcol').addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;PA.col=c;for(const b of $('#pcol').children)b.classList.toggle('on',b.dataset.c===c);reqP()});
 function seqStop(){if(PA.seq){clearInterval(PA.seq);PA.seq=null}}
