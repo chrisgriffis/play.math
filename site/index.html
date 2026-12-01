@@ -30,12 +30,19 @@ main>section{display:none;padding:16px max(2vw,14px) 48px;gap:16px;max-width:176
   grid-template-columns:310px minmax(0,1fr) 300px;grid-template-areas:"ctl fig plq";align-items:start}
 main>section.on{display:grid}
 .figs{grid-area:fig}.ctl{grid-area:ctl}.plq{grid-area:plq}
+@media(min-width:1321px){.plq{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin}}
 @media(max-width:1320px){main>section{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"ctl fig" "ctl plq"}}
 @media(max-width:900px){main>section{grid-template-columns:minmax(0,1fr);grid-template-areas:"fig" "ctl" "plq"}}
 .plq{background:#131519;border:1px solid var(--line);border-radius:12px;padding:18px 20px 16px;font:15.5px/1.6 "STIX Two Text",Georgia,serif;color:#d9d6cf}
 .plq h2{font:600 23px/1.15 "STIX Two Text",serif;margin:0;color:var(--ink)}
 .plq .by{font:italic 15px/1.4 "STIX Two Text",serif;color:var(--dim);margin:4px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .plq p{margin:0 0 10px}
+.plq h3{font:600 14px Inter,sans-serif;color:var(--yellow);margin:16px 0 6px}
+.plq .lad{list-style:none;padding:0;margin:4px 0 10px}
+.plq .lad li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14.5px;line-height:1.45}
+.plq .lad li>b{font:600 21px/1.2 "STIX Two Text",serif;color:var(--blue)}
+.plq .lad em{color:var(--dim)}
+.plq code{font:15px "STIX Two Text",serif;color:var(--ink)}
 .plq a{display:inline-flex;align-items:center;min-height:44px;color:var(--blue);font:500 14px Inter,sans-serif;text-decoration:none;margin-right:16px}
 .plq a:hover{text-decoration:underline}
 .figs{display:grid;gap:12px;align-content:start}
@@ -98,9 +105,22 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
     <div class="read" id="qread"></div>
     <p class="note"><i>i</i>² = <i>j</i>² = <i>k</i>² = <i>ijk</i> = −1. Watch the double cover: at θ = 360° the cube is back where it started, but q = −1 has flown off to infinity. It takes 720° for q to come home.</p>
   </aside>
-  <aside class="plq" aria-label="About Quaternions"><h2>Quaternions</h2><div class="by">William Rowan Hamilton, 16 October 1843, Broom Bridge, Dublin</div><p>Hamilton spent years trying to extend complex numbers to three dimensions and failed: no such number system exists. On a walk along the Royal Canal he realised that four dimensions work, if you give up commutativity. He carved <i>i</i>² = <i>j</i>² = <i>k</i>² = <i>ijk</i> = −1 into the stone of the bridge.</p>
-<p>The result was the first number system in which <i>ab</i> ≠ <i>ba</i>. Frobenius later proved that the reals, the complex numbers and the quaternions are the only finite-dimensional associative real division algebras.</p>
-<p>Unit quaternions form a 3-sphere that double covers the rotations of space. That makes them the standard way to store 3D orientation in games, spacecraft and robots, because they don't suffer from gimbal lock.</p><div><a href="https://en.wikipedia.org/wiki/Quaternion" target="_blank" rel="noopener">Quaternions on Wikipedia &rarr;</a><a href="https://eater.net/quaternions" target="_blank" rel="noopener">Interactive explorable (3Blue1Brown & Ben Eater) &rarr;</a></div></aside>
+  <aside class="plq" aria-label="About Quaternions"><h2>Quaternions</h2><div class="by">Numbers that rotate 3D space, and secretly live in 4D</div><h3>The number ladder</h3>
+<p>Each time a kind of number can't do something, mathematicians invent a bigger kind that can. Every climb gains a power and costs a comfort.</p>
+<ul class="lad">
+<li><b>ℕ</b><span>1, 2, 3: counting. <em>You can't undo + (what is 3 − 5?).</em></span></li>
+<li><b>ℤ</b><span>Add negatives, and subtraction always works. <em>You can't always divide.</em></span></li>
+<li><b>ℚ</b><span>Add fractions, and division works. <em>But √2 is missing.</em></span></li>
+<li><b>ℝ</b><span>Fill every gap on the line. <em>But √−1 is missing.</em></span></li>
+<li><b>ℂ</b><span>Add <i>i</i> with <i>i</i>² = −1. The line becomes a plane, and multiplying by <i>i</i> turns it 90°. Complex numbers <i>are</i> 2D rotations. <em>Cost: you can no longer say which number is bigger.</em></span></li>
+<li><b>ℍ</b><span>Hamilton tried to do the same for 3D and failed for years: three numbers can't work. Four can. Add <i>j</i> and <i>k</i>, with <i>i</i>² = <i>j</i>² = <i>k</i>² = <i>ijk</i> = −1. <em>Cost: order matters, so <i>ij</i> = <i>k</i> but <i>ji</i> = −<i>k</i>.</em></span></li>
+<li><b>𝕆</b><span>Octonions, with 8 numbers. <em>Cost: even (ab)c ≠ a(bc).</em> After that the ladder ends: a theorem of Hurwitz says these are the only four.</span></li>
+</ul>
+<h3>The 4D part</h3>
+<p>A quaternion has 4 coordinates. The ones of length 1 form a 3-sphere, a "sphere" one dimension up from a ball's surface, curving through 4D. You can't see it, so the right-hand figure flattens it into our space, the way a world map flattens the globe. The number 1 is the centre, ±<i>i</i>, ±<i>j</i>, ±<i>k</i> sit on the ordinary sphere, and −1 is pushed out to infinity.</p>
+<p>Each point on that 3-sphere is a rotation of everyday space, but every rotation appears twice, as q and −q. Spin 360° and the cube is back, yet q is at −1. Only at 720° does q return. Hold a plate flat on your palm and turn it two full turns without dropping it: your arm untwists only on the second turn. That's the same fact.</p>
+<h3>Why anyone cares: gimbal lock</h3>
+<p>The obvious way to store an orientation is three angles: yaw, pitch, roll. It breaks. Pitch straight up and yaw and roll become the same motion, so one way to turn is lost. A spacecraft's gyroscopes can then jam. Apollo 11's guidance platform had a warning zone for exactly this, and Michael Collins joked about asking for a fourth gimbal for Christmas. Quaternions have no such blind spot, and they blend between two orientations smoothly. That's why game engines, phones, drones and spacecraft all use them.</p><div><a href="https://eater.net/quaternions" target="_blank" rel="noopener">Interactive explorable (3Blue1Brown & Ben Eater) &rarr;</a><a href="https://en.wikipedia.org/wiki/Gimbal_lock" target="_blank" rel="noopener">Gimbal lock &rarr;</a><a href="https://en.wikipedia.org/wiki/Quaternion" target="_blank" rel="noopener">Quaternions on Wikipedia &rarr;</a></div></aside>
 </section>
 
 <section id="padic">
@@ -117,9 +137,14 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
     <div class="btns"><button id="sq-count">Count 0, 1, 2, …</button><button id="sq-pow">pⁿ → 0</button><button id="sq-geo">1 + p + … + pⁿ</button><button id="sq-stop">Stop</button></div>
     <div class="read" id="pread"></div>
   </aside>
-  <aside class="plq" aria-label="About p-adic numbers"><h2>p-adic numbers</h2><div class="by">Kurt Hensel, 1897; Alexander Ostrowski, 1916</div><p>Measure a number not by how big it is, but by how many times a prime p divides it. Under this rule, 1, p, p², p³, … shrink toward zero, and the series 1 + 2 + 4 + 8 + … really does converge, to −1.</p>
-<p>Completing the rationals with this distance gives the p-adic numbers ℚₚ. Ostrowski proved there is nothing else to find: up to equivalence, every way of measuring size on ℚ is either the ordinary absolute value or a p-adic one. The reals are one completion among infinitely many.</p>
-<p>Number theorists study equations one prime at a time, a "local" view, then assemble the answers. That idea runs through modern arithmetic, including Wiles's proof of Fermat's Last Theorem.</p><div><a href="https://en.wikipedia.org/wiki/P-adic_number" target="_blank" rel="noopener">p-adic numbers on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Ostrowski%27s_theorem" target="_blank" rel="noopener">Ostrowski's theorem &rarr;</a></div></aside>
+  <aside class="plq" aria-label="About p-adic numbers"><h2>p-adic numbers</h2><div class="by">What if being divisible by p made a number small?</div><h3>The weird premise</h3>
+<p>"Distance" is a choice. Normally 1000 is far from 0. Pick a prime p, and instead call a number small when it is divisible by p many times. For p = 5: 25 is small, 625 is smaller, and 5¹⁰⁰ is practically zero. Two numbers are close when their difference is divisible by a big power of p. In base p, that means their last digits match.</p>
+<h3>Numbers that go on forever to the left</h3>
+<p>Decimals go on forever to the right: 3.14159… Here the digits go on forever to the <i>left</i>: …2222. Think of a car odometer: …99999 + 1 rolls every digit over to …00000. So …99999 behaves exactly like −1. In the 3-adics, −1 = …2222, the yellow x in the figure. And 1 + 2 + 4 + 8 + … genuinely adds up to −1 in the 2-adics, because the terms really do shrink.</p>
+<h3>What the picture is</h3>
+<p>Read a number's digits from the right. The last digit picks one of p big balls, the next digit picks a ball inside that one, and so on forever. Every p-adic integer is an infinite path down this nest. The geometry is alien: two balls either don't touch or one sits inside the other, every point of a ball is its centre, and every triangle has two equal sides.</p>
+<h3>Why anyone cares</h3>
+<p>The ordinary reals fill the holes in the fractions using ordinary distance. The p-adics fill the same holes using prime distance, and Ostrowski proved these are the only options. Many hard equations get easy if you only ask about them "near p", and the answers for every prime can be stitched together. That local-to-global trick runs all through modern number theory, including Wiles's proof of Fermat's Last Theorem.</p><div><a href="https://en.wikipedia.org/wiki/P-adic_number" target="_blank" rel="noopener">p-adic numbers on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Ostrowski%27s_theorem" target="_blank" rel="noopener">Ostrowski's theorem &rarr;</a></div></aside>
 </section>
 
 <section id="collatz">
@@ -136,9 +161,16 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
     <div class="btns"><button class="pri" id="zgrow">Regrow</button></div>
     <div class="read" id="zread"></div>
   </aside>
-  <aside class="plq" aria-label="About The Collatz conjecture"><h2>The Collatz conjecture</h2><div class="by">Lothar Collatz, 1937; still open</div><p>Halve it if it is even; otherwise triple it and add one. The conjecture says every positive whole number eventually falls to 1. A child can check it by hand, and computers have checked it for every starting value up to about 3 × 10²⁰. Nobody can prove it.</p>
-<p>Paul Erdős reportedly said mathematics is not yet ready for such problems. In 2019 Terence Tao proved that almost all orbits eventually reach almost bounded values, which is the strongest result so far.</p>
-<p>The wider family is worse than hard. John Conway showed in 1972 that for general maps of this kind, no algorithm can decide where orbits end up. Change 3 to 5 and most orbits appear to escape to infinity.</p><div><a href="https://en.wikipedia.org/wiki/Collatz_conjecture" target="_blank" rel="noopener">Collatz conjecture on Wikipedia &rarr;</a><a href="https://arxiv.org/abs/1909.03562" target="_blank" rel="noopener">Tao's 2019 paper (arXiv) &rarr;</a></div></aside>
+  <aside class="plq" aria-label="About The Collatz conjecture"><h2>The Collatz conjecture</h2><div class="by">A rule a child can follow that no mathematician can tame</div><h3>The game</h3>
+<p>Pick any whole number. If it's even, halve it. If it's odd, triple it and add one. Repeat.</p>
+<p><code>7 → 22 → 11 → 34 → 17 → 52 → 26 → 13 → 40 → 20 → 10 → 5 → 16 → 8 → 4 → 2 → 1</code></p>
+<p>Then 1 → 4 → 2 → 1 forever. The conjecture says every start ends in that loop. Some take the scenic route: 27 needs 111 steps and climbs to 9232 before crashing down. Computers have checked every start up to about 3 × 10²⁰. Nobody has a proof.</p>
+<h3>Why it's so hard</h3>
+<p>Halving and "times 3 plus 1" don't speak the same language: one is simple in binary, the other in base 3. Roughly, odd and even steps behave like coin flips. On average each odd step multiplies by 3 and then halves about twice, so the number shrinks by about 3/4 per round. "On average" isn't a proof, though: one stubborn number that climbs forever or loops somewhere new would break it. In 2019 Terence Tao proved almost all numbers eventually get small, the best result anyone has.</p>
+<h3>What the picture is</h3>
+<p>Run every path backwards from 1. Paths that end the same way share a branch, so the whole thing grows like seaweed from one root. Each bend is a step: one way for halving, the other for 3n + 1. The orange strand is one number's journey.</p>
+<h3>The family</h3>
+<p>Change 3 to 5 and most numbers seem to fly off to infinity, while a few get trapped in odd little loops. In 1972 John Conway showed that general rules of this type can imitate any computer program. So there can be no single method that settles them all.</p><div><a href="https://en.wikipedia.org/wiki/Collatz_conjecture" target="_blank" rel="noopener">Collatz conjecture on Wikipedia &rarr;</a><a href="https://arxiv.org/abs/1909.03562" target="_blank" rel="noopener">Tao's 2019 paper (arXiv) &rarr;</a></div></aside>
 </section>
 
 <section id="polynomials">
@@ -156,9 +188,15 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
     <div class="read" id="lread"></div>
     <p class="note">The background colours f(z) − c by its argument (hue) with brightness bands for each doubling of |f(z) − c|. All hues meet at every root. Looping around all branch points is a loop around ∞, where f behaves like zⁿ, so it cycles all n roots.</p>
   </aside>
-  <aside class="plq" aria-label="About Monodromy"><h2>Monodromy</h2><div class="by">Bernhard Riemann, 1850s; Vladimir Arnold, 1960s</div><p>The roots of a polynomial move continuously as you change its coefficients, but they have no fixed names. Drive a coefficient around a closed loop and come back to where you started: the polynomial is the same, but the roots can end up permuted. That permutation is the loop's monodromy.</p>
-<p>Riemann made this geometric. The roots, viewed over every value of c, sew together into a single surface (a Riemann surface) with n sheets, branching at the critical values. Walking around a branch point carries you onto another sheet.</p>
-<p>The loops generate a group of permutations, which for this kind of equation matches its Galois group. Arnold used exactly this braiding of roots to give a topological proof that the general quintic has no solution by radicals.</p><div><a href="https://en.wikipedia.org/wiki/Monodromy" target="_blank" rel="noopener">Monodromy on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Riemann_surface" target="_blank" rel="noopener">Riemann surfaces &rarr;</a></div></aside>
+  <aside class="plq" aria-label="About Roots, branch points and monodromy"><h2>Roots, branch points and monodromy</h2><div class="by">Why "the" square root doesn't really exist</div><h3>Start with √</h3>
+<p>Every nonzero number c has two square roots. Fine, so just always pick "the positive one". But in the complex plane, positive stops meaning anything. Try to choose a root continuously as c moves: walk c once around 0, and its square root only gets halfway around. You come back to where you started, but holding the other root. The two roots have swapped.</p>
+<p>So √ isn't a function on the plane. It is a function on a two-storey spiral staircase where going once around 0 takes you up a floor and twice brings you home. That staircase is a Riemann surface.</p>
+<h3>General polynomials</h3>
+<p>The equation f(z) = c has n solutions, and as c moves they slide around smoothly. They only crash into each other at special values of c, the branch points ★, where f flattens out (f′ = 0). Loop c around a branch point and two roots trade places. Loop around everything and all n roots rotate one step, like the n-th roots of a number. That's monodromy: what a round trip does to the roots.</p>
+<h3>Why anyone cares</h3>
+<p>Collect every shuffle you can make with loops and you get a group: a fingerprint of how tangled the roots are. Galois showed that a formula with nested roots like √ and ∛ exists only when that tangle can be undone in simple layers. For degree 5 and up it generally can't, which is why the quadratic formula has no quintic cousin. Vladimir Arnold proved exactly this by braiding roots around branch points, which is what this playground lets you do.</p>
+<h3>Reading the colours</h3>
+<p>Each point z is coloured by the direction of f(z) − c: red is one way, cyan the opposite. Every root is a point where all colours meet.</p><div><a href="https://en.wikipedia.org/wiki/Monodromy" target="_blank" rel="noopener">Monodromy on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Riemann_surface" target="_blank" rel="noopener">Riemann surfaces &rarr;</a><a href="https://en.wikipedia.org/wiki/Abel%E2%80%93Ruffini_theorem" target="_blank" rel="noopener">Abel–Ruffini theorem &rarr;</a></div></aside>
 </section>
 </main>
 
