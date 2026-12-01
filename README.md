@@ -23,6 +23,8 @@ Landing page: ten square tiles with live-captured thumbnails (site/thumbs/), one
 - Newton fractal: draggable roots, relaxed step a (unstable region greyed), seed tracing.
 - Times tables: N points on a circle, join k to m*k mod N.
 - Game of Life: paint, stamp patterns (glider, gun, pulsar, ...), random fill with density.
+  Mega demos (HashLife): Life in Life (OTCA metapixel galaxy, from Golly, GPL-2.0) and
+  Lisp in Life (Hikaru Ikuta, MIT), vendored in site/patterns/ with credits and licenses.
   A second "Fast engine (HashLife)" runs an infinite plane, skipping 2^j generations per
   frame, with pan/zoom and RLE (B3/S23) import.
 - Riemann zeta: domain-coloured zeta(s) (WebGL2) with the critical strip and line, trivial

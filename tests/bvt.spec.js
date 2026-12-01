@@ -237,13 +237,22 @@ test('life: HashLife engine runs a gun and imports RLE', async ({ page }) => {
 
 test('game of life: Life in Life loads the metapixel galaxy on the fast engine and runs', async ({ page }) => {
   await go(page, 'life');
-  await page.click('#gol-lil-pat');
+  await page.click('#gol-mega-life');
   await expect(page.locator('#gol-read')).toContainText('Life in Life', { timeout: 20_000 });
   await expect(page.locator('#gol-eng [data-e=hl]')).toHaveClass(/on/);
   await expect(page.locator('#l-w')).toBeHidden();
   await page.click('#gol-play');
   await expect(page.locator('#gol-read')).not.toContainText('generation 0 ', { timeout: 15_000 });
   await page.click('#gol-play');
+});
+
+test('game of life: Mega Lisp in Life loads the Lisp computer and steps', async ({ page }) => {
+  await go(page, 'life');
+  await expect(page.locator('#gol-mega-lisp')).not.toHaveClass(/pri/);
+  await page.click('#gol-mega-lisp');
+  await expect(page.locator('#gol-read')).toContainText('Lisp in Life', { timeout: 30_000 });
+  await page.click('#gol-step');
+  await expect(page.locator('#gol-read')).not.toContainText('generation 0 ', { timeout: 30_000 });
 });
 
 /* ---------- sad paths ---------- */

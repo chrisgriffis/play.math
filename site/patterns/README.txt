@@ -18,3 +18,19 @@ License:
   version. See COPYING.txt in this folder.
 
 Format: Golly macrocell ([M2]), rule B3/S23.
+
+----------------------------------------------------------------------
+Lisp in Life
+
+File:
+  lisp-in-life-print.mc    a Lisp interpreter built in Conway's Game of Life
+                           (QFT architecture, OTCA-metafied), loaded with
+                           the program print.lisp
+
+Origin:
+  Lisp in Life by Hikaru Ikuta, https://github.com/woodrush/lisp-in-life
+  (patterns/metafied/QFT_print_metafied.mc), redistributed unmodified.
+
+License:
+  MIT License, Copyright (c) 2021 Hikaru Ikuta.
+  See LICENSE-lisp-in-life.txt in this folder.
