@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Math Explorer</title>
 <link rel="artifact-thumbnail" href="og.jpg">
-<meta name="description" content="Fourteen interactive math playgrounds: quaternions, the Riemann zeta function, the Hodge conjecture, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, the Game of Life, the inscribed rectangle problem, sandpiles, and Stokes' theorem.">
+<meta name="description" content="Fifteen interactive math playgrounds: quaternions, the Riemann zeta function, the Hodge conjecture, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, the Game of Life, the inscribed rectangle problem, sandpiles, Stokes' theorem, and map colouring.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Math Explorer">
-<meta property="og:description" content="Fourteen interactive math playgrounds you can drag, zoom and break.">
+<meta property="og:description" content="Fifteen interactive math playgrounds you can drag, zoom and break.">
 <meta property="og:url" content="https://play.math.chrisgriffis.co/">
 <meta property="og:image" content="https://play.math.chrisgriffis.co/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -156,6 +156,8 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 #sandpile .stage .pane.mini{width:min(24%,240px)}
 @media(max-width:600px){#sandpile .fig.wide{aspect-ratio:1/1.36}#sandpile .stage .pane.mini{width:35%}}
 #sandpile .legend{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+#coloring .stage.cl-grid .pane.mini,#coloring .stage.cl-grid .swap{display:none}
+.cl-pal{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.cl-pal button{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;border:2px solid #0b0c0e;box-shadow:0 0 10px rgba(0,0,0,.5)}.cl-pal button.on{outline:3px solid #fff;outline-offset:2px}.cl-pal button.er{background:repeating-linear-gradient(45deg,#2a2e36 0 6px,#16181d 6px 12px);font-size:12px;color:var(--dim)}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:#3a1d22;color:#ffd9dd;border:1px solid #fc6255;border-radius:10px;padding:10px 14px;max-width:min(560px,92vw);font-size:14px}
 .note{font-size:13px;color:var(--dim);margin:12px 0 0}
 :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
@@ -179,12 +181,13 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <a href="#rectangle" id="tab-rectangle">Inscribed rectangle</a>
     <a href="#sandpile" id="tab-sandpile">Sandpiles</a>
     <a href="#stokes" id="tab-stokes">Stokes' theorem</a>
+    <a href="#coloring" id="tab-coloring">Map colouring</a>
   </nav>
 </header>
 <div id="toast" role="status" hidden></div>
 <nav id="gallery" aria-label="Playgrounds"></nav>
 <main>
-<section id="home"><p class="lede">Fourteen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a></div></section>
+<section id="home"><p class="lede">Fifteen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Map colouring</h2><p>Four colours for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a></div></section>
 
 
 <section id="quaternions">
@@ -605,6 +608,53 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <h3>A little history</h3>
 <p>The result first appeared in a letter from William Thomson (later Lord Kelvin) to George Stokes in 1850. Stokes set it as a question on Cambridge's Smith's Prize exam in 1854, and his name stuck; James Clerk Maxwell sat that exam. The divergence theorem goes back to Lagrange (1762); Gauss proved a special case in 1813 and Ostrogradsky gave the first general proof in 1826.</p><div><a href="https://en.wikipedia.org/wiki/Stokes%27_theorem" target="_blank" rel="noopener">Stokes' theorem &rarr;</a><a href="https://en.wikipedia.org/wiki/Green%27s_theorem" target="_blank" rel="noopener">Green's theorem &rarr;</a><a href="https://en.wikipedia.org/wiki/Divergence_theorem" target="_blank" rel="noopener">Divergence theorem &rarr;</a><a href="https://www.ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/4.-triple-integrals-and-surface-integrals-in-3-space/part-c-line-integrals-and-stokes-theorem/session-91-stokes-theorem" target="_blank" rel="noopener">MIT 18.02: Stokes' theorem &rarr;</a></div></aside>
 </section>
+<section id="coloring">
+  <div class="figs"><div class="fig wide stage" id="cl-stage">
+    <div class="pane full"><canvas id="cl-c" aria-label="The map: tap to add a country or to paint one"></canvas></div>
+    <div class="pane mini"><canvas id="cl-g"></canvas><div class="cap">borders as chords</div></div>
+    <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
+  </div></div>
+  <aside class="ctl">
+    <h2>Map colouring</h2>
+    <p>Colour every country so that two countries sharing a border never get the same colour. On a flat map, four colours are always enough.</p>
+    <div class="seg" id="cl-view"><button data-v="map" class="on">Map</button><button data-v="grid">Grid graph</button></div>
+    <div id="cl-mapctl">
+      <div class="seg" id="cl-surf"><button data-s="plane" class="on">Flat map</button><button data-s="torus">Torus</button></div>
+      <div class="seg" id="cl-mode"><button data-m="seeds" class="on">Edit countries</button><button data-m="paint">Paint</button></div>
+      <div class="cl-pal" id="cl-pal" hidden></div>
+      <p class="note" id="cl-help" style="margin:0 0 6px"></p>
+      <div class="btns"><button class="pri" id="cl-new">New map</button><button id="cl-clear">Clear colours</button><button id="cl-dual">Dual graph: off</button></div>
+      <h3>Colour it for me</h3>
+      <div class="btns" id="cl-algs"><button data-a="greedy">Greedy</button><button data-a="dsatur">DSATUR</button><button data-a="kempe">Kempe chains</button><button data-a="backtrack">Backtracking</button></div>
+      <div class="btns"><button id="cl-k7">Seven countries on a torus</button></div>
+      <div id="cl-slid"></div>
+    </div>
+    <div id="cl-gridctl" hidden>
+      <div class="btns" id="cl-floods"><button class="pri" data-f="bfs">BFS flood</button><button data-f="dij">Dijkstra flood</button></div>
+      <div class="btns"><button id="cl-maze">Make a maze</button><button id="cl-solve">Solve</button><button id="cl-open">Open grid</button></div>
+      <div class="seg" id="cl-tap"><button data-t="src" class="on">Tap sets the start</button><button data-t="dst">Tap sets the goal</button></div>
+      <div id="cl-gslid"></div>
+      <p class="note" style="margin:0 0 6px">Tap a square to move the start or the goal. Each square is a vertex joined to its open neighbours. Dijkstra pays for terrain: lighter squares are hills that cost up to 9 steps to cross.</p>
+    </div>
+    <div id="cl-spd"></div>
+    <label class="bgopt"><input type="checkbox" data-bg="coloring" id="bg-coloring"> Keep running when I leave this tab</label>
+    <div class="read" id="cl-read"></div>
+  </aside>
+  <aside class="plq" aria-label="About map colouring"><h2>Map colouring</h2><div class="by">How many crayons does any map need?</div>
+<h3>The question</h3>
+<p>In 1852 Francis Guthrie was colouring a map of the counties of England and noticed that four colours were enough to keep neighbours apart. Is that true for every map? Countries that meet only at a corner don't count as neighbours, and each country has to be one connected piece.</p>
+<h3>A proof that wasn't</h3>
+<p>In 1879 Alfred Kempe published a proof, and it was widely accepted. His tool was the Kempe chain: take two colours, say blue and yellow, and follow a blue country's blue and yellow neighbours outward. Swap blue and yellow along that whole chain and the map stays correctly coloured, but a colour may have been freed up where you need it. Tap “Kempe chains” and watch the chains flash as they swap. In 1890 Percy Heawood found a case Kempe's argument didn't handle, so the proof had a hole. Heawood rescued enough of it to prove that five colours always suffice.</p>
+<h3>Proof by computer</h3>
+<p>Four stayed unproved until 1976, when Kenneth Appel and Wolfgang Haken showed that every map must contain one of 1,834 special patterns, each of which can be reduced to a smaller map. A computer checked the patterns, using about 1,200 hours of computer time. It was the first major theorem proved with a computer doing the checking, and many mathematicians were uneasy about it. In 1997 Robertson, Sanders, Seymour and Thomas gave a simpler computer proof with 633 patterns. In 2005 Georges Gonthier and Benjamin Werner checked a proof completely inside the Coq proof assistant.</p>
+<h3>Maps are graphs</h3>
+<p>Put a dot in every country and join two dots whenever their countries share a border (“Dual graph”). This is the dual graph: it can be drawn without crossings, and colouring the map is the same as colouring the dots so that joined dots differ. In the inset the dots sit around a circle, grouped by colour, with one chord per border. A correct colouring never has a chord inside a colour group.</p>
+<p>Greedy goes through the countries in order and gives each the first colour that's free. It often needs 5 or 6. DSATUR always does next the country whose neighbours already use the most colours. Backtracking tries colours and undoes them when it hits a dead end, so it can prove that fewer colours are impossible.</p>
+<h3>Why a torus needs seven</h3>
+<p>A torus is the surface of a doughnut. Here it's drawn flat: walk off one edge and you come back on the opposite one, so the map repeats. On a flat map Euler's formula forces some country to have at most 5 neighbours. On a torus the formula changes and allows countries with 6, so 7 colours are always enough, and Heawood found that bound in 1890. “Seven countries on a torus” shows the bound is tight: every country touches all six others, so all seven need different colours. Heawood conjectured a formula for every surface. Gerhard Ringel and J. W. T. Youngs proved it in 1968 for every surface except the Klein bottle, which needs only 6.</p>
+<h3>The grid graph</h3>
+<p>A grid is a graph too: squares are dots and neighbours are joined. Breadth-first search floods outward one step at a time, so the colour bands are rings of equal distance. Dijkstra's algorithm (1959) handles costs: it always settles the cheapest unsettled square next, so its wave slows down crossing hills. “Make a maze” carves a random spanning tree, which joins every square with no loops. That leaves exactly one route between any two squares, and the flood shows it.</p><div><a href="https://en.wikipedia.org/wiki/Four_color_theorem" target="_blank" rel="noopener">Four colour theorem &rarr;</a><a href="https://mathshistory.st-andrews.ac.uk/HistTopics/The_four_colour_theorem/" target="_blank" rel="noopener">History (MacTutor) &rarr;</a><a href="https://en.wikipedia.org/wiki/Heawood_conjecture" target="_blank" rel="noopener">Heawood conjecture &rarr;</a></div></aside>
+</section>
 </main>
 
 <script>
@@ -636,7 +686,7 @@ addEventListener('error',e=>report(e.error||e.message));addEventListener('unhand
 function loop(fn){const f=t=>{try{fn(t)}catch(e){report(e)}requestAnimationFrame(f)};requestAnimationFrame(f)}
 const fin=v=>Number.isFinite(v);
 const sup=n=>String(n).replace(/[0-9-]/g,d=>d==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
-const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic','zeta','hodge','rectangle','sandpile','stokes'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
+const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic','zeta','hodge','rectangle','sandpile','stokes','coloring'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
 function active(id){return !!BGS[id]||(!document.hidden&&document.getElementById(id).classList.contains('on'))}
 function pos(st,e){const r=st.cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 
@@ -2414,11 +2464,278 @@ loop(t=>{const dt=Math.min(.05,Math.max(0,(t-SK.last)/1000));SK.last=t;if(!activ
 skUpdate();
 window.mathExplorer=Object.assign(window.mathExplorer||{},{stokes:{set:skSet,state:skState}});
 
+/* ================= MAP COLOURING (four colours, Kempe chains, torus, grid graph) ================= */
+function clRng(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* clip polygon (P: [[x,y]], L: edge labels) to the half-plane d.x <= c; the new edge gets label lab */
+function clClip(P,L,dx,dy,c,lab){const n=P.length,O=[],OL=[];if(!n)return[O,OL];
+  for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],da=dx*a[0]+dy*a[1]-c,db=dx*b[0]+dy*b[1]-c,ai=da<=1e-12,bi=db<=1e-12;
+    if(ai){O.push(a);OL.push(L[i])}
+    if(ai!==bi){const t=da/(da-db);O.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);OL.push(bi?L[i]:lab)}}
+  return[O,OL]}
+/* Voronoi cells of seeds S (deduplicated) in [0,A]x[0,1], or on the unit torus. Returns cells, adjacency */
+function clVoronoi(S,A,torus){const n=S.length,cells=[],adj=Array.from({length:n},()=>new Set()),links=[];
+  const OFF=torus?[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]:[[0,0]];
+  for(let i=0;i<n;i++){const[px,py]=S[i];let P,L;
+    if(torus){P=[[px-.5,py-.5],[px+.5,py-.5],[px+.5,py+.5],[px-.5,py+.5]];L=[-2,-2,-2,-2]}else{P=[[0,0],[A,0],[A,1],[0,1]];L=[-1,-1,-1,-1]}
+    const oth=[];for(let j=0;j<n;j++)for(let k=0;k<OFF.length;k++){if(j===i&&k===0)continue;const qx=S[j][0]+OFF[k][0],qy=S[j][1]+OFF[k][1],d=(qx-px)**2+(qy-py)**2;if(d<1e-18)continue;oth.push([d,qx,qy,j*9+k])}
+    oth.sort((a,b)=>a[0]-b[0]);
+    for(const[d,qx,qy,lab]of oth){let R=0;for(const v of P)R=Math.max(R,(v[0]-px)**2+(v[1]-py)**2);if(d>4*R+1e-12)break;
+      const dx=qx-px,dy=qy-py;[P,L]=clClip(P,L,dx,dy,(qx*qx+qy*qy-px*px-py*py)/2,lab);if(!P.length)break}
+    let a2=0,cx=0,cy=0;for(let k=0;k<P.length;k++){const p=P[k],q=P[(k+1)%P.length],cr=p[0]*q[1]-q[0]*p[1];a2+=cr;cx+=(p[0]+q[0])*cr;cy+=(p[1]+q[1])*cr}
+    const area=a2/2,c=Math.abs(a2)>1e-15?[cx/(3*a2),cy/(3*a2)]:[px,py];
+    cells.push({P,L,area,c});
+    for(let k=0;k<P.length;k++){const lab=L[k];if(lab<0)continue;const j=Math.floor(lab/9),o=lab%9,p=P[k],q=P[(k+1)%P.length];if(Math.hypot(q[0]-p[0],q[1]-p[1])<1e-9)continue;
+      if(j!==i){adj[i].add(j);links.push([i,j,OFF[o][0],OFF[o][1]])}}}
+  for(let i=0;i<n;i++)for(const j of adj[i])adj[j].add(i);
+  return{cells,adj:adj.map(s=>[...s].sort((a,b)=>a-b)),links}}
+function clDedupe(S){const out=[];for(const p of S){if(!p||!Number.isFinite(p[0])||!Number.isFinite(p[1]))continue;if(out.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<1e-6))continue;out.push([p[0],p[1]])}return out}
+/* ---- colouring algorithms: each returns {ev:[...], col, ok, k} ---- */
+function clFirstFree(adj,col,v,k){const used=new Set();for(const u of adj[v])if(col[u]>=0)used.add(col[u]);for(let c=0;c<(k||64);c++)if(!used.has(c))return c;return -1}
+function clGreedy(adj,order){const n=adj.length,col=new Array(n).fill(-1),ev=[];for(const v of order){const c=clFirstFree(adj,col,v);col[v]=c;ev.push(['set',v,c])}return{ev,col,ok:true}}
+function clSat(adj,col,v){const s=new Set();for(const u of adj[v])if(col[u]>=0)s.add(col[u]);return s.size}
+function clPick(adj,col,tie){let b=-1,bs=-1,bd=-1,bt=-1;for(let v=0;v<adj.length;v++){if(col[v]>=0)continue;const s=clSat(adj,col,v),d=adj[v].length,t=tie?tie[v]:0;if(s>bs||(s===bs&&(d>bd||(d===bd&&t>bt)))){b=v;bs=s;bd=d;bt=t}}return b}
+function clDsatur(adj){const n=adj.length,col=new Array(n).fill(-1),ev=[];for(let i=0;i<n;i++){const v=clPick(adj,col);const c=clFirstFree(adj,col,v);col[v]=c;ev.push(['set',v,c])}return{ev,col,ok:true}}
+function clBacktrack(adj,k,cap,tie){const n=adj.length,col=new Array(n).fill(-1),ev=[],st=[];let steps=0;if(!n)return{ev,col,ok:true,k};
+  st.push({v:clPick(adj,col,tie),c:0});
+  while(st.length){if(++steps>cap)return{ev,col,ok:false,k,capped:true};const f=st[st.length-1],v=f.v;let c=f.c;
+    for(;c<k;c++){let okc=true;for(const u of adj[v])if(col[u]===c){okc=false;break}if(okc)break}
+    if(c<k){col[v]=c;ev.push(['set',v,c]);f.c=c+1;const w=clPick(adj,col,tie);if(w<0)return{ev,col,ok:true,k};st.push({v:w,c:0})}
+    else{if(col[v]>=0){col[v]=-1;ev.push(['unset',v])}st.pop()}}
+  return{ev,col,ok:false,k}}
+/* backtracking with random restarts; reports the attempt that worked */
+function clSolveK(adj,k,cap,tries,seed){const R=clRng(seed||1);let r=null,fails=0;for(let t=0;t<tries;t++){const tie=adj.map(()=>R());r=clBacktrack(adj,k,cap,t?tie:null);r.restarts=t;if(r.ok||!r.capped)return r;fails++}return r}
+/* smallest-last order: repeatedly remove a vertex of least remaining degree */
+function clSmallestLast(adj){const n=adj.length,deg=adj.map(a=>a.length),gone=new Array(n).fill(false),ord=[];
+  for(let i=0;i<n;i++){let b=-1;for(let v=0;v<n;v++)if(!gone[v]&&(b<0||deg[v]<deg[b]))b=v;gone[b]=true;ord.push(b);for(const u of adj[b])if(!gone[u])deg[u]--}return ord.reverse()}
+function clChain(adj,col,s,a,b){const seen=new Set([s]),q=[s];while(q.length){const v=q.pop();for(const u of adj[v])if(!seen.has(u)&&(col[u]===a||col[u]===b)){seen.add(u);q.push(u)}}return[...seen]}
+/* Kempe: colour in smallest-last order with 4 colours; when stuck, swap a Kempe chain to free a colour */
+function clKempe(adj){const n=adj.length,col=new Array(n).fill(-1),ev=[];let swaps=0;
+  for(const v of clSmallestLast(adj)){let c=clFirstFree(adj,col,v,4);
+    if(c<0){let done=false;
+      for(let a=0;a<4&&!done;a++)for(let b=0;b<4&&!done;b++){if(a===b)continue;
+        const An=adj[v].filter(u=>col[u]===a),Bn=new Set(adj[v].filter(u=>col[u]===b));const ch=new Set();
+        for(const x of An)for(const y of clChain(adj,col,x,a,b))ch.add(y);
+        if([...ch].some(y=>Bn.has(y)))continue;
+        const L=[...ch];ev.push(['chain',L,a,b]);for(const y of L)col[y]=col[y]===a?b:a;ev.push(['swap',L.map(y=>[y,col[y]])]);swaps++;c=a;done=true}
+      if(!done){ev.push(['stuck',v]);return{ev,col,ok:false,stuck:v,swaps}}}
+    col[v]=c;ev.push(['set',v,c])}
+  return{ev,col,ok:true,swaps}}
+function clValid(adj,col){for(let i=0;i<adj.length;i++){if(col[i]<0)return false;for(const j of adj[i])if(col[j]===col[i])return false}return true}
+const CLPAL=['#3fa9f5','#ffd23f','#ff4fa3','#3ddc97','#ff8a2a','#9b7bff','#ff4b4b','#c9f1ff','#e8e6e1','#7d8590'];
+const clRGB=h=>h.length===4?[1,2,3].map(i=>17*parseInt(h[i],16)):[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const clMix=(h,t,k)=>{const a=clRGB(h),b=clRGB(t);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')})`};
+const CLRAMP=['#3d7be0','#58c4dd','#5cd0b3','#83c167','#f4d345','#ff8a3d','#ff79c6','#b189c6'].map(clRGB);
+function clRamp(u){u=Math.max(0,Math.min(1,u))*(CLRAMP.length-1);const i=Math.min(CLRAMP.length-2,Math.floor(u)),f=u-i,a=CLRAMP[i],b=CLRAMP[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
+const clSmall=matchMedia('(max-width:600px)').matches;
+const CL={view:'map',torus:false,mode:'seeds',seeds:[],col:[],vor:null,A:4/3,brush:0,dual:false,play:null,flash:new Map(),chain:null,msg:'',tileDirty:true,dirty:true,t:0,last:0,inited:false,tile:null,X:null};
+const CLRATE=[2,4,8,15,30,60,120,240,480,1000];
+const sCLn=slider($('#cl-slid'),{id:'cl-n',label:'Countries in a new map',min:2,max:200,step:1,value:clSmall?32:60,on:v=>{clStop();clNewMap(v)}});
+const sCLv=slider($('#cl-spd'),{id:'cl-v',label:'Animation speed',min:1,max:10,step:1,value:5,fmt:v=>CLRATE[v-1]+' steps a second'});
+const sCLg=slider($('#cl-gslid'),{id:'cl-gc',label:'Grid width',min:6,max:64,step:1,value:clSmall?18:32,fmt:v=>v+' squares',on:v=>clGridInit(v)});
+{const el=$('#cl-pal');for(let c=0;c<7;c++){const b=document.createElement('button');b.dataset.c=c;b.style.background=CLPAL[c];b.setAttribute('aria-label','Paint colour '+(c+1));if(!c)b.classList.add('on');el.appendChild(b)}
+  const e=document.createElement('button');e.dataset.c=-1;e.className='er';e.textContent='erase';e.setAttribute('aria-label','Eraser');el.appendChild(e);
+  el.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;CL.brush=+b.dataset.c;for(const x of el.children)x.classList.toggle('on',x===b)})}
+const clMod=v=>((v%1)+1)%1;
+/* seeds live in [0,1]^2; the flat map is [0,A] x [0,1] */
+function clDomain(){return CL.seeds.map(([u,v])=>CL.torus?[u,v]:[u*CL.A,v])}
+function clRebuild(){const n=CL.seeds.length;CL.vor=clVoronoi(clDomain(),CL.A,CL.torus);while(CL.col.length<n)CL.col.push(-1);CL.col.length=n;CL.tileDirty=true;CL.dirty=true}
+function clSetSeeds(pts,torus){if(!Array.isArray(pts))return false;const ok=pts.filter(p=>Array.isArray(p)&&fin(p[0])&&fin(p[1])&&p[0]>=0&&p[0]<=1&&p[1]>=0&&p[1]<=1);if(!ok.length)return false;
+  const d=clDedupe(ok),dup=ok.length-d.length;clStop();if(torus!==undefined)clSurface(!!torus,true);CL.seeds=d;CL.col=[];CL.K7=false;clRebuild();
+  CL.msg=dup?`${dup} repeated point${dup>1?'s were':' was'} merged: two countries can't share a capital.`:'';return d.length}
+function clNewMap(n,seed){const R=seed!=null?clRng(seed):Math.random;n=Math.max(1,Math.min(400,n|0));let S=[];for(let i=0;i<n;i++)S.push([R(),R()]);
+  for(let it=0;it<2;it++){const V=clVoronoi(S.map(([u,v])=>CL.torus?[u,v]:[u*CL.A,v]),CL.A,CL.torus);S=V.cells.map((c,i)=>{const u=CL.torus?clMod(c.c[0]):Math.min(1,Math.max(0,c.c[0]/CL.A)),v=CL.torus?clMod(c.c[1]):Math.min(1,Math.max(0,c.c[1]));return fin(u)&&fin(v)?[u,v]:S[i]})}
+  CL.seeds=clDedupe(S);CL.col=[];CL.K7=false;CL.msg='';clRebuild();return CL.seeds.length}
+function clSurface(t,quiet){CL.torus=t;for(const b of $('#cl-surf').children)b.classList.toggle('on',(b.dataset.s==='torus')===t);if(!quiet){clStop();CL.col=[];CL.K7=false;clRebuild();CL.msg=t?'The same capitals, now on a torus. Leave through any edge and you come back through the opposite one.':''}}
+function clK7(){clStop();clSurface(true,true);const S=[];for(let k=0;k<7;k++)S.push([(k+.5)/7,((3*k)%7+.5)/7]);CL.seeds=S;CL.col=[];clRebuild();CL.K7=true;
+  CL.msg='Seven countries, and each one borders all six others, so they need seven different colours. Try Backtracking, or paint it yourself.'}
+const clEdges=()=>{const V=CL.vor;if(!V)return 0;let e=0;for(const a of V.adj)e+=a.length;return e/2};
+function clStats(){const col=CL.col,V=CL.vor,used=new Set();let conf=0,unc=0;col.forEach(c=>{if(c>=0)used.add(c);else unc++});if(V)V.adj.forEach((a,i)=>{for(const j of a)if(j>i&&col[i]>=0&&col[i]===col[j])conf++});return{used:used.size,conf,unc}}
+/* ---- animation of an algorithm's events ---- */
+function clStop(){CL.play=null;CL.chain=null}
+function clRun(name,r,msg){clStop();CL.col=CL.col.map(()=>-1);CL.tileDirty=true;const ev=r.ev.slice();CL.msg='';
+  if(reduce){clApplyAll(ev);CL.msg=msg;return}CL.play={ev,i:0,acc:0,name,msg,wait:0}}
+function clApply(e){if(e[0]==='set'){CL.col[e[1]]=e[2];CL.flash.set(e[1],{t:CL.t,k:'set'})}else if(e[0]==='unset'){CL.col[e[1]]=-1;CL.flash.set(e[1],{t:CL.t,k:'back'})}
+  else if(e[0]==='chain'){CL.chain={L:new Set(e[1]),a:e[2],b:e[3],t:CL.t}}else if(e[0]==='swap'){for(const[v,c]of e[1]){CL.col[v]=c;CL.flash.set(v,{t:CL.t,k:'set'})}}
+  CL.tileDirty=true}
+function clApplyAll(ev){for(const e of ev)if(e[0]!=='chain')clApply(e);CL.flash.clear();CL.chain=null}
+function clStep(dt){const P=CL.play;if(!P)return;const rate=Math.max(CLRATE[sCLv.v-1],P.ev.length/14);if(P.wait>0){P.wait-=dt;return}P.acc+=dt*rate;
+  while(P.acc>=1&&P.i<P.ev.length){const e=P.ev[P.i++];P.acc-=1;clApply(e);if(e[0]==='chain'){P.wait=Math.max(.15,Math.min(.9,24/rate));P.acc=0;break}if(e[0]==='swap')CL.chain=null}
+  if(P.i>=P.ev.length){CL.msg=P.msg;CL.play=null;CL.chain=null}CL.dirty=true}
+function clAlgo(a,anim){const V=CL.vor;if(!V)return null;const adj=V.adj,n=adj.length;let r,msg;
+  if(a==='greedy'){const ord=[...adj.keys()].sort((p,q)=>V.cells[p].c[0]-V.cells[q].c[0]);r=clGreedy(adj,ord);msg=`Greedy, sweeping left to right, used ${clUsed(r.col)} colours.`}
+  else if(a==='dsatur'){r=clDsatur(adj);msg=`DSATUR used ${clUsed(r.col)} colours.`}
+  else if(a==='kempe'){r=clKempe(adj);const sw=r.swaps;
+    if(r.ok)msg=`Kempe chains: 4 colours, with ${sw} chain swap${sw===1?'':'s'}.`;
+    else{const b=clSolveK(adj,CL.torus?7:4,8000,60,7);r={ev:r.ev.concat([['clear']]),col:b.col,ok:b.ok};r.ev=r.ev.filter(e=>e[0]!=='clear').concat(b.col.map((c,v)=>['set',v,c]));
+      msg=CL.torus?'Kempe’s trick got stuck: on a torus four colours may not be enough. Finished with as many as needed.':'Kempe’s trick got stuck here, which is exactly the kind of gap Heawood found. Finished by backtracking instead.'}}
+  else{const tried=[];let b=null;for(let k=CL.torus?4:4;k<=(CL.torus?7:4);k++){b=clSolveK(adj,k,8000,60,11);if(b.ok)break;tried.push(k+(b.capped?' (gave up)':' (impossible)'))}
+    r=b;msg=b.ok?`Backtracking: ${clUsed(b.col)} colours after ${spFmt(b.ev.length)} steps${b.restarts?`, ${b.restarts} restart${b.restarts>1?'s':''}`:''}.${tried.length?' Ruled out first: '+tried.join(', ')+'.':''}`:'Backtracking gave up.'}
+  if(anim)clRun(a,r,msg);else{clStop();CL.col=r.col.slice();CL.tileDirty=true;CL.msg=msg}return r}
+const clUsed=col=>new Set(col.filter(c=>c>=0)).size;
+/* ---- geometry on the viewer ---- */
+function clXf(st){const w=st.w,h=st.h;if(CL.torus){const s=Math.min(w,h)*(Math.min(w,h)<420?.84:.8);return{s,ox:(w-s)/2,oy:(h-s)/2,W:s,H:s}}
+  const p=6,s=Math.min((w-2*p)/CL.A,h-2*p);return{s,ox:(w-CL.A*s)/2,oy:(h-s)/2,W:CL.A*s,H:s}}
+function clTiles(st,X){if(!CL.torus)return[[0,0]];const o=[];for(let i=Math.floor(-X.ox/X.s)-1;i<=Math.ceil((st.w-X.ox)/X.s);i++)for(let j=Math.floor(-X.oy/X.s)-1;j<=Math.ceil((st.h-X.oy)/X.s);j++)o.push([i,j]);return o}
+function clPolyPath(g,P,X,tx,ty){g.beginPath();P.forEach((p,k)=>{const x=X.ox+(p[0]+tx)*X.s,y=X.oy+(p[1]+ty)*X.s;k?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}
+/* the map, one period, rendered to an offscreen canvas */
+function clRenderTile(st,X){const dpr=st.dpr,tw=Math.ceil(X.W*dpr),th=Math.ceil(X.H*dpr);let T=CL.tile;if(!T){T=CL.tile=document.createElement('canvas');CL.tg=T.getContext('2d')}
+  if(T.width!==tw||T.height!==th){T.width=tw;T.height=th}const g=CL.tg,V=CL.vor;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,X.W,X.H);
+  const Y={s:X.s,ox:0,oy:0},offs=CL.torus?[[-1,-1],[-1,0],[-1,1],[0,-1],[0,0],[0,1],[1,-1],[1,0],[1,1]]:[[0,0]],bw=Math.max(1.6,X.s*.006);g.lineJoin='round';
+  for(const[tx,ty]of offs)V.cells.forEach((c,i)=>{if(!c.P.length)return;if(CL.torus){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of c.P){x0=Math.min(x0,p[0]+tx);x1=Math.max(x1,p[0]+tx);y0=Math.min(y0,p[1]+ty);y1=Math.max(y1,p[1]+ty)}if(x1<0||y1<0||x0>1||y0>1)return}
+    const k=CL.col[i],cx=(c.c[0]+tx)*X.s,cy=(c.c[1]+ty)*X.s,R=Math.max(8,Math.sqrt(Math.abs(c.area))*X.s*.95),gr=g.createRadialGradient(cx-R*.25,cy-R*.3,0,cx,cy,R);
+    if(k>=0){const h=CLPAL[k%CLPAL.length];gr.addColorStop(0,clMix(h,'#fff',.28));gr.addColorStop(.45,h);gr.addColorStop(1,clMix(h,'#000',.42))}else{gr.addColorStop(0,'#252a33');gr.addColorStop(1,'#12151a')}
+    clPolyPath(g,c.P,Y,tx,ty);g.fillStyle=gr;g.fill();g.strokeStyle='#07080b';g.lineWidth=bw;g.stroke()});
+  CL.tileDirty=false}
+function clDrawMap(){const st=CLC;if(!st.w||!CL.vor)return;const g=st.ctx,full=st.cv.parentNode.classList.contains('full');
+  if(full&&!CL.torus){const A=Math.max(.4,Math.min(3,(st.w-12)/(st.h-12)));if(Math.abs(A-CL.A)/CL.A>.01){CL.A=A;clRebuild()}}
+  const X=clXf(st);if(!CL.X||CL.X.s!==X.s||CL.X.W!==X.W||CL.tileDirty)clRenderTile(st,X);CL.X=X;const V=CL.vor,tiles=clTiles(st,X),t=CL.t;
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;g.setLineDash([]);g.fillStyle='#07080b';g.fillRect(0,0,st.w,st.h);
+  for(const[i,j]of tiles)g.drawImage(CL.tile,X.ox+i*X.s,X.oy+j*X.s,X.W,X.H);
+  const each=f=>{for(const[i,j]of tiles)f(i,j)};
+  /* flashes */
+  for(const[v,f]of CL.flash){const age=t-f.t;if(age>.5){CL.flash.delete(v);continue}const c=V.cells[v];if(!c)continue;g.fillStyle=f.k==='back'?`rgba(252,98,85,${(.6*(1-age/.5)).toFixed(3)})`:`rgba(255,255,255,${(.55*(1-age/.5)).toFixed(3)})`;each((i,j)=>{clPolyPath(g,c.P,X,i,j);g.fill()})}
+  /* conflicts glow red along the shared border */
+  const col=CL.col,pul=.65+.35*Math.sin(t*6);g.save();g.lineCap='round';g.strokeStyle=`rgba(255,70,70,${pul.toFixed(3)})`;g.shadowColor='#ff3b3b';g.shadowBlur=18;g.lineWidth=Math.max(4.5,X.s*.016);g.beginPath();let anyC=false;
+  V.cells.forEach((c,i)=>{if(col[i]<0)return;for(let k=0;k<c.P.length;k++){const lab=c.L[k];if(lab<0)continue;const j=Math.floor(lab/9);if(j<=i||col[j]!==col[i])continue;anyC=true;const p=c.P[k],q=c.P[(k+1)%c.P.length];
+    each((a,b)=>{g.moveTo(X.ox+(p[0]+a)*X.s,X.oy+(p[1]+b)*X.s);g.lineTo(X.ox+(q[0]+a)*X.s,X.oy+(q[1]+b)*X.s)})}});if(anyC)g.stroke();g.restore();
+  /* Kempe chain */
+  if(CL.chain){const ch=CL.chain,a=.5+.5*Math.sin((t-ch.t)*14);g.save();g.strokeStyle=`rgba(255,255,255,${(.55+.45*a).toFixed(3)})`;g.shadowColor='#fff';g.shadowBlur=16;g.lineWidth=3;
+    for(const v of ch.L){const c=V.cells[v];each((i,j)=>{clPolyPath(g,c.P,X,i,j);g.stroke()})}
+    g.lineWidth=2.4;g.beginPath();for(const[i,j,ox,oy]of V.links){if(i>j||!ch.L.has(i)||!ch.L.has(j))continue;const p=V.cells[i].c,q=V.cells[j].c;each((a2,b2)=>{g.moveTo(X.ox+(p[0]+a2)*X.s,X.oy+(p[1]+b2)*X.s);g.lineTo(X.ox+(q[0]+ox+a2)*X.s,X.oy+(q[1]+oy+b2)*X.s)})}g.stroke();g.restore()}
+  /* dual graph */
+  if(CL.dual){g.save();g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.4;g.beginPath();for(const[i,j,ox,oy]of V.links){if(i>j)continue;const p=V.cells[i].c,q=V.cells[j].c;
+      each((a,b)=>{g.moveTo(X.ox+(p[0]+a)*X.s,X.oy+(p[1]+b)*X.s);g.lineTo(X.ox+(q[0]+ox+a)*X.s,X.oy+(q[1]+oy+b)*X.s)})}g.stroke();
+    const r=Math.max(3,Math.min(7,X.s*.012));V.cells.forEach((c,i)=>{const k=col[i];g.fillStyle=k>=0?CLPAL[k%CLPAL.length]:'#9aa0a8';g.shadowColor=g.fillStyle;g.shadowBlur=10;
+      each((a,b)=>{g.beginPath();g.arc(X.ox+(c.c[0]+a)*X.s,X.oy+(c.c[1]+b)*X.s,r,0,7);g.fill()})});g.shadowBlur=0;g.strokeStyle='#07080b';g.lineWidth=1.5;
+    V.cells.forEach(c=>each((a,b)=>{g.beginPath();g.arc(X.ox+(c.c[0]+a)*X.s,X.oy+(c.c[1]+b)*X.s,r,0,7);g.stroke()}));g.restore()}
+  /* capitals (seeds) while editing */
+  if(CL.mode==='seeds'&&!CL.dual){const D=clDomain(),r=Math.max(2,Math.min(3.5,X.s*.006));g.fillStyle='rgba(255,255,255,.85)';g.strokeStyle='rgba(7,8,11,.7)';g.lineWidth=1.2;for(const p of D)each((a,b)=>{const x=X.ox+(p[0]+a)*X.s,y=X.oy+(p[1]+b)*X.s;if(x<-9||y<-9||x>st.w+9||y>st.h+9)return;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke()})}
+  /* torus: dim the copies, mark the glued edges */
+  if(CL.torus){g.save();g.fillStyle='rgba(5,6,9,.58)';g.beginPath();g.rect(0,0,st.w,st.h);g.rect(X.ox+X.s,X.oy,-X.s,X.s);g.fill('evenodd');
+    g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.5;g.strokeRect(X.ox,X.oy,X.s,X.s);
+    const chev=(x,y,ang,col,nn)=>{g.save();g.translate(x,y);g.rotate(ang);g.strokeStyle=col;g.lineWidth=2.4;g.lineCap='round';for(let k=0;k<nn;k++){const o=(k-(nn-1)/2)*8;g.beginPath();g.moveTo(o-5,-6);g.lineTo(o+3,0);g.lineTo(o-5,6);g.stroke()}g.restore()};
+    chev(X.ox+X.s/2,X.oy,0,C.yellow,2);chev(X.ox+X.s/2,X.oy+X.s,0,C.yellow,2);chev(X.ox,X.oy+X.s/2,-Math.PI/2,C.teal,1);chev(X.ox+X.s,X.oy+X.s/2,-Math.PI/2,C.teal,1);g.restore()}}
+/* inset: countries around a circle grouped by colour, one chord per border */
+function clDrawChord(){const st=CLG;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h,sm=W<300,V=CL.vor;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#07080b';g.fillRect(0,0,W,H);if(!V)return;
+  const n=V.adj.length,col=CL.col,ord=[...Array(n).keys()].sort((a,b)=>((col[a]<0?99:col[a])-(col[b]<0?99:col[b]))||a-b),pos=new Array(n),cx=W/2,cy=H/2+(sm?6:10),R=Math.min(W,H)/2-(sm?16:30);
+  ord.forEach((v,k)=>{const a=-Math.PI/2+2*Math.PI*(k+.5)/Math.max(1,n);pos[v]=[cx+R*Math.cos(a),cy+R*Math.sin(a),a]});
+  let k0=0;while(k0<n){const c=col[ord[k0]];let k1=k0;while(k1+1<n&&col[ord[k1+1]]===c)k1++;if(c>=0){const a0=-Math.PI/2+2*Math.PI*k0/n,a1=-Math.PI/2+2*Math.PI*(k1+1)/n;g.strokeStyle=CLPAL[c%CLPAL.length];g.lineWidth=sm?3:5;g.beginPath();g.arc(cx,cy,R+(sm?6:10),a0+.02,a1-.02);g.stroke()}k0=k1+1}
+  g.lineWidth=sm?.6:1;for(const[i,j]of V.links){if(i>j)continue;const p=pos[i],q=pos[j],bad=col[i]>=0&&col[i]===col[j];g.strokeStyle=bad?'rgba(252,98,85,.95)':'rgba(255,255,255,.16)';if(bad)g.lineWidth=sm?1.4:2.2;
+    g.beginPath();g.moveTo(p[0],p[1]);g.quadraticCurveTo(cx+((p[0]+q[0])/2-cx)*.25,cy+((p[1]+q[1])/2-cy)*.25,q[0],q[1]);g.stroke();g.lineWidth=sm?.6:1}
+  const r=Math.max(1.6,Math.min(sm?3:5,Math.PI*R/Math.max(1,n)*.7));for(let v=0;v<n;v++){const p=pos[v];g.fillStyle=col[v]>=0?CLPAL[col[v]%CLPAL.length]:'#5b616b';g.beginPath();g.arc(p[0],p[1],r,0,7);g.fill()}
+  const u=clUsed(col);g.fillStyle=C.ink;g.textAlign='center';g.textBaseline='middle';g.font=`600 ${sm?22:40}px ${SER}`;g.fillText(String(u),cx,cy-(sm?4:8));g.font=`${sm?9:13}px Inter,sans-serif`;g.fillStyle=C.dim;g.fillText(u===1?'colour':'colours',cx,cy+(sm?12:20));g.textBaseline='alphabetic'}
+function clRead(){let h;if(CL.view==='grid'){const N=GR.C*GR.R,F=GR.flood;h=`${GR.C} × ${GR.R} grid · ${spFmt(GR.npass)} open passages${GR.mazed?' (a spanning tree: '+spFmt(N)+' squares, '+spFmt(N-1)+' passages)':''}`;
+    if(F)h+=`<br>${F.kind==='bfs'?'BFS':'Dijkstra'} from the start: reached ${spFmt(F.reached)} of ${spFmt(N)} squares · farthest ${F.kind==='bfs'?spFmt(F.max)+' steps':'cost '+spFmt(F.max)}`;
+    if(GR.path)h+=`<br>Route to the goal: ${spFmt(GR.path.length-1)} steps${F&&F.kind==='dij'?`, cost ${spFmt(F.dist[GR.dst])}`:''}`;else if(GR.noPath)h+='<br>No route: the goal is walled off from the start.';
+    if(GR.msg)h+='<br><small>'+GR.msg+'</small>'}
+  else{const s=clStats();h=`${CL.seeds.length} countr${CL.seeds.length===1?'y':'ies'} · ${clEdges()} borders${CL.torus?' · on a torus':''}<br>colours used: <b>${s.used}</b> · conflicts: <b style="color:${s.conf?'#fc6255':'inherit'}">${s.conf}</b>${s.unc?` · ${s.unc} uncoloured`:''}`;
+    if(CL.play)h+=`<br><small>${CL.play.name==='kempe'?'Kempe chains':CL.play.name==='dsatur'?'DSATUR':CL.play.name==='greedy'?'Greedy':'Backtracking'}: step ${spFmt(CL.play.i)} of ${spFmt(CL.play.ev.length)}</small>`;else if(CL.msg)h+='<br>'+CL.msg;
+    if(!CL.play&&!s.unc&&!s.conf&&s.used)h+=`<br><small>A proper colouring with ${s.used} colours.</small>`}
+  const el=$('#cl-read');if(el.innerHTML!==h)el.innerHTML=h}
+/* ---- grid graph: BFS, Dijkstra, maze ---- */
+const GR={C:0,R:0,pass:null,w:null,src:0,dst:0,flood:null,path:null,pathT:0,carve:null,mazed:false,tap:'src',npass:0,msg:'',noPath:false};
+function clGridInit(Cn){const st=CLC,asp=st.w&&st.h?st.h/st.w:.75;const R=Math.max(4,Math.min(64,Math.round(Cn*asp)));Object.assign(GR,{C:Cn,R,flood:null,path:null,carve:null,mazed:false,msg:'',noPath:false});
+  const N=Cn*R;GR.pass=new Uint8Array(N);GR.w=new Uint8Array(N);const Rr=clRng(Cn*7919+R),gx=6,gy=6,L=[];for(let i=0;i<(gx+1)*(gy+1);i++)L.push(Rr());
+  for(let y=0;y<R;y++)for(let x=0;x<Cn;x++){const fx=x/Math.max(1,Cn-1)*gx,fy=y/Math.max(1,R-1)*gy,ix=Math.min(gx-1,Math.floor(fx)),iy=Math.min(gy-1,Math.floor(fy)),u=fx-ix,v=fy-iy,s=t=>t*t*(3-2*t),
+    a=L[iy*(gx+1)+ix],b=L[iy*(gx+1)+ix+1],c=L[(iy+1)*(gx+1)+ix],d=L[(iy+1)*(gx+1)+ix+1],h=(a+(b-a)*s(u))+((c+(d-c)*s(u))-(a+(b-a)*s(u)))*s(v);GR.w[y*Cn+x]=1+Math.round(8*Math.pow(h,1.6))}
+  GR.src=Math.floor(R/2)*Cn+Math.floor(Cn/6);GR.dst=Math.floor(R/2)*Cn+Cn-1-Math.floor(Cn/6);clGridOpen();CL.dirty=true}
+function clGridOpen(){const{C:Cn,R}=GR;let k=0;for(let y=0;y<R;y++)for(let x=0;x<Cn;x++){let b=0;if(x<Cn-1){b|=1;k++}if(y<R-1){b|=2;k++}GR.pass[y*Cn+x]=b}GR.npass=k;GR.mazed=false;GR.carve=null;GR.flood=null;GR.path=null;GR.noPath=false;CL.dirty=true}
+function clNb(i,f){const Cn=GR.C,x=i%Cn,p=GR.pass;if(p[i]&1)f(i+1);if(p[i]&2)f(i+Cn);if(x>0&&p[i-1]&1)f(i-1);if(i>=Cn&&p[i-Cn]&2)f(i-Cn)}
+function clFloodCalc(kind){const N=GR.C*GR.R,dist=new Float64Array(N).fill(Infinity),par=new Int32Array(N).fill(-1),s=GR.src;dist[s]=0;
+  if(kind==='bfs'){const q=new Int32Array(N);let h=0,t=0;q[t++]=s;while(h<t){const v=q[h++];clNb(v,u=>{if(dist[u]===Infinity){dist[u]=dist[v]+1;par[u]=v;q[t++]=u}})}}
+  else{const hp=[[0,s]],done=new Uint8Array(N);const push=e=>{hp.push(e);let i=hp.length-1;while(i>0){const p=(i-1)>>1;if(hp[p][0]<=hp[i][0])break;[hp[p],hp[i]]=[hp[i],hp[p]];i=p}};
+    const pop=()=>{const top=hp[0],l=hp.pop();if(hp.length){hp[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<hp.length&&hp[a][0]<hp[m][0])m=a;if(b<hp.length&&hp[b][0]<hp[m][0])m=b;if(m===i)break;[hp[m],hp[i]]=[hp[i],hp[m]];i=m}}return top};
+    while(hp.length){const[d,v]=pop();if(done[v])continue;done[v]=1;clNb(v,u=>{const nd=d+GR.w[u];if(nd<dist[u]){dist[u]=nd;par[u]=v;push([nd,u])}})}}
+  let max=0,reached=0;for(let i=0;i<N;i++)if(dist[i]<Infinity){reached++;if(dist[i]>max)max=dist[i]}return{kind,dist,par,max,reached,t0:CL.t}}
+function clFlood(kind){GR.carve=null;GR.path=null;GR.noPath=false;GR.flood=clFloodCalc(kind);GR.msg='';for(const b of $('#cl-floods').children)b.classList.toggle('pri',b.dataset.f===kind);CL.dirty=true}
+const clDur=()=>reduce?0:[8,6,4.5,3.5,2.6,2,1.4,1,.6,.3][sCLv.v-1];
+function clMaze(){const{C:Cn,R}=GR,N=Cn*R,Rr=Math.random,seen=new Uint8Array(N),st=[Math.floor(Rr()*N)],ev=[];seen[st[0]]=1;
+  while(st.length){const v=st[st.length-1],x=v%Cn,y=(v/Cn)|0,nb=[];if(x>0&&!seen[v-1])nb.push(v-1);if(x<Cn-1&&!seen[v+1])nb.push(v+1);if(y>0&&!seen[v-Cn])nb.push(v-Cn);if(y<R-1&&!seen[v+Cn])nb.push(v+Cn);
+    if(!nb.length){st.pop();continue}const u=nb[Math.floor(Rr()*nb.length)];seen[u]=1;ev.push([v,u]);st.push(u)}
+  GR.pass.fill(0);GR.npass=0;GR.flood=null;GR.path=null;GR.noPath=false;GR.mazed=true;GR.msg='';GR.carve={ev,i:0,acc:0,lit:new Uint8Array(N)};GR.carve.lit[ev.length?ev[0][0]:0]=1;if(reduce)clCarve(1e9);CL.dirty=true}
+function clCarve(k){const c=GR.carve;if(!c)return;const Cn=GR.C;for(let m=0;m<k&&c.i<c.ev.length;m++){const[a,b]=c.ev[c.i++],lo=Math.min(a,b),hi=Math.max(a,b);GR.pass[lo]|=hi-lo===1?1:2;GR.npass++;c.lit[a]=c.lit[b]=1;c.head=b}
+  if(c.i>=c.ev.length){GR.carve=null;GR.msg='Carved a random spanning tree. Flood it, then Solve.'}CL.dirty=true}
+function clSolve(){if(GR.carve)clCarve(1e9);const F=GR.flood&&GR.flood.kind==='dij'?clFloodCalc('dij'):clFloodCalc('bfs');if(!GR.flood||GR.flood.kind!==F.kind){GR.flood=F;GR.flood.t0=CL.t-99}
+  if(F.dist[GR.dst]===Infinity){GR.path=null;GR.noPath=true;return}const p=[];for(let v=GR.dst;v>=0;v=F.par[v])p.push(v);GR.path=p.reverse();GR.noPath=false;GR.pathT=CL.t;CL.dirty=true}
+function clGridGeom(st){const p=8,cs=Math.min((st.w-2*p)/GR.C,(st.h-2*p)/GR.R);return{cs,ox:(st.w-cs*GR.C)/2,oy:(st.h-cs*GR.R)/2}}
+function clDrawGrid(){const st=CLC;if(!st.w||!GR.pass)return;const g=st.ctx,{cs,ox,oy}=clGridGeom(st),Cn=GR.C,R=GR.R,N=Cn*R,F=GR.flood,gap=Math.max(1,cs*.16),dij=F&&F.kind==='dij',t=CL.t;
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#07080b';g.fillRect(0,0,st.w,st.h);
+  const front=F?(clDur()?F.max*Math.min(1,(t-F.t0)/clDur()):F.max)+1e-9:0,band=F?Math.max(1,F.max/16):1,cols=new Array(N);
+  for(let i=0;i<N;i++){const w=(GR.w[i]-1)/8;let c;
+    if(F&&F.dist[i]<=front){const rgb=clRamp(F.dist[i]/Math.max(1,F.max)),dk=dij?1-.3*w:1,fr=Math.max(0,1-(front-F.dist[i])/band)*(front<F.max?1:0);c=rgb.map(v=>Math.round(v*dk+(255-v*dk)*fr*.55))}
+    else if(GR.carve&&!GR.carve.lit[i])c=[10,11,14];
+    else c=dij||(F&&F.kind==='dij')?[34+w*60,40+w*52,50+w*36]:[30,34,42];
+    cols[i]=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`}
+  for(let y=0;y<R;y++)for(let x=0;x<Cn;x++){const i=y*Cn+x,X0=ox+x*cs,Y0=oy+y*cs;g.fillStyle=cols[i];g.fillRect(X0+gap/2,Y0+gap/2,cs-gap,cs-gap);
+    if(GR.pass[i]&1)g.fillRect(X0+cs-gap/2,Y0+gap/2,gap,cs-gap);if(GR.pass[i]&2)g.fillRect(X0+gap/2,Y0+cs-gap/2,cs-gap,gap)}
+  if(GR.carve&&GR.carve.head!=null){const h=GR.carve.head;g.save();g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=14;g.fillRect(ox+(h%Cn)*cs+gap/2,oy+((h/Cn)|0)*cs+gap/2,cs-gap,cs-gap);g.restore()}
+  const ctr=i=>[ox+(i%Cn+.5)*cs,oy+(((i/Cn)|0)+.5)*cs];
+  if(GR.path){const P=GR.path,u=reduce?1:Math.min(1,(t-GR.pathT)/1.2),m=Math.max(1,Math.floor(u*(P.length-1))+1);g.save();g.lineJoin='round';g.lineCap='round';g.shadowColor='#fff';g.shadowBlur=12;g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=Math.max(2,cs*.28);
+    g.beginPath();for(let k=0;k<m;k++){const q=ctr(P[k]);k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke();g.restore()}
+  for(const[i,col,lab]of[[GR.src,C.yellow,'S'],[GR.dst,PINK,'G']]){const q=ctr(i),r=Math.max(5,cs*.36);g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=14;g.beginPath();g.arc(q[0],q[1],r,0,7);g.fill();g.restore();
+    if(r>=7){g.fillStyle='#0b0c0e';g.font=`600 ${Math.round(r*1.1)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(lab,q[0],q[1]+.5);g.textBaseline='alphabetic'}}}
+const reqCL=raf(()=>{CL.view==='grid'?clDrawGrid():clDrawMap();clDrawChord();clRead()});
+const CLC=canv('#cl-c',()=>{if(CL.view==='grid'&&GR.pass&&!GR.flood&&!GR.mazed){const asp=CLC.h/CLC.w,R=Math.max(4,Math.min(64,Math.round(GR.C*asp)));if(R!==GR.R)clGridInit(GR.C)}reqCL()}),CLG=canv('#cl-g',()=>reqCL());
+function clSetView(v){CL.view=v;for(const b of $('#cl-view').children)b.classList.toggle('on',b.dataset.v===v);$('#cl-mapctl').hidden=v!=='map';$('#cl-gridctl').hidden=v!=='grid';const sg=$('#cl-stage');sg.classList.toggle('cl-grid',v==='grid');
+  if(v==='grid'){const pf=CLC.cv.parentNode;if(!pf.classList.contains('full'))sg.querySelectorAll(':scope>.pane').forEach(p=>{p.classList.toggle('full');p.classList.toggle('mini')});clStop();requestAnimationFrame(()=>{if(!GR.pass||GR.C!==sCLg.v){clGridInit(sCLg.v);clFlood('bfs')}CL.dirty=true})}
+  CL.X=null;CL.dirty=true}
+function clSetMode(m){CL.mode=m;for(const b of $('#cl-mode').children)b.classList.toggle('on',b.dataset.m===m);$('#cl-pal').hidden=m!=='paint';
+  $('#cl-help').textContent=m==='paint'?'Pick a colour, then tap countries. Borders between two countries of the same colour glow red.':'Tap empty ground to found a country, drag a white dot to move its capital, tap a dot to remove it. Each country is everything closer to its capital than to any other: a Voronoi map.';CL.dirty=true}
+/* ---- pointer ---- */
+function clToDomain(p){const X=CL.X;if(!X)return null;const x=(p[0]-X.ox)/X.s,y=(p[1]-X.oy)/X.s;if(CL.torus)return[clMod(x),clMod(y)];if(x<0||y<0||x>CL.A||y>1)return null;return[x,y]}
+function clNearest(d){const D=clDomain();let b=-1,bd=Infinity;D.forEach((q,i)=>{let dx=Math.abs(q[0]-d[0]),dy=Math.abs(q[1]-d[1]);if(CL.torus){dx=Math.min(dx,1-dx);dy=Math.min(dy,1-dy)}const e=dx*dx+dy*dy;if(e<bd){bd=e;b=i}});return[b,Math.sqrt(bd)]}
+function clPaint(i,c){if(!(i>=0&&i<CL.seeds.length)||!Number.isInteger(c)||c<-1||c>=CLPAL.length)return false;if(CL.col[i]!==c){CL.col[i]=c;CL.flash.set(i,{t:CL.t,k:'set'});CL.tileDirty=true;CL.dirty=true;CL.msg=''}return true}
+{const cv=CLC.cv;let dr=null;
+  cv.addEventListener('pointerdown',e=>{if(!CL.inited)return;cv.setPointerCapture(e.pointerId);const p=pos(CLC,e);
+    if(CL.view==='grid'){clGridTap(p);dr={grid:true};return}
+    if(!cv.parentNode.classList.contains('full'))return;clStop();const d=clToDomain(p);if(!d){dr=null;return}
+    if(CL.mode==='paint'){dr={paint:true};const[i]=clNearest(d);clPaint(i,CL.brush);return}
+    const[i,dist]=clNearest(d);dr=i>=0&&dist*CL.X.s<18?{i,p,moved:false}:{add:d,p,moved:false}});
+  cv.addEventListener('pointermove',e=>{if(!dr)return;const p=pos(CLC,e);
+    if(dr.grid){clGridTap(p);return}
+    if(dr.paint){const d=clToDomain(p);if(d)clPaint(clNearest(d)[0],CL.brush);return}
+    if(Math.hypot(p[0]-dr.p[0],p[1]-dr.p[1])>5)dr.moved=true;
+    if(dr.i!=null&&dr.moved){const X=CL.X;let u=(p[0]-X.ox)/X.s,v=(p[1]-X.oy)/X.s;if(CL.torus){u=clMod(u);v=clMod(v)}else{u=Math.min(1,Math.max(0,u/CL.A));v=Math.min(1,Math.max(0,v))}
+      const S=CL.seeds.slice();S[dr.i]=[u,v];if(!S.some((q,k)=>k!==dr.i&&Math.hypot(q[0]-u,q[1]-v)<1e-6)){CL.seeds=S;clRebuild()}}});
+  const up=e=>{if(!dr)return;const d=dr;dr=null;if(d.grid||d.paint)return;
+    if(d.add&&!d.moved){const u=CL.torus?d.add[0]:d.add[0]/CL.A,v=d.add[1];if(CL.seeds.length<400&&!CL.seeds.some(q=>Math.hypot(q[0]-u,q[1]-v)<1e-6)){CL.seeds.push([u,v]);CL.K7=false;clRebuild();CL.msg=''}}
+    else if(d.i!=null&&!d.moved&&CL.seeds.length>2){CL.seeds.splice(d.i,1);CL.col.splice(d.i,1);CL.K7=false;clRebuild();CL.msg=''}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{dr=null});
+  /* no wheel zoom here, and the global double-tap zoom (a synthetic wheel) is ignored too: quick taps paint */
+  cv.addEventListener('wheel',e=>{if(!e.isTrusted)e.preventDefault()},{passive:false})}
+function clGridTap(p){const{cs,ox,oy}=clGridGeom(CLC),x=Math.floor((p[0]-ox)/cs),y=Math.floor((p[1]-oy)/cs);if(x<0||y<0||x>=GR.C||y>=GR.R)return;const i=y*GR.C+x;
+  if(GR.tap==='src'){if(GR.src===i||i===GR.dst)return;GR.src=i;if(GR.flood){GR.flood=clFloodCalc(GR.flood.kind);GR.flood.t0=CL.t-99}}else{if(GR.dst===i||i===GR.src)return;GR.dst=i}
+  if(GR.path)clSolve();CL.dirty=true}
+$('#cl-view').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clSetView(b.dataset.v)});
+$('#cl-surf').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.dataset.s==='torus')!==CL.torus)clSurface(b.dataset.s==='torus')});
+$('#cl-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clSetMode(b.dataset.m)});
+$('#cl-new').onclick=()=>{clStop();clNewMap(sCLn.v);CL.msg='A fresh map. Colour it yourself (Paint), or let an algorithm try.'};
+$('#cl-clear').onclick=()=>{clStop();CL.col=CL.col.map(()=>-1);CL.tileDirty=true;CL.msg=''};
+$('#cl-dual').onclick=e=>{CL.dual=!CL.dual;e.currentTarget.textContent='Dual graph: '+(CL.dual?'on':'off');CL.dirty=true};
+$('#cl-algs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clAlgo(b.dataset.a,true)});
+$('#cl-k7').onclick=()=>clK7();
+$('#cl-floods').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clFlood(b.dataset.f)});
+$('#cl-maze').onclick=()=>clMaze();$('#cl-solve').onclick=()=>clSolve();$('#cl-open').onclick=()=>{clGridOpen();GR.msg=''};
+$('#cl-tap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;GR.tap=b.dataset.t;for(const x of $('#cl-tap').children)x.classList.toggle('on',x===b);CL.dirty=true});
+loop(t=>{const dt=Math.min(.1,Math.max(0,(t-CL.last)/1000));CL.last=t;
+  if(!CL.inited){if(!$('#coloring').classList.contains('on')||!CLC.w)return;CL.inited=true;clSetMode('seeds');CL.A=Math.max(.4,Math.min(3,(CLC.w-12)/(CLC.h-12)));clNewMap(sCLn.v,2024);clAlgo('kempe',true)}
+  if(!active('coloring'))return;CL.t+=dt;let any=CL.dirty||CL.flash.size>0||!!CL.chain;
+  if(CL.play){clStep(dt);any=true}
+  if(CL.view==='map'&&clStats().conf)any=true;
+  if(CL.view==='grid'){if(GR.carve){const c=GR.carve,rate=c.ev.length/Math.max(.5,clDur()*1.6);c.acc+=dt*rate;const k=Math.floor(c.acc);c.acc-=k;if(k)clCarve(k);any=true}
+    if(GR.flood&&CL.t-GR.flood.t0<clDur()+.2)any=true;if(GR.path&&CL.t-GR.pathT<1.3)any=true}
+  if(any){CL.dirty=false;reqCL()}});
+window.mathExplorer=Object.assign(window.mathExplorer||{},{coloring:{
+  state:()=>{const s=clStats(),V=CL.vor;return{view:CL.view,torus:CL.torus,n:CL.seeds.length,borders:clEdges(),colors:CL.col.slice(),used:s.used,conflicts:s.conf,uncoloured:s.unc,playing:!!CL.play,adj:V?V.adj.map(a=>a.slice()):[],areas:V?V.cells.map(c=>c.area):[]}},
+  setSeeds:(pts,torus)=>clSetSeeds(pts,torus),newMap:(n,seed,torus)=>{clStop();if(torus!==undefined)clSurface(!!torus,true);return clNewMap(n,seed)},
+  solve:a=>{const r=clAlgo(a,false);return r?CL.col.slice():null},paint:(i,c)=>{clStop();return clPaint(i,c)},screen:(i,capital)=>{const X=CL.X,V=CL.vor;if(!X||!V||!V.cells[i])return null;let[x,y]=capital?clDomain()[i]:V.cells[i].c;if(CL.torus){x=clMod(x);y=clMod(y)}const r=CLC.cv.getBoundingClientRect();return[r.left+X.ox+x*X.s,r.top+X.oy+y*X.s]},k7:()=>{clK7();return CL.seeds.length},
+  grid:()=>{const F=GR.flood;return{C:GR.C,R:GR.R,passages:GR.npass,mazed:GR.mazed,carving:!!GR.carve,reached:F?F.reached:0,max:F?F.max:0,kind:F?F.kind:null,path:GR.path?GR.path.slice():null,src:GR.src,dst:GR.dst}}}});
+
 /* ================= GALLERY (persistent tile strip) ================= */
 {const gal=$('#gallery');document.querySelectorAll('#home .tile').forEach(t=>{const a=document.createElement('a');a.href=t.getAttribute('href');a.dataset.tab=a.href.split('#')[1];const im=document.createElement('img');im.src=t.querySelector('img').getAttribute('src');im.alt='';im.loading='lazy';const sp=document.createElement('span');sp.textContent=t.querySelector('h2').textContent;a.append(im,sp);gal.appendChild(a)});
   const hdr=()=>document.documentElement.style.setProperty('--hdr',(document.querySelector('header').offsetHeight+8)+'px');hdr();addEventListener('resize',hdr)}
 /* ================= ROUTING ================= */
-const TABS=['home','hodge','padic','mandelbrot','polynomials','zeta','pendulum','newton','quaternions','life','collatz','times','rectangle','sandpile','stokes'];
+const TABS=['home','hodge','padic','mandelbrot','polynomials','zeta','pendulum','newton','quaternions','life','collatz','times','rectangle','sandpile','stokes','coloring'];
 try{history.scrollRestoration='manual'}catch(e){}
 function route(){let h=location.hash.slice(1);if(!TABS.includes(h))h='home';for(const t of TABS){$('#'+t).classList.toggle('on',t===h);const tb=$('#tab-'+t);if(tb)tb.classList.toggle('on',t===h)}scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0));setTimeout(()=>scrollTo(0,0),60);document.body.dataset.tab=h;document.querySelectorAll('#gallery a').forEach(a=>a.classList.toggle('on',a.dataset.tab===h));
   if(h==='collatz'&&!Z.inited){Z.inited=true;requestAnimationFrame(()=>zcompute())}}

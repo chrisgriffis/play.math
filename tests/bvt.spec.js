@@ -2,7 +2,7 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'newton', 'quaternions', 'life', 'collatz', 'times', 'rectangle', 'sandpile', 'stokes'];
+const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'newton', 'quaternions', 'life', 'collatz', 'times', 'rectangle', 'sandpile', 'stokes', 'coloring'];
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
@@ -169,7 +169,7 @@ test('quaternions: pass S3 sweeps w and can be stopped', async ({ page }) => {
 test('background running is a per-sim option, not a global header toggle', async ({ page }) => {
   await go(page, 'pendulum');
   await expect(page.locator('header .bgopt')).toHaveCount(0);
-  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge', 'rectangle', 'sandpile', 'stokes']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
+  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge', 'rectangle', 'sandpile', 'stokes', 'coloring']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
   await page.check('#bg-pendulum');
   await page.goto('/index.html#times');
   await go(page, 'pendulum');
@@ -345,7 +345,7 @@ test('order: tiles, tab row and gallery share the curated order', async ({ page 
   expect(await page.locator('header nav a').evaluateAll(a => a.map(e => e.getAttribute('href')).filter(h => h !== '#home'))).toEqual(want);
   expect(await page.locator('#gallery a').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
   await expect(page.locator('.tile[href="#zeta"] img')).toHaveAttribute('src', 'thumbs/zeta.jpg');
-  await expect(page.locator('#home .lede')).toContainText('Fourteen playgrounds');
+  await expect(page.locator('#home .lede')).toContainText('Fifteen playgrounds');
 });
 
 test('hodge: tau = i lights (1, 0, 1) with rho 4; a generic tau gives rho 3', async ({ page }) => {
@@ -398,7 +398,7 @@ test('plaque credits: 3Blue1Brown, Mathologer and Numberphile on the right tabs,
     const got = await page.locator(`#${tab} .plq .credit a`).evaluateAll(a => a.map(e => e.getAttribute('href')));
     expect(got, tab).toEqual(hrefs);
   }
-  for (const tab of ['padic', 'collatz', 'polynomials', 'pendulum', 'life', 'hodge'])
+  for (const tab of ['padic', 'collatz', 'polynomials', 'pendulum', 'life', 'hodge', 'coloring'])
     await expect(page.locator(`#${tab} .plq .credit`), tab).toHaveCount(0);
 });
 
@@ -653,6 +653,130 @@ test('stokes: tile area is |n| du dv, cells and morph animate, inset drags the p
   expect(png.length).toBeGreaterThan(6000);
 });
 
+/* ---------- map colouring ---------- */
+const clApi = (page, js, arg) => page.evaluate(([js, arg]) => new Function('m', 'arg', 'return ' + js)(window.mathExplorer.coloring, arg), [js, arg]);
+function clProper(st) {
+  for (let i = 0; i < st.n; i++) { if (st.colors[i] < 0) return `country ${i} uncoloured`; for (const j of st.adj[i]) if (st.colors[j] === st.colors[i]) return `${i} and ${j} share colour ${st.colors[i]}`; }
+  return 'ok';
+}
+/* a country whose centre is in the open (upper left), away from the inset */
+const clOpen = page => page.evaluate(() => { const m = window.mathExplorer.coloring, r = document.getElementById('cl-c').getBoundingClientRect(), st = m.state();
+  let best = 0, bd = Infinity; for (let i = 0; i < st.n; i++) { const q = m.screen(i), d = Math.hypot(q[0] - r.left - r.width * 0.3, q[1] - r.top - r.height * 0.35); if (d < bd) { bd = d; best = i; } } return best; });
+async function clTap(page, xy) { await page.locator('#cl-c').scrollIntoViewIfNeeded(); const q = await xy(); await page.mouse.click(q[0], q[1]); }
+
+test('coloring: Kempe chains and backtracking 4-colour many maps; greedy and DSATUR are proper too', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'coloring');
+  for (const [n, seed] of [[12, 1], [40, 2], [90, 3], [160, 4], [200, 5]]) {
+    expect(await clApi(page, 'm.newMap(arg[0], arg[1], false)', [n, seed])).toBe(n);
+    for (const alg of ['kempe', 'backtrack', 'dsatur', 'greedy']) {
+      await clApi(page, 'm.solve(arg)', alg);
+      const st = await clApi(page, 'm.state()');
+      expect(clProper(st), `${alg} on ${n} countries`).toBe('ok');
+      if (alg === 'kempe' || alg === 'backtrack') expect(st.used, `${alg} on ${n} countries`).toBeLessThanOrEqual(4);
+    }
+  }
+  await clApi(page, 'm.newMap(60, 9, true)');
+  await clApi(page, 'm.solve("backtrack")');
+  const st = await clApi(page, 'm.state()');
+  expect(st.torus).toBe(true);
+  expect(clProper(st)).toBe('ok');
+});
+
+test('coloring: the seven-country torus needs, and gets, seven colours', async ({ page }) => {
+  await go(page, 'coloring');
+  await page.click('#cl-k7');
+  let st = await clApi(page, 'm.state()');
+  expect(st.torus).toBe(true);
+  expect(st.n).toBe(7);
+  expect(st.borders).toBe(21);
+  expect(st.adj.every(a => a.length === 6), 'every country borders all six others').toBe(true);
+  await page.click('#cl-algs [data-a=backtrack]');
+  await expect.poll(async () => (await clApi(page, 'm.state()')).playing, { timeout: 30_000 }).toBe(false);
+  st = await clApi(page, 'm.state()');
+  expect(st.used).toBe(7);
+  expect(clProper(st)).toBe('ok');
+  await expect(page.locator('#cl-read')).toContainText('Ruled out first: 4 (impossible), 5 (impossible), 6 (impossible)');
+  await clApi(page, 'm.solve("dsatur")');
+  expect((await clApi(page, 'm.state()')).used).toBe(7);
+});
+
+test('coloring: the Kempe animation swaps chains and ends on a proper 4-colouring', async ({ page }) => {
+  await go(page, 'coloring');
+  await clApi(page, 'm.newMap(70, 12, false)');
+  await page.click('#cl-algs [data-a=kempe]');
+  await expect(page.locator('#cl-read')).toContainText('step', { timeout: 10_000 });
+  await expect.poll(async () => (await clApi(page, 'm.state()')).playing, { timeout: 40_000 }).toBe(false);
+  const st = await clApi(page, 'm.state()');
+  expect(clProper(st)).toBe('ok');
+  expect(st.used).toBeLessThanOrEqual(4);
+  await expect(page.locator('#cl-read')).toContainText('Kempe chains: 4 colours');
+  await page.click('#cl-dual');
+  await expect(page.locator('#cl-dual')).toHaveText('Dual graph: on');
+});
+
+test('coloring: painting counts colours and flags conflicts; tapping adds and removes countries', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'coloring');
+  await clApi(page, 'm.newMap(30, 21, false)');
+  await page.click('#cl-clear');
+  await page.click('#cl-mode [data-m=paint]');
+  const st0 = await clApi(page, 'm.state()');
+  const a = await clOpen(page), nb = st0.adj[a];
+  for (const [i, c] of [[a, 0], [nb[0], 0], [nb[1], 2]]) {
+    await page.click(`#cl-pal [data-c="${c}"]`);
+    await clTap(page, () => clApi(page, 'm.screen(arg)', i));
+  }
+  let st = await clApi(page, 'm.state()');
+  expect(st.colors[a]).toBe(0);
+  expect(st.used).toBe(2);
+  expect(st.conflicts).toBe(1);
+  await expect(page.locator('#cl-read')).toContainText('conflicts: 1');
+  await page.click('#cl-pal [data-c="-1"]');
+  await clTap(page, () => clApi(page, 'm.screen(arg)', nb[0]));
+  st = await clApi(page, 'm.state()');
+  expect(st.conflicts).toBe(0);
+  expect(st.colors[nb[0]]).toBe(-1);
+  await page.click('#cl-mode [data-m=seeds]');
+  await clApi(page, 'm.newMap(2, 5, false)');
+  const box = await page.locator('#cl-c').boundingBox();
+  const far = await clApi(page, '[0, 1].map(i => m.screen(i, true))');
+  const spot = [[0.08, 0.1], [0.92, 0.1], [0.08, 0.9], [0.92, 0.9]].map(([u, v]) => [box.x + u * box.width, box.y + v * box.height])
+    .sort((p, q) => Math.min(...far.map(f => Math.hypot(f[0] - q[0], f[1] - q[1]))) - Math.min(...far.map(f => Math.hypot(f[0] - p[0], f[1] - p[1]))))[0];
+  await clTap(page, async () => spot);
+  expect((await clApi(page, 'm.state()')).n).toBe(3);
+  await clTap(page, () => clApi(page, 'm.screen(2, true)'));
+  expect((await clApi(page, 'm.state()')).n).toBe(2);
+});
+
+test('coloring: grid BFS reaches every square, a maze is a spanning tree, and Solve walks it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'coloring');
+  await page.click('#cl-view [data-v=grid]');
+  await expect(page.locator('#cl-gridctl')).toBeVisible();
+  await expect.poll(async () => { const g = await clApi(page, 'm.grid()'); return g.C > 0 && g.reached === g.C * g.R; }).toBe(true);
+  await page.click('#cl-maze');
+  await expect.poll(async () => (await clApi(page, 'm.grid()')).carving).toBe(false);
+  let g = await clApi(page, 'm.grid()');
+  expect(g.mazed).toBe(true);
+  expect(g.passages).toBe(g.C * g.R - 1);
+  await page.click('#cl-floods [data-f=bfs]');
+  await page.click('#cl-solve');
+  g = await clApi(page, 'm.grid()');
+  expect(g.reached).toBe(g.C * g.R);
+  expect(g.path[0]).toBe(g.src);
+  expect(g.path[g.path.length - 1]).toBe(g.dst);
+  for (let k = 1; k < g.path.length; k++) { const a = g.path[k - 1], b = g.path[k]; expect(Math.abs(a - b) === 1 || Math.abs(a - b) === g.C).toBe(true); }
+  await expect(page.locator('#cl-read')).toContainText('Route to the goal');
+  await page.click('#cl-open');
+  await page.click('#cl-floods [data-f=dij]');
+  g = await clApi(page, 'm.grid()');
+  expect(g.kind).toBe('dij');
+  expect(g.reached).toBe(g.C * g.R);
+  await page.click('#cl-view [data-v=map]');
+  await expect(page.locator('#cl-mapctl')).toBeVisible();
+});
+
 /* ---------- sad paths ---------- */
 test('rectangle: tiny, self-crossing and junk loops are rejected; degenerate pairs stay finite', async ({ page }) => {
   test.setTimeout(150000);
@@ -896,4 +1020,63 @@ test('sandpile: a quick double tap drops sand twice instead of zooming (touch)',
   await page.touchscreen.tap(x, y);
   await expect.poll(async () => (await spState(page)).added).toBe(16);
   expect((await spState(page)).zoom).toBe(1);
+});
+
+test('coloring: 2 seeds, collinear, duplicate and junk seeds, and slider extremes stay finite', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'coloring');
+  const sumA = st => st.areas.reduce((s, a) => s + a, 0);
+  expect(await clApi(page, 'm.setSeeds(arg, false)', [[0.2, 0.5], [0.8, 0.5]])).toBe(2);
+  let st = await clApi(page, 'm.state()');
+  expect(st.borders).toBe(1);
+  await clApi(page, 'm.solve("kempe")');
+  expect(clProper(await clApi(page, 'm.state()'))).toBe('ok');
+  expect(await clApi(page, 'm.setSeeds(arg, false)', [0.1, 0.25, 0.4, 0.55, 0.7, 0.85].map(t => [t, t]))).toBe(6);
+  st = await clApi(page, 'm.state()');
+  expect(st.borders).toBe(5);
+  expect(st.areas.every(Number.isFinite)).toBe(true);
+  await clApi(page, 'm.solve("backtrack")');
+  expect((await clApi(page, 'm.state()')).used).toBe(2);
+  expect(await clApi(page, 'm.setSeeds(arg, true)', [[0.5, 0.5], [0.5, 0.5], [0.5, 0.5]])).toBe(1);
+  await expect(page.locator('#cl-read')).toContainText('merged');
+  st = await clApi(page, 'm.state()');
+  expect(sumA(st)).toBeCloseTo(1, 9);
+  expect(await clApi(page, 'm.setSeeds(arg, true)', [[0.25, 0.5], [0.75, 0.5]])).toBe(2);
+  st = await clApi(page, 'm.state()');
+  expect(sumA(st)).toBeCloseTo(1, 9);
+  await clApi(page, 'm.solve("kempe")');
+  expect(clProper(await clApi(page, 'm.state()'))).toBe('ok');
+  expect(await clApi(page, 'm.setSeeds(arg)', [[NaN, 1], [2, 3], null])).toBe(false);
+  expect(await clApi(page, 'm.setSeeds(arg)', 'junk')).toBe(false);
+  expect(await clApi(page, 'm.paint(0, 99)')).toBe(false);
+  await page.click('#cl-surf [data-s=plane]');
+  for (const v of [2, 200, 2]) await setRange(page, 'cl-n', v);
+  st = await clApi(page, 'm.state()');
+  expect(st.n).toBe(2);
+  await page.click('#cl-algs [data-a=greedy]');
+  await page.click('#cl-view [data-v=grid]');
+  for (const v of [6, 64, 6]) await setRange(page, 'cl-gc', v);
+  await page.click('#cl-floods [data-f=dij]');
+  await page.click('#cl-solve');
+  const g = await clApi(page, 'm.grid()');
+  expect(g.C).toBe(6);
+  expect(Number.isFinite(g.max)).toBe(true);
+});
+
+test('coloring: a quick double tap paints, and nothing zooms (touch)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'touch gesture');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'coloring');
+  await page.click('#cl-clear');
+  await page.click('#cl-mode [data-m=paint]');
+  await page.click('#cl-pal [data-c="3"]');
+  await page.locator('#cl-c').scrollIntoViewIfNeeded();
+  const i = await clOpen(page), q = await clApi(page, 'm.screen(arg)', i);
+  await page.touchscreen.tap(q[0], q[1]);
+  await page.waitForTimeout(60);
+  await page.touchscreen.tap(q[0], q[1]);
+  const st = await clApi(page, 'm.state()');
+  expect(st.colors[i]).toBe(3);
+  expect(st.used).toBe(1);
+  expect(await clApi(page, 'm.screen(arg)', i), 'the map did not move or zoom').toEqual(q);
 });
