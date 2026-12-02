@@ -157,9 +157,8 @@ test('quaternions: pass S3 sweeps w and can be stopped', async ({ page }) => {
   await page.click('#qpass');
   await expect(page.locator('#qpass')).toHaveText('Stop');
   const w1 = await page.locator('#q-w').inputValue();
-  await page.waitForTimeout(700);
-  const w2 = await page.locator('#q-w').inputValue();
-  expect(w1).not.toBe(w2);
+  // slow CI renderers can take a while to tick the sweep; poll instead of a fixed sleep
+  await expect.poll(() => page.locator('#q-w').inputValue(), { timeout: 8000 }).not.toBe(w1);
   await page.click('#qpass');
   await expect(page.locator('#qpass')).toContainText('Pass');
 });
