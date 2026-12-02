@@ -3161,7 +3161,7 @@ loop(t=>{const dt=Math.min(.05,Math.max(0,(t-DU.last)/1000));DU.last=t;if(!activ
 duSetView('vor');
 window.mathExplorer=Object.assign(window.mathExplorer||{},{duality:{view:v=>{duSetView(v);return DU.view},sub:s=>{duSub(s);return DU.sub},seeds:P=>{duSeeds(P);return{n:DU.seeds.length,dup:DU.dup}},
   delaunay:P=>{const{pts}=duClean(P),v=duVoronoi(pts);return{points:pts,tris:duDelaunay(pts).map(t=>({v:[t.a,t.b,t.c],x:t.x,y:t.y,r2:t.r2})),vedges:v.edges}},
-  state:()=>{const G=DU.geo;return{view:DU.view,sub:DU.sub,n:DU.seeds.length,tris:G?G.tris.length:0,edges:G?G.edges.length:0,dup:DU.dup,sel:G?G.sel:-1,P:DU.P.slice(),x0:DU.x0,probe:DU.probe.slice(),zoom:DU.V.s}},
+  state:()=>{const G=DU.geo;return{view:DU.view,sub:DU.sub,n:DU.seeds.length,tris:G?G.tris.length:0,edges:G?G.edges.length:0,dup:DU.dup,sel:G?G.sel:-1,cellColors:(DU.col||[]).slice(),P:DU.P.slice(),x0:DU.x0,probe:DU.probe.slice(),zoom:DU.V.s}},
   stereo:(x,y)=>duISt([x,y]),unstereo:(X,Y,Z)=>duSt([X,Y,Z]),
   sphere:o=>{o=o||{};if(Array.isArray(o.q)&&o.q.length===4&&o.q.every(fin)){const m=Math.hypot(...o.q);if(m>1e-12)DU.q=o.q.map(x=>x/m)}if(fin(o.h))sDuH.set(Math.max(-.8,Math.min(1.5,o.h)));if(fin(o.sx))sDuX.set(Math.max(-2,Math.min(2,o.sx)));if(fin(o.sy))sDuY.set(Math.max(-2,Math.min(2,o.sy)));
     if(Array.isArray(o.probe)&&o.probe.every(fin))DU.probe=o.probe.slice(0,2);duReq();return{q:DU.q.slice(),h:DU.h,sx:DU.sx,sy:DU.sy}},

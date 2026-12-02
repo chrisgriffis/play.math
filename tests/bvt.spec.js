@@ -924,6 +924,26 @@ test('duality: Delaunay circles are empty and match the Voronoi neighbors for ra
     expect(x.worst, 'no seed strictly inside any circumcircle').toBeLessThan(1e-9);
     expect(x.same, 'Delaunay edges are exactly the Voronoi neighbor pairs').toBe(true);
   }
+  /* the glossy Voronoi cells are four-colored, neighbors never sharing a color, and colors stay put as one seed moves */
+  const cc = await page.evaluate(() => {
+    const D = window.mathExplorer.duality, out = [];
+    let s = 777; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (const n of [3, 15, 40, 90]) {
+      const P = []; for (let i = 0; i < n; i++) P.push([R() * 1.6 - 0.8, R() * 1.6 - 0.8]);
+      D.seeds(P); const st = D.state(), g = D.delaunay(P), col = st.cellColors;
+      const bad = g.vedges.filter(([i, j]) => col[i] === col[j]).length;
+      P[0] = [P[0][0] + 0.004, P[0][1] - 0.003]; D.seeds(P); const col2 = D.state().cellColors;
+      out.push({ n, len: col.length, max: Math.max(...col), min: Math.min(...col), bad, kept: col.filter((c, i) => c === col2[i]).length });
+    }
+    return out;
+  });
+  for (const x of cc) {
+    expect(x.len, `${x.n} seeds`).toBe(x.n);
+    expect(x.min).toBeGreaterThanOrEqual(0);
+    expect(x.max).toBeLessThanOrEqual(3);
+    expect(x.bad, `${x.n} seeds: neighboring cells differ`).toBe(0);
+    expect(x.kept, `${x.n} seeds: colors are steady`).toBeGreaterThanOrEqual(x.n - 3);
+  }
   await page.evaluate(() => window.mathExplorer.duality.seeds([[0.5, 0.5], [-0.5, -0.5], [0.5, -0.5], [-0.4, 0.3], [0.1, 0.6]]));
   await page.click('#du-tap [data-t=circle]');
   const box = await page.locator('#du-a').boundingBox();
