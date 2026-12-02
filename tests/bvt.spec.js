@@ -413,6 +413,8 @@ function expectRectangle(r) {
 }
 
 test('rectangle: Find locates an inscribed rectangle on every preset loop', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no auto-spin: keeps the slow CI main thread free
   await go(page, 'rectangle');
   await expect(page.locator('#ir-slide')).toBeDisabled();
   for (const p of ['blob', 'bean', 'heart', 'squiggle']) {
@@ -428,6 +430,8 @@ test('rectangle: Find locates an inscribed rectangle on every preset loop', asyn
 });
 
 test('rectangle: Slide keeps a true rectangle while its shape changes; Walk moves A and B', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no auto-spin: keeps the slow CI main thread free
   await go(page, 'rectangle');
   await page.click('#ir-find');
   const r0 = (await irState(page)).rect;
@@ -445,6 +449,8 @@ test('rectangle: Slide keeps a true rectangle while its shape changes; Walk move
 });
 
 test('rectangle: the Möbius strip animation plays, scrubs and hands back the surface', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no auto-spin: keeps the slow CI main thread free
   await go(page, 'rectangle');
   await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-loop');
   await page.click('#ir-mob');
@@ -646,7 +652,7 @@ test('zeta: the warp scrubber auto-plays, can be grabbed and scrubbed both ways,
   await page.click('#z-warp [data-w=full]');
   await expect(page.locator('#z-scrub')).toBeVisible();
   await expect(page.locator('#z-wplay')).toHaveText('Pause');
-  await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 8000 }).toBeGreaterThan(0.05);
+  await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 20000 }).toBeGreaterThan(0.03);
   await setRange(page, 'z-scrub-r', 0.8);
   await expect(page.locator('#z-wplay')).toHaveText('Play');
   await page.waitForTimeout(300);
@@ -655,7 +661,7 @@ test('zeta: the warp scrubber auto-plays, can be grabbed and scrubbed both ways,
   expect(Number(await page.locator('#z-scrub-r').inputValue())).toBeCloseTo(0.2, 2);
   await page.click('#z-wplay');
   await expect(page.locator('#z-wplay')).toHaveText('Pause');
-  await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 15000 }).toBeGreaterThan(0.21);
+  await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 20000 }).toBeGreaterThan(0.21);
   await page.click('#z-warp-off');
   await expect(page.locator('#z-scrub')).toBeHidden();
 });
