@@ -7,7 +7,7 @@ Live target: https://play.math.chrisgriffis.co
 
 ## Playgrounds
 
-Landing page: eleven square tiles with live-captured thumbnails (site/thumbs/), one per playground.
+Landing page: twelve square tiles with live-captured thumbnails (site/thumbs/), one per playground.
 
 - Quaternions: rotate / multiply / slice scenes. Drag the cube (trackball), drag q anywhere
   on the projected 3-sphere, drag the dashed circle to spin. Slice shows S3 passing through
@@ -35,6 +35,12 @@ Landing page: eleven square tiles with live-captured thumbnails (site/thumbs/), 
   Lisp in Life (Hikaru Ikuta, MIT), vendored in site/patterns/ with credits and licenses.
   A second "Fast engine (HashLife)" runs an infinite plane, skipping 2^j generations per
   frame, with pan/zoom and RLE (B3/S23) import.
+- Inscribed rectangle: draw or reshape a closed loop (freehand or by dragging handles; self-crossing
+  loops are rejected). Each unordered pair {A, B} maps to (midpoint of AB, |AB|); the inset shows
+  that surface, a Moebius strip whose edge is the loop. "Find the rectangle" samples about 29,000
+  pairs, hashes them in 3D, and Newton-polishes two distinct pairs with equal midpoint and length
+  (a self-intersection, i.e. an inscribed rectangle); "Slide along the family" continues along the
+  self-intersection curve. Includes a fold-cut-flip-roll animation of why the pairs form a Moebius strip.
 
 On desktop a slim strip of tile thumbnails down the left edge switches playgrounds.
 

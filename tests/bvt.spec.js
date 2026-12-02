@@ -2,7 +2,7 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'newton', 'quaternions', 'life', 'collatz', 'times'];
+const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'newton', 'quaternions', 'life', 'collatz', 'times', 'rectangle'];
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
@@ -34,7 +34,7 @@ test('landing page shows every tile with loaded thumbnails and links work', asyn
   await page.goto('/index.html');
   await expect(page.locator('#home')).toHaveClass(/on/);
   const tiles = page.locator('.tile');
-  await expect(tiles).toHaveCount(11);
+  await expect(tiles).toHaveCount(TABS.length);
   await page.waitForFunction(() => [...document.querySelectorAll('.tile img')].every(i => i.complete && i.naturalWidth > 0), null, { timeout: 15_000 }).catch(() => {});
   for (const img of await page.locator('.tile img').all()) await img.scrollIntoViewIfNeeded();
   const ok = await page.evaluate(() => [...document.querySelectorAll('.tile img')].every(i => i.naturalWidth > 0));
@@ -167,7 +167,7 @@ test('quaternions: pass S3 sweeps w and can be stopped', async ({ page }) => {
 test('background running is a per-sim option, not a global header toggle', async ({ page }) => {
   await go(page, 'pendulum');
   await expect(page.locator('header .bgopt')).toHaveCount(0);
-  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
+  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge', 'rectangle']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
   await page.check('#bg-pendulum');
   await page.goto('/index.html#times');
   await go(page, 'pendulum');
@@ -207,7 +207,7 @@ test('gallery: strip on playgrounds (desktop), hidden on landing and phones', as
   const gal = page.locator('#gallery');
   if (info.project.name === 'phone') { await expect(gal).toBeHidden(); return; }
   await expect(gal).toBeVisible();
-  await expect(gal.locator('a')).toHaveCount(11);
+  await expect(gal.locator('a')).toHaveCount(TABS.length);
   await expect(gal.locator('a.on')).toHaveAttribute('href', '#newton');
   await gal.locator('a[href="#zeta"]').click();
   await expect(page.locator('#zeta')).toHaveClass(/on/);
@@ -324,7 +324,7 @@ test('zeta: series mode reaches the analytic continuation stage', async ({ page 
 
 test('no caret exponents in visible text anywhere', async ({ page }) => {
   await page.goto('/index.html');
-  const tabs = ['home', 'quaternions', 'zeta', 'hodge', 'padic', 'collatz', 'polynomials', 'mandelbrot', 'pendulum', 'newton', 'times', 'life'];
+  const tabs = ['home', ...TABS];
   const bad = [];
   for (const t of tabs) {
     await page.evaluate(x => { location.hash = x }, t);
@@ -343,7 +343,7 @@ test('order: tiles, tab row and gallery share the curated order', async ({ page 
   expect(await page.locator('header nav a').evaluateAll(a => a.map(e => e.getAttribute('href')).filter(h => h !== '#home'))).toEqual(want);
   expect(await page.locator('#gallery a').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
   await expect(page.locator('.tile[href="#zeta"] img')).toHaveAttribute('src', 'thumbs/zeta.jpg');
-  await expect(page.locator('#home .lede')).toContainText('Eleven playgrounds');
+  await expect(page.locator('#home .lede')).toContainText('Twelve playgrounds');
 });
 
 test('hodge: tau = i lights (1, 0, 1) with rho 4; a generic tau gives rho 3', async ({ page }) => {
@@ -390,7 +390,7 @@ test('plaque credits: 3Blue1Brown and Mathologer on the right tabs, none elsewhe
   await page.goto('/index.html');
   const yt3 = 'https://www.youtube.com/@3blue1brown', pt3 = 'https://www.patreon.com/3blue1brown';
   const ytm = 'https://www.youtube.com/@Mathologer', ptm = 'https://www.patreon.com/mathologer';
-  const want = { quaternions: [yt3, pt3], zeta: [yt3, pt3], newton: [yt3, pt3], mandelbrot: [yt3, pt3], times: [ytm, ptm] };
+  const want = { quaternions: [yt3, pt3], zeta: [yt3, pt3], newton: [yt3, pt3], mandelbrot: [yt3, pt3], times: [ytm, ptm], rectangle: [yt3, pt3] };
   for (const [tab, hrefs] of Object.entries(want)) {
     const got = await page.locator(`#${tab} .plq .credit a`).evaluateAll(a => a.map(e => e.getAttribute('href')));
     expect(got, tab).toEqual(hrefs);
@@ -399,7 +399,139 @@ test('plaque credits: 3Blue1Brown and Mathologer on the right tabs, none elsewhe
     await expect(page.locator(`#${tab} .plq .credit`), tab).toHaveCount(0);
 });
 
+
+/* ---------- inscribed rectangle ---------- */
+const irState = page => page.evaluate(() => window.mathExplorer.rectangle.state());
+function expectRectangle(r) {
+  expect(r).not.toBeNull();
+  expect(Math.hypot(r.mid[0] - r.mid2[0], r.mid[1] - r.mid2[1]), 'diagonals share a midpoint').toBeLessThan(1e-9);
+  expect(Math.abs(r.len - r.len2), 'diagonals have equal length').toBeLessThan(1e-9);
+  expect(Math.min(...r.sides), 'a real rectangle, not two copies of one chord').toBeGreaterThan(1e-3);
+  const [A, C, B] = [r.A, r.C, r.B];
+  const dot = (A[0] - C[0]) * (B[0] - C[0]) + (A[1] - C[1]) * (B[1] - C[1]);
+  expect(Math.abs(dot), 'right angle at C').toBeLessThan(1e-8);
+}
+
+test('rectangle: Find locates an inscribed rectangle on every preset loop', async ({ page }) => {
+  await go(page, 'rectangle');
+  await expect(page.locator('#ir-slide')).toBeDisabled();
+  for (const p of ['blob', 'bean', 'heart', 'squiggle']) {
+    await page.click(`#ir-pre [data-p=${p}]`);
+    await page.click('#ir-find');
+    await expect(page.locator('#ir-read')).toContainText('Rectangle ACBD found');
+    const s = await irState(page);
+    expectRectangle(s.rect);
+    expect(s.found).toBeGreaterThan(0);
+    expect(s.a).toBeCloseTo(s.rect.x[0], 9);
+  }
+  await expect(page.locator('#ir-slide')).toBeEnabled();
+});
+
+test('rectangle: Slide keeps a true rectangle while its shape changes; Walk moves A and B', async ({ page }) => {
+  await go(page, 'rectangle');
+  await page.click('#ir-find');
+  const r0 = (await irState(page)).rect;
+  await page.click('#ir-slide');
+  await expect(page.locator('#ir-slide')).toHaveText('Stop sliding');
+  await expect.poll(async () => Math.abs((await irState(page)).rect.aspect - r0.aspect), { timeout: 15_000 }).toBeGreaterThan(0.02);
+  await page.click('#ir-slide');
+  expectRectangle((await irState(page)).rect);
+  await page.click('#ir-walk');
+  await expect(page.locator('#ir-walk')).toHaveText('Stop walking');
+  const a0 = (await irState(page)).a;
+  await expect.poll(async () => (await irState(page)).a, { timeout: 15_000 }).not.toBeCloseTo(a0, 3);
+  await page.click('#ir-walk');
+  await expect(page.locator('#ir-walk')).toHaveText('Walk A and B');
+});
+
+test('rectangle: the Möbius strip animation plays, scrubs and hands back the surface', async ({ page }) => {
+  await go(page, 'rectangle');
+  await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-loop');
+  await page.click('#ir-mob');
+  await expect(page.locator('#ir-scrub')).toBeVisible();
+  await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-surf');
+  await expect.poll(() => page.locator('#ir-scrub-r').inputValue().then(Number), { timeout: 10_000 }).toBeGreaterThan(0.02);
+  await setRange(page, 'ir-scrub-r', 1);
+  await expect(page.locator('#ir-mplay')).toHaveText('Play');
+  const png = await page.locator('#rectangle .fig').first().screenshot();
+  expect(png.length, 'Möbius strip is drawn').toBeGreaterThan(6000);
+  await page.click('#ir-mob-off');
+  await expect(page.locator('#ir-scrub')).toBeHidden();
+  await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-loop');
+  await page.click('#rectangle .swap');
+  await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-surf');
+});
+
+test('rectangle: dragging A along the loop and a freehand loop both work', async ({ page }) => {
+  await go(page, 'rectangle');
+  const s0 = await irState(page);
+  const box = await page.locator('#ir-loop').boundingBox();
+  const from = await page.evaluate(a => window.mathExplorer.rectangle.screen(a), s0.a);
+  const to = await page.evaluate(a => window.mathExplorer.rectangle.screen(a), s0.a + 0.2);
+  await page.mouse.move(from[0], from[1]);
+  await page.mouse.down();
+  await page.mouse.move((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, { steps: 5 });
+  await page.mouse.move(to[0], to[1], { steps: 5 });
+  await page.mouse.up();
+  const s1a = await irState(page);
+  expect(Math.abs(s1a.a - (s0.a + 0.2)), 'A followed the pointer along the loop').toBeLessThan(0.02);
+  expect(s1a.b).toBeCloseTo(s0.b, 9);
+  await page.click('#ir-mode [data-m=draw]');
+  const pts = [[.3, .5], [.42, .22], [.6, .2], [.72, .45], [.66, .75], [.45, .78], [.32, .66], [.3, .52]];
+  await page.mouse.move(box.x + pts[0][0] * box.width, box.y + pts[0][1] * box.height);
+  await page.mouse.down();
+  for (const p of pts.slice(1)) await page.mouse.move(box.x + p[0] * box.width, box.y + p[1] * box.height, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator('#ir-mode [data-m=move]')).toHaveClass(/on/);
+  await expect(page.locator('#ir-read')).toContainText('New loop');
+  const s1 = await irState(page);
+  expect(s1.loop).not.toEqual(s0.loop);
+  await page.click('#ir-find');
+  expectRectangle((await irState(page)).rect);
+});
+
 /* ---------- sad paths ---------- */
+test('rectangle: tiny, self-crossing and junk loops are rejected; degenerate pairs stay finite', async ({ page }) => {
+  await go(page, 'rectangle');
+  const before = (await irState(page)).loop;
+  const r = await page.evaluate(() => {
+    const R = window.mathExplorer.rectangle, ring = (k, f) => Array.from({ length: 64 }, (_, i) => f(2 * Math.PI * i / 64));
+    const out = {};
+    out.tiny = [R.setLoop(ring(64, t => [1e-4 * Math.cos(t), 1e-4 * Math.sin(t)])), R.state().msg];
+    out.eight = [R.setLoop(ring(64, t => [Math.sin(t), Math.sin(2 * t) / 2])), R.state().msg];
+    out.flat = [R.setLoop(ring(64, t => [Math.cos(t), 0])), R.state().msg];
+    out.nan = [R.setLoop(ring(64, t => [Math.cos(t), NaN])), R.state().msg];
+    out.junk = [R.setLoop('hello'), R.setLoop(null), R.setLoop([[0, 0], [1, 1]])];
+    out.pairNaN = R.setPair(NaN, 0.2);
+    out.same = R.setPair(0.3, 0.3);
+    out.state = R.state();
+    return out;
+  });
+  expect(r.tiny).toEqual([false, expect.stringContaining('too small')]);
+  expect(r.eight).toEqual([false, expect.stringContaining('crosses itself')]);
+  expect(r.flat[0]).toBe(false);
+  expect(r.nan).toEqual([false, expect.stringContaining('not numbers')]);
+  expect(r.junk).toEqual([false, false, false]);
+  expect(r.pairNaN).toBe(false);
+  expect(r.same).toBe(true);
+  expect(r.state.len).toBe(0);
+  expect(r.state.loop, 'rejected loops leave the old one in place').toEqual(before);
+  await expect(page.locator('#ir-read')).toContainText('|AB| = 0.000');
+  // a freehand figure eight is refused, a dot is refused, and Find still works afterwards
+  const box = await page.locator('#ir-loop').boundingBox();
+  await page.click('#ir-mode [data-m=draw]');
+  const draw = async pts => { await page.mouse.move(box.x + pts[0][0] * box.width, box.y + pts[0][1] * box.height); await page.mouse.down(); for (const p of pts.slice(1)) await page.mouse.move(box.x + p[0] * box.width, box.y + p[1] * box.height, { steps: 6 }); await page.mouse.up(); };
+  await draw([[.3, .3], [.7, .7], [.7, .3], [.3, .7], [.3, .32]]);
+  await expect(page.locator('#ir-read')).toContainText('crosses itself');
+  await draw([[.5, .5], [.502, .5]]);
+  await expect(page.locator('#ir-read')).toContainText('too small');
+  expect((await irState(page)).loop).toEqual(before);
+  await page.click('#ir-mode [data-m=move]');
+  await page.click('#ir-find');
+  expectRectangle((await irState(page)).rect);
+  await expect(page.locator('#toast')).toBeHidden();
+});
+
 test('zeta and HashLife: bad inputs are reported, not thrown', async ({ page }) => {
   await go(page, 'zeta');
   const r = await page.evaluate(() => [window.mathExplorer.zeta(NaN, 0), window.mathExplorer.zeta(0.5, 1e6), window.mathExplorer.zeta(-1e9, 3)]);
