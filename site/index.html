@@ -189,7 +189,11 @@ footer.homage a:hover{color:var(--blue)}
 .note{font-size:13px;color:var(--dim);margin:12px 0 0}
 #sk-scrub>button{min-width:62px;padding-left:10px;padding-right:10px}
 #backprop .pane.full .cap.bot{right:31%}@media(max-width:600px){#bp-cap{display:none}}
-#bp-pre button{padding:8px 6px}
+#bp-pre button{padding:8px 3px;font-size:13.5px}
+#backprop .bp-mt{position:absolute;z-index:2;padding:0;min-height:0;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:#05060a;overflow:hidden;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.65)}
+#backprop .bp-mt[hidden]{display:none}#backprop .bp-mt canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#backprop .bp-mt:hover{border-color:var(--blue)}
+@media(max-width:600px){#backprop .fig.wide{aspect-ratio:1/1.3}}
+input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row:has(input[type=range]:disabled) label{opacity:.5}
 :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 </style>
 </head>
@@ -813,41 +817,45 @@ footer.homage a:hover{color:var(--blue)}
     <div class="pane full"><canvas id="bp-c" aria-label="The loss landscape: tap to drop a marble, drag to orbit"></canvas><div class="cap bot"><span class="cf" id="bp-cap">drag to orbit · tap to drop a marble · pinch to zoom</span><span class="cm" id="bp-capm">the terrain</span></div></div>
     <div class="pane mini"><canvas id="bp-i"></canvas><div class="cap"><span class="cf" id="bp-icapf"></span><span class="cm" id="bp-icapm"></span></div></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
+    <button class="bp-mt" id="bp-mt" type="button" hidden aria-label="Mini terrain: a 2D slice of the loss landscape, with the network's training as a rolling marble. Open the Terrain view"><canvas id="bp-mtc" aria-hidden="true"></canvas></button>
   </div></div>
   <aside class="ctl">
     <h2>Backpropagation</h2>
-    <div class="seg" id="bp-mode"><button data-m="net" class="on">Network</button><button data-m="mar">Marbles</button><button data-m="unt">Untangle</button></div>
+    <div class="seg" id="bp-mode"><button data-m="net" class="on">Network</button><button data-m="ter">Terrain</button><button data-m="unt">Untangle</button></div>
     <div id="bp-c-net">
-    <p>A small neural network learns to tell yellow points from blue ones, one example at a time. Watch the values flow forward through the layers, the error at the end, the blame flow backward (that's backpropagation), and every weight nudge itself downhill. An edge's thickness is the size of its weight: blue is positive, orange negative. Tap an edge to see its slope, or tap the data plane to add a point.</p>
+    <p>A small neural network learns to tell yellow points from blue ones, one example at a time. Watch the values flow forward through the layers, the error at the end, the blame flow backward (that's backpropagation), and every weight nudge itself downhill. An edge's thickness is the size of its weight: blue is positive, orange negative. Tap an edge to see its slope, or tap the data plane to add a point. The mini terrain in the corner is a 2D slice of the network's own loss landscape, with its training as a rolling marble; tap it to open the Terrain view.</p>
     <div class="seg" id="bp-nd"><button data-d="blobs">Blobs</button><button data-d="xor" class="on">XOR</button><button data-d="circle">Circle</button><button data-d="spiral">Spiral</button></div>
     <div class="btns"><button class="pri" id="bp-nff">Fast-forward</button><button id="bp-npause">Pause</button><button id="bp-nstep">Step</button><button id="bp-nshuf">Shuffle weights</button><button id="bp-ncls">Adding: yellow</button><button id="bp-nclr">Clear points</button></div>
     <div id="bp-nslid"></div>
     </div>
-    <div id="bp-c-mar" hidden>
+    <div id="bp-c-ter" hidden>
     <p>Each marble is a guess at two weights, w₁ and w₂. The height of the ground is the loss L(w₁, w₂): how wrong that guess is. Every step, a marble moves a little way against the slope, downhill. Tap the terrain to drop a marble, drag to orbit, then press Flatten to 2D to see the same descent as a map with arrows.</p>
-    <div class="seg" id="bp-pre"><button data-p="pot" class="on">Potholes</button><button data-p="ros">Banana</button><button data-p="sad">Saddle</button><button data-p="nn">Tiny net</button></div>
-    <div class="btns"><button class="pri" id="bp-rain">Rain marbles</button><button id="bp-flat">Flatten to 2D</button><button id="bp-pause">Pause</button><button id="bp-clear">Clear</button><button id="bp-view">Reset view</button><button id="bp-rand">Random terrain</button></div>
+    <div class="seg" id="bp-pre"><button data-p="pot" class="on">Potholes</button><button data-p="rnd" id="bp-rand" aria-label="Random terrain: a new random pothole layout each tap">Random</button><button data-p="ros">Banana</button><button data-p="sad">Saddle</button><button data-p="nn">Tiny net</button></div>
+    <div class="btns"><button class="pri" id="bp-rain">Rain marbles</button><button id="bp-flat">Flatten to 2D</button><button id="bp-pause">Pause</button><button id="bp-clear">Clear</button><button id="bp-view">Reset view</button></div>
     <div id="bp-slid"></div>
     </div>
     <div id="bp-c-unt" hidden>
     <p>A tiny network learns to sort blue points from yellow ones. Each layer stretches, turns and shifts the whole plane (W x + b), then squashes it (tanh). Watch the plane itself bend, layer by layer, until one straight line splits the colors. It keeps training as you watch.</p>
     <div class="seg" id="bp-data"><button data-d="spiral">Spirals</button><button data-d="rings">Rings</button><button data-d="xor" class="on">XOR</button></div>
-    <div class="btns"><button class="pri" id="bp-lift">Flatten to 2D</button><button id="bp-lplay">Pause the movie</button><button id="bp-tpause">Pause training</button><button id="bp-retrain">Retrain</button></div>
+    <div class="btns"><button class="pri" id="bp-lift">Width 2 (plane)</button><button id="bp-lplay">Pause the movie</button><button id="bp-tpause">Pause training</button><button id="bp-retrain">Retrain</button></div>
     <div id="bp-uslid"></div>
     </div>
     <label class="bgopt"><input type="checkbox" data-bg="backprop" id="bg-backprop"> Keep running when I leave this tab</label>
     <div class="read" id="bp-read"></div>
-    <p class="note" id="bp-note-net">Each hidden unit computes h = tanh(w · a + b) from the values a coming in, and the output ŷ = σ(w · h + b) is the network's confidence that the point is yellow. The loss on one example is the cross-entropy ℓ = −[y log ŷ + (1 − y) log(1 − ŷ)], and its slope at the output is simply ŷ − y. Going backward, a unit's blame δ is the weighted sum of the blame of the units it feeds, times tanh′ = 1 − h². An edge's slope is ∂ℓ/∂w = δ · a, and the update is w ← w − η ∂ℓ/∂w: stochastic gradient descent, one example at a time. Fast-forward trains on 600 examples quickly, then goes back to one at a time.</p>
-    <p class="note" id="bp-note-mar" hidden>Each step is w ← w − η∇L, or with momentum v ← βv − η∇L, w ← w + v. A marble settles when the slope under it is less than 10⁻⁵ and it has stopped moving, and it is counted under the pothole it settled in. A marble that leaves the map is marked as flown off and fades away. Past the gray stretch of the learning-rate slider, even the sharpest pothole can't hold a marble. Animation speed only sets how many steps play each second; it never changes where a marble goes. Random terrain scatters the chosen number of potholes, kept apart so each one holds its own minimum.</p>
+    <p class="note" id="bp-note-net">Each hidden unit computes h = tanh(w · a + b) from the values a coming in, and the output ŷ = σ(w · h + b) is the network's confidence that the point is yellow. The loss on one example is the cross-entropy ℓ = −[y log ŷ + (1 − y) log(1 − ŷ)], and its slope at the output is simply ŷ − y. Going backward, a unit's blame δ is the weighted sum of the blame of the units it feeds, times tanh′ = 1 − h². An edge's slope is ∂ℓ/∂w = δ · a, and the update is w ← w − η ∂ℓ/∂w: stochastic gradient descent, one example at a time. Fast-forward trains on 600 examples per hidden layer quickly, then goes back to one at a time. The weights start random with spread 1.6/√(fan-in): Xavier-style scaling with the usual tanh gain of about 5/3, so signals neither fade nor saturate on their way through five layers. Deeper networks need a smaller η, so changing the layer count picks one; the gray stretch of the η slider is where a network that deep usually stalls. Up to 24 hidden units in all, so 5 layers hold at most 4 units each.</p>
+    <p class="note" id="bp-note-mt">The mini terrain is an honest slice: the network has dozens of weights θ, so it plots the real loss L(θ₀ + a d₁ + b d₂) on a 21 × 21 grid over the plane through the starting weights θ₀ and the current weights θ. Here d₁ points from θ₀ to θ, and d₂ is a random direction, filter-normalized as in Li et al. (2018) so each unit's share matches the size of its weights. The marble is the current θ, at its true loss; the trail is earlier weights projected onto the plane. The slice is recomputed every few steps as θ moves.</p>
+    <p class="note" id="bp-note-ter" hidden>Each step is w ← w − η∇L, or with momentum v ← βv − η∇L, w ← w + v. A marble settles when the slope under it is less than 10⁻⁵ and it has stopped moving, and it is counted under the pothole it settled in. A marble that leaves the map is marked as flown off and fades away. Past the gray stretch of the learning-rate slider, even the sharpest pothole can't hold a marble. Animation speed only sets how many steps play each second; it never changes where a marble goes. Random scatters the chosen number of potholes, a new layout each tap, kept apart so each one holds its own minimum.</p>
     <p class="note" id="bp-note-unt" hidden>The movie slides every point in a straight line from where it is to where the next step sends it. Training uses Adam, a form of gradient descent that gives each weight its own step size, on the cross-entropy loss plus a small penalty for each W straying far from the identity, which keeps the bending gentle; the slopes come from backpropagation. With 3 neurons per layer the plane starts as the flat sheet z = 0 in space.</p>
   </aside>
   <aside class="plq" aria-label="About backpropagation"><h2>Backpropagation</h2><div class="by">How a neural network learns: roll downhill on its mistakes, and let the chain rule find the slope</div>
 <h3>How a network learns</h3>
-<p>The Network view shows a small neural network: two inputs x₁ and x₂ (a point of the plane), a layer or two of hidden units, and one output ŷ, the network's confidence that the point is yellow. Every edge is a weight. Training repeats four moves, one example at a time. Forward pass: the point's coordinates flow left to right; each hidden unit adds up its weighted inputs plus a bias and squashes the sum with tanh, and the output squashes its sum into a probability with the sigmoid σ. Error: compare ŷ with the right answer y, 1 for yellow and 0 for blue. The loss ℓ = −[y log ŷ + (1 − y) log(1 − ŷ)] is small when the network is confidently right, and its slope at the output is simply ŷ − y. Backward pass: that error flows right to left. Each unit's share of the blame, δ, is the weighted sum of the blame of the units it feeds, times the slope of its own tanh, 1 − h². An edge's slope is then ∂ℓ/∂w = δ · a: the blame at its right end times the value at its left end. Update: every weight steps downhill, w ← w − η ∂ℓ/∂w, so the edges visibly thicken, thin or change color. Repeat for a few thousand examples and the colored map in the inset, the network's guess at every point of the plane, bends to fit the data.</p>
+<p>The Network view shows a small neural network: two inputs x₁ and x₂ (a point of the plane), one to five layers of hidden units, and one output ŷ, the network's confidence that the point is yellow. Every edge is a weight. Training repeats four moves, one example at a time. Forward pass: the point's coordinates flow left to right; each hidden unit adds up its weighted inputs plus a bias and squashes the sum with tanh, and the output squashes its sum into a probability with the sigmoid σ. Error: compare ŷ with the right answer y, 1 for yellow and 0 for blue. The loss ℓ = −[y log ŷ + (1 − y) log(1 − ŷ)] is small when the network is confidently right, and its slope at the output is simply ŷ − y. Backward pass: that error flows right to left. Each unit's share of the blame, δ, is the weighted sum of the blame of the units it feeds, times the slope of its own tanh, 1 − h². An edge's slope is then ∂ℓ/∂w = δ · a: the blame at its right end times the value at its left end. Update: every weight steps downhill, w ← w − η ∂ℓ/∂w, so the edges visibly thicken, thin or change color. Repeat for a few thousand examples and the colored map in the inset, the network's guess at every point of the plane, bends to fit the data. With more layers the blame passes back through more tanh slopes on its way to the first weights, each one 1 − h² or less, which is why deep networks want a gentler learning rate and a careful start.</p>
+<h3>A slice of a landscape with a hundred dimensions</h3>
+<p>The mini terrain in the Network view's corner is the network's own loss landscape, but the network has dozens of weights, so the landscape lives in that many dimensions and can only be shown as a slice. Following Hao Li and colleagues (2018), it plots the real loss L(θ₀ + a d₁ + b d₂) for weights in a plane through the starting weights θ₀. Their random directions are filter-normalized: each unit's piece of the direction is scaled to the size of that unit's weights, so the picture doesn't depend on how the weights happen to be scaled. They also point out that two random directions in a high-dimensional space are nearly at right angles to the path that training takes, so a trajectory drawn on such a plane barely moves; in a full five-layer run here it moved less than 1% of the way across the plot. So d₁ is the straight line from θ₀ to the current weights θ, and only d₂ is random. The marble then sits exactly on the plane, at the true current loss, and you see the ground the network actually rolled down.</p>
 <h3>A landscape made of mistakes</h3>
-<p>A neural network is a machine with knobs, called weights. Show it an example, compare its answer with the right one, and score how wrong it was. Average that score over all the examples and you get one number, the loss L. Real networks have millions or billions of knobs. Give a machine just two, w₁ and w₂, and every setting of the knobs is a point on the floor, and the loss is the height of the ground above it. Training means finding a low spot.</p>
+<p>A neural network is a machine with knobs, called weights. Show it an example, compare its answer with the right one, and score how wrong it was. Average that score over all the examples and you get one number, the loss L. Real networks have millions or billions of knobs. Give a machine just two, w₁ and w₂, and every setting of the knobs is a point on the floor, and the loss is the height of the ground above it. Training means finding a low spot. The Terrain view shows such landscapes, with marbles for guesses.</p>
 <h3>Which way is down?</h3>
-<p>Standing anywhere on the terrain, the gradient ∇L = (∂L/∂w₁, ∂L/∂w₂) is an arrow on the floor. It points the way the ground rises fastest, and its length says how steep that is. To go down, step the opposite way: w ← w − η∇L. That is gradient descent, an idea Augustin-Louis Cauchy described in 1847. Press Flatten to 2D and the hills fold down into a contour map seen from above. The white arrows show −∇L: they cross the contour lines at right angles and point downhill, toward the lettered minima. The marbles are the same in both views.</p>
+<p>Standing anywhere on the terrain, the gradient ∇L = (∂L/∂w₁, ∂L/∂w₂) is an arrow on the floor. It points the way the ground rises fastest, and its length says how steep that is. To go down, step the opposite way: w ← w − η∇L. That is gradient descent, an idea Augustin-Louis Cauchy described in 1847. In the Terrain view, press Flatten to 2D and the hills fold down into a contour map seen from above. The white arrows show −∇L: they cross the contour lines at right angles and point downhill, toward the lettered minima. The marbles are the same in both views.</p>
 <h3>Local versus global</h3>
 <p>A marble only feels the slope right under its feet. It settles in the first pothole it rolls into, a local minimum, even if a deeper one sits just over the ridge. Rain a swarm and count where they land: where a marble starts decides where it ends. The deepest pothole is the global minimum, labeled A. The × marks are saddles: flat spots that go up one way and down the other.</p>
 <h3>Step size and momentum</h3>
@@ -864,9 +872,9 @@ footer.homage a:hover{color:var(--blue)}
 <h3>Ambient isotopy</h3>
 <p>If W can be undone (its determinant isn't 0), the layer is a continuous, one-to-one deformation of the plane with a continuous way back: it stretches and squashes, but never tears or glues. Better, you can get there by a smooth movie that deforms the whole surrounding space a little at a time, starting from doing nothing at all. A movie like that, where all of space moves and carries the data with it, is what topologists call an ambient isotopy. Some layers flip the plane over like a mirror; relabeling two neurons undoes the flip, and the straight-line movie used here can briefly squash the plane flat at those moments.</p>
 <h3>Why the rings get stuck</h3>
-<p>Pick Rings and press Flatten to 2D, so the network stays in the plane with 2 neurons per layer. The inner ring sits inside the outer one, and a deformation that never tears can't get it out: it stays inside wherever the outer ring goes, and a straight line with the whole outer ring on one side has everything inside it on that side too. A layer whose W can't be undone is no help either, because it squashes the plane onto a line, where the inner ring's shadow lands inside the outer ring's. Olah argues that, however many layers you stack, a network with 2 neurons per layer can't classify these rings perfectly. Watch the accuracy stall below 100%.</p>
+<p>Pick Rings and press Width 2 (plane), so the network stays in the plane with 2 neurons per layer. The inner ring sits inside the outer one, and a deformation that never tears can't get it out: it stays inside wherever the outer ring goes, and a straight line with the whole outer ring on one side has everything inside it on that side too. A layer whose W can't be undone is no help either, because it squashes the plane onto a line, where the inner ring's shadow lands inside the outer ring's. Olah argues that, however many layers you stack, a network with 2 neurons per layer can't classify these rings perfectly. Watch the accuracy stall below 100%.</p>
 <h3>Room to move</h3>
-<p>Now press Lift to 3D. With 3 neurons per layer, the plane becomes a flat sheet inside space and the layers bend it in three dimensions. The inner ring can simply rise out of the sheet, past the outer one, and a flat plane slides between them. Extra dimensions make untangling possible. The same happens one step up: a knotted loop of string in space can't be untied without cutting it, but in four dimensions every such knot comes undone. Olah notes that any n-dimensional shape can be untangled in 2n + 2 dimensions. That is one picture of why wider layers help.</p><div><a href="https://en.wikipedia.org/wiki/Backpropagation" target="_blank" rel="noopener">Backpropagation &rarr;</a><a href="https://en.wikipedia.org/wiki/Gradient_descent" target="_blank" rel="noopener">Gradient descent &rarr;</a><a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener">Rumelhart, Hinton and Williams (1986) &rarr;</a><a href="https://arxiv.org/abs/1406.2572" target="_blank" rel="noopener">Dauphin et al. (2014) &rarr;</a><a href="https://en.wikipedia.org/wiki/Ambient_isotopy" target="_blank" rel="noopener">Ambient isotopy &rarr;</a></div></aside>
+<p>Now press Width 3 (lift). With 3 neurons per layer, the plane becomes a flat sheet inside space and the layers bend it in three dimensions. The inner ring can simply rise out of the sheet, past the outer one, and a flat plane slides between them. Extra dimensions make untangling possible. The same happens one step up: a knotted loop of string in space can't be untied without cutting it, but in four dimensions every such knot comes undone. Olah notes that any n-dimensional shape can be untangled in 2n + 2 dimensions. That is one picture of why wider layers help.</p><div><a href="https://en.wikipedia.org/wiki/Backpropagation" target="_blank" rel="noopener">Backpropagation &rarr;</a><a href="https://en.wikipedia.org/wiki/Gradient_descent" target="_blank" rel="noopener">Gradient descent &rarr;</a><a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener">Rumelhart, Hinton and Williams (1986) &rarr;</a><a href="https://arxiv.org/abs/1406.2572" target="_blank" rel="noopener">Dauphin et al. (2014) &rarr;</a><a href="https://arxiv.org/abs/1712.09913" target="_blank" rel="noopener">Li et al. (2018) &rarr;</a><a href="https://en.wikipedia.org/wiki/Ambient_isotopy" target="_blank" rel="noopener">Ambient isotopy &rarr;</a></div></aside>
 </section>
 <footer class="homage" id="homage"><p id="homage-p"></p></footer>
 </main>
@@ -4051,9 +4059,11 @@ function bpZd(X,Y){const G=BP.grid,N=G.N,n1=N+1,u=Math.max(0,Math.min(N-1e-9,(X+
 const bpEase=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 function bpWrap(a){a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI}
 function bpCam(st){const e=bpEase(BP.f),W=st.w,H=st.h,hz=.62*(1-e),pitch=BP.pitch+(Math.PI/2-BP.pitch)*e,yaw=BP.yaw-bpWrap(BP.yaw)*e,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),
-  sm=Math.min(W,H)<420,full=st.cv.parentNode.classList.contains('full'),mp=full&&W/H>1.15?st.cv.closest('.stage').querySelector('.pane.mini'):null,mw=mp?mp.getBoundingClientRect().width:0;
-  let Sf=Math.min(W,H)*.41,oxf=W/2,oyf=H/2+(sm?14:6);if(mw>0){const av=W-mw-30;Sf=Math.min((av-34)*.96,H*.76)/2;oxf=34+(av-34)/2;oyf=H/2-6}
-  const S=(Math.min(W/3.0,H/2.45)*(1-e)+Sf*e)*BP.zoom,ox=W/2*(1-e)+oxf*e,oy=H*.55*(1-e)+oyf*e,Dc=5.5;
+  sm=Math.min(W,H)<420,full=st.cv.parentNode.classList.contains('full'),wv=W/H>1.15,mp=full?st.cv.closest('.stage').querySelector('.pane.mini'):null,mr=mp&&mp.offsetParent?mp.getBoundingClientRect():null,mw=wv&&mr?mr.width:0;
+  let Sf=Math.min(W,H)*.41,oxf=W/2,oyf=H/2+(sm?14:6),oy3=H*.55,s3=1;if(mw>0){const av=W-mw-30;Sf=Math.min((av-34)*.96,H*.76)/2;oxf=34+(av-34)/2;oyf=H/2-6}
+  /* a tall viewer (phone): the flat map sits between the titles and the inset, so the inset covers none of it */
+  else if(mr&&!wv){const it=mr.top-st.cv.getBoundingClientRect().top,t0=sm?46:58,side=Math.min(W-44,it-24-t0);if(side>H*.4){Sf=side/2*.97;oxf=W/2;oyf=t0+side/2}if(H/W>1.15){oy3=H*.49;s3=.93}}
+  const S=(Math.min(W/3.0,H/2.45)*s3*(1-e)+Sf*e)*BP.zoom,ox=W/2*(1-e)+oxf*e,oy=oy3*(1-e)+oyf*e,Dc=5.5;
   const P=(X,Y,Z)=>{const x1=X*cy-Y*sy,y1=X*sy+Y*cy,y2=y1*cp-Z*sp,z2=y1*sp+Z*cp,k=Dc/Math.max(.5,Dc+y2);return[ox+S*k*x1,oy-S*k*z2,y2]};
   return{e,hz,pitch,yaw,S,P,tc:[-sy*cp,-cy*cp,sp],key:[W,H,st.dpr,BP.yaw.toFixed(4),BP.pitch.toFixed(4),BP.zoom.toFixed(4),BP.f.toFixed(4),BP.pre].join('|')}}
 const bpXY=(p,w)=>[(w[0]-p.c[0])/p.R,(w[1]-p.c[1])/p.R];
@@ -4229,35 +4239,35 @@ function bpRead(){if(BP.mode==='net'){ntRead();return}if(BP.mode==='unt'){utRead
       h+=`<br><small>Backprop there: ∂L/∂w₁ = ${bpNum(q.g[0],5)}, ∂L/∂w₂ = ${bpNum(q.g[1],5)}. Nudging each weight by 10⁻⁵ and measuring agrees to within ${err>0?bpNum(err):'0'}.</small>`}}
   if(BP.msg)h+='<br>'+BP.msg;$('#bp-read').innerHTML=h}
 function bpFD(a,b){const p=BPP.nn,e=1e-5;return[(p.L(a+e,b)-p.L(a-e,b))/(2*e),(p.L(a,b+e)-p.L(a,b-e))/(2*e)]}
-const reqBP=raf(()=>{if(BP.mode==='net'){ntDraw(BPC);ntDrawPlane(BPI)}else if(BP.mode==='unt'){utDraw();utDrawCurves(BPI)}else{bpDraw();bpDrawInset()}});
+const reqBP=raf(()=>{if(BP.mode==='net'){ntDraw(BPC);ntDrawPlane(BPI);mtDraw()}else if(BP.mode==='unt'){utDraw();utDrawCurves(BPI)}else{bpDraw();bpDrawInset()}});
 const BPC=canv('#bp-c',()=>{BP.ckey='';reqBP()}),BPI=canv('#bp-i',()=>reqBP());
 /* ---- controls ---- */
 const bpLR=v=>v<=-4.5?0:Math.pow(10,v);
 const sBPf=slider($('#bp-slid'),{id:'bp-f',label:'Flatten: 3D terrain ↔ flat map',min:0,max:1,step:.01,value:0,fmt:v=>v===0?'3D':v===1?'flat':v.toFixed(2),on:v=>{BP.f=v;BP.fT=null;bpFlatBtn();BP.dirty=true}});
-const sBPl=slider($('#bp-slid'),{id:'bp-lr',label:'Learning rate η',min:-4.5,max:1,step:.05,value:Math.log10(.03),fmt:v=>v<=-4.5?'0 (frozen)':bpNum(bpLR(v),bpLR(v)<.01?4:3),on:v=>{BP.lr=bpLR(v);BP.dirty=true}});
+const bpLRv=v=>BP.lr>0&&Math.abs(Math.log10(BP.lr)-v)<.026?BP.lr:bpLR(v);
+const sBPl=slider($('#bp-slid'),{id:'bp-lr',label:'Learning rate η',min:-4.5,max:1,step:.05,value:Math.log10(.03),fmt:v=>v<=-4.5?'0 (frozen)':bpNum(bpLRv(v),bpLRv(v)<.01?4:3),on:v=>{BP.lr=bpLR(v);sBPl.show();BP.msg='';BP.dirty=true}});
 const sBPm=slider($('#bp-slid'),{id:'bp-mom',label:'Momentum β',min:0,max:.99,step:.01,value:.8,fmt:v=>v.toFixed(2),on:v=>{BP.mom=v;bpZones();BP.dirty=true}});
 const bpRateTxt=r=>{const t=r<9.95?(+r.toFixed(1)).toString():Math.round(r).toLocaleString('en-US');return`${t} step${t==='1'?'':'s'} per second`};
 const sBPs=slider($('#bp-slid'),{id:'bp-spd',label:'Animation speed',min:0,max:12,step:.5,value:3.5,fmt:v=>bpRateTxt(2**v),on:v=>{BP.spd=v}});
 const sBPnp=slider($('#bp-slid'),{id:'bp-np',label:'Potholes',min:1,max:BPNPMAX,step:1,value:BPNP,on:v=>{clearTimeout(BP.npT);BP.npT=setTimeout(()=>{bpInit();bpPotholes(v,true)},120)}});
 const sBPn=slider($('#bp-slid'),{id:'bp-n',label:'Marbles per rain',min:1,max:150,step:1,value:BPSM?30:40});
 function bpZones(){const lm=2*(1+BP.mom)/bpCrit(bpP()).lam;zones(sBPl,v=>bpLR(v)>lm)}
-function bpFlatBtn(){const t=BP.fT!==null?BP.fT:BP.f>=.5?1:0;$('#bp-flat').textContent=t>=.5?'Back to 3D':'Flatten to 2D';if(BP.mode==='mar')$('#bp-capm').textContent=t>=.5?'the map':'the terrain'}
+function bpFlatBtn(){const t=BP.fT!==null?BP.fT:BP.f>=.5?1:0;$('#bp-flat').textContent=t>=.5?'Back to 3D':'Flatten to 2D';if(BP.mode==='ter')$('#bp-capm').textContent=t>=.5?'the map':'the terrain'}
 function bpPreset(k,keep){if(!BPP[k])return false;BP.pre=k;for(const b of $('#bp-pre').children)b.classList.toggle('on',b.dataset.p===k);
   if(k==='pot'&&BPP.pot.np!==BP.np)BPP.pot=bpPotT(BP.np);const p=BPP[k];bpCrit(p);bpGrid();sBPnp.el.disabled=!p.W;
   BP.M=[];BP.sel=-1;BP.steps=0;BP.acc=0;BP.divN=0;BP.msg='';BP.arrows=[];if(!keep){BP.lr=p.lr;BP.mom=p.mom;BP.spd=p.spd;sBPl.set(Math.log10(p.lr),true);sBPm.set(p.mom,true);sBPs.set(p.spd,true)}
   bpZones();bpCaps();BP.dirty=true;return true}
 function bpInit(){if(BP.inited)return;BP.inited=true;bpPreset('pot');bpRain(sBPn.v,7);if(!NT.th)ntSetData(NT.data);bpCaps()}
-/* the marble API works on the Marbles view, so it switches there from the Network view */
-function bpMar(){bpInit();if(BP.mode==='net')bpMode('mar')}
+/* the marble API works on the Terrain view, so it switches there from the Network view */
+function bpMar(){bpInit();if(BP.mode==='net')bpMode('ter')}
 /* a new random pothole terrain (seed and count), or the current one rebuilt with another count; both clear the marbles */
 function bpRandom(seed,n){if(seed===undefined||seed===null)seed=Math.floor(Math.random()*1e6);seed=+seed;if(!fin(seed))return false;if(n!==undefined){n=+n;if(!fin(n))return false;bpSetNP(n)}
   BP.seed=Math.floor(Math.abs(seed))%4294967296;const keep=!!(BPP[BP.pre]&&BPP[BP.pre].W);BPP.rnd=bpGenRand(BP.seed,BP.np);bpPreset('rnd',keep);return true}
 function bpSetNP(n){BP.np=Math.max(1,Math.min(BPNPMAX,Math.round(n)));sBPnp.set(BP.np,true)}
 function bpPotholes(n,rain){n=+n;if(!fin(n))return false;bpSetNP(n);const p=bpP();if(!p.W)return true;
   if(BP.pre==='rnd')BPP.rnd=bpGenRand(BP.seed,BP.np);bpPreset(BP.pre,true);if(rain)bpRain(sBPn.v);return true}
-$('#bp-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bpInit();bpPreset(b.dataset.p);bpRain(sBPn.v)});
+$('#bp-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bpInit();if(b.dataset.p==='rnd')bpRandom();else bpPreset(b.dataset.p);bpRain(sBPn.v)});
 $('#bp-rain').onclick=()=>{bpInit();bpRain(sBPn.v)};
-$('#bp-rand').onclick=()=>{bpInit();bpRandom();bpRain(sBPn.v)};
 /* the fold is the content the user asked for, so it animates even under reduced motion (just quicker) */
 $('#bp-flat').onclick=()=>{const t=(BP.fT!==null?BP.fT:BP.f>=.5?1:0)>=.5?0:1;BP.fT=t;bpFlatBtn();BP.dirty=true};
 $('#bp-pause').onclick=e=>{BP.run=!BP.run;e.currentTarget.textContent=BP.run?'Pause':'Play';BP.dirty=true};
@@ -4275,15 +4285,15 @@ function bpTap(sp,touch){const rr=touch?22:15;let bi=-1,bd=rr;BP.M.forEach((m,i)
 /* one finger orbits, a tap drops a marble (or picks one), two fingers pinch; the global double-tap zoom is ignored here, since taps drop marbles */
 {const cv=BPC.cv,pts=new Map();let mode=null,last=null,start=null,t0=0,moved=false,pin=null;
   cv.addEventListener('pointerdown',e=>{bpInit();cv.setPointerCapture(e.pointerId);const p=pos(BPC,e);pts.set(e.pointerId,p);
-    if(pts.size===2){const[a,b]=[...pts.values()];pin={d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),z:BP.mode==='unt'?UT.zoom:BP.zoom};mode='pinch';return}mode='orbit';last=p;start=p;t0=performance.now();moved=false});
+    if(pts.size===2){const[a,b]=[...pts.values()];pin={d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),z:BP.mode==='unt'?UT.zoom:BP.zoom};mode=BP.mode==='net'?'done':'pinch';return}mode='orbit';last=p;start=p;t0=performance.now();moved=false});
   cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pos(BPC,e);pts.set(e.pointerId,p);
     if(mode==='pinch'&&pts.size===2){const[a,b]=[...pts.values()],z=pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pin.d;if(BP.mode==='unt')UT.zoom=Math.max(.4,Math.min(4,z));else BP.zoom=Math.max(.5,Math.min(4,z));BP.dirty=true;return}
-    if(mode==='orbit'){if(!moved&&Math.hypot(p[0]-start[0],p[1]-start[1])>6)moved=true;if(moved){if(BP.mode==='unt'){if(UT.d===3){UT.yaw-=(p[0]-last[0])*.009;UT.pitch=Math.max(-1.5,Math.min(1.5,UT.pitch+(p[1]-last[1])*.009))}}else if(BP.mode==='mar'){BP.yaw-=(p[0]-last[0])*.009;BP.pitch=Math.max(.12,Math.min(1.5,BP.pitch+(p[1]-last[1])*.009))}BP.dirty=true}last=p}});
-  const up=e=>{if(!pts.has(e.pointerId))return;const p=pos(BPC,e);pts.delete(e.pointerId);if(!pts.size){if(mode==='orbit'&&!moved&&performance.now()-t0<600){if(BP.mode==='mar')bpTap(p,e.pointerType==='touch');else if(BP.mode==='net')ntTapNet(p,e.pointerType==='touch')}mode=null}else if(mode==='pinch')mode='done'};
+    if(mode==='orbit'){if(!moved&&Math.hypot(p[0]-start[0],p[1]-start[1])>6)moved=true;if(moved){if(BP.mode==='unt'){if(UT.d===3){UT.yaw-=(p[0]-last[0])*.009;UT.pitch=Math.max(-1.5,Math.min(1.5,UT.pitch+(p[1]-last[1])*.009))}}else if(BP.mode==='ter'){BP.yaw-=(p[0]-last[0])*.009;BP.pitch=Math.max(.12,Math.min(1.5,BP.pitch+(p[1]-last[1])*.009))}BP.dirty=true}last=p}});
+  const up=e=>{if(!pts.has(e.pointerId))return;const p=pos(BPC,e);pts.delete(e.pointerId);if(!pts.size){if(mode==='orbit'&&!moved&&performance.now()-t0<600){if(BP.mode==='ter')bpTap(p,e.pointerType==='touch');else if(BP.mode==='net')ntTapNet(p,e.pointerType==='touch')}mode=null}else if(mode==='pinch')mode='done'};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(!pts.size)mode=null});
-  cv.addEventListener('wheel',e=>{e.preventDefault();if(!e.isTrusted)return;const k=Math.pow(.999,e.deltaY);if(BP.mode==='unt')UT.zoom=Math.max(.4,Math.min(4,UT.zoom*k));else BP.zoom=Math.max(.5,Math.min(4,BP.zoom*k));BP.dirty=true},{passive:false})}
+  cv.addEventListener('wheel',e=>{if(BP.mode==='net')return;e.preventDefault();if(!e.isTrusted)return;const k=Math.pow(.999,e.deltaY);if(BP.mode==='unt')UT.zoom=Math.max(.4,Math.min(4,UT.zoom*k));else BP.zoom=Math.max(.5,Math.min(4,BP.zoom*k));BP.dirty=true},{passive:false})}
 loop(t=>{const dt=Math.min(.05,Math.max(0,(t-BP.last)/1000));BP.last=t;if(!BP.inited){if(!$('#backprop').classList.contains('on'))return;bpInit()}if(!active('backprop'))return;
-  if(BP.mode==='net'){const ch=ntFrame(dt)||BP.dirty;BP.dirty=false;if(ch){ntDraw(BPC);ntDrawPlane(BPI)}if(ch&&t-BP.readT>150){BP.readT=t;ntRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;ntRead()}return}
+  if(BP.mode==='net'){const ch=ntFrame(dt)||BP.dirty;BP.dirty=false;if(ch){ntDraw(BPC);ntDrawPlane(BPI)}if(MT.on){if(mtTick(t))MT.dk='';mtDraw()}if(ch&&t-BP.readT>150){BP.readT=t;ntRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;ntRead()}return}
   if(BP.mode==='unt'){const ch=utFrame(dt)||BP.dirty;BP.dirty=false;if(ch){utDraw();utDrawCurves(BPI)}if(ch&&t-BP.readT>150){BP.readT=t;utRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;utRead()}return}
   let ch=BP.dirty;BP.dirty=false;BP.t+=dt;
   if(BP.fT!==null){const d=BP.fT-BP.f,s=Math.min(.5,dt)*(reduce?1.7:.85);if(Math.abs(d)<=s){BP.f=BP.fT;BP.fT=null;bpFlatBtn()}else BP.f+=Math.sign(d)*s;sBPf.set(+BP.f.toFixed(2),true);ch=true}
@@ -4385,8 +4395,8 @@ function utDrawCurves(st){const g=st.ctx,W=st.w,H=st.h,sm=W<300,fs=sm?10:13;g.gl
 function utRead(){const d=UT.d,dt=utDets(),stuck=UT.data==='rings'&&d===2&&UT.steps>=400&&UT.acc<1;
   let h=`<b>${UTN[UT.data]}</b>, ${d===3?'lifted into 3D: 3 neurons per layer':'in the plane: 2 neurons per layer'}, ${UT.K} layer${UT.K===1?'':'s'}<br>step ${UT.steps.toLocaleString('en-US')} · loss ${bpNum(UT.loss,4)} · accuracy <b>${(UT.acc*100).toFixed(1)}%</b>${UT.train?'':' · training paused'}<br>`;
   h+=`<small>${dt.map((x,k)=>`det W${String(k+1).replace(/\d/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c])} = ${bpNum(x,2)}`).join(' · ')}${dt.every(x=>Math.abs(x)>1e-6)?` · none is 0, so every layer is a one-to-one, continuous deformation${d===2?' of the plane':''}`:''}</small><br><small>Showing ${utStage()}.</small>`;
-  if(stuck)h+=`<br>Stuck below 100%: with only 2 neurons per layer, each layer bends the plane without tearing it, so the inner ring stays trapped inside the outer one and no straight line can split them. Press “Lift to 3D”.`;
-  else if(UT.data==='spiral'&&d===2&&UT.steps>=1500&&UT.acc<.97)h+='<br>The two arms could in principle be unwound within the plane, but it takes a lot of bending, and with 2 neurons per layer training usually stalls partway. Press “Lift to 3D” to give it room.';
+  if(stuck)h+=`<br>Stuck below 100%: with only 2 neurons per layer, each layer bends the plane without tearing it, so the inner ring stays trapped inside the outer one and no straight line can split them. Press “Width 3 (lift)”.`;
+  else if(UT.data==='spiral'&&d===2&&UT.steps>=1500&&UT.acc<.97)h+='<br>The two arms could in principle be unwound within the plane, but it takes a lot of bending, and with 2 neurons per layer training usually stalls partway. Press “Width 3 (lift)” to give it room.';
   else if(UT.data==='rings'&&d===3&&UT.acc===1)h+='<br>Separated: in 3D the inner ring rises out through the hole, and a flat plane slides between the rings.';
   if(UT.msg)h+='<br>'+UT.msg;$('#bp-read').innerHTML=h}
 function utFrame(dt){let ch=false;
@@ -4402,9 +4412,10 @@ const sUTt=slider($('#bp-uslid'),{id:'bp-tau',label:'Layer by layer',min:0,max:1
 const sUTs=slider($('#bp-uslid'),{id:'bp-ts',label:'Training speed',min:0,max:11,step:1,value:6,fmt:v=>v?bpRateTxt(2**(v-1)):'stopped',on:v=>{UT.tspd=v}});
 function utPlay(on){UT.play=on;if(on&&UT.tau>=2*UT.K){UT.ph='hold';UT.hold=.8}$('#bp-lplay').textContent=on?'Pause the movie':'Play the movie'}
 function utSetData(k){if(!UTN[k])return false;UT.data=k;UT.P=utData(k);UT.K=UTK[k];sUTk.set(UT.K,true);for(const b of $('#bp-data').children)b.classList.toggle('on',b.dataset.d===k);utInit();UT.tau=sUTt.v*2*UT.K;UT.vw=null;BP.dirty=true;return true}
-function utLift(on){UT.d=on?3:2;$('#bp-lift').textContent=on?'Flatten to 2D':'Lift to 3D';utInit();UT.vw=null;bpCaps();BP.dirty=true}
-function bpMode(m){if(m!=='mar'&&m!=='unt'&&m!=='net')return false;bpInit();BP.mode=m;for(const b of $('#bp-mode').children)b.classList.toggle('on',b.dataset.m===m);
-  $('#bp-c-net').hidden=$('#bp-note-net').hidden=m!=='net';$('#bp-c-mar').hidden=$('#bp-note-mar').hidden=m!=='mar';$('#bp-c-unt').hidden=$('#bp-note-unt').hidden=m!=='unt';if(m==='unt'&&!UT.th)utSetData(UT.data);if(m==='net'&&!NT.th)ntSetData(NT.data);bpCaps();BP.dirty=true;bpRead();return true}
+function utLift(on){UT.d=on?3:2;$('#bp-lift').textContent=on?'Width 2 (plane)':'Width 3 (lift)';utInit();UT.vw=null;bpCaps();BP.dirty=true}
+/* the views: Network, Terrain ('ter'; 'mar' and 'terrain' are accepted as older names) and Untangle */
+function bpMode(m){if(m==='mar'||m==='terrain')m='ter';if(m!=='ter'&&m!=='unt'&&m!=='net')return false;bpInit();BP.mode=m;for(const b of $('#bp-mode').children)b.classList.toggle('on',b.dataset.m===m);
+  $('#bp-c-net').hidden=$('#bp-note-net').hidden=m!=='net';$('#bp-note-mt').hidden=m!=='net';$('#bp-c-ter').hidden=$('#bp-note-ter').hidden=m!=='ter';if(m!=='net')mtPlace(null);$('#bp-c-unt').hidden=$('#bp-note-unt').hidden=m!=='unt';if(m==='unt'&&!UT.th)utSetData(UT.data);if(m==='net'&&!NT.th)ntSetData(NT.data);bpCaps();BP.dirty=true;bpRead();return true}
 $('#bp-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bpMode(b.dataset.m)});
 $('#bp-data').addEventListener('click',e=>{const b=e.target.closest('button');if(b)utSetData(b.dataset.d)});
 $('#bp-lift').onclick=()=>utLift(UT.d===2);
@@ -4424,7 +4435,10 @@ function utGradCheck(){const th=UT.th,n=th.length,g=new Float64Array(n);utLossGr
   for(let i=0;i<n;i++){const s=th[i];th[i]=s+e;const a=utLossGrad(th,null).loss;th[i]=s-e;const b=utLossGrad(th,null).loss;th[i]=s;const fd=(a-b)/(2*e);worst=Math.max(worst,Math.abs(fd-g[i])/(1e-3+Math.abs(fd)))}return worst}
 /* ================= the Network view: a small network learns, one example at a time ================= */
 const NTN={blobs:'Two blobs',xor:'XOR',circle:'Circle',spiral:'Spiral'},NTR=1.5,NTPH={fwd:1.2,err:.7,bwd:1.2,upd:.8},NTSEQ=['fwd','err','bwd','upd'],NTMAX=400;
-const NT={data:'xor',H:4,K:1,S:[2,4,1],off:[0],th:null,seed:1,lr:.3,spd:0,P:[],cls:1,order:[],oi:0,orng:null,cur:-1,F:null,g:null,ph:'fwd',u:0,run:true,steps:0,ff:0,hist:[],hs:1,loss:NaN,acc:NaN,ver:0,img:null,iv:-1,pin:null,msg:'',edges:[],pos:[],pl:null};
+/* depth: 1 to 5 hidden layers, at most 24 hidden units in all; deeper nets get a gentler default η, and the η slider grays out where a net that deep usually stalls */
+const NTKMAX=5,NTHMAX=8,NTBUD=24,NTLR=[.3,.1,.1,.05,.05],NTLRMAX=[2,.6,.25,.15,.1];
+const ntCap=K=>Math.max(2,Math.min(NTHMAX,Math.floor(NTBUD/K)));
+const NT={data:'xor',H:4,K:1,S:[2,4,1],off:[0],th:null,th0:null,seed:1,lr:.3,spd:0,P:[],cls:1,order:[],oi:0,orng:null,cur:-1,F:null,g:null,ph:'fwd',u:0,run:true,steps:0,ff:0,hist:[],hs:1,loss:NaN,acc:NaN,ver:0,dv:0,img:null,iv:-1,pin:null,msg:'',edges:[],pos:[],posT:null,tw:null,pl:null,tr:[],trs:1,mtS:0};
 const ntSub=n=>String(n).replace(/\d/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]);
 function ntData(kind){const r=bpRng(5),P=[];
   if(kind==='blobs'){for(let i=0;i<30;i++)P.push([-.5+.22*utGauss(r),-.35+.22*utGauss(r),0]);for(let i=0;i<30;i++)P.push([.5+.22*utGauss(r),.4+.22*utGauss(r),1])}
@@ -4434,11 +4448,17 @@ function ntData(kind){const r=bpRng(5),P=[];
   return P.map(p=>[Math.max(-NTR,Math.min(NTR,p[0])),Math.max(-NTR,Math.min(NTR,p[1])),p[2]])}
 const ntK=(l,j,i)=>NT.off[l-1]+j*(NT.S[l-1]+1)+i;
 function ntPinOk(q){return!!q&&q.l>=1&&q.l<NT.S.length&&q.j>=0&&q.j<NT.S[q.l]&&q.i>=0&&q.i<NT.S[q.l-1]}
+/* weights start random with spread 1.6/√(fan-in) (Xavier-style scaling with the tanh gain of about 5/3), biases small */
 function ntInit(seed){if(seed!==undefined&&fin(+seed))NT.seed=Math.floor(Math.abs(+seed))%1e9;
-  const S=[2];for(let k=0;k<NT.K;k++)S.push(NT.H);S.push(1);NT.S=S;NT.off=[0];for(let l=1;l<S.length;l++)NT.off.push(NT.off[l-1]+S[l]*(S[l-1]+1));
+  NT.K=Math.max(1,Math.min(NTKMAX,Math.round(NT.K)||1));NT.H=Math.max(2,Math.min(ntCap(NT.K),Math.round(NT.H)||2));
+  const S=[2];for(let k=0;k<NT.K;k++)S.push(NT.H);S.push(1);const reshape=NT.S.join()!==S.join();NT.S=S;NT.off=[0];for(let l=1;l<S.length;l++)NT.off.push(NT.off[l-1]+S[l]*(S[l-1]+1));
+  /* the pulses take longer to cross a deeper net, at most 0.6 s per layer of edges and 2.4 s in all */
+  NTPH.fwd=NTPH.bwd=Math.min(2.4,.6*(S.length-1));
   const r=bpRng(NT.seed*7919+NT.H*31+NT.K),th=new Float64Array(NT.off[S.length-1]);let o=0;
   for(let l=1;l<S.length;l++){const sc=1.6/Math.sqrt(S[l-1]);for(let j=0;j<S[l];j++){for(let i=0;i<S[l-1];i++)th[o++]=sc*utGauss(r);th[o++]=.1*utGauss(r)}}
-  Object.assign(NT,{th,steps:0,hist:[],hs:1,msg:'',ff:0,orng:bpRng(NT.seed*104729+17),order:[],oi:0});if(!ntPinOk(NT.pin))NT.pin=null;NT.ver++;ntEval();ntNext();ntFFBtn()}
+  /* a smooth rebuild: the old layout slides into the new one */
+  NT.tw=reshape&&NT.posT&&!reduce?{from:NT.posT,t:0}:null;
+  Object.assign(NT,{th,th0:Float64Array.from(th),steps:0,hist:[],hs:1,msg:'',ff:0,orng:bpRng(NT.seed*104729+17),order:[],oi:0,tr:[],trs:1,mtS:0});if(!ntPinOk(NT.pin))NT.pin=null;NT.ver++;MT.sl=null;MT.job=null;ntEval();ntNext();ntFFBtn();sNTs.show()}
 /* forward pass (A: every unit's activation) and, given g, the backward pass (D: every unit's δ = ∂ℓ/∂(its weighted sum)) adding ∂ℓ/∂w into g */
 function ntFB(th,x,y,cls,g){const S=NT.S,nl=S.length,off=NT.off,A=[[x,y]];let z=0;
   for(let l=1;l<nl;l++){const a=new Array(S[l]),n=S[l-1],last=l===nl-1;for(let j=0;j<S[l];j++){const b=off[l-1]+j*(n+1);let s=th[b+n];for(let i=0;i<n;i++)s+=th[b+i]*A[l-1][i];if(last){z=s;a[j]=1/(1+Math.exp(-s))}else a[j]=Math.tanh(s)}A.push(a)}
@@ -4447,13 +4467,16 @@ function ntFB(th,x,y,cls,g){const S=NT.S,nl=S.length,off=NT.off,A=[[x,y]];let z=
   for(let l=nl-1;l>=1;l--){const d=D[l],n=S[l-1];for(let j=0;j<S[l];j++){const b=off[l-1]+j*(n+1);for(let i=0;i<n;i++)g[b+i]+=d[j]*A[l-1][i];g[b+n]+=d[j]}
     if(l>1){const dp=new Array(n);for(let i=0;i<n;i++){let s=0;for(let j=0;j<S[l];j++)s+=d[j]*th[off[l-1]+j*(n+1)+i];dp[i]=s*(1-A[l-1][i]*A[l-1][i])}D[l-1]=dp}}
   return{A,D,yh,z,loss}}
+/* the mean loss over the data at weights th (no gradient) */
+function ntLossAt(th){const P=NT.P;if(!P.length)return NaN;let L=0;for(const p of P)L+=ntFB(th,p[0],p[1],p[2],null).loss;return L/P.length}
 function ntEval(){const P=NT.P;if(!P.length){NT.loss=NaN;NT.acc=NaN;return}let L=0,ok=0;for(const p of P){const r=ntFB(NT.th,p[0],p[1],p[2],null);L+=r.loss;if((r.yh>.5?1:0)===p[2])ok++}NT.loss=L/P.length;NT.acc=ok/P.length}
 function ntPick(){if(NT.oi>=NT.order.length||NT.order.length!==NT.P.length){const o=NT.P.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(NT.orng()*(i+1));[o[i],o[j]]=[o[j],o[i]]}NT.order=o;NT.oi=0}return NT.order[NT.oi++]}
 function ntNext(){NT.ph='fwd';NT.u=0;if(!NT.P.length){NT.cur=-1;NT.F=null;NT.g=null;return}const i=ntPick(),p=NT.P[i],g=new Float64Array(NT.th.length);NT.F=ntFB(NT.th,p[0],p[1],p[2],g);NT.g=g;NT.cur=i}
 function ntHist(){if(!fin(NT.loss))return;NT.hist.push(NT.loss);if(NT.hist.length>300){NT.hist=NT.hist.filter((_,i)=>i%2===0);NT.hs*=2}}
-/* w ← w − η ∂ℓ/∂w, exactly; a blow-up reshuffles the weights */
+/* w ← w − η ∂ℓ/∂w, exactly; a blow-up reshuffles the weights. Every few steps the weights are kept for the mini terrain's trail */
 function ntApply(g){const th=NT.th,lr=NT.lr;let ok=true;for(let i=0;i<th.length;i++){th[i]-=lr*g[i];if(!fin(th[i]))ok=false}
-  if(!ok){ntInit(NT.seed+1);NT.msg='The weights blew up at this learning rate, so they were shuffled. Try a smaller η.';return false}NT.steps++;NT.ver++;return true}
+  if(!ok){ntInit(NT.seed+1);NT.msg='The weights blew up at this learning rate, so they were shuffled. Try a smaller η.';return false}NT.steps++;NT.ver++;
+  if(NT.steps%NT.trs===0){NT.tr.push(Float64Array.from(th));if(NT.tr.length>64){NT.tr=NT.tr.filter((_,i)=>i%2===1);NT.trs*=2}}return true}
 function ntTrain(n){n=Math.floor(+n);if(!fin(n)||n<1||!NT.P.length)return 0;n=Math.min(n,2e5);const g=new Float64Array(NT.th.length);let k=0;
   for(;k<n;k++){const p=NT.P[ntPick()];g.fill(0);ntFB(NT.th,p[0],p[1],p[2],g);if(!ntApply(g))break;if(NT.steps%NT.hs===0){ntEval();ntHist()}}
   ntEval();ntNext();return k}
@@ -4461,29 +4484,44 @@ function ntPhase(){if(NT.cur<0){ntNext();return}if(NT.ph==='upd'){if(ntApply(NT.
 function ntRun(dt,budget){if(NT.cur<0)return false;NT.u+=dt*Math.pow(2,NT.spd);let it=0;const t1=performance.now();
   while(NT.cur>=0&&NT.u>=NTPH[NT.ph]){const rest=NT.u-NTPH[NT.ph];ntPhase();NT.u=rest;if(++it>4000||(budget&&performance.now()-t1>budget)){NT.u=0;break}}return true}
 function ntFFBtn(){$('#bp-nff').textContent=NT.ff>0?'Stop fast-forward':'Fast-forward'}
-function ntFrame(dt){if(NT.ff>0){const n=Math.min(NT.ff,Math.max(1,Math.round(dt*500)));NT.ff-=n;ntTrain(n);if(NT.ff<=0||!NT.P.length){NT.ff=0;ntFFBtn()}return true}
-  if(!NT.run)return false;return ntRun(dt,8)}
+/* Fast-forward: 600 examples per hidden layer, about 1.2 s whatever the depth */
+const ntFFN=()=>600*NT.K;
+function ntFrame(dt){let ch=false;if(NT.tw){NT.tw.t+=dt/.45;if(NT.tw.t>=1)NT.tw=null;ch=true}
+  if(NT.ff>0){const n=Math.min(NT.ff,Math.max(1,Math.round(dt*500*NT.K)));NT.ff-=n;ntTrain(n);if(NT.ff<=0||!NT.P.length){NT.ff=0;ntFFBtn()}return true}
+  if(!NT.run)return ch;return ntRun(dt,8)||ch}
 const ntW=k=>NT.ph==='upd'&&NT.g?NT.th[k]-bpEase(NT.u/NTPH.upd)*NT.lr*NT.g[k]:NT.th[k];
 const ntNf=(v,d)=>{if(!fin(v))return'—';const t=Math.abs(v).toFixed(d===undefined?2:d);return(v<0&&+t!==0?'−':'')+t};
 function ntName(l,j){return l===0?'x'+ntSub(j+1):l===NT.S.length-1?'ŷ':NT.K>1?`h${ntSub(j+1)} of layer ${l}`:'h'+ntSub(j+1)}
+/* draw text no wider than maxW: the long wording if it fits, else the short one, shrinking the font as a last resort */
+function ntFit(g,txt,x,y,maxW,fs,font,minFs){const opts=Array.isArray(txt)?txt:[txt];for(const t of opts){g.font=`${font} ${fs}px ${SER}`;if(g.measureText(t).width<=maxW){g.fillText(t,x,y);return}}
+  const t=opts[opts.length-1];g.font=`${font} ${fs}px ${SER}`;const w=g.measureText(t).width,f=Math.max(minFs||9,fs*maxW/w);g.font=`${font} ${f}px ${SER}`;g.fillText(t,x,y)}
 /* ---- the main view: the network itself ---- */
 function ntDraw(st){if(!st.w||!NT.th)return;const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<420,mini=st.cv.parentNode.classList.contains('mini'),S=NT.S,nl=S.length,F=NT.F,G=NT.g,ph=NT.ph,fr=Math.min(1,NT.u/NTPH[ph]);
   g.setTransform(st.dpr,0,0,st.dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.setLineDash([]);g.textBaseline='alphabetic';g.shadowBlur=0;
   const bg=g.createRadialGradient(W*.45,H*.45,0,W*.45,H*.45,Math.max(W,H)*.8);bg.addColorStop(0,'#10151f');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H);
-  /* keep clear of the inset */
-  let mw=0,mh=0;if(!mini){const mp=st.cv.closest('.stage').querySelector('.pane.mini'),cr=st.cv.getBoundingClientRect();if(mp&&mp.offsetParent){const q=mp.getBoundingClientRect();mw=Math.max(0,cr.right-q.left+8);mh=Math.max(0,cr.bottom-q.top+8)}}
-  const fs=sm?12:15,wide=W/H>1.15,top=mini?8:3*fs+36,bot=Math.max(top+60,(wide||!mh?H-(mini?8:fs+22):H-mh-6)),left=mini?16:sm?50:76,right=Math.max(left+80,(wide&&mw?W-mw-8:W-8)-(mini?16:sm?74:112));
-  const maxN=Math.max(...S),r=Math.max(mini?3:6,Math.min(sm?14:22,(bot-top)/(maxN*2.6),(right-left)/(nl*3.4)));
-  const xs=S.map((_,l)=>left+r+(right-left-2*r)*l/(nl-1)),mid=(top+bot)/2,pos=S.map((n,l)=>{const sp=n>1?Math.min(bot-top-2*r,(n-1)*r*4.4):0,o=[];for(let j=0;j<n;j++)o.push([xs[l],n>1?mid-sp/2+sp*j/(n-1):mid]);return o});NT.pos=pos;
+  /* keep clear of the inset, and find room for the mini terrain: the column above the inset when the viewer is wide, else the top-right corner */
+  let mw=0,mh=0,box=null;const fs=sm?12:15,wide=W/H>1.15;
+  if(!mini){const mp=st.cv.closest('.stage').querySelector('.pane.mini'),cr=st.cv.getBoundingClientRect();if(mp&&mp.offsetParent){const q=mp.getBoundingClientRect();mw=Math.max(0,cr.right-q.left+8);mh=Math.max(0,cr.bottom-q.top+8);
+      if(wide){const x=q.left-cr.left,w=q.right-q.left,y=10,h=Math.min(w*.92,q.top-cr.top-12-y);if(h>=72&&w>=96)box={x,y,w,h}}}
+    if(!box&&!wide){const w=Math.round(Math.min(W*.33,150)),h=Math.round(w*.86);if(w>=96)box={x:W-w-8,y:8,w,h}}}
+  mtPlace(box);
+  const tW=box&&!wide?box.x-18:W-(wide&&mw?mw:0)-20;
+  const top0=mini?8:sm&&box?2*fs+30:3*fs+36,top=box&&!wide?Math.max(top0,box.y+box.h+10):top0,bot=Math.max(top+60,(wide||!mh?H-(mini?8:fs+22):H-mh-6)),left=mini?16:sm?50:76,right=Math.max(left+80,(wide&&mw?W-mw-8:W-8)-(mini?16:sm?74:104));
+  const maxN=Math.max(...S),r=Math.max(mini?3:6,Math.min(sm?14:22,(bot-top)/(maxN*2.6),(right-left)/(nl*(nl>4?2.9:3.4)))),gap=maxN>1?Math.max(r*4.4,Math.min(mini?0:56,(bot-top-2*r)/(maxN-1))):0;
+  const xs=S.map((_,l)=>left+r+(right-left-2*r)*l/(nl-1)),mid=(top+bot)/2,posT=S.map((n,l)=>{const sp=n>1?Math.min(bot-top-2*r,(n-1)*gap):0,o=[];for(let j=0;j<n;j++)o.push([xs[l],n>1?mid-sp/2+sp*j/(n-1):mid]);return o});
+  let pos=posT;if(NT.tw&&NT.tw.from&&NT.tw.from.length>=3){const fr0=NT.tw.from,on=fr0.length,e=bpEase(NT.tw.t),from=(l,j)=>{const c=l===0?fr0[0]:l===nl-1?fr0[on-1]:l<on-1?fr0[l]:fr0[on-2];return c[Math.min(j,c.length-1)]};
+    pos=posT.map((c,l)=>c.map((q,j)=>{const f=from(l,j);return[f[0]+(q[0]-f[0])*e,f[1]+(q[1]-f[1])*e]}))}
+  if(!mini)NT.posT=posT;NT.pos=pos;
   const fP=ph==='fwd'?fr*(nl-1):nl-1,bP=ph==='bwd'?(nl-1)*(1-fr):ph==='upd'?0:nl;
   let gmax=0,dmax=0;if(G)for(let l=1;l<nl;l++)for(let j=0;j<S[l];j++){for(let i=0;i<S[l-1];i++)gmax=Math.max(gmax,Math.abs(G[ntK(l,j,i)]));if(F)dmax=Math.max(dmax,Math.abs(F.D[l][j]))}
-  const E=[];
+  /* edges: thinner when the units are packed close */
+  const E=[],thick=(mini?2:sm?3.4:4.8)*Math.min(1,Math.max(.45,r/(sm?14:22)));
   for(let l=1;l<nl;l++)for(let j=0;j<S[l];j++)for(let i=0;i<S[l-1];i++){const k=ntK(l,j,i),A=pos[l-1][i],B=pos[l][j],w=ntW(k),aw=Math.abs(w);E.push({l,j,i,k,A,B});
-    g.globalAlpha=.28+.6*Math.tanh(aw);g.strokeStyle=w>=0?C.blue:C.orange;g.lineWidth=(mini?.3:.5)+(mini?2:sm?3.4:4.8)*Math.tanh(aw/1.5);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
-    if(G&&gmax>0&&bP<=l-1){const s=Math.abs(G[k])/gmax,fd=ph==='upd'?1-fr:1;g.save();g.globalAlpha=(.15+.75*s)*fd;g.shadowColor=PINK;g.shadowBlur=10;g.strokeStyle=PINK;g.lineWidth=1+4*s;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();g.restore()}}
+    g.globalAlpha=.28+.6*Math.tanh(aw);g.strokeStyle=w>=0?C.blue:C.orange;g.lineWidth=(mini?.3:.5)+thick*Math.tanh(aw/1.5);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
+    if(G&&gmax>0&&bP<=l-1){const s=Math.abs(G[k])/gmax,fd=ph==='upd'?1-fr:1;g.save();g.globalAlpha=(.15+.75*s)*fd;g.shadowColor=PINK;g.shadowBlur=10;g.strokeStyle=PINK;g.lineWidth=1+4*s*Math.min(1,thick/3.4);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();g.restore()}}
   g.globalAlpha=1;NT.edges=E;
   const pin=ntPinOk(NT.pin)?NT.pin:null;if(pin){const e=E.find(q=>q.l===pin.l&&q.j===pin.j&&q.i===pin.i);if(e){g.save();g.setLineDash([5,4]);g.strokeStyle='#fff';g.lineWidth=1.6;g.shadowColor='#fff';g.shadowBlur=6;g.beginPath();g.moveTo(e.A[0],e.A[1]);g.lineTo(e.B[0],e.B[1]);g.stroke();g.restore()}}
-  /* pulses: forward (blue-white) and backward (pink) */
+  /* pulses: forward (blue-white) and backward (pink), one layer of edges at a time */
   if(F&&!NT.ff){const dot=(q,col,s)=>{g.save();g.globalAlpha=.35+.65*s;g.shadowColor=col;g.shadowBlur=14;g.fillStyle=col;g.beginPath();g.arc(q[0],q[1],(mini?1.6:sm?2.6:3.6)+2.2*s,0,7);g.fill();g.restore()};
     if(ph==='fwd'){const k=Math.min(nl-2,Math.floor(fP)),f=fP-k;for(const e of E)if(e.l===k+1)dot([e.A[0]+(e.B[0]-e.A[0])*f,e.A[1]+(e.B[1]-e.A[1])*f],'#bfefff',Math.min(1,Math.abs(ntW(e.k)*F.A[k][e.i])))}
     if(ph==='bwd'){const k=Math.min(nl-2,Math.floor(bP)),f=bP-k;for(const e of E)if(e.l===k+1)dot([e.A[0]+(e.B[0]-e.A[0])*f,e.A[1]+(e.B[1]-e.A[1])*f],PINK,dmax>0?Math.min(1,Math.abs(F.D[k+1][e.j])/dmax):0)}}
@@ -4495,16 +4533,21 @@ function ntDraw(st){if(!st.w||!NT.th)return;const g=st.ctx,W=st.w,H=st.h,sm=Math
     if(F&&l>=1&&bP<=l&&dmax>0){g.save();g.strokeStyle=PINK;g.shadowColor=PINK;g.shadowBlur=8;g.lineWidth=1.2+3.2*Math.abs(F.D[l][j])/dmax;g.beginPath();g.arc(x,y,r+3,0,7);g.stroke();g.restore()}
     if(!mini&&(l===0||l===nl-1)){g.fillStyle=l===nl-1&&lit&&a>.55?'#1a1a1a':'#fff';g.font=`italic ${Math.round(r*1.05)}px ${SER}`;g.textAlign='center';g.fillText(l===0?'x'+ntSub(j+1):'ŷ',x,y+r*.36)}}
   if(!mini){g.font=`${fs}px ${SER}`;g.shadowColor='#000';g.shadowBlur=4;
+    /* which layer is which, when there is room */
+    if(!sm&&nl>3&&xs[2]-xs[1]>=56){g.font='11px Inter,sans-serif';g.textAlign='center';g.fillStyle='rgba(255,255,255,.5)';for(let l=1;l<nl-1;l++)g.fillText(`layer ${l}`,xs[l],top-6)}
+    g.font=`${fs}px ${SER}`;
     if(F){g.textAlign='right';g.fillStyle=C.blue;for(let j=0;j<2;j++)g.fillText(ntNf(F.A[0][j]),pos[0][j][0]-r-6,pos[0][j][1]+fs*.35);
       const[ox,oy]=pos[nl-1][0],tx=ox+r+8,p=NT.P[NT.cur];g.textAlign='left';
       if(ph!=='fwd'||fP>=nl-1-1e-9){g.fillStyle='#fff';g.fillText(`ŷ = ${ntNf(F.yh)}`,tx,oy-fs*.5)}
       if(ph!=='fwd'&&p){g.fillStyle=p[2]?C.yellow:C.blue;g.fillText(`y = ${p[2]}`,tx,oy+fs*.9);g.fillStyle=PINK;g.fillText(`ŷ − y = ${ntNf(F.yh-p[2])}`,tx,oy+fs*2.3)}}
     /* each edge's slope, while the blame flows back (when there's room) */
     if(G&&!sm&&W>=480&&E.length<=16&&(ph==='bwd'||ph==='upd')){g.font=`${fs-3}px ${SER}`;g.textAlign='center';g.fillStyle=PINK;for(const e of E)if(bP<=e.l-1)g.fillText(ntNf(G[e.k],3),e.A[0]+(e.B[0]-e.A[0])*.62,e.A[1]+(e.B[1]-e.A[1])*.62-5)}
-    const ttl=[{fwd:'1 · forward pass: values flow left to right',err:'2 · error: compare ŷ with the target y',bwd:'3 · backward pass: blame flows back as slopes ∂ℓ/∂w',upd:`4 · update: every weight steps w ← w − η ∂ℓ/∂w`}[ph],'fast-forward: training on many examples','tap the data plane to add points'][NT.ff?1:F?0:2];
-    g.textAlign='left';g.font=`italic ${fs+1}px ${SER}`;g.fillStyle='rgba(255,255,255,.9)';g.fillText(`${NTN[NT.data]} · a ${S.join('–')} network`,12,fs+9);
-    g.font=`italic ${fs-1}px ${SER}`;g.fillStyle=NT.ff?C.yellow:ph==='bwd'||ph==='upd'?PINK:'rgba(255,255,255,.7)';g.fillText(ttl,12,2*fs+12);
-    g.font=`${sm?10:12}px Inter,sans-serif`;g.fillStyle='rgba(255,255,255,.55)';g.fillText('edges: blue w > 0 · orange w < 0 · thicker = bigger |w|',12,3*fs+14);g.shadowBlur=0}}
+    const ttl=NT.ff?['fast-forward: training on many examples','fast-forward']:F?{fwd:['1 · forward pass: values flow left to right','1 · forward: values flow right'],err:['2 · error: compare ŷ with the target y','2 · error: compare ŷ with y'],bwd:['3 · backward pass: blame flows back as slopes ∂ℓ/∂w','3 · backward: blame flows back'],upd:['4 · update: every weight steps w ← w − η ∂ℓ/∂w','4 · update: w ← w − η ∂ℓ/∂w']}[ph]:['tap the data plane to add points','tap the plane to add points'];
+    g.textAlign='left';g.fillStyle='rgba(255,255,255,.9)';ntFit(g,[`${NTN[NT.data]} · a ${S.join('–')} network`,`${NTN[NT.data]} · ${S.join('–')}`],12,fs+9,tW,fs+1,'italic',10);
+    g.fillStyle=NT.ff?C.yellow:ph==='bwd'||ph==='upd'?PINK:'rgba(255,255,255,.7)';ntFit(g,ttl,12,2*fs+12,tW,fs-1,'italic',9);
+    g.font=`${sm?10:12}px Inter,sans-serif`;g.fillStyle='rgba(255,255,255,.55)';
+    if(sm&&box&&mh){const ly=H-12;g.fillText('thicker = bigger |w|',12,ly);g.fillText('edges: blue w > 0 · orange w < 0',12,ly-14)}
+    else g.fillText('edges: blue w > 0 · orange w < 0 · thicker = bigger |w|',12,3*fs+14);g.shadowBlur=0}}
 /* ---- the inset: the data and the network's guess for every point of the plane ---- */
 function ntOut(x,y){return ntFB(NT.th,x,y,0,null).yh}
 function ntDrawPlane(st){if(!st.w||!NT.th)return;const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<300,full=st.cv.parentNode.classList.contains('full');g.setTransform(st.dpr,0,0,st.dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.setLineDash([]);g.shadowBlur=0;g.fillStyle='#06070a';g.fillRect(0,0,W,H);
@@ -4526,28 +4569,41 @@ function ntDrawPlane(st){if(!st.w||!NT.th)return;const g=st.ctx,W=st.w,H=st.h,sm
   if(full){const fs=sm?12:15;g.font=`italic ${fs}px ${SER}`;g.fillStyle='rgba(255,255,255,.7)';g.textAlign='center';skTxt(g,x0+side/2,y0+side+fs+4,[['x',0],['1',1]],fs,'center');skTxt(g,x0-12,y0+side/2,[['x',0],['2',1]],fs,'center')}}
 function ntTapPlane(sp){const q=NT.pl;if(!q)return false;const x=-NTR+(sp[0]-q.x0)/q.side*2*NTR,y=NTR-(sp[1]-q.y0)/q.side*2*NTR;if(Math.abs(x)>NTR||Math.abs(y)>NTR)return false;return ntAdd(x,y)}
 function ntAdd(x,y,c){x=+x;y=+y;if(!fin(x)||!fin(y))return false;c=c===undefined?NT.cls:+c?1:0;if(NT.P.length>=NTMAX){NT.P.shift();if(NT.cur>=0)NT.cur--}
-  NT.P.push([Math.max(-NTR,Math.min(NTR,x)),Math.max(-NTR,Math.min(NTR,y)),c]);NT.order=[];ntEval();if(NT.cur<0)ntNext();NT.msg='';BP.dirty=true;return NT.P.length-1}
-function ntClear(){NT.P=[];NT.order=[];NT.ff=0;ntFFBtn();ntEval();ntNext();BP.dirty=true}
+  NT.P.push([Math.max(-NTR,Math.min(NTR,x)),Math.max(-NTR,Math.min(NTR,y)),c]);NT.order=[];NT.dv++;ntEval();if(NT.cur<0)ntNext();NT.msg='';BP.dirty=true;return NT.P.length-1}
+function ntClear(){NT.P=[];NT.order=[];NT.ff=0;NT.dv++;ntFFBtn();ntEval();ntNext();BP.dirty=true}
 function ntTapNet(sp,touch){let best=null,bd=touch?16:10;for(const e of NT.edges){const dx=e.B[0]-e.A[0],dy=e.B[1]-e.A[1],t=Math.max(0,Math.min(1,((sp[0]-e.A[0])*dx+(sp[1]-e.A[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(e.A[0]+t*dx-sp[0],e.A[1]+t*dy-sp[1]);if(d<bd){bd=d;best=e}}
   NT.pin=best?{l:best.l,j:best.j,i:best.i}:null;BP.dirty=true;return!!best}
-function ntPinInfo(){const q=NT.pin;if(!ntPinOk(q))return null;const k=ntK(q.l,q.j,q.i),F=NT.F;return{l:q.l,j:q.j,i:q.i,k,w:NT.th[k],delta:F?F.D[q.l][q.j]:null,a:F?F.A[q.l-1][q.i]:null,g:NT.g?NT.g[k]:null}}
+/* the pinned edge; for a hidden unit, its δ is the blame sent back from the layer it feeds, times its tanh slope: δ = (Σ w δ) (1 − h²) */
+function ntPinInfo(){const q=NT.pin;if(!ntPinOk(q))return null;const k=ntK(q.l,q.j,q.i),F=NT.F,nl=NT.S.length;let back=null;
+  if(F&&q.l<nl-1){let s=0;for(let m=0;m<NT.S[q.l+1];m++)s+=NT.th[ntK(q.l+1,m,q.j)]*F.D[q.l+1][m];const h=F.A[q.l][q.j];back={sum:s,slope:1-h*h}}
+  return{l:q.l,j:q.j,i:q.i,k,w:NT.th[k],delta:F?F.D[q.l][q.j]:null,a:F?F.A[q.l-1][q.i]:null,g:NT.g?NT.g[k]:null,back}}
 function ntRead(){const S=NT.S,p=NT.cur>=0?NT.P[NT.cur]:null,F=NT.F,h=NT.hist;let sp='';
   if(h.length>1){const lv=h.map(v=>Math.log10(Math.max(1e-4,v))),lo=Math.min(...lv),hi=Math.max(...lv,lo+.1);sp=` <svg width="120" height="24" viewBox="0 0 120 24" aria-hidden="true" style="vertical-align:middle"><polyline fill="none" stroke="${C.orange}" stroke-width="1.6" points="${lv.map((v,i)=>`${(118*i/(lv.length-1)+1).toFixed(1)},${(22-20*(v-lo)/(hi-lo)).toFixed(1)}`).join(' ')}"/></svg>`}
-  let s=`<b>${NTN[NT.data]}</b>: a ${S.join(' → ')} network, tanh hidden units and a sigmoid output · ${NT.th.length} weights and biases<br>${NT.steps.toLocaleString('en-US')} examples seen · η = ${bpNum(NT.lr,NT.lr<.01?4:3)} · loss <b>${bpNum(NT.loss,3)}</b> · accuracy <b>${fin(NT.acc)?(NT.acc*100).toFixed(1)+'%':'—'}</b>${sp}${NT.run?'':' · paused'}${NT.ff?' · fast-forwarding':''}<br>`;
+  let s=`<b>${NTN[NT.data]}</b>: a ${S.join(' → ')} network, ${NT.K} hidden layer${NT.K===1?'':'s'} of tanh units and a sigmoid output · ${NT.th.length} weights and biases<br>${NT.steps.toLocaleString('en-US')} example${NT.steps===1?'':'s'} seen · η = ${bpNum(NT.lr,NT.lr<.01?4:3)} · loss <b>${bpNum(NT.loss,3)}</b> · accuracy <b>${fin(NT.acc)?(NT.acc*100).toFixed(1)+'%':'—'}</b>${sp}${NT.run?'':' · paused'}${NT.ff?' · fast-forwarding':''}<br>`;
   s+=p&&F?`<small>This example: x = (${ntNf(p[0])}, ${ntNf(p[1])}), target y = ${p[2]} (${p[2]?'yellow':'blue'}), ŷ = ${ntNf(F.yh,3)}, error ŷ − y = ${ntNf(F.yh-p[2],3)}, loss ℓ = ${ntNf(F.loss,3)}</small>`:'No points yet: tap the data plane to add some.';
-  const q=ntPinInfo();if(q&&q.g!==null)s+=`<br>Pinned edge ${ntName(q.l-1,q.i)} → ${ntName(q.l,q.j)}: w = ${ntNf(q.w,3)}. For this example, ∂ℓ/∂w = δ · a = ${ntNf(q.delta,4)} × ${ntNf(q.a,4)} = <b>${ntNf(q.g,4)}</b>: δ is the blame at ${ntName(q.l,q.j)}, a the value flowing out of ${ntName(q.l-1,q.i)}. The update moves w by −η ∂ℓ/∂w = ${ntNf(-NT.lr*q.g,4)}.`;
+  const q=ntPinInfo();if(q&&q.g!==null){s+=`<br>Pinned edge ${ntName(q.l-1,q.i)} → ${ntName(q.l,q.j)}: w = ${ntNf(q.w,3)}. For this example, ∂ℓ/∂w = δ · a = ${ntNf(q.delta,4)} × ${ntNf(q.a,4)} = <b>${ntNf(q.g,4)}</b>: δ is the blame at ${ntName(q.l,q.j)}, a the value flowing out of ${ntName(q.l-1,q.i)}.`;
+    if(q.back){const hops=S.length-1-q.l;s+=` That δ came back through ${hops} layer${hops===1?'':'s'} of edges: δ = (Σ w δ from the units it feeds) × (1 − h²) = ${ntNf(q.back.sum,4)} × ${ntNf(q.back.slope,4)}.`}
+    s+=` The update moves w by −η ∂ℓ/∂w = ${ntNf(-NT.lr*q.g,4)}.`}
   else s+='<br><small>Tap an edge to see its chain rule.</small>';
-  if(NT.data==='spiral'&&(NT.H<8||NT.K<2)&&NT.steps>=2000&&NT.acc<.9)s+='<br>Spirals need more room: try 8 hidden units in 2 layers.';
+  if(NT.data==='spiral'&&NT.H<6&&NT.steps>=2000&&NT.acc<.9)s+='<br>Spirals need wide layers: try 2 or 3 hidden layers of 8 units.';
+  else if(NT.lr>NTLRMAX[NT.K-1]&&NT.steps>=1000&&NT.acc<.9)s+=`<br>Stalled? η = ${bpNum(NT.lr,3)} is in the gray stretch for ${NT.K} hidden layer${NT.K===1?'':'s'}: try η = ${NTLR[NT.K-1]}.`;
   if(NT.msg)s+='<br>'+NT.msg;$('#bp-read').innerHTML=s}
-const sNTh=slider($('#bp-nslid'),{id:'bp-nh',label:'Hidden units per layer',min:2,max:8,step:1,value:4,on:v=>{NT.H=v;ntInit();BP.dirty=true}});
-const sNTk=slider($('#bp-nslid'),{id:'bp-nk',label:'Hidden layers',min:1,max:2,step:1,value:1,on:v=>{NT.K=v;ntInit();BP.dirty=true}});
+/* the depth sliders: units per layer go up to 24 ÷ layers (at most 8), so the units slider's end moves with the layer count */
+function ntDepth(K,keepLR){NT.K=Math.max(1,Math.min(NTKMAX,Math.round(K)));const cap=ntCap(NT.K);sNTh.el.max=cap;if(NT.H>cap)NT.H=cap;sNTh.set(NT.H,true);
+  if(!keepLR){NT.lr=NTLR[NT.K-1];sNTl.set(Math.log10(NT.lr),true)}ntLRZones()}
+const sNTk=slider($('#bp-nslid'),{id:'bp-nk',label:'Hidden layers',min:1,max:NTKMAX,step:1,value:1,on:v=>{if(v===NT.K)return;ntDepth(v);ntInit();BP.dirty=true}});
+const sNTh=slider($('#bp-nslid'),{id:'bp-nh',label:'Hidden units per layer',min:2,max:NTHMAX,step:1,value:4,fmt:v=>NT.K>=4?`${v} · at most ${ntCap(NT.K)}`:String(v),on:v=>{if(v===NT.H)return;NT.H=v;ntInit();BP.dirty=true}});
 const ntLR=v=>+Math.pow(10,v).toPrecision(2);
-const sNTl=slider($('#bp-nslid'),{id:'bp-nlr',label:'Learning rate η',min:-3,max:1,step:.01,value:-.52,fmt:v=>bpNum(ntLR(v),ntLR(v)<.01?4:3),on:v=>{NT.lr=ntLR(v);BP.dirty=true}});
+/* the label shows the η in use: a preset or API value that falls between two slider stops is shown as it is */
+const ntLRv=v=>Math.abs(Math.log10(NT.lr)-v)<.006?NT.lr:ntLR(v);
+const sNTl=slider($('#bp-nslid'),{id:'bp-nlr',label:'Learning rate η',min:-3,max:1,step:.01,value:-.52,fmt:v=>bpNum(ntLRv(v),ntLRv(v)<.01?4:3),on:v=>{NT.lr=ntLR(v);sNTl.show();BP.dirty=true}});
+function ntLRZones(){zones(sNTl,v=>ntLR(v)>NTLRMAX[NT.K-1]+1e-12)}
 const sNTs=slider($('#bp-nslid'),{id:'bp-nspd',label:'Animation speed',min:-2,max:8,step:1,value:0,fmt:v=>{const t=(NTPH.fwd+NTPH.err+NTPH.bwd+NTPH.upd)/Math.pow(2,v);return`${Math.pow(2,v)}× · ${t>=.95?t.toFixed(1)+' s':Math.round(t*1000)+' ms'} per example`},on:v=>{NT.spd=v}});
-function ntSetData(k){if(!NTN[k])return false;NT.data=k;NT.P=ntData(k);for(const b of $('#bp-nd').children)b.classList.toggle('on',b.dataset.d===k);ntInit();BP.dirty=true;return true}
+ntLRZones();
+function ntSetData(k){if(!NTN[k])return false;NT.data=k;NT.P=ntData(k);NT.dv++;for(const b of $('#bp-nd').children)b.classList.toggle('on',b.dataset.d===k);ntInit();BP.dirty=true;return true}
 function ntRunBtn(){$('#bp-npause').textContent=NT.run?'Pause':'Play'}
 $('#bp-nd').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ntSetData(b.dataset.d)});
-$('#bp-nff').onclick=()=>{if(!NT.th)return;NT.ff=NT.ff>0?0:NT.P.length?600:0;ntFFBtn();BP.dirty=true};
+$('#bp-nff').onclick=()=>{if(!NT.th)return;NT.ff=NT.ff>0?0:NT.P.length?ntFFN():0;ntFFBtn();BP.dirty=true};
 $('#bp-npause').onclick=()=>{NT.run=!NT.run;ntRunBtn();BP.dirty=true};
 $('#bp-nstep').onclick=()=>{NT.run=false;ntRunBtn();ntPhase();BP.dirty=true};
 $('#bp-nshuf').onclick=()=>{ntInit(NT.seed+1);BP.dirty=true};
@@ -4555,17 +4611,85 @@ $('#bp-ncls').onclick=e=>{NT.cls=1-NT.cls;e.currentTarget.textContent=NT.cls?'Ad
 $('#bp-nclr').onclick=()=>ntClear();
 {const cv=BPI.cv;let d0=null;cv.addEventListener('pointerdown',e=>{d0={x:e.clientX,y:e.clientY,t:performance.now()}});
   cv.addEventListener('pointerup',e=>{if(!d0||BP.mode!=='net'){d0=null;return}const ok=Math.hypot(e.clientX-d0.x,e.clientY-d0.y)<8&&performance.now()-d0.t<600;d0=null;if(ok)ntTapPlane(pos(BPI,e))})}
-function ntState(){const p=NT.cur>=0?NT.P[NT.cur]:null;return{data:NT.data,hidden:NT.H,layers:NT.K,sizes:NT.S.slice(),params:NT.th.length,lr:NT.lr,speed:NT.spd,running:NT.run,ff:NT.ff,steps:NT.steps,loss:NT.loss,acc:NT.acc,n:NT.P.length,
-  classes:[NT.P.filter(q=>!q[2]).length,NT.P.filter(q=>q[2]).length],phase:NT.ph,u:NT.u,seed:NT.seed,cls:NT.cls,sample:p&&NT.F?{i:NT.cur,x:[p[0],p[1]],y:p[2],yh:NT.F.yh,err:NT.F.yh-p[2],loss:NT.F.loss}:null,
-  weights:Array.from(NT.th),grad:NT.g?Array.from(NT.g):null,pin:ntPinInfo(),edges:NT.edges.length,hist:NT.hist.length}}
+/* ---- the mini terrain: the real loss on a plane through the starting weights θ₀ and the current weights θ ----
+   d₁ = (θ − θ₀)/|θ − θ₀| (a random direction before the first step), d₂ = a random direction, filter-normalized as in Li et al. (2018) (each unit's
+   incoming weights scaled to that unit's norm in θ₀, biases 0), then made orthogonal to d₁. The plot spans a ∈ [−0.22 s, 0.78 s], b ∈ [−s/2, s/2],
+   where s doubles (never shrinks) to keep the marble on the map. A 21 × 21 grid is recomputed a few rows per frame, at most every 0.25 s. */
+const MTN=20,MT={sl:null,job:null,t0:0,key:'',box:null,on:false};
+function ntDirs(){const S=NT.S,off=NT.off,n=NT.th.length,r=bpRng(NT.seed*48271+NT.H*7+NT.K*131),mk=()=>{const d=new Float64Array(n);
+    for(let l=1;l<S.length;l++){const m=S[l-1];for(let j=0;j<S[l];j++){const b=off[l-1]+j*(m+1);let nd=0,nt=0;for(let i=0;i<m;i++){d[b+i]=utGauss(r);nd+=d[b+i]*d[b+i];nt+=NT.th0[b+i]*NT.th0[b+i]}const k=Math.sqrt(nt/(nd||1));for(let i=0;i<m;i++)d[b+i]*=k}}return d};
+  return[mk(),mk()]}
+const mtDot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
+function mtStart(){if(!NT.th||!NT.th0)return null;const n=NT.th.length,u=new Float64Array(n);for(let i=0;i<n;i++)u[i]=NT.th[i]-NT.th0[i];const D=Math.sqrt(mtDot(u,u)),[r1,r2]=ntDirs();
+  let e1;if(D>1e-9){e1=u;for(let i=0;i<n;i++)e1[i]/=D}else{const m=Math.sqrt(mtDot(r1,r1))||1;e1=r1.map(v=>v/m)}
+  const c=mtDot(r2,e1),e2=r2.map((v,i)=>v-c*e1[i]),m2=Math.sqrt(mtDot(e2,e2))||1;for(let i=0;i<n;i++)e2[i]/=m2;
+  let U=0;for(let l=1;l<NT.S.length;l++)for(let j=0;j<NT.S[l];j++)for(let i=0;i<NT.S[l-1];i++){const w=NT.th0[ntK(l,j,i)];U+=w*w}U=Math.sqrt(U)||1;
+  let s=Math.max(NT.mtS,U/2);while(D>.68*s)s*=2;NT.mtS=s;
+  return{e1,e2,s,a0:-.22*s,L:new Float64Array((MTN+1)*(MTN+1)),row:0,key:NT.ver+':'+NT.dv+':'+NT.th.length,D,n}}
+/* compute rows of the pending slice until the time budget runs out; true when a slice is finished */
+function mtWork(budget){const J=MT.job;if(!J)return false;const t1=performance.now(),n1=MTN+1,th=new Float64Array(J.n);
+  while(J.row<=MTN){const b=J.s*(J.row/MTN-.5);for(let i=0;i<=MTN;i++){const a=J.a0+J.s*i/MTN;for(let k=0;k<J.n;k++)th[k]=NT.th0[k]+a*J.e1[k]+b*J.e2[k];J.L[J.row*n1+i]=ntLossAt(th)}J.row++;if(budget&&performance.now()-t1>budget)break}
+  if(J.row<=MTN)return false;let lo=Infinity,hi=-Infinity;for(const v of J.L)if(fin(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}J.lo=lo;J.hi=hi;J.ok=fin(lo)&&fin(hi);MT.sl=J;MT.job=null;return true}
+function mtKey(){return NT.ver+':'+NT.dv+':'+(NT.th?NT.th.length:0)}
+/* call every frame in the Network view: start a new slice when the weights have moved, then do a slice of the work */
+function mtTick(t,sync){if(!NT.th)return false;const want=mtKey();if(sync){MT.job=mtStart();if(!MT.job)return false;mtWork(0);return true}
+  if(!MT.job&&(!MT.sl||MT.sl.key!==want)&&(!MT.sl||t-MT.t0>=250)){MT.job=mtStart();MT.t0=t}
+  return mtWork(4)}
+/* where the current weights and the trail land on the plane (least squares: the basis is orthonormal, so just dot products) */
+function mtProj(sl,th){let a=0,b=0;for(let k=0;k<th.length;k++){const u=th[k]-NT.th0[k];a+=u*sl.e1[k];b+=u*sl.e2[k]}return[a,b]}
+function mtDisp(sl,L){const c=.02,lo=Math.log(Math.max(0,sl.lo)+c),hi=Math.log(Math.max(0,sl.hi)+c);if(!fin(L))return 1;return hi-lo<1e-9?.3:Math.max(0,Math.min(1.15,(Math.log(Math.max(0,L)+c)-lo)/(hi-lo)))}
+function mtPlace(box){const el=$('#bp-mt');if(!el)return;const ok=!!box&&BP.mode==='net';MT.on=ok;if(el.hidden!==!ok)el.hidden=!ok;if(!ok){MT.box=null;return}
+  const k=[box.x,box.y,box.w,box.h].map(v=>Math.round(v));if(!MT.box||MT.box.join()!==k.join()){MT.box=k;el.style.left=k[0]+'px';el.style.top=k[1]+'px';el.style.width=k[2]+'px';el.style.height=k[3]+'px';MT.dk=''}}
+const MTC=canv('#bp-mtc',()=>{MT.dk='';mtDraw()});
+function mtDraw(){const st=MTC,sl=MT.sl;if(!MT.on||!st.w||!NT.th)return;const key=[sl?sl.key+sl.s:'',NT.ver,st.w,st.h,st.dpr].join('|');if(MT.dk===key)return;MT.dk=key;
+  const g=st.ctx,W=st.w,H=st.h,sm=W<130;g.setTransform(st.dpr,0,0,st.dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;
+  const bg=g.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,Math.max(W,H)*.8);bg.addColorStop(0,'#101827');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const fs=sm?9.5:11,capH=sm?2*fs+6:fs+8;
+  g.textAlign='left';g.textBaseline='alphabetic';g.font=`italic ${fs}px ${SER}`;g.fillStyle='rgba(255,255,255,.78)';g.shadowColor='#000';g.shadowBlur=3;
+  if(sm){g.fillText('a 2D slice of the',6,fs+3);g.fillText('loss landscape',6,2*fs+4)}else g.fillText('a 2D slice of the loss landscape',7,fs+4);g.shadowBlur=0;
+  if(!sl||!sl.ok){g.fillStyle=C.dim;g.textAlign='center';g.font=`italic ${fs}px ${SER}`;g.fillText(NT.P.length?'slicing…':'no data yet',W/2,H/2+capH/2);return}
+  /* a fixed camera, fitted to the box below the caption */
+  const yaw=-.6,pitch=.62,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),hz=.55,Dc=5.5;
+  const P0=(X,Y,Z)=>{const x1=X*cy-Y*sy,y1=X*sy+Y*cy,y2=y1*cp-Z*sp,z2=y1*sp+Z*cp,k=Dc/Math.max(.5,Dc+y2);return[k*x1,-k*z2,y2]};
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const X of[-1,1])for(const Y of[-1,1])for(const Z of[-.05,hz]){const q=P0(X,Y,Z);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+  const pad=6,bw=W-2*pad,bh=H-capH-pad-(sm?10:12),sc=Math.min(bw/(x1-x0),bh/(y1-y0)),ox=pad+(bw-sc*(x1-x0))/2-sc*x0,oy=capH+(bh-sc*(y1-y0))/2-sc*y0;
+  const P=(X,Y,Z)=>{const q=P0(X,Y,Z);return[ox+sc*q[0],oy+sc*q[1],q[2]]};
+  const N=MTN,n1=N+1,Dd=new Float64Array(n1*n1);for(let q=0;q<Dd.length;q++)Dd[q]=mtDisp(sl,sl.L[q]);
+  const toXY=(a,b)=>[2*(a-sl.a0)/sl.s-1,2*b/sl.s],zAt=(X,Y)=>{const u=Math.max(0,Math.min(N-1e-9,(X+1)/2*N)),v=Math.max(0,Math.min(N-1e-9,(Y+1)/2*N)),i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,o=j*n1+i;return(Dd[o]*(1-fu)+Dd[o+1]*fu)*(1-fv)+(Dd[o+n1]*(1-fu)+Dd[o+n1+1]*fu)*fv};
+  const PX=new Float64Array(n1*n1),PY=new Float64Array(n1*n1),PD=new Float64Array(n1*n1);for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const o=j*n1+i,q=P(2*i/N-1,2*j/N-1,hz*Dd[o]);PX[o]=q[0];PY[o]=q[1];PD[o]=q[2]}
+  const cells=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const o=j*n1+i;cells.push([(PD[o]+PD[o+1]+PD[o+n1]+PD[o+n1+1])/4,i,j])}cells.sort((p,q)=>q[0]-p[0]);
+  const Ld=[-.42,.38,.82],ll=Math.hypot(...Ld),cell=2/N,NL=8;g.lineJoin='round';
+  for(const[,i,j]of cells){const a=j*n1+i,b=a+1,c=a+n1+1,d=a+n1,z0=hz*Dd[a],z1=hz*Dd[b],z2=hz*Dd[c],z3=hz*Dd[d];
+    const uz=z2-z0,vz=z3-z1,nx=cell*vz-uz*cell,ny=uz*-cell-cell*vz,nz=cell*cell+cell*cell,nl=Math.hypot(nx,ny,nz)||1,lam=Math.max(0,(nx*Ld[0]+ny*Ld[1]+nz*Ld[2])/(nl*ll)),sh=.42+.62*lam;
+    const col=bpCol((Dd[a]+Dd[b]+Dd[c]+Dd[d])/4),cs=`rgb(${Math.min(255,col[0]*sh)|0},${Math.min(255,col[1]*sh)|0},${Math.min(255,col[2]*sh)|0})`;
+    g.fillStyle=cs;g.strokeStyle=cs;g.lineWidth=.7;g.beginPath();g.moveTo(PX[a],PY[a]);g.lineTo(PX[b],PY[b]);g.lineTo(PX[c],PY[c]);g.lineTo(PX[d],PY[d]);g.closePath();g.fill();g.stroke();
+    /* contour lines, as on the Terrain view */
+    const dv=[Dd[a],Dd[b],Dd[c],Dd[d]],cc=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]];for(let l=0;l<NL;l++){const lv=(l+.5)/NL,pts=[];for(let e=0;e<4;e++){const p0=dv[e],p1=dv[(e+1)%4];if((p0-lv)*(p1-lv)<0){const t=(lv-p0)/(p1-p0);pts.push(cc[e][0]+(cc[(e+1)%4][0]-cc[e][0])*t,cc[e][1]+(cc[(e+1)%4][1]-cc[e][1])*t)}}
+      for(let q=0;q+3<pts.length;q+=4){const A=P(pts[q]*cell-1,pts[q+1]*cell-1,hz*lv+.002),B=P(pts[q+2]*cell-1,pts[q+3]*cell-1,hz*lv+.002);g.strokeStyle=l%4===3?'rgba(255,255,255,.4)':'rgba(255,255,255,.16)';g.lineWidth=l%4===3?1:.7;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}}}
+  /* the start θ₀, the trail of earlier weights (fading), and the marble at θ */
+  const on=(X,Y)=>X>=-1&&X<=1&&Y>=-1&&Y<=1,lift=.03,col='#ffb347',S0=P(...toXY(0,0),hz*zAt(...toXY(0,0))+lift);
+  g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.2;g.beginPath();g.arc(S0[0],S0[1],sm?3:3.5,0,7);g.stroke();
+  const pts=[[0,0],...NT.tr.map(t=>mtProj(sl,t)),mtProj(sl,NT.th)].map(([a,b])=>toXY(a,b)).filter(([X,Y])=>on(X,Y)).map(([X,Y])=>P(X,Y,hz*zAt(X,Y)+lift));
+  g.lineCap='round';for(let k=1;k<pts.length;k++){g.globalAlpha=.15+.8*k/pts.length;g.strokeStyle=col;g.lineWidth=sm?1.4:1.8;g.beginPath();g.moveTo(pts[k-1][0],pts[k-1][1]);g.lineTo(pts[k][0],pts[k][1]);g.stroke()}g.globalAlpha=1;
+  const[ma,mb]=mtProj(sl,NT.th),[MX,MY]=toXY(ma,mb);if(on(MX,MY)){const A=P(MX,MY,hz*mtDisp(sl,NT.loss)+lift),rr=sm?6:7.5;g.globalCompositeOperation='lighter';g.drawImage(bpSprite(col),A[0]-rr,A[1]-rr,2*rr,2*rr);g.globalCompositeOperation='source-over'}
+  g.font=`${sm?9:10}px Inter,sans-serif`;g.textAlign='right';g.fillStyle='rgba(255,255,255,.6)';g.fillText('Terrain ↗',W-6,H-5)}
+$('#bp-mt').addEventListener('click',()=>{bpMode('ter');const b=$('#bp-mode [data-m=ter]');if(b)b.focus({preventScroll:true})});
+function ntState(){const p=NT.cur>=0?NT.P[NT.cur]:null;return{data:NT.data,hidden:NT.H,layers:NT.K,maxHidden:ntCap(NT.K),sizes:NT.S.slice(),params:NT.th.length,lr:NT.lr,lrMax:NTLRMAX[NT.K-1],speed:NT.spd,running:NT.run,ff:NT.ff,steps:NT.steps,loss:NT.loss,acc:NT.acc,n:NT.P.length,
+  classes:[NT.P.filter(q=>!q[2]).length,NT.P.filter(q=>q[2]).length],phase:NT.ph,u:NT.u,phases:Object.assign({},NTPH),seed:NT.seed,cls:NT.cls,sample:p&&NT.F?{i:NT.cur,x:[p[0],p[1]],y:p[2],yh:NT.F.yh,err:NT.F.yh-p[2],loss:NT.F.loss}:null,
+  weights:Array.from(NT.th),grad:NT.g?Array.from(NT.g):null,deltas:NT.F&&NT.F.D?NT.F.D.slice(1).map(d=>d.slice()):null,pin:ntPinInfo(),edges:NT.edges.length,hist:NT.hist.length,trail:NT.tr.length}}
 function ntApiSet(o){bpMode('net');o=o&&typeof o==='object'?o:{};const num=k=>o[k]!==undefined&&o[k]!==null&&fin(+o[k])?+o[k]:null;
-  if(o.data!==undefined)ntSetData(String(o.data));let re=false,v=num('hidden');if(v!==null){NT.H=Math.max(2,Math.min(8,Math.round(v)));sNTh.set(NT.H,true);re=true}
-  v=num('layers');if(v!==null){NT.K=Math.max(1,Math.min(2,Math.round(v)));sNTk.set(NT.K,true);re=true}v=num('seed');if(v!==null){ntInit(v);re=false}if(re)ntInit();
+  if(o.data!==undefined)ntSetData(String(o.data));let re=false,v=num('layers');if(v!==null){const K=Math.max(1,Math.min(NTKMAX,Math.round(v)));if(K!==NT.K){ntDepth(K,num('lr')!==null);re=true}sNTk.set(NT.K,true)}
+  v=num('hidden');if(v!==null){NT.H=Math.max(2,Math.min(ntCap(NT.K),Math.round(v)));sNTh.set(NT.H,true);re=true}
+  v=num('seed');if(v!==null){ntInit(v);re=false}if(re)ntInit();
   v=num('lr');if(v!==null){NT.lr=Math.max(1e-3,Math.min(10,v));sNTl.set(Math.log10(NT.lr),true)}v=num('speed');if(v!==null){NT.spd=Math.max(-2,Math.min(8,Math.round(v)));sNTs.set(NT.spd,true)}
   if(o.running!==undefined){NT.run=!!o.running;ntRunBtn()}if(o.cls!==undefined){NT.cls=+o.cls?1:0;$('#bp-ncls').textContent=NT.cls?'Adding: yellow':'Adding: blue'}
   BP.dirty=true;ntRead();return ntState()}
 function ntGradCheck(){const P=NT.P.slice(0,12),th=NT.th,n=th.length,e=1e-6;let worst=0;for(const p of P){const g=new Float64Array(n);ntFB(th,p[0],p[1],p[2],g);
   for(let i=0;i<n;i++){const s=th[i];th[i]=s+e;const a=ntFB(th,p[0],p[1],p[2],null).loss;th[i]=s-e;const b=ntFB(th,p[0],p[1],p[2],null).loss;th[i]=s;const fd=(a-b)/(2*e);worst=Math.max(worst,Math.abs(fd-g[i])/(1+Math.abs(fd)))}}return worst}
+/* the slice for tests: the grid, its ranges, and where θ lands (sync computes a fresh one now) */
+function mtState(sync){if(sync||!MT.sl)mtTick(performance.now(),true);const sl=MT.sl;if(!sl)return null;const m=mtProj(sl,NT.th),L=Array.from(sl.L);
+  return{n:MTN+1,s:sl.s,a:[sl.a0,sl.a0+sl.s],b:[-sl.s/2,sl.s/2],L,lo:sl.lo,hi:sl.hi,finite:L.every(Number.isFinite),marble:m,loss:NT.loss,lossOnPlane:ntLossAt(NT.th0.map((w,k)=>w+m[0]*sl.e1[k]+m[1]*sl.e2[k])),
+    dist:sl.D,trail:NT.tr.length,visible:MT.on,key:sl.key}}
 function ntScreen(st,q){const r=st.cv.getBoundingClientRect();return[r.left+q[0],r.top+q[1]]}
 /* ---- a deterministic API (tests use it; nothing here depends on the frame rate) ---- */
 function bpMS(m){const p=bpP(),g=p.G(m.w[0],m.w[1]);return{id:m.id,w:m.w.slice(),v:m.v.slice(),L:m.L,g,gn:Math.hypot(g[0],g[1]),st:m.st,basin:m.st==='set'&&m.b>=0?bpCrit(p).mins[m.b].lab:null,n:m.n,trail:m.tr.length}}
@@ -4576,7 +4700,7 @@ function bpState(){bpInit();const p=bpP(),cr=bpCrit(p),k=bpCounts(),best=bpBest(
 function bpSet(o){bpInit();o=o&&typeof o==='object'?o:{};const num=k=>o[k]!==undefined&&fin(+o[k])?+o[k]:null;
   if(o.mode!==undefined)bpMode(o.mode);else bpMar();
   if(o.preset!==undefined)bpPreset(String(o.preset));
-  let v=num('lr');if(v!==null){BP.lr=Math.max(0,Math.min(10,v));sBPl.set(BP.lr>0?Math.max(-4.45,Math.log10(BP.lr)):-4.5,true)}
+  let v=num('lr');if(v!==null){BP.lr=Math.max(0,Math.min(10,v));BP.msg='';sBPl.set(BP.lr>0?Math.max(-4.45,Math.log10(BP.lr)):-4.5,true)}
   v=num('momentum');if(v!==null){BP.mom=Math.max(0,Math.min(.99,v));sBPm.set(BP.mom,true);bpZones()}
   v=num('speed');if(v!==null){BP.spd=Math.max(0,Math.min(12,Math.round(2*v)/2));sBPs.set(BP.spd,true)}
   v=num('flatten');if(v!==null){BP.f=Math.max(0,Math.min(1,v));BP.fT=null;sBPf.set(+BP.f.toFixed(2),true);bpFlatBtn()}
@@ -4586,7 +4710,7 @@ function bpSet(o){bpInit();o=o&&typeof o==='object'?o:{};const num=k=>o[k]!==und
 window.mathExplorer=Object.assign(window.mathExplorer||{},{backprop:{set:bpSet,state:bpState,
   rain:(n,seed)=>{bpMar();const k=bpRain(n,seed);bpRead();return k},drop:(a,b)=>{bpMar();const k=bpDrop(a,b);bpRead();return k},
   step:n=>{bpMar();n=Math.floor(+n);if(!fin(n)||n<0)n=0;n=Math.min(n,2e5);for(let i=0;i<n;i++)bpStepAll();for(const m of BP.M)m.pw=m.w;BP.acc=0;bpRead();return bpState()},
-  randomTerrain:(seed,n)=>{bpMar();if(BP.mode!=='mar')bpMode('mar');const ok=bpRandom(seed,n);bpRead();return ok?bpState():false},
+  randomTerrain:(seed,n)=>{bpMar();if(BP.mode!=='ter')bpMode('ter');const ok=bpRandom(seed,n);bpRead();return ok?bpState():false},
   potholes:n=>{bpMar();const ok=bpPotholes(n,false);bpRead();return ok?bpState():false},
   clear:()=>{bpMar();$('#bp-clear').click();bpRead();return true},select:i=>{i=Math.floor(+i);if(!fin(i)||!BP.M[i])return false;BP.sel=i;BP.dirty=true;return true},
   loss:(a,b)=>{bpInit();return fin(+a)&&fin(+b)?bpP().L(+a,+b):null},grad:(a,b)=>{bpInit();return fin(+a)&&fin(+b)?bpP().G(+a,+b):null},
@@ -4598,6 +4722,7 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{backprop:{set:bpSet,s
     add:(x,y,c)=>{bpMode('net');const k=ntAdd(x,y,c);ntRead();return k},clear:()=>{bpMode('net');ntClear();ntRead();return true},
     pin:(l,j,i)=>{bpMode('net');const q={l:+l,j:+j,i:+i};if(!ntPinOk(q))return false;NT.pin=q;BP.dirty=true;ntRead();return ntPinInfo()},
     predict:(x,y)=>{bpMode('net');x=+x;y=+y;return fin(x)&&fin(y)?ntOut(x,y):null},gradCheck:()=>{bpMode('net');return ntGradCheck()},
+    slice:sync=>{bpMode('net');return mtState(!!sync)},
     edgeScreen:(l,j,i,t)=>{const e=NT.edges.find(q=>q.l===+l&&q.j===+j&&q.i===+i);if(!e)return null;t=fin(+t)?+t:.3;return ntScreen(BPC,[e.A[0]+(e.B[0]-e.A[0])*t,e.A[1]+(e.B[1]-e.A[1])*t])},
     planeScreen:(x,y)=>{const q=NT.pl;if(!q||!fin(+x)||!fin(+y))return null;return ntScreen(BPI,[q.x0+(+x+NTR)/(2*NTR)*q.side,q.y0+(NTR-+y)/(2*NTR)*q.side])}},
   untangle:{set:utApiSet,state:()=>{bpMode('unt');return utState()},train:n=>{bpMode('unt');n=Math.floor(+n);if(!fin(n)||n<0)n=0;n=Math.min(n,2e4);for(let i=0;i<n;i++)utStep();utEval();utRead();return utState()},
