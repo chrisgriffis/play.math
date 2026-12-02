@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Math Explorer</title>
 <link rel="artifact-thumbnail" href="og.jpg">
-<meta name="description" content="Eleven interactive math playgrounds: quaternions, the Riemann zeta function, the Hodge conjecture, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, and the Game of Life.">
+<meta name="description" content="Twelve interactive math playgrounds: quaternions, the Riemann zeta function, the Hodge conjecture, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, the Game of Life, and the inscribed rectangle problem.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Math Explorer">
-<meta property="og:description" content="Eleven interactive math playgrounds you can drag, zoom and break.">
+<meta property="og:description" content="Twelve interactive math playgrounds you can drag, zoom and break.">
 <meta property="og:url" content="https://play.math.chrisgriffis.co/">
 <meta property="og:image" content="https://play.math.chrisgriffis.co/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -149,6 +149,9 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 #hodge .figs>.fig.wide,#hodge .figs>.fig.strip{width:min(100%,max(320px,calc((100vh - 330px)*4/3)))}
 #hodge .figs>.fig.strip{aspect-ratio:auto;height:190px}
 @media(max-width:600px){#hodge .figs>.fig.wide,#hodge .figs>.fig.strip{width:100%}#hodge .figs>.fig.strip{height:172px}}
+.stage .pane.mini .cap .cf,.stage .pane.full .cap .cm{display:none}
+@media(max-width:600px){#rectangle .pane.full .cap.bot{right:38%;font-size:14px}}
+#rectangle button:disabled{opacity:.45;cursor:not-allowed}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:#3a1d22;color:#ffd9dd;border:1px solid #fc6255;border-radius:10px;padding:10px 14px;max-width:min(560px,92vw);font-size:14px}
 .note{font-size:13px;color:var(--dim);margin:12px 0 0}
 :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
@@ -169,12 +172,13 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <a href="#life" id="tab-life">Game of Life</a>
     <a href="#collatz" id="tab-collatz">Collatz family</a>
     <a href="#times" id="tab-times">Times tables</a>
+    <a href="#rectangle" id="tab-rectangle">Inscribed rectangle</a>
   </nav>
 </header>
 <div id="toast" role="status" hidden></div>
 <nav id="gallery" aria-label="Playgrounds"></nav>
 <main>
-<section id="home"><p class="lede">Eleven playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a></div></section>
+<section id="home"><p class="lede">Twelve playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a></div></section>
 
 
 <section id="quaternions">
@@ -490,6 +494,40 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <h3>What is known</h3>
 <p>True in dimension ≤ 3 (Lefschetz (1,1) plus hard Lefschetz). Open from complex dimension 4 up. The integral version is false: Atiyah and Hirzebruch found torsion counterexamples (1962), and Kollár found non-torsion ones (1992), so rational coefficients matter. The analogue for compact Kähler manifolds that are not projective is false (Voisin, 2002), so algebraic geometry matters too. Cattani, Deligne and Kaplan (1995) proved the locus where a class becomes Hodge is algebraic, exactly as the conjecture predicts; here that locus is the CM points. It is one of the seven Clay Millennium Prize problems.</p><div><a href="https://en.wikipedia.org/wiki/Hodge_conjecture" target="_blank" rel="noopener">Hodge conjecture &rarr;</a><a href="https://www.claymath.org/millennium/hodge-conjecture/" target="_blank" rel="noopener">Clay Mathematics Institute &rarr;</a></div></aside>
 </section>
+<section id="rectangle">
+  <div class="figs"><div class="fig wide stage">
+    <div class="pane full"><canvas id="ir-loop"></canvas><div class="cap bot" id="ir-cap"><span class="cf" id="ir-capf">drag A and B along the loop; drag the small rings to reshape it</span><span class="cm">the loop</span></div></div>
+    <div class="pane mini"><canvas id="ir-surf"></canvas><div class="cap" id="ir-scap"><span class="cf">every pair {A, B} as a point in space; drag to orbit</span><span class="cm">pairs {A, B}</span></div></div>
+    <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
+  </div><div class="scrub" id="ir-scrub" hidden><button id="ir-mplay">Pause</button><div id="ir-scrub-sl"></div></div></div>
+  <aside class="ctl">
+    <h2>Inscribed rectangle</h2>
+    <p>Every loop that never crosses itself has four points on it that make a rectangle. Each pair of points {A, B} becomes one point of the surface in the inset: it sits above the midpoint of AB, as high as AB is long. Where the surface passes through itself, two different pairs share a midpoint and a length. Those two pairs are the diagonals of a rectangle.</p>
+    <div class="seg" id="ir-mode"><button data-m="move" class="on">Move points</button><button data-m="draw">Draw a loop</button></div>
+    <p class="note" id="ir-help" style="margin:0 0 4px"></p>
+    <div class="btns"><button class="pri" id="ir-find">Find the rectangle</button><button id="ir-slide" disabled>Slide along the family</button></div>
+    <div class="btns"><button id="ir-walk">Walk A and B</button><button id="ir-mob">Why a Möbius strip?</button><button id="ir-mob-off" hidden>Back to the surface</button><button id="ir-reset">Reset view</button></div>
+    <h3>Start from a loop</h3>
+    <div class="btns" id="ir-pre"><button data-p="blob">Blob</button><button data-p="bean">Bean</button><button data-p="heart">Heart</button><button data-p="squiggle">Squiggle</button></div>
+    <label class="bgopt"><input type="checkbox" data-bg="rectangle" id="bg-rectangle"> Keep running when I leave this tab</label>
+    <div class="read" id="ir-read"></div>
+  </aside>
+  <aside class="plq" aria-label="About the inscribed rectangle problem"><h2>The inscribed rectangle</h2><div class="by">Draw any loop you like. Somewhere on it, four points make a rectangle.</div><div class="credit">Inspired by <a href="https://www.youtube.com/@3blue1brown" target="_blank" rel="noopener">3Blue1Brown</a> · <a href="https://www.patreon.com/3blue1brown" target="_blank" rel="noopener">Patreon</a></div>
+<h3>The claim</h3>
+<p>Take any closed loop in the plane that never crosses itself, as wiggly as you like. There are always four points on it that are the corners of a rectangle. Try drawing a loop that dodges every rectangle: you can't.</p>
+<h3>Look at pairs, not quadruples</h3>
+<p>A rectangle is two line segments (its diagonals) that have the same midpoint and the same length. So stop hunting for four points and look at pairs of points {A, B} on the loop. Send each pair to a point in space: straight above the midpoint of AB, at a height equal to the distance from A to B. Two different pairs that land on the same point in space are exactly the two diagonals of a rectangle.</p>
+<h3>The surface</h3>
+<p>Do this for every pair and you get the surface in the inset. As B slides into A the height drops to 0 and the point comes down onto the loop, so the whole edge of the surface is glued to the loop on the floor. Everything else floats above it.</p>
+<h3>Why it has to cross itself</h3>
+<p>The unordered pairs {A, B} form a Möbius strip; press "Why a Möbius strip?" to watch it fold up. Now suppose the surface never passed through itself. Reflect it in the floor and glue the copy on along the loop. Two Möbius strips glued along their edges make a Klein bottle, and a Klein bottle cannot sit in ordinary 3D space without passing through itself. So the surface must cross itself somewhere, and the crossing is two different pairs with the same midpoint and the same length: a rectangle. The argument needs no smoothness at all; it works for any continuous loop. It is due to H. Vaughan, from a lecture around 1977, and first appeared in print in a 1981 paper by Mark Meyerson.</p>
+<h3>How this page finds one</h3>
+<p>It samples about 29,000 pairs, looks for two far-apart pairs whose points in space nearly touch, then polishes them with Newton's method until the midpoints and lengths agree to about twelve digits. The yellow dots on the surface are the crossings it found. They line up along a curve, and "Slide along the family" walks along it: the rectangle changes shape as it goes.</p>
+<h3>Squares: still open</h3>
+<p>Otto Toeplitz asked in 1911 whether every such loop has four points that form a square. That is known for convex loops, smooth loops and many others, but for an arbitrary continuous loop it is still unsolved, more than a century later.</p>
+<h3>Every shape of rectangle</h3>
+<p>In 2020 Joshua Greene and Andrew Lobb proved that a smooth loop has inscribed rectangles of every shape: pick any aspect ratio and some rectangle of exactly that shape has its corners on the loop (published in the Annals of Mathematics, 2021). Their proof also comes down to a Klein bottle that cannot exist: one sitting in four-dimensional space in a special "Lagrangian" way.</p><div><a href="https://www.3blue1brown.com/lessons/inscribed-rect-v2" target="_blank" rel="noopener">3Blue1Brown lesson &rarr;</a><a href="https://en.wikipedia.org/wiki/Inscribed_square_problem" target="_blank" rel="noopener">Inscribed square problem &rarr;</a><a href="https://arxiv.org/abs/2005.09193" target="_blank" rel="noopener">Greene and Lobb (arXiv) &rarr;</a></div></aside>
+</section>
 </main>
 
 <script>
@@ -513,7 +551,7 @@ addEventListener('error',e=>report(e.error||e.message));addEventListener('unhand
 function loop(fn){const f=t=>{try{fn(t)}catch(e){report(e)}requestAnimationFrame(f)};requestAnimationFrame(f)}
 const fin=v=>Number.isFinite(v);
 const sup=n=>String(n).replace(/[0-9-]/g,d=>d==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
-const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic','zeta','hodge'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
+const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic','zeta','hodge','rectangle'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
 function active(id){return !!BGS[id]||(!document.hidden&&document.getElementById(id).classList.contains('on'))}
 function pos(st,e){const r=st.cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 
@@ -1658,11 +1696,274 @@ loop(t=>{const dt=Math.min(.05,Math.max(0,(t-HG.last)/1000));HG.last=t;if(!activ
 hgSet(HGJ.s7.x,HGJ.s7.y);
 window.mathExplorer=Object.assign(window.mathExplorer||{},{hodge:{set:(x,y)=>{hgStopAuto();return hgSet(x,y)},state:()=>({x:HG.x,y:HG.y,rho:HG.hit?4:3,cls:HG.hit?[HG.hit.a,HG.hit.b,HG.hit.c]:null,wander:HG.wander})}});
 
+/* ================= INSCRIBED RECTANGLE ================= */
+const IRN=256,IRK=8,IRZ=.75,IRMS=128,IRMD=32,IRMT=15;
+const IR={P:new Float64Array(IRN*2),a:.07,b:.46,mode:'move',yaw:-.6,pitch:.5,zoom:1,spin:!reduce,drag:false,walk:false,slide:null,rect:null,fam:[],msg:'',msgT:-9,bad:false,clock:0,last:0,trail:[],mesh:null,mob:null,draft:null,dirty:true,auto:false,ctr:[0,0,0],per:1};
+const IRPAL=[[88,196,221],[92,208,179],[244,211,69],[255,121,198],[177,137,198]];
+const irWrap=u=>((u%1)+1)%1;
+const irPd=(a,b)=>{const d=irWrap(a-b);return Math.min(d,1-d)};
+/* periodic Catmull-Rom through the IRN loop samples; o = [x, y, dx/du, dy/du] */
+function irAt(u,o){const N=IRN,P=IR.P,f=irWrap(u)*N,i=Math.floor(f),t=f-i,i1=i%N,i0=(i1+N-1)%N,i2=(i1+1)%N,i3=(i1+2)%N,t2=t*t,t3=t2*t;
+  for(let c=0;c<2;c++){const p0=P[2*i0+c],p1=P[2*i1+c],p2=P[2*i2+c],p3=P[2*i3+c],a=p2-p0,b=2*p0-5*p1+4*p2-p3,d=3*p1-p0-3*p2+p3;
+    o[c]=p1+.5*(a*t+b*t2+d*t3);o[c+2]=.5*(a+2*b*t+3*d*t2)*N}return o}
+const irPt=u=>{const o=[0,0,0,0];irAt(u,o);return[o[0],o[1]]};
+function irResample(pts,n){const m=pts.length,L=[0];for(let i=0;i<m;i++){const a=pts[i],b=pts[(i+1)%m];L.push(L[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
+  const tot=L[m],out=[];let j=0;if(!(tot>0))return pts.slice(0,1).concat(Array(n-1).fill(pts[0])).map(p=>[p[0],p[1]]);
+  for(let k=0;k<n;k++){const d=tot*k/n;while(j<m-1&&L[j+1]<d)j++;const a=pts[j],b=pts[(j+1)%m],sl=L[j+1]-L[j],u=sl>0?(d-L[j])/sl:0;out.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u])}return out}
+/* circular Gaussian blur along arc length (sigma in samples) */
+function irSmooth(pts,sig){const m=pts.length,R=Math.ceil(3*sig),w=[];let ws=0;for(let k=-R;k<=R;k++){const v=Math.exp(-k*k/(2*sig*sig));w.push(v);ws+=v}
+  return pts.map((_,i)=>{let x=0,y=0;for(let k=-R;k<=R;k++){const q=pts[((i+k)%m+m)%m],v=w[k+R];x+=q[0]*v;y+=q[1]*v}return[x/ws,y/ws]})}
+function irCrosses(p){const m=p.length,o=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  for(let i=0;i<m;i++){const a=p[i],b=p[(i+1)%m],x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);
+    for(let j=i+2;j<m;j++){if(i===0&&j===m-1)continue;const c=p[j],d=p[(j+1)%m];if(Math.max(c[0],d[0])<x0||Math.min(c[0],d[0])>x1||Math.max(c[1],d[1])<y0||Math.min(c[1],d[1])>y1)continue;
+      if(o(c,d,a)*o(c,d,b)<0&&o(a,b,c)*o(a,b,d)<0)return true}}return false}
+/* why a candidate loop is unusable, or '' */
+function irWhy(pts){if(!Array.isArray(pts)||pts.length<8)return'too small';for(const q of pts)if(!q||!fin(q[0])||!fin(q[1]))return'not a number';for(const q of pts)if(Math.abs(q[0])>40||Math.abs(q[1])>40)return'too big';
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity,A=0;pts.forEach((q,i)=>{const r=pts[(i+1)%pts.length];x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);A+=q[0]*r[1]-r[0]*q[1]});
+  if(Math.max(x1-x0,y1-y0)<.3)return'too small';if(irCrosses(pts))return'crosses';return Math.abs(A/2)<.03?'too thin':''}
+const IRWHY={'too small':'That loop is too small to work with. Draw a bigger one.','not a number':'That loop had points that are not numbers, so it was not used.','too thin':'That loop encloses almost no area. Draw one with some room inside.','too big':'That loop is far too big for the viewer.',crosses:'That loop crosses itself. The theorem is about loops that never cross themselves, so it was not used.'};
+function irSay(m,bad){IR.msg=m;IR.bad=!!bad;IR.msgT=IR.clock;IR.dirty=true;reqIR()}
+function irClear(){IR.mesh=null;IR.rect=null;IR.fam=[];IR.slide=null;IR.trail=[];$('#ir-slide').disabled=true;$('#ir-slide').textContent='Slide along the family';IR.dirty=true}
+function irStore(r){for(let i=0;i<IRN;i++){IR.P[2*i]=r[i][0];IR.P[2*i+1]=r[i][1]}let L=0,cx=0,cy=0;for(let i=0;i<IRN;i++){const j=(i+1)%IRN;L+=Math.hypot(r[j][0]-r[i][0],r[j][1]-r[i][1]);cx+=r[i][0];cy+=r[i][1]}IR.per=L;IR.ctr=[cx/IRN,cy/IRN];irClear()}
+function irSetLoop(pts,smooth){if(!Array.isArray(pts)||pts.length<3){irSay(IRWHY['too small'],true);return false}let r=null;
+  if(pts.every(q=>Array.isArray(q)&&fin(q[0])&&fin(q[1])))try{r=irResample(pts,IRN);if(smooth)r=irResample(irSmooth(r,3.2),IRN)}catch(e){r=null}
+  const why=r?irWhy(r):'not a number';if(why){irSay(IRWHY[why],true);return false}
+  const auto=IR.auto;irStore(r);IR.msg='';IR.bad=false;if(auto)irFind();reqIR();return true}
+const irLoopPts=()=>{const o=[];for(let i=0;i<IRN;i++)o.push([IR.P[2*i],IR.P[2*i+1]]);return o};
+const IRPRE={
+  blob:k=>{const t=2*Math.PI*k,r=1+.17*Math.cos(2*t+.6)+.11*Math.sin(3*t+.3)+.05*Math.cos(5*t+1.3);return[.98*r*Math.cos(t),.9*r*Math.sin(t)]},
+  bean:k=>{const t=2*Math.PI*k;return[1.12*Math.cos(t),.72*Math.sin(t)+.36*Math.cos(2*t)+.05]},
+  heart:k=>{const t=2*Math.PI*k;return[16*Math.sin(t)**3/15.5,(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/15.5+.2]},
+  squiggle:k=>{const t=2*Math.PI*k,r=1+.12*Math.sin(7*t)+.1*Math.cos(3*t);return[r*Math.cos(t),.94*r*Math.sin(t)]}};
+function irPreset(n){const f=IRPRE[n];if(!f)return false;const pts=[];for(let k=0;k<720;k++)pts.push(f(k/720));return irSetLoop(pts,false)}
+/* nearest loop parameter to a world point */
+function irNearest(p){const P=IR.P;let bi=0,bd=Infinity;for(let i=0;i<IRN;i++){const d=(P[2*i]-p[0])**2+(P[2*i+1]-p[1])**2;if(d<bd){bd=d;bi=i}}
+  let best=bi/IRN,bb=Infinity;for(const i of[(bi+IRN-1)%IRN,bi]){const j=(i+1)%IRN,ax=P[2*i],ay=P[2*i+1],dx=P[2*j]-ax,dy=P[2*j+1]-ay,l=dx*dx+dy*dy,u=l>0?Math.max(0,Math.min(1,((p[0]-ax)*dx+(p[1]-ay)*dy)/l)):0,d=(ax+u*dx-p[0])**2+(ay+u*dy-p[1])**2;if(d<bb){bb=d;best=(i+u)/IRN}}
+  return irWrap(best)}
+/* ---- the rectangle equations: x = (s1, t1, s2, t2); F = (mid1 - mid2, |AB|^2 - |CD|^2) ---- */
+function irFJ(x){const a=irAt(x[0],[0,0,0,0]),b=irAt(x[1],[0,0,0,0]),c=irAt(x[2],[0,0,0,0]),d=irAt(x[3],[0,0,0,0]),ux=a[0]-b[0],uy=a[1]-b[1],vx=c[0]-d[0],vy=c[1]-d[1];
+  return{F:[a[0]+b[0]-c[0]-d[0],a[1]+b[1]-c[1]-d[1],ux*ux+uy*uy-vx*vx-vy*vy],
+    J:[[a[2],b[2],-c[2],-d[2]],[a[3],b[3],-c[3],-d[3]],[2*(ux*a[2]+uy*a[3]),-2*(ux*b[2]+uy*b[3]),-2*(vx*c[2]+vy*c[3]),2*(vx*d[2]+vy*d[3])]]}}
+const irNorm=F=>Math.hypot(F[0],F[1],F[2]);
+function irSolve3(M,r){const d=M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])-M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])+M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]);if(!(Math.abs(d)>1e-300))return null;
+  const col=(k)=>{const A=M.map((row,i)=>row.map((v,j)=>j===k?r[i]:v));return(A[0][0]*(A[1][1]*A[2][2]-A[1][2]*A[2][1])-A[0][1]*(A[1][0]*A[2][2]-A[1][2]*A[2][0])+A[0][2]*(A[1][0]*A[2][1]-A[1][1]*A[2][0]))/d};return[col(0),col(1),col(2)]}
+function irNewton(x0){let x=x0.slice(),{F,J}=irFJ(x),r=irNorm(F);
+  for(let it=0;it<40&&r>1e-13;it++){const M=[0,1,2].map(i=>[0,1,2].map(j=>J[i].reduce((s,v,k)=>s+v*J[j][k],0)));const y=irSolve3(M,F);if(!y)return null;
+    const D=[0,1,2,3].map(k=>-(J[0][k]*y[0]+J[1][k]*y[1]+J[2][k]*y[2]));let lam=1,ok=false;
+    for(let h=0;h<12;h++){const xt=x.map((v,k)=>v+lam*D[k]),q=irFJ(xt),rt=irNorm(q.F);if(rt<r){x=xt;F=q.F;J=q.J;r=rt;ok=true;break}lam/=2}if(!ok)break}
+  return r<1e-11?x.map(irWrap):null}
+const irSep=x=>Math.min(irPd(x[0],x[2])+irPd(x[1],x[3]),irPd(x[0],x[3])+irPd(x[1],x[2]));
+function irRect(x){const A=irPt(x[0]),B=irPt(x[1]),Cc=irPt(x[2]),D=irPt(x[3]),len=Math.hypot(A[0]-B[0],A[1]-B[1]),len2=Math.hypot(Cc[0]-D[0],Cc[1]-D[1]),
+  sa=Math.hypot(A[0]-Cc[0],A[1]-Cc[1]),sb=Math.hypot(Cc[0]-B[0],Cc[1]-B[1]);
+  return{x:x.slice(),A,B,C:Cc,D,mid:[(A[0]+B[0])/2,(A[1]+B[1])/2],mid2:[(Cc[0]+D[0])/2,(Cc[1]+D[1])/2],len,len2,sa,sb,ar:Math.max(sa,sb)/Math.max(1e-12,Math.min(sa,sb))}}
+/* sample ~29,000 pairs, hash them in space, and polish near-collisions of far-apart pairs */
+function irFind(){const MS=240,MD=120,n=MS*MD,X=new Float64Array(n),Y=new Float64Array(n),Z=new Float64Array(n),Sa=new Float64Array(n),Sb=new Float64Array(n),a=[0,0,0,0],b=[0,0,0,0];
+  for(let i=0;i<MS;i++)for(let j=1;j<=MD;j++){const k=i*MD+j-1,s=i/MS,t=s+.5*j/MD;irAt(s,a);irAt(t,b);X[k]=(a[0]+b[0])/2;Y[k]=(a[1]+b[1])/2;Z[k]=Math.hypot(a[0]-b[0],a[1]-b[1]);Sa[k]=s;Sb[k]=irWrap(t)}
+  const tol=1.5*IR.per/MS,H=new Map(),key=(i,j,l)=>(i*73856093)^(j*19349663)^(l*83492791);
+  for(let k=0;k<n;k++){const h=key(Math.floor(X[k]/tol),Math.floor(Y[k]/tol),Math.floor(Z[k]/tol));let c=H.get(h);if(!c)H.set(h,c=[]);c.push(k)}
+  const cand=[];for(let k=0;k<n;k++){const ci=Math.floor(X[k]/tol),cj=Math.floor(Y[k]/tol),cl=Math.floor(Z[k]/tol);
+    for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++)for(let dl=-1;dl<=1;dl++){const c=H.get(key(ci+di,cj+dj,cl+dl));if(!c)continue;
+      for(const m of c){if(m<=k)continue;const d=Math.hypot(X[k]-X[m],Y[k]-Y[m],Z[k]-Z[m]);if(d>tol)continue;const x=[Sa[k],Sb[k],Sa[m],Sb[m]];if(irSep(x)<.06)continue;cand.push({d,x,p:[X[k],Y[k],Z[k]]})}}}
+  cand.sort((u,v)=>u.d-v.d);const pick=[];for(const c of cand){if(pick.length>=70)break;if(pick.some(q=>Math.hypot(q.p[0]-c.p[0],q.p[1]-c.p[1],q.p[2]-c.p[2])<2.5*tol))continue;pick.push(c)}
+  const fam=[];for(const c of pick){const x=irNewton(c.x);if(!x||irSep(x)<.02)continue;const R=irRect(x);if(Math.min(R.sa,R.sb)<1e-3)continue;
+    if(fam.some(q=>irSep([q.x[0],q.x[1],x[0],x[1]])+irSep([q.x[2],q.x[3],x[2],x[3]])<1e-4||irSep([q.x[0],q.x[1],x[2],x[3]])+irSep([q.x[2],q.x[3],x[0],x[1]])<1e-4))continue;fam.push(R)}
+  IR.fam=fam;IR.slide=null;$('#ir-slide').textContent='Slide along the family';
+  if(!fam.length){IR.rect=null;IR.auto=false;$('#ir-slide').disabled=true;irSay('No crossing turned up at this resolution. Try reshaping the loop a little.',true);return false}
+  let best=fam[0];for(const R of fam)if(Math.min(R.sa,R.sb)>Math.min(best.sa,best.sb))best=R;
+  IR.rect=best;IR.auto=true;IR.a=best.x[0];IR.b=best.x[1];$('#ir-slide').disabled=false;IR.msg='';IR.bad=false;IR.dirty=true;reqIR();return true}
+/* continuation along the self-intersection curve: step along the null vector of J, then correct */
+function irNull(J){const m=k=>{const c=[0,1,2,3].filter(i=>i!==k),A=J.map(r=>c.map(i=>r[i]));return A[0][0]*(A[1][1]*A[2][2]-A[1][2]*A[2][1])-A[0][1]*(A[1][0]*A[2][2]-A[1][2]*A[2][0])+A[0][2]*(A[1][0]*A[2][1]-A[1][1]*A[2][0])};
+  const v=[m(0),-m(1),m(2),-m(3)],l=Math.hypot(...v);return l>0?v.map(q=>q/l):null}
+function irSlideStep(h){const S=IR.slide;if(!S||!IR.rect)return;const v=irNull(irFJ(S.x).J);if(!v){S.dir=-S.dir;return}
+  if(S.v&&v.reduce((s,q,k)=>s+q*S.v[k],0)<0)for(let k=0;k<4;k++)v[k]=-v[k];
+  const x=irNewton(S.x.map((q,k)=>q+S.dir*h*v[k]));const R=x&&irRect(x);
+  if(!x||irSep(x)<.03||Math.min(R.sa,R.sb)<.01*IR.per){S.dir=-S.dir;S.bounce++;return}
+  S.x=x;S.v=v;IR.rect=R;IR.a=x[0];IR.b=x[1];IR.dirty=true}
+/* ---- surface mesh: pair (s, s + d), d in [0, 1/2]; the d = 1/2 edge closes up with a half shift (the Möbius twist) ---- */
+function irMesh(){if(IR.mesh)return IR.mesh;const V=new Float64Array(IRMS*(IRMD+1)*3),a=[0,0,0,0],b=[0,0,0,0];let zm=0;
+  for(let i=0;i<IRMS;i++)for(let j=0;j<=IRMD;j++){const s=i/IRMS,k=3*(i*(IRMD+1)+j);irAt(s,a);irAt(s+.5*j/IRMD,b);V[k]=(a[0]+b[0])/2;V[k+1]=(a[1]+b[1])/2;V[k+2]=Math.hypot(a[0]-b[0],a[1]-b[1])*IRZ;zm=Math.max(zm,V[k+2])}
+  IR.mesh=V;IR.zmax=zm;return V}
+function irP(st,cam,p){const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),x=p[0]-cam.c[0],y=p[1]-cam.c[1],z=p[2]-cam.c[2];
+  const x1=x*cy-y*sy,y1=x*sy+y*cy,y2=y1*cp-z*sp,z2=y1*sp+z*cp,f=7/(7+Math.max(-6,y2));return[st.w/2+cam.S*f*x1,st.h/2-cam.S*f*z2,y2,f]}
+function irCol(h,d,sh,al){h=irWrap(h)*5;const i=Math.floor(h)%5,f=h-Math.floor(h),p=IRPAL[i],q=IRPAL[(i+1)%5],k=sh*(.5+.62*(1-2*Math.min(.5,d)));
+  return`rgba(${[0,1,2].map(c=>Math.min(255,Math.round((p[c]+(q[c]-p[c])*f)*k))).join(',')},${al})`}
+const IRLIGHT=(()=>{const v=[-.42,-.5,.76],l=Math.hypot(...v);return v.map(q=>q/l)})();
+function irShade(a,b,c){const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;
+  return .34+.66*Math.abs((n[0]*IRLIGHT[0]+n[1]*IRLIGHT[1]+n[2]*IRLIGHT[2])/l)}
+function irGlow(g,X,Y,r,rgb,a){const gr=g.createRadialGradient(X,Y,0,X,Y,r);gr.addColorStop(0,`rgba(255,255,255,${a})`);gr.addColorStop(.2,`rgba(${rgb},${.9*a})`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;g.beginPath();g.arc(X,Y,r,0,7);g.fill()}
+function irBg(g,W,H){const bg=g.createRadialGradient(W/2,H*.45,0,W/2,H*.45,Math.max(W,H)*.75);bg.addColorStop(0,'#111723');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H)}
+function irCam(st){const sz=Math.max(.8,IR.per/(2*Math.PI));return{yaw:IR.yaw,pitch:IR.pitch,c:[IR.ctr[0],IR.ctr[1],(IR.zmax||1)*.42],S:Math.min(st.w,st.h)/(3.3*sz)*IR.zoom}}
+function irDrawSurf(){const st=IRS;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<320;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.setLineDash([]);
+  if(IR.mob){irDrawMob();return}
+  irBg(g,W,H);const V=irMesh(),cam=irCam(st),P=p=>irP(st,cam,p),NV=IRMS*(IRMD+1);
+  /* floor grid and the loop on the floor */
+  {const c=IR.ctr,R=Math.max(1.2,IR.per/4.6);g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=1;g.beginPath();for(let k=-4;k<=4;k++){const u=k*R/4;for(const[a,b]of[[[c[0]+u,c[1]-R,0],[c[0]+u,c[1]+R,0]],[[c[0]-R,c[1]+u,0],[c[0]+R,c[1]+u,0]]]){const A=P(a),B=P(b);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}}g.stroke()}
+  const loopPath=()=>{g.beginPath();for(let i=0;i<=IRN;i++){const k=i%IRN,Q=P([IR.P[2*k],IR.P[2*k+1],0]);i?g.lineTo(Q[0],Q[1]):g.moveTo(Q[0],Q[1])}};
+  loopPath();g.fillStyle='rgba(88,196,221,.05)';g.fill();g.save();g.shadowColor=C.blue;g.shadowBlur=12;g.strokeStyle=C.blue;g.lineWidth=2.4;g.stroke();g.restore();
+  /* the surface, painter's order */
+  const X=new Float64Array(NV),Y=new Float64Array(NV),D=new Float64Array(NV);for(let k=0;k<NV;k++){const q=P([V[3*k],V[3*k+1],V[3*k+2]]);X[k]=q[0];Y[k]=q[1];D[k]=q[2]}
+  const NQ=IRMS*IRMD,dep=new Float64Array(NQ),ord=new Uint32Array(NQ),id=(i,j)=>(i%IRMS)*(IRMD+1)+j,vv=k=>[V[3*k],V[3*k+1],V[3*k+2]];
+  for(let i=0;i<IRMS;i++)for(let j=0;j<IRMD;j++){const q=i*IRMD+j;ord[q]=q;dep[q]=D[id(i,j)]+D[id(i+1,j)]+D[id(i+1,j+1)]+D[id(i,j+1)]}
+  ord.sort((p,q)=>dep[q]-dep[p]);g.lineJoin='round';
+  for(const q of ord){const i=Math.floor(q/IRMD),j=q%IRMD,a=id(i,j),b=id(i+1,j),c=id(i+1,j+1),d=id(i,j+1),col=irCol(2*(i+.5)/IRMS+.5*(j+.5)/IRMD,.5*(j+.5)/IRMD,irShade(vv(a),vv(b),vv(d)),.9);
+    g.fillStyle=col;g.strokeStyle=col;g.lineWidth=.7;g.beginPath();g.moveTo(X[a],Y[a]);g.lineTo(X[b],Y[b]);g.lineTo(X[c],Y[c]);g.lineTo(X[d],Y[d]);g.closePath();g.fill();g.stroke();
+    if(i%8===0||j%6===0){g.strokeStyle='rgba(8,10,14,.35)';g.lineWidth=.8;g.beginPath();if(i%8===0){g.moveTo(X[a],Y[a]);g.lineTo(X[d],Y[d])}if(j%6===0){g.moveTo(X[a],Y[a]);g.lineTo(X[b],Y[b])}g.stroke()}}
+  loopPath();g.strokeStyle='rgba(120,215,245,.35)';g.lineWidth=1.4;g.stroke();
+  /* crossings found so far: the self-intersection curve */
+  if(IR.fam.length){g.save();g.globalCompositeOperation='lighter';for(const R of IR.fam){const Q=P([R.mid[0],R.mid[1],R.len*IRZ]);irGlow(g,Q[0],Q[1],sm?4:6,'244,211,69',.8)}g.restore()}
+  /* the walk trail */
+  if(IR.trail.length>1){g.lineWidth=1.6;for(let k=1;k<IR.trail.length;k++){const A=P(IR.trail[k-1]),B=P(IR.trail[k]);g.strokeStyle=`rgba(255,255,255,${(.7*k/IR.trail.length).toFixed(3)})`;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}}
+  /* the current pair, and the rectangle on the floor */
+  const R=IR.rect,A=irPt(IR.a),B=irPt(IR.b),M=[(A[0]+B[0])/2,(A[1]+B[1])/2],h=Math.hypot(A[0]-B[0],A[1]-B[1])*IRZ;
+  const seg=(p,q,col,w,dash)=>{const U=P(p),Q=P(q);g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();g.moveTo(U[0],U[1]);g.lineTo(Q[0],Q[1]);g.stroke();g.setLineDash([])};
+  if(R){const f=[R.A,R.C,R.B,R.D].map(p=>P([p[0],p[1],0]));g.fillStyle='rgba(244,211,69,.16)';g.beginPath();f.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill();g.strokeStyle='rgba(244,211,69,.85)';g.lineWidth=1.6;g.stroke();
+    seg([R.C[0],R.C[1],0],[R.D[0],R.D[1],0],C.teal,1.6)}
+  seg([A[0],A[1],0],[B[0],B[1],0],'rgba(255,255,255,.8)',1.6);seg([M[0],M[1],0],[M[0],M[1],h],'rgba(255,255,255,.75)',1.3,[4,4]);
+  for(const[p,rgb]of[[A,'244,211,69'],[B,'255,121,198']]){const Q=P([p[0],p[1],0]);irGlow(g,Q[0],Q[1],sm?6:9,rgb,1)}
+  if(R){for(const[p,rgb]of[[R.C,'92,208,179'],[R.D,'131,193,103']]){const Q=P([p[0],p[1],0]);irGlow(g,Q[0],Q[1],sm?5:8,rgb,1)}seg([R.mid[0],R.mid[1],0],[R.mid[0],R.mid[1],R.len*IRZ],'rgba(244,211,69,.8)',1.3,[4,4])}
+  {const Q=P([M[0],M[1],h]);g.save();g.globalCompositeOperation='lighter';const pul=.5+.5*Math.sin(IR.clock*4);irGlow(g,Q[0],Q[1],(sm?9:14)*(R?1.4+.25*pul:1),R?'244,211,69':'255,255,255',1);g.restore();
+    if(!sm){g.font=`italic 15px ${SER}`;g.fillStyle=R?C.yellow:C.ink;g.textAlign='left';g.textBaseline='middle';g.fillText(R?'two pairs meet here':'height = |AB|',Q[0]+14,Q[1]-12)}}
+  g.textBaseline='alphabetic'}
+/* ---- the main view: the loop, A and B, the rectangle ---- */
+function irV(st){const n=st.w<600,k=Math.min(st.w,st.h)*(n?.29:.335);return{k,ox:st.w*(n?.44:.47),oy:st.h*(n?.4:.47)}}
+const irS=(V,p)=>[V.ox+p[0]*V.k,V.oy-p[1]*V.k],irW=(V,x,y)=>[(x-V.ox)/V.k,-(y-V.oy)/V.k];
+function irDrawLoop(){const st=IRLC;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h,V=irV(st),sm=Math.min(W,H)<360,S=p=>irS(V,p);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.setLineDash([]);
+  irBg(g,W,H);g.strokeStyle='rgba(255,255,255,.045)';g.lineWidth=1;g.beginPath();const st5=V.k/2;for(let x=V.ox%st5;x<W;x+=st5){g.moveTo(Math.round(x)+.5,0);g.lineTo(Math.round(x)+.5,H)}for(let y=V.oy%st5;y<H;y+=st5){g.moveTo(0,Math.round(y)+.5);g.lineTo(W,Math.round(y)+.5)}g.stroke();
+  const path=()=>{g.beginPath();for(let i=0;i<=IRN;i++){const k=i%IRN,Q=S([IR.P[2*k],IR.P[2*k+1]]);i?g.lineTo(Q[0],Q[1]):g.moveTo(Q[0],Q[1])}g.closePath()};
+  const flash=IR.bad?Math.max(0,1-(IR.clock-IR.msgT)/1.2):0;
+  path();g.fillStyle='rgba(88,196,221,.06)';g.fill();g.save();g.shadowColor=flash>0?C.red:C.blue;g.shadowBlur=18;g.strokeStyle='rgba(88,196,221,.35)';g.lineWidth=7;g.stroke();g.restore();
+  g.strokeStyle=flash>0?`rgb(${Math.round(88+164*flash)},${Math.round(196-98*flash)},${Math.round(221-136*flash)})`:C.blue;g.lineWidth=2.6;path();g.stroke();
+  const R=IR.rect;
+  if(R){const q=[R.A,R.C,R.B,R.D].map(S);g.save();g.fillStyle='rgba(244,211,69,.13)';g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();
+    g.shadowColor=C.yellow;g.shadowBlur=12;g.strokeStyle=C.yellow;g.lineWidth=2.4;g.stroke();g.restore();
+    const ms=sm?7:10;g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.2;for(let i=0;i<4;i++){const p=q[i],a=q[(i+1)%4],b=q[(i+3)%4],ua=[a[0]-p[0],a[1]-p[1]],ub=[b[0]-p[0],b[1]-p[1]],la=Math.hypot(...ua)||1,lb=Math.hypot(...ub)||1;
+      if(Math.min(la,lb)<3*ms)continue;const e1=[ua[0]/la*ms,ua[1]/la*ms],e2=[ub[0]/lb*ms,ub[1]/lb*ms];g.beginPath();g.moveTo(p[0]+e1[0],p[1]+e1[1]);g.lineTo(p[0]+e1[0]+e2[0],p[1]+e1[1]+e2[1]);g.lineTo(p[0]+e2[0],p[1]+e2[1]);g.stroke()}
+    const c=S(R.C),d=S(R.D);g.strokeStyle=C.teal;g.lineWidth=2;g.beginPath();g.moveTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.stroke()}
+  if(IR.mode==='move'&&!IR.draft){for(let k=0;k<IRK;k++){const i=k*IRN/IRK,Q=S([IR.P[2*i],IR.P[2*i+1]]),on=IR.hold===k;g.fillStyle=on?'rgba(88,196,221,.5)':'rgba(8,10,14,.85)';g.strokeStyle=on?'#fff':'rgba(255,255,255,.6)';g.lineWidth=1.4;g.beginPath();g.arc(Q[0],Q[1],sm?6:7,0,7);g.fill();g.stroke()}}
+  if(IR.draft&&IR.draft.length>1){g.save();g.strokeStyle=C.yellow;g.shadowColor=C.yellow;g.shadowBlur=10;g.lineWidth=2.4;g.lineJoin='round';g.beginPath();IR.draft.forEach((p,i)=>{const Q=S(p);i?g.lineTo(Q[0],Q[1]):g.moveTo(Q[0],Q[1])});g.stroke();
+    const a=S(IR.draft[0]),b=S(IR.draft[IR.draft.length-1]);g.setLineDash([5,5]);g.globalAlpha=.6;g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(a[0],a[1]);g.stroke();g.restore()}
+  const A=S(irPt(IR.a)),B=S(irPt(IR.b)),M=[(A[0]+B[0])/2,(A[1]+B[1])/2];
+  g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
+  g.save();g.globalCompositeOperation='lighter';if(R){const pul=.5+.5*Math.sin(IR.clock*4);irGlow(g,M[0],M[1],(sm?12:16)*(1+.3*pul),'244,211,69',.9)}else irGlow(g,M[0],M[1],sm?6:8,'255,255,255',.9);g.restore();
+  const cen=S(IR.ctr),lab=(p,t,col)=>{const dx=p[0]-cen[0],dy=p[1]-cen[1],l=Math.hypot(dx,dy)||1;g.fillStyle=col;g.font=`italic ${sm?17:21}px ${SER}`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,p[0]+dx/l*(sm?17:22),p[1]+dy/l*(sm?17:22))};
+  const dot=(p,col,rgb)=>{g.save();g.globalCompositeOperation='lighter';irGlow(g,p[0],p[1],sm?13:17,rgb,.7);g.restore();g.fillStyle=col;g.strokeStyle='#0b0c0e';g.lineWidth=2;g.beginPath();g.arc(p[0],p[1],sm?6.5:7.5,0,7);g.fill();g.stroke()};
+  if(R){dot(S(R.C),C.teal,'92,208,179');dot(S(R.D),C.green,'131,193,103');lab(S(R.C),'C',C.teal);lab(S(R.D),'D',C.green)}
+  dot(A,C.yellow,'244,211,69');dot(B,PINK,'255,121,198');lab(A,'A',C.yellow);lab(B,'B',PINK);g.textBaseline='alphabetic';
+  if(IR.msg&&IR.bad&&IR.clock-IR.msgT<4){g.font=`${sm?12:14}px Inter,sans-serif`;g.textAlign='left';const words=IR.msg.split(' '),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(g.measureText(t).width>W-36&&cur){lines.push(cur);cur=w}else cur=t}lines.push(cur);
+    g.fillStyle='rgba(58,29,34,.9)';g.fillRect(10,10,W-20,lines.length*(sm?17:20)+14);g.fillStyle='#ffd9dd';lines.forEach((l,i)=>g.fillText(l,18,10+(sm?18:22)+i*(sm?17:20)))}}
+const irF=(v,d)=>(v<0?'−':'')+Math.abs(v).toFixed(d===undefined?3:d);
+function irRead(){const A=irPt(IR.a),B=irPt(IR.b),L=Math.hypot(A[0]-B[0],A[1]-B[1]),R=IR.rect;
+  let h=`A at s = ${IR.a.toFixed(3)}, B at t = ${IR.b.toFixed(3)} <small>(fractions of the way round)</small><br>midpoint (${irF((A[0]+B[0])/2)}, ${irF((A[1]+B[1])/2)}), |AB| = ${L.toFixed(3)}`;
+  if(R){const dm=Math.hypot(R.mid[0]-R.mid2[0],R.mid[1]-R.mid2[1]),dl=Math.abs(R.len-R.len2),e=Math.max(dm,dl),es=e<1e-15?'to the last digit':'to within '+e.toExponential(1).replace('-','−');
+    h+=`<br><b style="color:${C.yellow}">Rectangle ACBD found.</b> Its diagonals AB and CD share the midpoint and the length ${R.len.toFixed(4)} <small>(they agree ${es})</small><br>sides ${R.sa.toFixed(3)} and ${R.sb.toFixed(3)}, aspect ratio ${R.ar.toFixed(3)} : 1<br><small>${IR.fam.length} crossing${IR.fam.length===1?'':'s'} of the surface found${IR.slide?'; sliding along the family':''}</small>`}
+  else if(!IR.bad)h+='<br><small>Press "Find the rectangle" to search the surface for a place where it passes through itself.</small>';
+  if(IR.msg)h+=`<br><small style="color:${IR.bad?'#ff9aa8':C.dim}">${IR.msg}</small>`;$('#ir-read').innerHTML=h}
+/* ---- "why a Möbius strip": ordered pairs (s, t) fold, cut, flip and roll ---- */
+const irRot=(p,o,a,th)=>{const v=[p[0]-o[0],p[1]-o[1],p[2]-o[2]],c=Math.cos(th),s=Math.sin(th),d=v[0]*a[0]+v[1]*a[1]+v[2]*a[2],x=[a[1]*v[2]-a[2]*v[1],a[2]*v[0]-a[0]*v[2],a[0]*v[1]-a[1]*v[0]];
+  return[0,1,2].map(k=>o[k]+v[k]*c+x[k]*s+a[k]*d*(1-c))};
+function irTri(A,B,Cc,m){const pt=(i,j)=>[A[0]+(B[0]-A[0])*i/m+(Cc[0]-A[0])*j/m,A[1]+(B[1]-A[1])*i/m+(Cc[1]-A[1])*j/m],T=[];
+  for(let i=0;i<m;i++)for(let j=0;i+j<m;j++){T.push([pt(i,j),pt(i+1,j),pt(i,j+1)]);if(i+j<m-1)T.push([pt(i+1,j),pt(i+1,j+1),pt(i,j+1)])}return T}
+const IRMOB={U:irTri([0,0],[0,1],[1,1],16),L:irTri([0,0],[1,0],[1,1],16),T1:irTri([0,0],[0,1],[.5,.5],12),T2:irTri([0,1],[1,1],[.5,.5],12)};
+const irSeg01=(u,v)=>{const o=[];for(let k=0;k<=24;k++){const f=k/24;o.push([u[0]+(v[0]-u[0])*f,u[1]+(v[1]-u[1])*f])}return o};
+const irSm=(a,b,T)=>{const u=Math.max(0,Math.min(1,(T-a)/(b-a)));return u*u*(3-2*u)};
+const IRCAP=[[1.6,'Every point (s, t) of the square is an ordered pair: A at s and B at t, each running once around the loop.'],[4.2,'{A, B} is the same pair as {B, A}, so fold the square along its diagonal. The diagonal, where A = B, is the loop itself.'],
+  [5.4,'The arrow edges hold the same pairs, because s = 0 and s = 1 are the same spot on the loop.'],[9.6,'Cut, flip one half over, and glue the arrow edges together.'],[11.4,'A strip. The loop runs along both long edges; the two short edges (double arrows) must be glued with a twist.'],[99,'Glue them: a Möbius strip. Its single edge is the loop.']];
+function irMobPos(q,piece,T){const SQ=2,a=[Math.SQRT1_2,Math.SQRT1_2,0];let p=[(q[0]-.5)*SQ,(q[1]-.5)*SQ,0];
+  if(piece==='L')p=irRot(p,[0,0,0],a,-Math.PI*irSm(1.6,4.2,T));
+  const sep=irSm(5.4,6.2,T)-irSm(8.4,9.6,T),off=a.map(v=>v*.22*sep);
+  if(piece==='T1')p=[p[0]-off[0],p[1]-off[1],0];
+  if(piece==='T2'){const o=[-1+off[0],1+off[1],0];p=[p[0]+off[0],p[1]+off[1],0];p=irRot(p,o,a,-Math.PI*irSm(6.2,8.4,T));const tr=irSm(8.4,9.6,T);p[1]-=2*tr}
+  const e=irSm(9.6,11.4,T);if(e>0){const c=[-1,0],x=p[0]-c[0],y=p[1]-c[1],an=-Math.PI/4*e,cs=Math.cos(an),sn=Math.sin(an);let X=x*cs-y*sn,Y=x*sn+y*cs;X*=1+(3.4/Math.SQRT2-1)*e;Y*=1+(.5/Math.SQRT2-1)*e;p=[c[0]*(1-e)+X,c[1]*(1-e)+Y,p[2]]}
+  const lam=irSm(11.4,14,T);if(lam>0){const Wd=3.4,X=p[0],Y=p[1],R=Wd/(2*Math.PI*Math.max(1e-4,lam)),th=X/R,ph=Math.PI*lam*X/Wd,cp=Math.cos(ph),sp=Math.sin(ph);
+    p=[R*Math.sin(th)+Y*sp*-Math.sin(th),Y*cp,R*(1-Math.cos(th))+Y*sp*Math.cos(th)]}
+  return p}
+function irDrawMob(){const st=IRS,g=st.ctx,W=st.w,H=st.h,T=IR.mob.T,sm=Math.min(W,H)<420;irBg(g,W,H);
+  const roll=irSm(11.4,14,T),spin=T>=IRMT-1e-6?IR.clock-IR.mob.end:0,cam={yaw:-.45*roll+.25*spin,pitch:1.25-.8*roll,c:[-irSm(8.4,9.6,T)+irSm(9.6,11.4,T),.5*(irSm(5.4,6.2,T)-irSm(8.4,9.6,T)),.55*roll],S:Math.min(W,H)/(sm?4.2:4.6)*(1+.9*roll)},P=p=>irP(st,cam,p);
+  const items=[],pieces=T<4.2?['U','L']:T<5.4?['U']:['T1','T2'];
+  for(const pc of pieces)for(const tri of IRMOB[pc]){const w=tri.map(q=>irMobPos(q,pc,T)),s=w.map(P),cs=(tri[0][0]+tri[1][0]+tri[2][0])/3,ct=(tri[0][1]+tri[1][1]+tri[2][1])/3,d=irPd(cs,ct);
+    items.push({z:(s[0][2]+s[1][2]+s[2][2])/3,s,col:irCol(cs+ct,d,irShade(w[0],w[1],w[2]),.96)})}
+  const edges=pc=>pc==='U'?[[[0,0],[1,1]]]:pc==='L'?[[[0,0],[1,1]]]:pc==='T1'?[[[0,0],[.5,.5]]]:[[[.5,.5],[1,1]]];
+  for(const pc of pieces)for(const[u,v]of edges(pc)){const pts=irSeg01(u,v).map(q=>P(irMobPos(q,pc,T)));for(let k=1;k<pts.length;k++)items.push({z:(pts[k-1][2]+pts[k][2])/2-.02,seg:[pts[k-1],pts[k]]})}
+  items.sort((u,v)=>v.z-u.z);g.lineJoin='round';
+  for(const it of items){if(it.seg){g.save();g.strokeStyle='#bfefff';g.shadowColor=C.blue;g.shadowBlur=10;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(it.seg[0][0],it.seg[0][1]);g.lineTo(it.seg[1][0],it.seg[1][1]);g.stroke();g.restore();continue}
+    const s=it.s;g.fillStyle=it.col;g.strokeStyle=it.col;g.lineWidth=.6;g.beginPath();g.moveTo(s[0][0],s[0][1]);g.lineTo(s[1][0],s[1][1]);g.lineTo(s[2][0],s[2][1]);g.closePath();g.fill();g.stroke()}
+  /* arrows on edges that get glued */
+  const arrow=(pc,u,v,col,n,al)=>{if(al<=0)return;const A=P(irMobPos(u,pc,T)),B=P(irMobPos(v,pc,T)),m=[(A[0]+B[0])/2,(A[1]+B[1])/2],an=Math.atan2(B[1]-A[1],B[0]-A[0]),L=sm?9:12;
+    g.save();g.globalAlpha=al;g.strokeStyle=col;g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
+    for(let k=0;k<n;k++){const o=(k-(n-1)/2)*L*.8,x=m[0]+o*Math.cos(an),y=m[1]+o*Math.sin(an);g.beginPath();g.moveTo(x+L*.5*Math.cos(an),y+L*.5*Math.sin(an));g.lineTo(x-L*.5*Math.cos(an)+L*.55*Math.cos(an+Math.PI/2),y-L*.5*Math.sin(an)+L*.55*Math.sin(an+Math.PI/2));g.moveTo(x+L*.5*Math.cos(an),y+L*.5*Math.sin(an));g.lineTo(x-L*.5*Math.cos(an)-L*.55*Math.cos(an+Math.PI/2),y-L*.5*Math.sin(an)-L*.55*Math.sin(an+Math.PI/2));g.stroke()}g.restore()};
+  const a1=irSm(4.2,4.8,T)*(1-irSm(9,9.6,T)),a2=irSm(5.4,6,T)*(1-irSm(11.4,12.2,T));
+  if(T<5.4){arrow('U',[0,0],[0,1],C.yellow,1,a1);arrow('U',[0,1],[1,1],C.yellow,1,a1)}
+  else{arrow('T1',[0,0],[0,1],C.yellow,1,a1);arrow('T2',[0,1],[1,1],C.yellow,1,a1);arrow('T1',[.5,.5],[0,1],PINK,2,a2);arrow('T2',[.5,.5],[0,1],PINK,2,a2)}
+  /* labels and caption */
+  if(T<4.2){const al=1-irSm(1.6,2.4,T);if(al>0){g.save();g.globalAlpha=al;g.fillStyle=C.dim;g.font=`italic ${sm?14:17}px ${SER}`;g.textAlign='center';const b0=P([0,-1.18,0]),l0=P([-1.18,0,0]);g.fillText('s: where A is',b0[0],b0[1]);g.save();g.translate(l0[0],l0[1]);g.rotate(-Math.PI/2);g.fillText('t: where B is',0,0);g.restore();g.restore()}}
+  const cap=IRCAP.find(c=>T<c[0])[1];g.font=`italic ${sm?13:16}px ${SER}`;g.textAlign='left';const words=cap.split(' '),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(g.measureText(t).width>W-32&&cur){lines.push(cur);cur=w}else cur=t}lines.push(cur);
+  const lh=sm?17:21;g.fillStyle='rgba(4,5,7,.72)';g.fillRect(0,0,W,lines.length*lh+16);g.fillStyle=C.ink;lines.forEach((l,i)=>g.fillText(l,14,8+lh*(i+.8)))}
+function irMobOn(){if(IR.mob)return;IR.walk=false;$('#ir-walk').textContent='Walk A and B';const stg=$('#ir-surf').closest('.stage'),pn=$('#ir-surf').closest('.pane');IR.mobSwap=pn.classList.contains('mini');
+  if(IR.mobSwap)stg.querySelectorAll(':scope>.pane').forEach(q=>{q.classList.toggle('full');q.classList.toggle('mini')});stg.classList.add('warping');
+  IR.mob={T:0,play:true,end:0};$('#ir-scrub').hidden=false;$('#ir-mob').hidden=true;$('#ir-mob-off').hidden=false;$('#ir-mplay').textContent='Pause';$('#ir-scap').hidden=true;reqIR()}
+function irMobOff(){if(!IR.mob)return;IR.mob=null;const stg=$('#ir-surf').closest('.stage');stg.classList.remove('warping');if(IR.mobSwap)stg.querySelectorAll(':scope>.pane').forEach(q=>{q.classList.toggle('full');q.classList.toggle('mini')});IR.mobSwap=false;
+  $('#ir-scrub').hidden=true;$('#ir-mob').hidden=false;$('#ir-mob-off').hidden=true;$('#ir-scap').hidden=false;reqIR()}
+const IRSCR=slider($('#ir-scrub-sl'),{id:'ir-scrub-r',label:'Fold',min:0,max:1,step:.001,value:0,fmt:v=>Math.round(v*100)+'%',on:v=>{if(!IR.mob)return;IR.mob.play=false;$('#ir-mplay').textContent='Play';IR.mob.T=v*IRMT;IR.mob.end=IR.mob.T>=IRMT?IR.clock:0;reqIR()}});
+function irDrawAll(){irDrawLoop();irDrawSurf();if(IR.dirty){irRead();IR.dirty=false}}
+const reqIR=raf(irDrawAll);
+const IRLC=canv('#ir-loop',()=>reqIR()),IRS=canv('#ir-surf',()=>reqIR());
+function irHelp(){$('#ir-help').textContent=IR.mode==='draw'?'Draw one loop in a single stroke and lift your finger to finish; it is closed up for you. It must not cross itself.':'Drag A or B along the loop, or tap the loop to move the nearer one there. Drag a small ring to reshape the loop.'}
+function irSetMode(m){IR.mode=m;for(const b of $('#ir-mode').children)b.classList.toggle('on',b.dataset.m===m);irHelp();$('#ir-capf').textContent=m==='draw'?'draw a closed loop':'drag A and B along the loop; drag the small rings to reshape it';reqIR()}
+$('#ir-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)irSetMode(b.dataset.m)});
+{const cv=IRLC.cv;let drag=null;
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const st=IRLC,V=irV(st),p=pos(st,e),w=irW(V,p[0],p[1]);
+    if(IR.mode==='draw'){IR.draft=[w];drag={k:'draw'};reqIR();return}
+    let best=null,bd=e.pointerType==='touch'?30:22;for(let k=0;k<IRK;k++){const i=k*IRN/IRK,Q=irS(V,[IR.P[2*i],IR.P[2*i+1]]),d=Math.hypot(Q[0]-p[0],Q[1]-p[1]);if(d<bd){bd=d;best={k:'h',h:k}}}
+    for(const[key,u]of[['a',IR.a],['b',IR.b]]){const Q=irS(V,irPt(u)),d=Math.hypot(Q[0]-p[0],Q[1]-p[1]);if(d<(best&&best.k==='h'?bd*.8:bd+6)){bd=d;best={k:key}}}
+    if(!best){const u=irNearest(w),Q=irS(V,irPt(u));if(Math.hypot(Q[0]-p[0],Q[1]-p[1])<40){const A=irPt(IR.a),B=irPt(IR.b),pt=irPt(u);best={k:Math.hypot(A[0]-pt[0],A[1]-pt[1])<Math.hypot(B[0]-pt[0],B[1]-pt[1])?'a':'b'};IR[best.k]=u;IR.slide=null;IR.dirty=true;reqIR()}}
+    if(!best)return;drag=best;if(best.k==='h'){drag.P0=IR.P.slice();drag.w0=w;IR.hold=best.h;drag.auto=IR.auto;IR.walk=false;$('#ir-walk').textContent='Walk A and B';reqIR()}
+    else{IR.walk=false;IR.slide=null;$('#ir-walk').textContent='Walk A and B';$('#ir-slide').textContent='Slide along the family'}});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const st=IRLC,V=irV(st),p=pos(st,e),w=irW(V,p[0],p[1]);
+    if(drag.k==='draw'){const l=IR.draft[IR.draft.length-1];if(Math.hypot(w[0]-l[0],w[1]-l[1])*V.k>2.5&&IR.draft.length<4000)IR.draft.push(w);reqIR();return}
+    if(drag.k==='a'||drag.k==='b'){IR[drag.k]=irNearest(w);IR.dirty=true;reqIR();return}
+    if(drag.k==='h'){const dx=w[0]-drag.w0[0],dy=w[1]-drag.w0[1],ic=drag.h*IRN/IRK,sg=IRN/IRK*.55,pts=[];
+      for(let i=0;i<IRN;i++){let di=Math.abs(i-ic);di=Math.min(di,IRN-di);const f=Math.exp(-(di*di)/(2*sg*sg));pts.push([drag.P0[2*i]+dx*f,drag.P0[2*i+1]+dy*f])}
+      const why=irWhy(pts);if(why){if(!IR.bad||IR.clock-IR.msgT>.6)irSay(IRWHY[why]==IRWHY.crosses?'That would make the loop cross itself, so the ring stops here.':IRWHY[why],true);return}
+      for(let i=0;i<IRN;i++){IR.P[2*i]=pts[i][0];IR.P[2*i+1]=pts[i][1]}IR.mesh=null;IR.rect=null;IR.fam=[];IR.slide=null;IR.trail=[];$('#ir-slide').disabled=true;IR.dirty=true;reqIR()}});
+  const up=()=>{if(!drag)return;const d=drag;drag=null;IR.hold=-1;
+    if(d.k==='draw'){const pts=IR.draft;IR.draft=null;let ok=false;if(pts.length<8)irSay(IRWHY['too small'],true);else ok=irSetLoop(pts,true);if(ok){IR.a=.07;IR.b=.46;irSetMode('move');irSay('New loop. Press "Find the rectangle".')}reqIR();return}
+    if(d.k==='h'){const cur=irLoopPts(),r=irResample(cur,IRN);irStore(irWhy(r)?cur:r);if(d.auto){IR.auto=true;irFind()}IR.dirty=true;reqIR()}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+{const cv=IRS.cv,pts=new Map();let last=null,pinch=null;
+  cv.addEventListener('pointerdown',e=>{if(IR.mob)return;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,pos(IRS,e));IR.drag=true;IR.spin=false;
+    if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),z:IR.zoom};last=null}else last=pos(IRS,e)});
+  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pos(IRS,e);pts.set(e.pointerId,p);
+    if(pinch&&pts.size===2){const[a,b]=[...pts.values()];IR.zoom=Math.max(.5,Math.min(3,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));reqIR();return}
+    if(!last)return;IR.yaw+=(p[0]-last[0])*.01;IR.pitch=Math.max(-.2,Math.min(1.5,IR.pitch+(p[1]-last[1])*.01));last=p;reqIR()});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){last=null;IR.drag=false}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{if(IR.mob)return;e.preventDefault();IR.zoom=Math.max(.5,Math.min(3,IR.zoom*Math.pow(.999,e.deltaY)));reqIR()},{passive:false})}
+$('#ir-find').onclick=()=>{irMobOff();IR.walk=false;$('#ir-walk').textContent='Walk A and B';irFind()};
+$('#ir-slide').onclick=e=>{if(!IR.rect)return;if(IR.slide){IR.slide=null;e.currentTarget.textContent='Slide along the family'}else{IR.slide={x:IR.rect.x.slice(),dir:1,v:null,bounce:0};IR.walk=false;$('#ir-walk').textContent='Walk A and B';e.currentTarget.textContent='Stop sliding'}IR.dirty=true;reqIR()};
+$('#ir-walk').onclick=e=>{IR.walk=!IR.walk;e.currentTarget.textContent=IR.walk?'Stop walking':'Walk A and B';if(IR.walk){IR.slide=null;$('#ir-slide').textContent='Slide along the family';IR.trail=[];irMobOff()}reqIR()};
+$('#ir-mob').onclick=irMobOn;$('#ir-mob-off').onclick=irMobOff;
+$('#ir-mplay').onclick=()=>{const M=IR.mob;if(!M)return;if(!M.play&&M.T>=IRMT)M.T=0;M.play=!M.play;$('#ir-mplay').textContent=M.play?'Pause':'Play';reqIR()};
+$('#ir-reset').onclick=()=>{Object.assign(IR,{yaw:-.6,pitch:.5,zoom:1,spin:!reduce});reqIR()};
+$('#ir-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;irMobOff();irPreset(b.dataset.p);IR.msg='';IR.bad=false;IR.dirty=true;reqIR()});
+loop(t=>{const dt=Math.min(.05,Math.max(0,(t-IR.last)/1000));IR.last=t;if(!active('rectangle'))return;IR.clock+=dt;let any=false;
+  if(IR.walk){IR.a=irWrap(IR.a+dt*.045);IR.b=irWrap(IR.b+dt*.0728);const A=irPt(IR.a),B=irPt(IR.b);IR.trail.push([(A[0]+B[0])/2,(A[1]+B[1])/2,Math.hypot(A[0]-B[0],A[1]-B[1])*IRZ]);if(IR.trail.length>700)IR.trail.shift();IR.dirty=true;any=true}
+  if(IR.slide){irSlideStep(.0035*Math.min(3,dt*60));any=true}
+  if(IR.mob){const M=IR.mob;if(M.play){M.T=Math.min(IRMT,M.T+dt);IRSCR.set(M.T/IRMT,true)}if(M.T>=IRMT){if(!M.end)M.end=IR.clock}else M.end=0;any=true}
+  if(IR.spin&&!IR.drag&&!IR.mob){IR.yaw+=dt*.12;any=true}
+  if(IR.rect||(IR.bad&&IR.clock-IR.msgT<4.2))any=true;
+  if(any)irDrawAll()});
+irPreset('blob');irHelp();
+window.mathExplorer=Object.assign(window.mathExplorer||{},{rectangle:{
+  state:()=>{const A=irPt(IR.a),B=irPt(IR.b),R=IR.rect;return{a:IR.a,b:IR.b,mid:[(A[0]+B[0])/2,(A[1]+B[1])/2],len:Math.hypot(A[0]-B[0],A[1]-B[1]),msg:IR.msg,bad:IR.bad,found:IR.fam.length,walk:IR.walk,sliding:!!IR.slide,mob:IR.mob?IR.mob.T:null,
+    loop:irLoopPts().filter((_,i)=>i%32===0),rect:R?{x:R.x.slice(),A:R.A,B:R.B,C:R.C,D:R.D,mid:R.mid,mid2:R.mid2,len:R.len,len2:R.len2,sides:[R.sa,R.sb],aspect:R.ar}:null}},
+  setLoop:pts=>irSetLoop(pts,false),preset:irPreset,find:()=>irFind(),
+  view:(yaw,pitch,zoom)=>{if(![yaw,pitch,zoom].every(fin))return false;IR.yaw=yaw;IR.pitch=Math.max(-.2,Math.min(1.5,pitch));IR.zoom=Math.max(.5,Math.min(3,zoom));IR.spin=false;reqIR();return true},
+  screen:u=>{const st=IRLC,r=st.cv.getBoundingClientRect(),q=irS(irV(st),irPt(fin(u)?u:0));return[r.left+q[0],r.top+q[1]]},
+  setPair:(a,b)=>{if(!fin(a)||!fin(b))return false;IR.a=irWrap(a);IR.b=irWrap(b);IR.slide=null;IR.dirty=true;reqIR();return true}}});
 /* ================= GALLERY (persistent tile strip) ================= */
 {const gal=$('#gallery');document.querySelectorAll('#home .tile').forEach(t=>{const a=document.createElement('a');a.href=t.getAttribute('href');a.dataset.tab=a.href.split('#')[1];const im=document.createElement('img');im.src=t.querySelector('img').getAttribute('src');im.alt='';im.loading='lazy';const sp=document.createElement('span');sp.textContent=t.querySelector('h2').textContent;a.append(im,sp);gal.appendChild(a)});
   const hdr=()=>document.documentElement.style.setProperty('--hdr',(document.querySelector('header').offsetHeight+8)+'px');hdr();addEventListener('resize',hdr)}
 /* ================= ROUTING ================= */
-const TABS=['home','hodge','padic','mandelbrot','polynomials','zeta','pendulum','newton','quaternions','life','collatz','times'];
+const TABS=['home','hodge','padic','mandelbrot','polynomials','zeta','pendulum','newton','quaternions','life','collatz','times','rectangle'];
 try{history.scrollRestoration='manual'}catch(e){}
 function route(){let h=location.hash.slice(1);if(!TABS.includes(h))h='home';for(const t of TABS){$('#'+t).classList.toggle('on',t===h);const tb=$('#tab-'+t);if(tb)tb.classList.toggle('on',t===h)}scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0));setTimeout(()=>scrollTo(0,0),60);document.body.dataset.tab=h;document.querySelectorAll('#gallery a').forEach(a=>a.classList.toggle('on',a.dataset.tab===h));
   if(h==='collatz'&&!Z.inited){Z.inited=true;requestAnimationFrame(()=>zcompute())}}
