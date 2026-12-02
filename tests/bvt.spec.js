@@ -901,20 +901,27 @@ test('coloring: painting counts colors and flags conflicts; tapping adds and rem
   expect((await clApi(page, 'm.state()')).n).toBe(2);
 });
 
-test('coloring: grid BFS reaches every square, a maze is a spanning tree, and Solve walks it', async ({ page }) => {
+test('coloring: grid BFS reaches every square, a maze is a spanning tree, and the route walks it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await go(page, 'coloring');
   await page.click('#cl-view [data-v=grid]');
   await expect(page.locator('#cl-gridctl')).toBeVisible();
-  await expect.poll(async () => { const g = await clApi(page, 'm.grid()'); return g.C > 0 && g.reached === g.C * g.R; }).toBe(true);
+  await expect(page.locator('#cl-gridbar')).toBeVisible();
+  await expect(page.locator('#cl-mapbar')).toBeHidden();
+  await expect(page.locator('#cl-clear')).toBeHidden();
+  /* entering the view shows a finished search at once when motion is reduced */
+  await expect.poll(async () => { const g = await clApi(page, 'm.grid()'); return g.C > 0 && g.reached === g.C * g.R && !g.running; }).toBe(true);
   await page.click('#cl-maze');
-  await expect.poll(async () => (await clApi(page, 'm.grid()')).carving).toBe(false);
   let g = await clApi(page, 'm.grid()');
   expect(g.mazed).toBe(true);
+  expect(g.carving).toBe(false);
   expect(g.passages).toBe(g.C * g.R - 1);
-  await page.click('#cl-floods [data-f=bfs]');
-  await page.click('#cl-solve');
+  expect(g.running, 'a search the reader asked for still runs step by step').toBe(true);
+  await expect(page.locator('#cl-skip')).toBeVisible();
+  await page.click('#cl-skip');
+  await expect(page.locator('#cl-skip')).toBeHidden();
   g = await clApi(page, 'm.grid()');
+  expect(g.running).toBe(false);
   expect(g.reached).toBe(g.C * g.R);
   expect(g.path[0]).toBe(g.src);
   expect(g.path[g.path.length - 1]).toBe(g.dst);
@@ -922,11 +929,152 @@ test('coloring: grid BFS reaches every square, a maze is a spanning tree, and So
   await expect(page.locator('#cl-read')).toContainText('Route to the goal');
   await page.click('#cl-open');
   await page.click('#cl-floods [data-f=dij]');
+  await expect(page.locator('#cl-legend')).toContainText('costs 1 to 9');
+  await clApi(page, 'm.skip()');
   g = await clApi(page, 'm.grid()');
   expect(g.kind).toBe('dij');
   expect(g.reached).toBe(g.C * g.R);
   await page.click('#cl-view [data-v=map]');
   await expect(page.locator('#cl-mapctl')).toBeVisible();
+  await expect(page.locator('#cl-mapbar')).toBeVisible();
+});
+
+/* what the viewer shows: for each country, the palette color whose hue the pixels at its center match (majority of 5 samples),
+   or -1 for a gray, uncolored country, or null when the country is hidden under the inset or off the canvas */
+const clSeen = page => page.evaluate(() => {
+  const m = window.mathExplorer.coloring, cv = document.getElementById('cl-c'), r = cv.getBoundingClientRect(), k = cv.width / r.width, g = cv.getContext('2d');
+  const ins = document.querySelector('#coloring .pane.mini').getBoundingClientRect(), pal = m.palette().slice(0, 7).map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  /* a country's wash is about half its color over the dark sea: compare with those blends; gray (low chroma) is uncolored */
+  const P = pal.map(c => c.map((x, j) => (x + [37, 43, 59][j]) / 2)), chroma = c => { const mu = (c[0] + c[1] + c[2]) / 3; return Math.hypot(c[0] - mu, c[1] - mu, c[2] - mu); };
+  const cls = (x, y) => { const d = g.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data; if (chroma(d) < 40) return -1;
+    let b = -2, bd = Infinity; P.forEach((p, i) => { const e = Math.hypot(p[0] - d[0], p[1] - d[1], p[2] - d[2]); if (e < bd) { bd = e; b = i; } }); return b; };
+  return m.state().colors.map((_, i) => { const q = m.screen(i); if (!q) return null; const x = q[0] - r.left, y = q[1] - r.top;
+    if (x < 10 || y < 10 || x > r.width - 10 || y > r.height - 10 || (q[0] > ins.left - 10 && q[1] > ins.top - 10)) return null;
+    const v = [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6]].map(([a, b]) => cls(x + a, y + b)), c = {}; for (const w of v) c[w] = (c[w] || 0) + 1;
+    return +Object.keys(c).sort((a, b) => c[b] - c[a])[0]; });
+});
+/* the share of visible countries whose drawn color is what the state says */
+async function clMatch(page) { const st = await clApi(page, 'm.state()'), seen = await clSeen(page); let n = 0, ok = 0;
+  seen.forEach((c, i) => { if (c === null) return; n++; if (c === (st.colors[i] < 0 ? -1 : st.colors[i])) ok++; }); return n ? ok / n : 0; }
+
+test('coloring: Clear colors clears the map on the viewer, with and without reduced motion', async ({ page }) => {
+  for (const motion of ['reduce', 'no-preference']) {
+    await page.emulateMedia({ reducedMotion: motion });
+    await go(page, 'coloring');
+    await clApi(page, 'm.newMap(24, 21, false)');
+    await clApi(page, 'm.solve("kempe")');
+    await expect.poll(() => clMatch(page), { message: motion + ': the solved map is drawn' }).toBeGreaterThan(0.9);
+    await page.waitForTimeout(800);
+    await page.click('#cl-clear');
+    expect((await clApi(page, 'm.state()')).uncolored).toBe(24);
+    await expect.poll(async () => (await clSeen(page)).filter(c => c !== null && c !== -1).length, { message: motion + ': no colored country is left on the viewer' }).toBe(0);
+    await expect(page.locator('#cl-read')).toContainText('24 uncolored');
+  }
+});
+
+test('coloring: every algorithm colors the flat map and the torus after editing or painting, with and without reduced motion', async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const motion of ['reduce', 'no-preference']) {
+    await page.emulateMedia({ reducedMotion: motion });
+    await go(page, 'coloring');
+    await setRange(page, 'cl-v', 1);
+    for (const torus of [false, true]) {
+      await page.click(`#cl-surf [data-s=${torus ? 'torus' : 'plane'}]`);
+      for (const [k, alg] of ['greedy', 'dsatur', 'kempe', 'backtrack'].entries()) {
+        await clApi(page, 'm.newMap(arg[0], arg[1], arg[2])', [20, 30 + k, torus]);
+        const prior = k % 2 ? 'seeds' : 'paint';
+        await page.click(`#cl-mode [data-m=${prior}]`);
+        await expect(page.locator('#cl-algs')).toBeHidden();
+        if (prior === 'paint') { await page.click('#cl-pal [data-c="4"]'); await clTap(page, () => clApi(page, 'm.screen(0)')); }
+        await page.click('#cl-clear');
+        await page.click('#cl-mode [data-m=auto]');
+        await expect(page.locator('#cl-algs')).toBeVisible();
+        await page.click(`#cl-algs [data-a=${alg}]`);
+        const tag = `${alg} on the ${torus ? 'torus' : 'flat map'} after ${prior} (${motion})`;
+        expect((await clApi(page, 'm.state()')).playing, tag + ': runs step by step').toBe(true);
+        await expect(page.locator('#cl-read'), tag).toContainText('step');
+        /* tapping the map while it runs (or a finger scrolling past it) must not stop it */
+        await clTap(page, () => clApi(page, 'm.screen(1)'));
+        expect((await clApi(page, 'm.state()')).playing, tag + ': a tap does not stop the run').toBe(true);
+        await page.click('#cl-skip');
+        const st = await clApi(page, 'm.state()');
+        expect(st.playing, tag).toBe(false);
+        expect(clProper(st), tag).toBe('ok');
+        await expect.poll(() => clMatch(page), { message: tag + ': the viewer shows the coloring' }).toBeGreaterThan(0.9);
+        await expect(page.locator('#cl-read'), tag).toContainText('Done');
+      }
+    }
+  }
+});
+
+test('coloring: the speed slider is honest: N steps a second on the map and on the grid, with and without reduced motion', async ({ page }) => {
+  test.setTimeout(90_000);
+  /* at most rate × elapsed + 1 steps (never faster, so never instant), and at least half that (not much slower) */
+  const within = (step, ms, rate) => step <= rate * ms / 1000 + 1.01 && step >= rate * ms / 1000 * 0.5 - 1;
+  for (const motion of ['reduce', 'no-preference']) {
+    await page.emulateMedia({ reducedMotion: motion });
+    await go(page, 'coloring');
+    await clApi(page, 'm.newMap(80, 5, false)');
+    await setRange(page, 'cl-v', 2);
+    await expect(page.locator('label[for=cl-v]')).toContainText('2 steps a second');
+    const runMap = () => page.evaluate(() => { window.__t0 = performance.now(); document.querySelector('#cl-algs [data-a=greedy]').click(); });
+    const mapAt = () => page.evaluate(() => [performance.now() - window.__t0, window.mathExplorer.coloring.state()]);
+    await runMap();
+    await page.waitForTimeout(2200);
+    let [ms, st] = await mapAt();
+    expect(st.playing).toBe(true);
+    expect(st.rate).toBe(2);
+    expect(within(st.step, ms, 2), `${motion}: map at 2 steps/s: step ${st.step} after ${Math.round(ms)} ms`).toBe(true);
+    /* change the speed mid-run and restart the clock in the same task, so no step slips in between */
+    const s0 = await page.evaluate(() => { const e = document.getElementById('cl-v'); e.value = '7'; e.dispatchEvent(new Event('input')); window.__t0 = performance.now(); return window.mathExplorer.coloring.state().step; });
+    await page.waitForTimeout(1500);
+    [ms, st] = await mapAt();
+    expect(st.playing).toBe(true);
+    expect(within(st.step - s0, ms, 20), `${motion}: map at 20 steps/s: ${st.step - s0} steps in ${Math.round(ms)} ms`).toBe(true);
+    await clApi(page, 'm.skip()');
+    await page.click('#cl-view [data-v=grid]');
+    await expect.poll(async () => (await clApi(page, 'm.grid()')).C).toBeGreaterThan(0);
+    await clApi(page, 'm.skip()');
+    await setRange(page, 'cl-v', 2);
+    const runGrid = () => page.evaluate(() => { window.__t0 = performance.now(); document.querySelector('#cl-floods [data-f=bfs]').click(); });
+    const gridAt = () => page.evaluate(() => [performance.now() - window.__t0, window.mathExplorer.coloring.grid()]);
+    await runGrid();
+    await page.waitForTimeout(1800);
+    let [gms, g] = await gridAt();
+    expect(g.running, `${motion}: BFS at 2 steps/s is still running`).toBe(true);
+    expect(g.max).toBeGreaterThan(8);
+    expect(within(g.step, gms, 2), `${motion}: BFS at 2 steps/s: step ${g.step} after ${Math.round(gms)} ms`).toBe(true);
+    expect(g.frontier).toBeGreaterThan(0);
+    await expect(page.locator('#cl-read')).toContainText(new RegExp(`step \\d+ of ${g.max}`));
+    await expect(page.locator('#cl-read')).toContainText('frontier');
+    await clApi(page, 'm.skip()');
+    expect((await clApi(page, 'm.grid()')).running).toBe(false);
+    /* the map keeps its own speed */
+    await page.click('#cl-view [data-v=map]');
+    await expect(page.locator('label[for=cl-v]')).toContainText('20 steps a second');
+  }
+});
+
+test('coloring: on a phone the map, its status and the main controls share the first screenful, with no overflow', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'phone layout');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'coloring');
+  const vh = page.viewportSize().height;
+  const bottom = async sel => { const b = await page.locator(sel).boundingBox(); return b.y + b.height; };
+  expect(await bottom('#cl-algs'), 'the algorithm buttons are visible with the map').toBeLessThan(vh);
+  await page.click('#cl-mode [data-m=paint]');
+  await page.evaluate(() => scrollTo(0, 0));
+  expect(await bottom('#cl-pal'), 'the swatches sit right under the map').toBeLessThan(vh);
+  await expect(page.locator('#cl-spd')).toBeHidden();
+  await expect(page.locator('#cl-help')).toContainText('Tap a country to paint it');
+  await page.click('#cl-mode [data-m=seeds]');
+  await expect(page.locator('#cl-help')).toContainText('Tap empty ground to add a country');
+  for (const v of ['map', 'grid']) {
+    await page.click(`#cl-view [data-v=${v}]`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), v).toBeLessThanOrEqual(page.viewportSize().width);
+  }
+  await page.evaluate(() => scrollTo(0, 0));
+  expect(await bottom('#cl-floods'), 'Run BFS is visible with the grid').toBeLessThan(vh);
 });
 
 /* checks on the drawn (irregular) map, run in the page: shared borders match from both sides, the geometric
@@ -1883,8 +2031,9 @@ test('coloring: 2 seeds, collinear, duplicate and junk seeds, and slider extreme
   await page.click('#cl-view [data-v=grid]');
   for (const v of [6, 64, 6]) await setRange(page, 'cl-gc', v);
   await page.click('#cl-floods [data-f=dij]');
-  await page.click('#cl-solve');
+  await clApi(page, 'm.skip()');
   const g = await clApi(page, 'm.grid()');
+  expect(g.path && g.path.length).toBeGreaterThan(1);
   expect(g.C).toBe(6);
   expect(Number.isFinite(g.max)).toBe(true);
 });
