@@ -2,7 +2,7 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['quaternions', 'zeta', 'hodge', 'padic', 'collatz', 'polynomials', 'mandelbrot', 'pendulum', 'newton', 'times', 'life'];
+const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'newton', 'quaternions', 'life', 'collatz', 'times'];
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
@@ -39,7 +39,7 @@ test('landing page shows every tile with loaded thumbnails and links work', asyn
   for (const img of await page.locator('.tile img').all()) await img.scrollIntoViewIfNeeded();
   const ok = await page.evaluate(() => [...document.querySelectorAll('.tile img')].every(i => i.naturalWidth > 0));
   expect(ok, 'every thumbnail loads').toBe(true);
-  await tiles.nth(8).click();
+  await page.locator('.tile[href="#newton"]').click();
   await expect(page.locator('#newton')).toHaveClass(/on/);
 });
 
@@ -336,12 +336,12 @@ test('no caret exponents in visible text anywhere', async ({ page }) => {
 });
 
 
-test('order: zeta is second and Hodge third in tiles, tab row and gallery', async ({ page }, info) => {
+test('order: tiles, tab row and gallery share the curated order', async ({ page }, info) => {
   await page.goto('/index.html');
-  const want = ['#quaternions', '#zeta', '#hodge', '#padic'];
-  expect(await page.locator('.tile').evaluateAll(a => a.slice(0, 4).map(e => e.getAttribute('href')))).toEqual(want);
-  expect(await page.locator('header nav a').evaluateAll(a => a.slice(0, 4).map(e => e.getAttribute('href')))).toEqual(want);
-  expect(await page.locator('#gallery a').evaluateAll(a => a.slice(0, 4).map(e => e.getAttribute('href')))).toEqual(want);
+  const want = TABS.map(t => '#' + t);
+  expect(await page.locator('.tile').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
+  expect(await page.locator('header nav a').evaluateAll(a => a.map(e => e.getAttribute('href')).filter(h => h !== '#home'))).toEqual(want);
+  expect(await page.locator('#gallery a').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
   await expect(page.locator('.tile[href="#zeta"] img')).toHaveAttribute('src', 'thumbs/zeta.jpg');
   await expect(page.locator('#home .lede')).toContainText('Eleven playgrounds');
 });
@@ -503,4 +503,23 @@ test('times tables and life: degenerate inputs', async ({ page }) => {
   await page.waitForTimeout(800);
   await expect(page.locator('#gol-read')).toContainText('population 0');
   await setRange(page, 'l-w', 240);
+});
+
+test('zeta: the warp scrubber auto-plays, can be grabbed and scrubbed both ways, and resumes', async ({ page }) => {
+  await go(page, 'zeta');
+  await page.click('#z-warp [data-w=full]');
+  await expect(page.locator('#z-scrub')).toBeVisible();
+  await expect(page.locator('#z-wplay')).toHaveText('Pause');
+  await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 8000 }).toBeGreaterThan(0.05);
+  await setRange(page, 'z-scrub-r', 0.8);
+  await expect(page.locator('#z-wplay')).toHaveText('Play');
+  await page.waitForTimeout(300);
+  expect(Number(await page.locator('#z-scrub-r').inputValue())).toBeCloseTo(0.8, 2);
+  await setRange(page, 'z-scrub-r', 0.2);
+  expect(Number(await page.locator('#z-scrub-r').inputValue())).toBeCloseTo(0.2, 2);
+  await page.click('#z-wplay');
+  await expect(page.locator('#z-wplay')).toHaveText('Pause');
+  await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 8000 }).toBeGreaterThan(0.3);
+  await page.click('#z-warp-off');
+  await expect(page.locator('#z-scrub')).toBeHidden();
 });
