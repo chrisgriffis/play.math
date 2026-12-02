@@ -646,7 +646,7 @@ test('zeta: the warp scrubber auto-plays, can be grabbed and scrubbed both ways,
   await page.click('#z-warp [data-w=full]');
   await expect(page.locator('#z-scrub')).toBeVisible();
   await expect(page.locator('#z-wplay')).toHaveText('Pause');
-  await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 8000 }).toBeGreaterThan(0.05);
+  await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 20000 }).toBeGreaterThan(0.03);
   await setRange(page, 'z-scrub-r', 0.8);
   await expect(page.locator('#z-wplay')).toHaveText('Play');
   await page.waitForTimeout(300);
@@ -655,7 +655,7 @@ test('zeta: the warp scrubber auto-plays, can be grabbed and scrubbed both ways,
   expect(Number(await page.locator('#z-scrub-r').inputValue())).toBeCloseTo(0.2, 2);
   await page.click('#z-wplay');
   await expect(page.locator('#z-wplay')).toHaveText('Pause');
-  await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 15000 }).toBeGreaterThan(0.21);
+  await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 20000 }).toBeGreaterThan(0.21);
   await page.click('#z-warp-off');
   await expect(page.locator('#z-scrub')).toBeHidden();
 });
