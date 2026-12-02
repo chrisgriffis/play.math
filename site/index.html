@@ -637,7 +637,7 @@ footer.homage a:hover{color:var(--blue)}
       <div class="seg" id="cl-mode"><button data-m="seeds" class="on">Edit countries</button><button data-m="paint">Paint</button></div>
       <div class="cl-pal" id="cl-pal" hidden></div>
       <p class="note" id="cl-help" style="margin:0 0 6px"></p>
-      <div class="btns"><button class="pri" id="cl-new">New map</button><button id="cl-clear">Clear colors</button><button id="cl-dual">Dual graph: off</button></div>
+      <div class="btns"><button class="pri" id="cl-new">New map</button><button id="cl-clear">Clear colors</button><button id="cl-irr" class="pri">Irregular borders: on</button><button id="cl-dual">Dual graph: off</button></div>
       <h3>Color it for me</h3>
       <div class="btns" id="cl-algs"><button data-a="greedy">Greedy</button><button data-a="dsatur">DSATUR</button><button data-a="kempe">Kempe chains</button><button data-a="backtrack">Backtracking</button></div>
       <div class="btns"><button id="cl-k7">Seven countries on a torus</button></div>
@@ -2652,6 +2652,49 @@ function clVoronoi(S,A,torus){const n=S.length,cells=[],adj=Array.from({length:n
   for(let i=0;i<n;i++)for(const j of adj[i])adj[j].add(i);
   return{cells,adj:adj.map(s=>[...s].sort((a,b)=>a-b)),links}}
 function clDedupe(S){const out=[];for(const p of S){if(!p||!Number.isFinite(p[0])||!Number.isFinite(p[1]))continue;if(out.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<1e-6))continue;out.push([p[0],p[1]])}return out}
+/* ---- irregular borders. Each shared Voronoi edge a→b becomes a jagged graph over the segment (midpoint displacement,
+   several octaves), squeezed into the edge's kite (the two triangles seed–a–b on either side), so no two borders can cross.
+   Then one smooth warp with Lipschitz constant < 1 (so it is one-to-one) moves every point. Adjacency is unchanged. ---- */
+function clHash(a){let h=2166136261;for(const v of a){h=Math.imul(h^(v|0),16777619);h^=h>>>13}return h|0}
+function clJag(a,b,si){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(!(L>1e-7))return[a,b];
+  const ux=dx/L,uy=dy/L,nx=-uy,ny=ux,h=Math.abs((si[0]-a[0])*nx+(si[1]-a[1])*ny),al=((si[0]-a[0])*ux+(si[1]-a[1])*uy)/L;if(!fin(h)||!fin(al))return[a,b];
+  const D=Math.max(2,Math.min(8,Math.ceil(Math.log2(L/.004)))),N=1<<D,d=new Float64Array(N+1),
+    R=clRng(clHash([Math.round(a[0]*1e6),Math.round(a[1]*1e6),Math.round(b[0]*1e6),Math.round(b[1]*1e6)]));
+  let amp=.34;for(let s=N;s>1;s>>=1){const hs=s>>1;for(let k=hs;k<N;k+=s)d[k]=(d[k-hs]+d[k+hs])/2+(R()*2-1)*amp;amp*=.56}
+  const out=[a];for(let k=1;k<N;k++){const t=k/N,H=Math.min(.8*h*Math.min(al>1e-9?t/al:Infinity,al<1-1e-9?(1-t)/(1-al):Infinity),.26*L),v=d[k]*L,y=H>1e-12?H*Math.tanh(v/H):0;out.push([a[0]+dx*t+nx*y,a[1]+dy*t+ny*y])}
+  out.push(b);return out}
+/* the warp: a dozen sine waves (whole periods on the torus); on the flat map it fades to zero across the frame, so the frame stays put.
+   Its strength is the largest (up to a cap) for which the Jacobian keeps its smallest singular value >= 0.3 on a fine grid,
+   so the warp folds nothing over: with the frame (or the torus) mapped to itself, it is one-to-one and onto */
+function clWarpMake(seed,torus,A){const R=clRng((seed|0)*7919+13),C=[];
+  const F=torus?[[1,0],[0,1],[1,1],[1,-1],[2,1],[1,2],[2,-1],[1,-2],[3,1],[1,3],[3,-2],[2,3]]:Array.from({length:12},(_,k)=>{const m=.8+k*.36,th=R()*6.283;return[m*Math.cos(th),m*Math.sin(th)]});
+  let tot=0;for(const f of F){const m=Math.hypot(f[0],f[1]),ps=R()*6.283,a=(R()*.6+.7)/Math.pow(m,1.05);tot+=a;C.push([f[0],f[1],R()*6.283,Math.cos(ps),Math.sin(ps),a])}for(const c of C)c[5]*=.24/tot;
+  const de=.12,env=(u,w)=>torus?1:Math.tanh(Math.max(0,u)/de)*Math.tanh(Math.max(0,w-u)/de),
+    dsp=p=>{let sx=0,sy=0;for(const c of C){const s=c[5]*Math.sin(2*Math.PI*(c[0]*p[0]+c[1]*p[1])+c[2]);sx+=s*c[3];sy+=s*c[4]}return[sx*env(p[0],A),sy*env(p[1],1)]};
+  const W=torus?1:A,G=56,M=[],h=1e-5;for(let a=0;a<=G;a++)for(let b=0;b<=G;b++){const p=[W*a/G,b/G],px=[Math.min(W,p[0]+h),p[1]],py=[p[0],Math.min(1,p[1]+h)],qx=[px[0]-h,p[1]],qy=[p[0],py[1]-h],
+    d1=dsp(px),d0=dsp(qx),e1=dsp(py),e0=dsp(qy);M.push([(d1[0]-d0[0])/h,(e1[0]-e0[0])/h,(d1[1]-d0[1])/h,(e1[1]-e0[1])/h])}
+  const okS=s=>{for(const m of M){const a=1+s*m[0],b=s*m[1],c=s*m[2],d=1+s*m[3],det=a*d-b*c,fr=a*a+b*b+c*c+d*d;if(!(det>0))return false;const sm=Math.sqrt(Math.max(0,(fr-Math.sqrt(Math.max(0,fr*fr-4*det*det)))/2));if(sm<.3)return false}return true};
+  let lo=0,hi=1;if(okS(1))lo=1;else for(let k=0;k<22;k++){const mid=(lo+hi)/2;if(okS(mid))lo=mid;else hi=mid}const S=lo*.97;
+  const f=p=>{const d=dsp(p);return[p[0]+S*d[0],p[1]+S*d[1]]};f.strength=S;return f}
+/* inverse of the warp by damped Newton steps */
+function clUnwarp(f,q){let x=q.slice(),r=f(x),e=Math.hypot(r[0]-q[0],r[1]-q[1]);const h=1e-6;
+  for(let k=0;k<40&&e>1e-12;k++){const fx=f([x[0]+h,x[1]]),fy=f([x[0],x[1]+h]),a=(fx[0]-r[0])/h,b=(fy[0]-r[0])/h,c=(fx[1]-r[1])/h,d=(fy[1]-r[1])/h,det=a*d-b*c;if(!(Math.abs(det)>1e-12))break;
+    const ex=r[0]-q[0],ey=r[1]-q[1],dx=(d*ex-b*ey)/det,dy=(-c*ex+a*ey)/det;let t=1,y,ry,ee;for(let m=0;m<20;m++){y=[x[0]-t*dx,x[1]-t*dy];ry=f(y);ee=Math.hypot(ry[0]-q[0],ry[1]-q[1]);if(ee<e)break;t/=2}
+    if(!(ee<e))break;x=y;r=ry;e=ee}return x}
+function clInPoly(P,x,y){let ins=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])ins=!ins}return ins}
+const CLOFF=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],CLINV=[0,2,1,4,3,8,7,6,5];
+/* the drawn geometry of every country: E (its borders, each a polyline with the neighbor's label), W (outline), cap, lp (a point inside), bb */
+function clShape(V,S,irr,warp){const canon=new Map(),f=irr?warp:(p=>p),key=(i,j,o)=>i+','+j+','+o,isCan=(i,j,o)=>i<j||(i===j&&(CLOFF[o][0]>0||(CLOFF[o][0]===0&&CLOFF[o][1]>0)));
+  V.cells.forEach((c,i)=>{const P=c.P;for(let k=0;k<P.length;k++){const lab=c.L[k];if(lab<0)continue;const j=Math.floor(lab/9),o=lab%9;if(!isCan(i,j,o))continue;
+    const p=P[k],q=P[(k+1)%P.length];canon.set(key(i,j,o),(irr?clJag(p,q,S[i]):[p,q]).map(f))}});
+  V.dl=[];V.cells.forEach((c,i)=>{const P=c.P,E=[];
+    for(let k=0;k<P.length;k++){const lab=c.L[k],p=P[k],q=P[(k+1)%P.length];let pts=null,j=-1,o=0;
+      if(lab>=0){j=Math.floor(lab/9);o=lab%9;if(isCan(i,j,o))pts=canon.get(key(i,j,o));else{const C2=canon.get(key(j,i,CLINV[o]));if(C2){const[ox,oy]=CLOFF[o];pts=[];for(let m=C2.length-1;m>=0;m--)pts.push([C2[m][0]+ox,C2[m][1]+oy])}}}
+      if(!pts)pts=[f(p),f(q)];E.push({lab,j,o,pts});if(lab>=0&&j>i){const m=pts[pts.length>>1],m2=pts.length%2?m:[(m[0]+pts[(pts.length>>1)-1][0])/2,(m[1]+pts[(pts.length>>1)-1][1])/2];V.dl.push([i,j,CLOFF[o][0],CLOFF[o][1],m2])}}
+    const W=[];for(const e of E)for(let m=0;m<e.pts.length-1;m++)W.push(e.pts[m]);
+    let a2=0,cx=0,cy=0,x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(let k=0;k<W.length;k++){const p=W[k],q=W[(k+1)%W.length],cr=p[0]*q[1]-q[0]*p[1];a2+=cr;cx+=(p[0]+q[0])*cr;cy+=(p[1]+q[1])*cr;x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+    const cap=f(S[i]);let lp=Math.abs(a2)>1e-15?[cx/(3*a2),cy/(3*a2)]:cap;if(!fin(lp[0])||!fin(lp[1])||!clInPoly(W,lp[0],lp[1]))lp=cap;
+    Object.assign(c,{E,W,cap,lp,Wa:a2/2,bb:[x0,y0,x1,y1]})});return V}
 /* ---- coloring algorithms: each returns {ev:[...], col, ok, k} ---- */
 function clFirstFree(adj,col,v,k){const used=new Set();for(const u of adj[v])if(col[u]>=0)used.add(col[u]);for(let c=0;c<(k||64);c++)if(!used.has(c))return c;return -1}
 function clGreedy(adj,order){const n=adj.length,col=new Array(n).fill(-1),ev=[];for(const v of order){const c=clFirstFree(adj,col,v);col[v]=c;ev.push(['set',v,c])}return{ev,col,ok:true}}
@@ -2690,9 +2733,9 @@ const clMix=(h,t,k)=>{const a=clRGB(h),b=clRGB(t);return`rgb(${a.map((v,i)=>Math
 const CLRAMP=['#3d7be0','#58c4dd','#5cd0b3','#83c167','#f4d345','#ff8a3d','#ff79c6','#b189c6'].map(clRGB);
 function clRamp(u){u=Math.max(0,Math.min(1,u))*(CLRAMP.length-1);const i=Math.min(CLRAMP.length-2,Math.floor(u)),f=u-i,a=CLRAMP[i],b=CLRAMP[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
 const clSmall=matchMedia('(max-width:600px)').matches;
-const CL={view:'map',torus:false,mode:'seeds',seeds:[],col:[],vor:null,A:4/3,brush:0,dual:false,play:null,flash:new Map(),chain:null,msg:'',tileDirty:true,dirty:true,t:0,last:0,inited:false,tile:null,X:null};
+const CL={view:'map',torus:false,irr:true,wseed:2024,warp:null,mode:'seeds',seeds:[],col:[],vor:null,A:4/3,brush:0,dual:false,play:null,flash:new Map(),chain:null,msg:'',tileDirty:true,dirty:true,t:0,last:0,inited:false,tile:null,X:null};
 const CLRATE=[2,4,8,15,30,60,120,240,480,1000];
-const sCLn=slider($('#cl-slid'),{id:'cl-n',label:'Countries in a new map',min:2,max:200,step:1,value:clSmall?32:60,on:v=>{clStop();clNewMap(v)}});
+const sCLn=slider($('#cl-slid'),{id:'cl-n',label:'Countries in a new map',min:2,max:200,step:1,value:clSmall?44:80,on:v=>{clStop();clNewMap(v)}});
 const sCLv=slider($('#cl-spd'),{id:'cl-v',label:'Animation speed',min:1,max:10,step:1,value:5,fmt:v=>CLRATE[v-1]+' steps a second'});
 const sCLg=slider($('#cl-gslid'),{id:'cl-gc',label:'Grid width',min:6,max:64,step:1,value:clSmall?18:32,fmt:v=>v+' squares',on:v=>clGridInit(v)});
 {const el=$('#cl-pal');for(let c=0;c<7;c++){const b=document.createElement('button');b.dataset.c=c;b.style.background=CLPAL[c];b.setAttribute('aria-label','Paint color '+(c+1));if(!c)b.classList.add('on');el.appendChild(b)}
@@ -2701,15 +2744,15 @@ const sCLg=slider($('#cl-gslid'),{id:'cl-gc',label:'Grid width',min:6,max:64,ste
 const clMod=v=>((v%1)+1)%1;
 /* seeds live in [0,1]^2; the flat map is [0,A] x [0,1] */
 function clDomain(){return CL.seeds.map(([u,v])=>CL.torus?[u,v]:[u*CL.A,v])}
-function clRebuild(){const n=CL.seeds.length;CL.vor=clVoronoi(clDomain(),CL.A,CL.torus);while(CL.col.length<n)CL.col.push(-1);CL.col.length=n;CL.tileDirty=true;CL.dirty=true}
+function clRebuild(){const n=CL.seeds.length,D=clDomain(),wk=CL.wseed+'|'+CL.torus+'|'+CL.A;if(CL.wk!==wk){CL.warp=clWarpMake(CL.wseed,CL.torus,CL.A);CL.wk=wk}CL.vor=clShape(clVoronoi(D,CL.A,CL.torus),D,CL.irr,CL.warp);CL.tileGeo=true;while(CL.col.length<n)CL.col.push(-1);CL.col.length=n;CL.tileDirty=true;CL.dirty=true}
 function clSetSeeds(pts,torus){if(!Array.isArray(pts))return false;const ok=pts.filter(p=>Array.isArray(p)&&fin(p[0])&&fin(p[1])&&p[0]>=0&&p[0]<=1&&p[1]>=0&&p[1]<=1);if(!ok.length)return false;
   const d=clDedupe(ok),dup=ok.length-d.length;clStop();if(torus!==undefined)clSurface(!!torus,true);CL.seeds=d;CL.col=[];CL.K7=false;clRebuild();
   CL.msg=dup?`${dup} repeated point${dup>1?'s were':' was'} merged: two countries can't share a capital.`:'';return d.length}
-function clNewMap(n,seed){const R=seed!=null?clRng(seed):Math.random;n=Math.max(1,Math.min(400,n|0));let S=[];for(let i=0;i<n;i++)S.push([R(),R()]);
+function clNewMap(n,seed){const R=seed!=null?clRng(seed):Math.random;CL.wseed=seed!=null?seed:(Math.random()*1e9|0);n=Math.max(1,Math.min(400,n|0));let S=[];for(let i=0;i<n;i++)S.push([R(),R()]);
   for(let it=0;it<2;it++){const V=clVoronoi(S.map(([u,v])=>CL.torus?[u,v]:[u*CL.A,v]),CL.A,CL.torus);S=V.cells.map((c,i)=>{const u=CL.torus?clMod(c.c[0]):Math.min(1,Math.max(0,c.c[0]/CL.A)),v=CL.torus?clMod(c.c[1]):Math.min(1,Math.max(0,c.c[1]));return fin(u)&&fin(v)?[u,v]:S[i]})}
   CL.seeds=clDedupe(S);CL.col=[];CL.K7=false;CL.msg='';clRebuild();return CL.seeds.length}
 function clSurface(t,quiet){CL.torus=t;for(const b of $('#cl-surf').children)b.classList.toggle('on',(b.dataset.s==='torus')===t);if(!quiet){clStop();CL.col=[];CL.K7=false;clRebuild();CL.msg=t?'The same capitals, now on a torus. Leave through any edge and you come back through the opposite one.':''}}
-function clK7(){clStop();clSurface(true,true);const S=[];for(let k=0;k<7;k++)S.push([(k+.5)/7,((3*k)%7+.5)/7]);CL.seeds=S;CL.col=[];clRebuild();CL.K7=true;
+function clK7(){clStop();clSurface(true,true);CL.wseed=7;const S=[];for(let k=0;k<7;k++)S.push([(k+.5)/7,((3*k)%7+.5)/7]);CL.seeds=S;CL.col=[];clRebuild();CL.K7=true;
   CL.msg='Seven countries, and each one borders all six others, so they need seven different colors. Try Backtracking, or paint it yourself.'}
 const clEdges=()=>{const V=CL.vor;if(!V)return 0;let e=0;for(const a of V.adj)e+=a.length;return e/2};
 function clStats(){const col=CL.col,V=CL.vor,used=new Set();let conf=0,unc=0;col.forEach(c=>{if(c>=0)used.add(c);else unc++});if(V)V.adj.forEach((a,i)=>{for(const j of a)if(j>i&&col[i]>=0&&col[i]===col[j])conf++});return{used:used.size,conf,unc}}
@@ -2725,7 +2768,7 @@ function clStep(dt){const P=CL.play;if(!P)return;const rate=Math.max(CLRATE[sCLv
   while(P.acc>=1&&P.i<P.ev.length){const e=P.ev[P.i++];P.acc-=1;clApply(e);if(e[0]==='chain'){P.wait=Math.max(.15,Math.min(.9,24/rate));P.acc=0;break}if(e[0]==='swap')CL.chain=null}
   if(P.i>=P.ev.length){CL.msg=P.msg;CL.play=null;CL.chain=null}CL.dirty=true}
 function clAlgo(a,anim){const V=CL.vor;if(!V)return null;const adj=V.adj,n=adj.length;let r,msg;
-  if(a==='greedy'){const ord=[...adj.keys()].sort((p,q)=>V.cells[p].c[0]-V.cells[q].c[0]);r=clGreedy(adj,ord);msg=`Greedy, sweeping left to right, used ${clUsed(r.col)} colors.`}
+  if(a==='greedy'){const ord=[...adj.keys()].sort((p,q)=>V.cells[p].lp[0]-V.cells[q].lp[0]);r=clGreedy(adj,ord);msg=`Greedy, sweeping left to right, used ${clUsed(r.col)} colors.`}
   else if(a==='dsatur'){r=clDsatur(adj);msg=`DSATUR used ${clUsed(r.col)} colors.`}
   else if(a==='kempe'){r=clKempe(adj);const sw=r.swaps;
     if(r.ok)msg=`Kempe chains: 4 colors, with ${sw} chain swap${sw===1?'':'s'}.`;
@@ -2741,38 +2784,54 @@ function clXf(st){const w=st.w,h=st.h;if(CL.torus){const s=Math.min(w,h)*(Math.m
 function clTiles(st,X){if(!CL.torus)return[[0,0]];const o=[];for(let i=Math.floor(-X.ox/X.s)-1;i<=Math.ceil((st.w-X.ox)/X.s);i++)for(let j=Math.floor(-X.oy/X.s)-1;j<=Math.ceil((st.h-X.oy)/X.s);j++)o.push([i,j]);return o}
 function clPolyPath(g,P,X,tx,ty){g.beginPath();P.forEach((p,k)=>{const x=X.ox+(p[0]+tx)*X.s,y=X.oy+(p[1]+ty)*X.s;k?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}
 /* the map, one period, rendered to an offscreen canvas */
-function clRenderTile(st,X){const dpr=st.dpr,tw=Math.ceil(X.W*dpr),th=Math.ceil(X.H*dpr);let T=CL.tile;if(!T){T=CL.tile=document.createElement('canvas');CL.tg=T.getContext('2d')}
-  if(T.width!==tw||T.height!==th){T.width=tw;T.height=th}const g=CL.tg,V=CL.vor;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,X.W,X.H);
-  const Y={s:X.s,ox:0,oy:0},offs=CL.torus?[[-1,-1],[-1,0],[-1,1],[0,-1],[0,0],[0,1],[1,-1],[1,0],[1,1]]:[[0,0]],bw=Math.max(1.6,X.s*.006);g.lineJoin='round';
-  for(const[tx,ty]of offs)V.cells.forEach((c,i)=>{if(!c.P.length)return;if(CL.torus){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of c.P){x0=Math.min(x0,p[0]+tx);x1=Math.max(x1,p[0]+tx);y0=Math.min(y0,p[1]+ty);y1=Math.max(y1,p[1]+ty)}if(x1<0||y1<0||x0>1||y0>1)return}
-    const k=CL.col[i],cx=(c.c[0]+tx)*X.s,cy=(c.c[1]+ty)*X.s,R=Math.max(8,Math.sqrt(Math.abs(c.area))*X.s*.95),gr=g.createRadialGradient(cx-R*.25,cy-R*.3,0,cx,cy,R);
-    if(k>=0){const h=CLPAL[k%CLPAL.length];gr.addColorStop(0,clMix(h,'#fff',.28));gr.addColorStop(.45,h);gr.addColorStop(1,clMix(h,'#000',.42))}else{gr.addColorStop(0,'#252a33');gr.addColorStop(1,'#12151a')}
-    clPolyPath(g,c.P,Y,tx,ty);g.fillStyle=gr;g.fill();g.strokeStyle='#07080b';g.lineWidth=bw;g.stroke()});
-  CL.tileDirty=false}
+function clTileCell(g,c,i,tx,ty,X,bw,dpr){const k=CL.col[i],rgb=k>=0?clRGB(CLPAL[k%CLPAL.length]):[150,162,182],cs=a=>`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`,b=c.bb,m=40*bw,Y={s:X.s,ox:0,oy:0};
+  clPolyPath(g,c.W,Y,tx,ty);g.fillStyle=cs(k>=0?.3:.06);g.fill();g.save();g.clip();
+  /* inner glow: the shadow of everything outside the country, seen only inside it */
+  const ring=()=>{g.beginPath();g.rect((b[0]+tx)*X.s-m,(b[1]+ty)*X.s-m,(b[2]-b[0])*X.s+2*m,(b[3]-b[1])*X.s+2*m);c.W.forEach((p,q)=>{const x=(p[0]+tx)*X.s,y=(p[1]+ty)*X.s;q?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()};
+  g.fillStyle=cs(1);g.shadowOffsetX=0;g.shadowOffsetY=0;for(const[bl,al]of[[11,k>=0?.9:.45],[3.2,k>=0?.85:.4]]){g.shadowColor=cs(al);g.shadowBlur=bl*bw*dpr;ring();g.fill('evenodd')}
+  g.shadowBlur=0;clPolyPath(g,c.W,Y,tx,ty);g.lineWidth=2.2*bw;g.strokeStyle=cs(k>=0?.95:.45);g.stroke();g.restore()}
+function clTileBase(g,X){const bg=g.createLinearGradient(0,0,X.W*.35,X.H);bg.addColorStop(0,'#132645');bg.addColorStop(1,'#08101e');g.fillStyle=bg;g.fillRect(0,0,X.W,X.H)}
+function clTileGrat(g,X){g.strokeStyle='rgba(150,190,255,.075)';g.lineWidth=1;g.beginPath();for(let u=1/8;u<(CL.torus?1:CL.A)-1e-9;u+=1/8){g.moveTo(u*X.s,0);g.lineTo(u*X.s,X.H)}for(let v=1/8;v<1-1e-9;v+=1/8){g.moveTo(0,v*X.s);g.lineTo(X.W,v*X.s)}g.stroke()}
+function clTileBorder(g,X,vis,bw){g.beginPath();for(const[c,,tx,ty]of vis){c.W.forEach((p,k)=>{const x=(p[0]+tx)*X.s,y=(p[1]+ty)*X.s;k?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}
+  g.strokeStyle='rgba(4,7,14,.9)';g.lineWidth=Math.max(1.1,bw*.75);g.stroke();g.strokeStyle='rgba(235,242,255,.32)';g.lineWidth=Math.max(.5,bw*.22);g.stroke()}
+/* the map, one period, rendered to an offscreen canvas: a dark sea, each country a translucent wash with a glow of its color
+   that is strongest at the border, like a political globe. When only colors change, only those countries are redrawn */
+function clRenderTile(st,X,full){const dpr=st.dpr,tw=Math.ceil(X.W*dpr),th=Math.ceil(X.H*dpr);let T=CL.tile;if(!T){T=CL.tile=document.createElement('canvas');CL.tg=T.getContext('2d')}
+  if(T.width!==tw||T.height!==th){T.width=tw;T.height=th;full=true}const g=CL.tg,V=CL.vor,n=V.cells.length;g.setTransform(dpr,0,0,dpr,0,0);
+  const offs=CL.torus?[[-1,-1],[-1,0],[-1,1],[0,-1],[0,0],[0,1],[1,-1],[1,0],[1,1]]:[[0,0]],bw=Math.max(1.05,Math.min(3.4,X.s*.0042)),vis=[];g.lineJoin='round';g.lineCap='round';
+  const ch=[];if(!full&&CL.tcol&&CL.tcol.length===n){for(let i=0;i<n;i++)if(CL.tcol[i]!==CL.col[i])ch.push(i);if(ch.length>n/3)full=true}else full=true;
+  for(const[tx,ty]of offs)V.cells.forEach((c,i)=>{if(!c.W.length)return;const b=c.bb;if(b[2]+tx<0||b[3]+ty<0||b[0]+tx>(CL.torus?1:CL.A)||b[1]+ty>1)return;vis.push([c,i,tx,ty])});
+  if(full){g.clearRect(0,0,X.W,X.H);clTileBase(g,X);for(const[c,i,tx,ty]of vis)clTileCell(g,c,i,tx,ty,X,bw,dpr);clTileGrat(g,X);clTileBorder(g,X,vis,bw)}
+  else if(ch.length){const set=new Set(ch),mine=vis.filter(v=>set.has(v[1])),Y={s:X.s,ox:0,oy:0};
+    for(const v of mine){const[c,i,tx,ty]=v;g.save();clPolyPath(g,c.W,Y,tx,ty);g.clip();clTileBase(g,X);clTileCell(g,c,i,tx,ty,X,bw,dpr);clTileGrat(g,X);clTileBorder(g,X,[v],bw);g.restore()}}
+  CL.tcol=CL.col.slice();CL.tileDirty=false;CL.tileGeo=false}
+/* a dual-graph link: a smooth curve from one country's dot through the middle of their shared border to the other's */
+function clLink(g,X,L,a,b){const[i,j,ox,oy,m]=L,p=CL.vor.cells[i].lp,q=CL.vor.cells[j].lp,P=x=>X.ox+(x+a)*X.s,Q=y=>X.oy+(y+b)*X.s,qx=q[0]+ox,qy=q[1]+oy;
+  g.moveTo(P(p[0]),Q(p[1]));g.quadraticCurveTo(P(2*m[0]-(p[0]+qx)/2),Q(2*m[1]-(p[1]+qy)/2),P(qx),Q(qy))}
 function clDrawMap(){const st=CLC;if(!st.w||!CL.vor)return;const g=st.ctx,full=st.cv.parentNode.classList.contains('full');
   if(full&&!CL.torus){const A=Math.max(.4,Math.min(3,(st.w-12)/(st.h-12)));if(Math.abs(A-CL.A)/CL.A>.01){CL.A=A;clRebuild()}}
-  const X=clXf(st);if(!CL.X||CL.X.s!==X.s||CL.X.W!==X.W||CL.tileDirty)clRenderTile(st,X);CL.X=X;const V=CL.vor,tiles=clTiles(st,X),t=CL.t;
+  const X=clXf(st);{const geo=!CL.X||CL.X.s!==X.s||CL.X.W!==X.W||CL.tileGeo;if(geo||CL.tileDirty)clRenderTile(st,X,geo)}CL.X=X;const V=CL.vor,tiles=clTiles(st,X),t=CL.t;
   g.globalCompositeOperation='source-over';g.globalAlpha=1;g.setLineDash([]);g.fillStyle='#07080b';g.fillRect(0,0,st.w,st.h);
   for(const[i,j]of tiles)g.drawImage(CL.tile,X.ox+i*X.s,X.oy+j*X.s,X.W,X.H);
+  {const sh=g.createRadialGradient(X.ox+X.W*.32,X.oy+X.H*.22,0,X.ox+X.W*.32,X.oy+X.H*.22,Math.max(X.W,X.H)*1.05);sh.addColorStop(0,'rgba(255,255,255,.08)');sh.addColorStop(.55,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(0,0,8,.28)');g.fillStyle=sh;g.fillRect(X.ox,X.oy,X.W,X.H)}
   const each=f=>{for(const[i,j]of tiles)f(i,j)};
   /* flashes */
-  for(const[v,f]of CL.flash){const age=t-f.t;if(age>.5){CL.flash.delete(v);continue}const c=V.cells[v];if(!c)continue;g.fillStyle=f.k==='back'?`rgba(252,98,85,${(.6*(1-age/.5)).toFixed(3)})`:`rgba(255,255,255,${(.55*(1-age/.5)).toFixed(3)})`;each((i,j)=>{clPolyPath(g,c.P,X,i,j);g.fill()})}
+  for(const[v,f]of CL.flash){const age=t-f.t;if(age>.5){CL.flash.delete(v);continue}const c=V.cells[v];if(!c)continue;g.fillStyle=f.k==='back'?`rgba(252,98,85,${(.6*(1-age/.5)).toFixed(3)})`:`rgba(255,255,255,${(.55*(1-age/.5)).toFixed(3)})`;each((i,j)=>{clPolyPath(g,c.W,X,i,j);g.fill()})}
   /* conflicts glow red along the shared border */
   const col=CL.col,pul=.65+.35*Math.sin(t*6);g.save();g.lineCap='round';g.strokeStyle=`rgba(255,70,70,${pul.toFixed(3)})`;g.shadowColor='#ff3b3b';g.shadowBlur=18;g.lineWidth=Math.max(4.5,X.s*.016);g.beginPath();let anyC=false;
-  V.cells.forEach((c,i)=>{if(col[i]<0)return;for(let k=0;k<c.P.length;k++){const lab=c.L[k];if(lab<0)continue;const j=Math.floor(lab/9);if(j<=i||col[j]!==col[i])continue;anyC=true;const p=c.P[k],q=c.P[(k+1)%c.P.length];
-    each((a,b)=>{g.moveTo(X.ox+(p[0]+a)*X.s,X.oy+(p[1]+b)*X.s);g.lineTo(X.ox+(q[0]+a)*X.s,X.oy+(q[1]+b)*X.s)})}});if(anyC)g.stroke();g.restore();
+  V.cells.forEach((c,i)=>{if(col[i]<0)return;for(const e of c.E){if(e.lab<0||e.j<=i||col[e.j]!==col[i])continue;anyC=true;const P=e.pts;
+    each((a,b)=>{P.forEach((p,k)=>{const x=X.ox+(p[0]+a)*X.s,y=X.oy+(p[1]+b)*X.s;k?g.lineTo(x,y):g.moveTo(x,y)})})}});if(anyC)g.stroke();g.restore();
   /* Kempe chain */
   if(CL.chain){const ch=CL.chain,a=.5+.5*Math.sin((t-ch.t)*14);g.save();g.strokeStyle=`rgba(255,255,255,${(.55+.45*a).toFixed(3)})`;g.shadowColor='#fff';g.shadowBlur=16;g.lineWidth=3;
-    for(const v of ch.L){const c=V.cells[v];each((i,j)=>{clPolyPath(g,c.P,X,i,j);g.stroke()})}
-    g.lineWidth=2.4;g.beginPath();for(const[i,j,ox,oy]of V.links){if(i>j||!ch.L.has(i)||!ch.L.has(j))continue;const p=V.cells[i].c,q=V.cells[j].c;each((a2,b2)=>{g.moveTo(X.ox+(p[0]+a2)*X.s,X.oy+(p[1]+b2)*X.s);g.lineTo(X.ox+(q[0]+ox+a2)*X.s,X.oy+(q[1]+oy+b2)*X.s)})}g.stroke();g.restore()}
+    for(const v of ch.L){const c=V.cells[v];each((i,j)=>{clPolyPath(g,c.W,X,i,j);g.stroke()})}
+    g.lineWidth=2.4;g.beginPath();for(const L of V.dl){if(!ch.L.has(L[0])||!ch.L.has(L[1]))continue;each((a2,b2)=>clLink(g,X,L,a2,b2))}g.stroke();g.restore()}
   /* dual graph */
-  if(CL.dual){g.save();g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.4;g.beginPath();for(const[i,j,ox,oy]of V.links){if(i>j)continue;const p=V.cells[i].c,q=V.cells[j].c;
-      each((a,b)=>{g.moveTo(X.ox+(p[0]+a)*X.s,X.oy+(p[1]+b)*X.s);g.lineTo(X.ox+(q[0]+ox+a)*X.s,X.oy+(q[1]+oy+b)*X.s)})}g.stroke();
+  if(CL.dual){g.save();g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.4;g.beginPath();for(const L of V.dl)each((a,b)=>clLink(g,X,L,a,b));g.stroke();
     const r=Math.max(3,Math.min(7,X.s*.012));V.cells.forEach((c,i)=>{const k=col[i];g.fillStyle=k>=0?CLPAL[k%CLPAL.length]:'#9aa0a8';g.shadowColor=g.fillStyle;g.shadowBlur=10;
-      each((a,b)=>{g.beginPath();g.arc(X.ox+(c.c[0]+a)*X.s,X.oy+(c.c[1]+b)*X.s,r,0,7);g.fill()})});g.shadowBlur=0;g.strokeStyle='#07080b';g.lineWidth=1.5;
-    V.cells.forEach(c=>each((a,b)=>{g.beginPath();g.arc(X.ox+(c.c[0]+a)*X.s,X.oy+(c.c[1]+b)*X.s,r,0,7);g.stroke()}));g.restore()}
+      each((a,b)=>{g.beginPath();g.arc(X.ox+(c.lp[0]+a)*X.s,X.oy+(c.lp[1]+b)*X.s,r,0,7);g.fill()})});g.shadowBlur=0;g.strokeStyle='#07080b';g.lineWidth=1.5;
+    V.cells.forEach(c=>each((a,b)=>{g.beginPath();g.arc(X.ox+(c.lp[0]+a)*X.s,X.oy+(c.lp[1]+b)*X.s,r,0,7);g.stroke()}));g.restore()}
   /* capitals (seeds) while editing */
-  if(CL.mode==='seeds'&&!CL.dual){const D=clDomain(),r=Math.max(2,Math.min(3.5,X.s*.006));g.fillStyle='rgba(255,255,255,.85)';g.strokeStyle='rgba(7,8,11,.7)';g.lineWidth=1.2;for(const p of D)each((a,b)=>{const x=X.ox+(p[0]+a)*X.s,y=X.oy+(p[1]+b)*X.s;if(x<-9||y<-9||x>st.w+9||y>st.h+9)return;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke()})}
+  if(CL.mode==='seeds'&&!CL.dual){const D=V.cells.map(c=>c.cap),r=Math.max(2,Math.min(3.5,X.s*.006));g.fillStyle='rgba(255,255,255,.85)';g.strokeStyle='rgba(7,8,11,.7)';g.lineWidth=1.2;for(const p of D)each((a,b)=>{const x=X.ox+(p[0]+a)*X.s,y=X.oy+(p[1]+b)*X.s;if(x<-9||y<-9||x>st.w+9||y>st.h+9)return;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke()})}
   /* torus: dim the copies, mark the glued edges */
   if(CL.torus){g.save();g.fillStyle='rgba(5,6,9,.58)';g.beginPath();g.rect(0,0,st.w,st.h);g.rect(X.ox+X.s,X.oy,-X.s,X.s);g.fill('evenodd');
     g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.5;g.strokeRect(X.ox,X.oy,X.s,X.s);
@@ -2843,25 +2902,30 @@ function clSetView(v){CL.view=v;for(const b of $('#cl-view').children)b.classLis
   if(v==='grid'){const pf=CLC.cv.parentNode;if(!pf.classList.contains('full'))sg.querySelectorAll(':scope>.pane').forEach(p=>{p.classList.toggle('full');p.classList.toggle('mini')});clStop();requestAnimationFrame(()=>{if(!GR.pass||GR.C!==sCLg.v){clGridInit(sCLg.v);clFlood('bfs')}CL.dirty=true})}
   CL.X=null;CL.dirty=true}
 function clSetMode(m){CL.mode=m;for(const b of $('#cl-mode').children)b.classList.toggle('on',b.dataset.m===m);$('#cl-pal').hidden=m!=='paint';
-  $('#cl-help').textContent=m==='paint'?'Pick a color, then tap countries. Borders between two countries of the same color glow red.':'Tap empty ground to found a country, drag a white dot to move its capital, tap a dot to remove it. Each country is everything closer to its capital than to any other: a Voronoi map.';CL.dirty=true}
+  $('#cl-help').textContent=m==='paint'?'Pick a color, then tap countries. Borders between two countries of the same color glow red.':'Tap empty ground to found a country, drag a white dot to move its capital, tap a dot to remove it. Each country is everything closer to its capital than to any other: a Voronoi map.'+(CL.irr?' Irregular borders then roughen and bend every border, like rivers and ridges, without changing who borders whom.':'');CL.dirty=true}
 /* ---- pointer ---- */
 function clToDomain(p){const X=CL.X;if(!X)return null;const x=(p[0]-X.ox)/X.s,y=(p[1]-X.oy)/X.s;if(CL.torus)return[clMod(x),clMod(y)];if(x<0||y<0||x>CL.A||y>1)return null;return[x,y]}
-function clNearest(d){const D=clDomain();let b=-1,bd=Infinity;D.forEach((q,i)=>{let dx=Math.abs(q[0]-d[0]),dy=Math.abs(q[1]-d[1]);if(CL.torus){dx=Math.min(dx,1-dx);dy=Math.min(dy,1-dy)}const e=dx*dx+dy*dy;if(e<bd){bd=e;b=i}});return[b,Math.sqrt(bd)]}
+/* which drawn country contains domain point d (torus copies included); falls back to the nearest capital before warping */
+function clHit(d){const V=CL.vor;if(!V||!d)return -1;const sh=CL.torus?CLOFF:[[0,0]];for(let i=0;i<V.cells.length;i++){const c=V.cells[i],b=c.bb;for(const[a,e]of sh){const x=d[0]+a,y=d[1]+e;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(clInPoly(c.W,x,y))return i}}
+  return clNearest(clUnwarpD(d),true)[0]}
+function clCount(d){const V=CL.vor;let n=0;const sh=CL.torus?CLOFF:[[0,0]];for(const c of V.cells)for(const[a,e]of sh)if(clInPoly(c.W,d[0]+a,d[1]+e))n++;return n}
+function clUnwarpD(d){if(!CL.irr||!CL.warp)return d;const u=clUnwarp(CL.warp,d);return CL.torus?[clMod(u[0]),clMod(u[1])]:[Math.min(CL.A,Math.max(0,u[0])),Math.min(1,Math.max(0,u[1]))]}
+function clNearest(d,plain){const D=plain||!CL.vor?clDomain():CL.vor.cells.map(c=>c.cap);let b=-1,bd=Infinity;D.forEach((q,i)=>{let dx=Math.abs(q[0]-d[0]),dy=Math.abs(q[1]-d[1]);if(CL.torus){dx=Math.min(dx,1-dx);dy=Math.min(dy,1-dy)}const e=dx*dx+dy*dy;if(e<bd){bd=e;b=i}});return[b,Math.sqrt(bd)]}
 function clPaint(i,c){if(!(i>=0&&i<CL.seeds.length)||!Number.isInteger(c)||c<-1||c>=CLPAL.length)return false;if(CL.col[i]!==c){CL.col[i]=c;CL.flash.set(i,{t:CL.t,k:'set'});CL.tileDirty=true;CL.dirty=true;CL.msg=''}return true}
 {const cv=CLC.cv;let dr=null;
   cv.addEventListener('pointerdown',e=>{if(!CL.inited)return;cv.setPointerCapture(e.pointerId);const p=pos(CLC,e);
     if(CL.view==='grid'){clGridTap(p);dr={grid:true};return}
     if(!cv.parentNode.classList.contains('full'))return;clStop();const d=clToDomain(p);if(!d){dr=null;return}
-    if(CL.mode==='paint'){dr={paint:true};const[i]=clNearest(d);clPaint(i,CL.brush);return}
+    if(CL.mode==='paint'){dr={paint:true};clPaint(clHit(d),CL.brush);return}
     const[i,dist]=clNearest(d);dr=i>=0&&dist*CL.X.s<18?{i,p,moved:false}:{add:d,p,moved:false}});
   cv.addEventListener('pointermove',e=>{if(!dr)return;const p=pos(CLC,e);
     if(dr.grid){clGridTap(p);return}
-    if(dr.paint){const d=clToDomain(p);if(d)clPaint(clNearest(d)[0],CL.brush);return}
+    if(dr.paint){const d=clToDomain(p);if(d)clPaint(clHit(d),CL.brush);return}
     if(Math.hypot(p[0]-dr.p[0],p[1]-dr.p[1])>5)dr.moved=true;
-    if(dr.i!=null&&dr.moved){const X=CL.X;let u=(p[0]-X.ox)/X.s,v=(p[1]-X.oy)/X.s;if(CL.torus){u=clMod(u);v=clMod(v)}else{u=Math.min(1,Math.max(0,u/CL.A));v=Math.min(1,Math.max(0,v))}
+    if(dr.i!=null&&dr.moved){const X=CL.X;let u=(p[0]-X.ox)/X.s,v=(p[1]-X.oy)/X.s;if(CL.torus){u=clMod(u);v=clMod(v)}else{u=Math.min(CL.A,Math.max(0,u));v=Math.min(1,Math.max(0,v))}[u,v]=clUnwarpD([u,v]);if(!CL.torus)u=Math.min(1,Math.max(0,u/CL.A));
       const S=CL.seeds.slice();S[dr.i]=[u,v];if(!S.some((q,k)=>k!==dr.i&&Math.hypot(q[0]-u,q[1]-v)<1e-6)){CL.seeds=S;clRebuild()}}});
   const up=e=>{if(!dr)return;const d=dr;dr=null;if(d.grid||d.paint)return;
-    if(d.add&&!d.moved){const u=CL.torus?d.add[0]:d.add[0]/CL.A,v=d.add[1];if(CL.seeds.length<400&&!CL.seeds.some(q=>Math.hypot(q[0]-u,q[1]-v)<1e-6)){CL.seeds.push([u,v]);CL.K7=false;clRebuild();CL.msg=''}}
+    if(d.add&&!d.moved){const a=clUnwarpD(d.add),u=CL.torus?a[0]:a[0]/CL.A,v=a[1];if(CL.seeds.length<400&&!CL.seeds.some(q=>Math.hypot(q[0]-u,q[1]-v)<1e-6)){CL.seeds.push([u,v]);CL.K7=false;clRebuild();CL.msg=''}}
     else if(d.i!=null&&!d.moved&&CL.seeds.length>2){CL.seeds.splice(d.i,1);CL.col.splice(d.i,1);CL.K7=false;clRebuild();CL.msg=''}};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{dr=null});
   /* no wheel zoom here, and the global double-tap zoom (a synthetic wheel) is ignored too: quick taps paint */
@@ -2875,13 +2939,15 @@ $('#cl-mode').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('#cl-new').onclick=()=>{clStop();clNewMap(sCLn.v);CL.msg='A fresh map. Color it yourself (Paint), or let an algorithm try.'};
 $('#cl-clear').onclick=()=>{clStop();CL.col=CL.col.map(()=>-1);CL.tileDirty=true;CL.msg=''};
 $('#cl-dual').onclick=e=>{CL.dual=!CL.dual;e.currentTarget.textContent='Dual graph: '+(CL.dual?'on':'off');CL.dirty=true};
+function clIrr(on){CL.irr=!!on;const b=$('#cl-irr');b.textContent='Irregular borders: '+(CL.irr?'on':'off');b.classList.toggle('pri',CL.irr);if(CL.vor)clRebuild();clSetMode(CL.mode);return CL.irr}
+$('#cl-irr').onclick=()=>clIrr(!CL.irr);
 $('#cl-algs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clAlgo(b.dataset.a,true)});
 $('#cl-k7').onclick=()=>clK7();
 $('#cl-floods').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clFlood(b.dataset.f)});
 $('#cl-maze').onclick=()=>clMaze();$('#cl-solve').onclick=()=>clSolve();$('#cl-open').onclick=()=>{clGridOpen();GR.msg=''};
 $('#cl-tap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;GR.tap=b.dataset.t;for(const x of $('#cl-tap').children)x.classList.toggle('on',x===b);CL.dirty=true});
 loop(t=>{const dt=Math.min(.1,Math.max(0,(t-CL.last)/1000));CL.last=t;
-  if(!CL.inited){if(!$('#coloring').classList.contains('on')||!CLC.w)return;CL.inited=true;clSetMode('seeds');CL.A=Math.max(.4,Math.min(3,(CLC.w-12)/(CLC.h-12)));clNewMap(sCLn.v,2024);clAlgo('kempe',true)}
+  if(!CL.inited){if(!$('#coloring').classList.contains('on')||!CLC.w)return;CL.inited=true;clSetMode('seeds');CL.A=Math.max(.4,Math.min(3,(CLC.w-12)/(CLC.h-12)));clNewMap(sCLn.v,1);clAlgo('kempe',true)}
   if(!active('coloring'))return;CL.t+=dt;let any=CL.dirty||CL.flash.size>0||!!CL.chain;
   if(CL.play){clStep(dt);any=true}
   if(CL.view==='map'&&clStats().conf)any=true;
@@ -2889,9 +2955,11 @@ loop(t=>{const dt=Math.min(.1,Math.max(0,(t-CL.last)/1000));CL.last=t;
     if(GR.flood&&CL.t-GR.flood.t0<clDur()+.2)any=true;if(GR.path&&CL.t-GR.pathT<1.3)any=true}
   if(any){CL.dirty=false;reqCL()}});
 window.mathExplorer=Object.assign(window.mathExplorer||{},{coloring:{
-  state:()=>{const s=clStats(),V=CL.vor;return{view:CL.view,torus:CL.torus,n:CL.seeds.length,borders:clEdges(),colors:CL.col.slice(),used:s.used,conflicts:s.conf,uncolored:s.unc,playing:!!CL.play,adj:V?V.adj.map(a=>a.slice()):[],areas:V?V.cells.map(c=>c.area):[]}},
+  state:()=>{const s=clStats(),V=CL.vor;return{view:CL.view,torus:CL.torus,n:CL.seeds.length,borders:clEdges(),colors:CL.col.slice(),used:s.used,conflicts:s.conf,uncolored:s.unc,playing:!!CL.play,irregular:CL.irr,adj:V?V.adj.map(a=>a.slice()):[],areas:V?V.cells.map(c=>c.Wa):[],voronoiAreas:V?V.cells.map(c=>c.area):[]}},
+  irregular:on=>clIrr(on),geom:()=>{const V=CL.vor;return V?V.cells.map(c=>({W:c.W.map(p=>p.slice()),cap:c.cap.slice(),lp:c.lp.slice(),E:c.E.map(e=>({j:e.j,o:CLOFF[e.o],lab:e.lab,pts:e.pts.map(p=>p.slice())}))})):[]},
+  pick:(x,y)=>clHit([x,y]),cover:(x,y)=>clCount([x,y]),
   setSeeds:(pts,torus)=>clSetSeeds(pts,torus),newMap:(n,seed,torus)=>{clStop();if(torus!==undefined)clSurface(!!torus,true);return clNewMap(n,seed)},
-  solve:a=>{const r=clAlgo(a,false);return r?CL.col.slice():null},paint:(i,c)=>{clStop();return clPaint(i,c)},screen:(i,capital)=>{const X=CL.X,V=CL.vor;if(!X||!V||!V.cells[i])return null;let[x,y]=capital?clDomain()[i]:V.cells[i].c;if(CL.torus){x=clMod(x);y=clMod(y)}const r=CLC.cv.getBoundingClientRect();return[r.left+X.ox+x*X.s,r.top+X.oy+y*X.s]},k7:()=>{clK7();return CL.seeds.length},
+  solve:a=>{const r=clAlgo(a,false);return r?CL.col.slice():null},paint:(i,c)=>{clStop();return clPaint(i,c)},screen:(i,capital)=>{const X=CL.X,V=CL.vor;if(!X||!V||!V.cells[i])return null;let[x,y]=capital?V.cells[i].cap:V.cells[i].lp;if(CL.torus){x=clMod(x);y=clMod(y)}const r=CLC.cv.getBoundingClientRect();return[r.left+X.ox+x*X.s,r.top+X.oy+y*X.s]},k7:()=>{clK7();return CL.seeds.length},
   grid:()=>{const F=GR.flood;return{C:GR.C,R:GR.R,passages:GR.npass,mazed:GR.mazed,carving:!!GR.carve,reached:F?F.reached:0,max:F?F.max:0,kind:F?F.kind:null,path:GR.path?GR.path.slice():null,src:GR.src,dst:GR.dst}}}});
 /* ================= DUALITY ================= */
 const DU={view:'vor',sub:'pp',seeds:[],vel:[],geo:null,tp:[.12,.08],sel:-1,tap:'add',cells:true,del:true,allc:false,drift:false,V:cview(0,0,1.08),dup:0,ly:.62,lp:.6,
@@ -2917,7 +2985,13 @@ function duDelaunay(P){const n=P.length;if(n<3)return[];let x0=Infinity,y0=Infin
     const ec=new Map(),E=t=>[[t.a,t.b],[t.b,t.c],[t.c,t.a]];for(const t of bad)for(const[a,b]of E(t)){const k=a<b?a+','+b:b+','+a;ec.set(k,(ec.get(k)||0)+1)}
     T=keep;for(const t of bad)for(const[a,b]of E(t)){const k=a<b?a+','+b:b+','+a;if(ec.get(k)===1){const nt=duTri(V,a,b,i);if(nt)T.push(nt)}}}
   return T.filter(t=>t.a<n&&t.b<n&&t.c<n)}
-function duGeo(){const{pts,dup}=duClean(DU.seeds);DU.seeds=pts;DU.dup+=dup;while(DU.vel.length<pts.length)DU.vel.push([0,0]);DU.vel.length=pts.length;DU.inited=true;const v=duVoronoi(pts);DU.geo={cells:v.cells,edges:v.edges,tris:duDelaunay(pts)};duPickTri()}
+function duGeo(){const{pts,dup}=duClean(DU.seeds);DU.seeds=pts;DU.dup+=dup;while(DU.vel.length<pts.length)DU.vel.push([0,0]);DU.vel.length=pts.length;DU.inited=true;const v=duVoronoi(pts);DU.geo={cells:v.cells,edges:v.edges,tris:duDelaunay(pts)};duColor();duPickTri()}
+/* four colors for the cells (the Delaunay graph is planar), kept steady while seeds move: old colors stay unless they now clash */
+function duColor(){const n=DU.seeds.length,adj=Array.from({length:n},()=>[]);for(const[i,j]of DU.geo.edges){adj[i].push(j);adj[j].push(i)}
+  const col=(DU.col||[]).slice(0,n);while(col.length<n)col.push(-1);let bad=false;
+  for(let i=0;i<n;i++)if(col[i]>=0&&adj[i].some(j=>j<i&&col[j]===col[i]))col[i]=-1;
+  for(let i=0;i<n;i++)if(col[i]<0){col[i]=clFirstFree(adj,col,i,4);if(col[i]<0)bad=true}
+  if(bad){const r=clKempe(adj.map(a=>a.slice().sort((x,y)=>x-y)));DU.col=r.ok?r.col:clDsatur(adj).col}else DU.col=col}
 function duPickTri(){const G=DU.geo,p=DU.tp;if(!G)return;let best=-1,bd=Infinity;G.tris.forEach((t,k)=>{const P=DU.seeds,A=P[t.a],B=P[t.b],C=P[t.c],s=(q,r,u)=>(r[0]-q[0])*(u[1]-q[1])-(r[1]-q[1])*(u[0]-q[0]),d1=s(A,B,p),d2=s(B,C,p),d3=s(C,A,p);
     const inside=(d1>=0&&d2>=0&&d3>=0)||(d1<=0&&d2<=0&&d3<=0),d=inside?-1:Math.hypot(t.x-p[0],t.y-p[1]);if(d<bd){bd=d;best=k}});G.sel=best}
 function duRand(n,seed){const R=rng(seed||(Math.random()*1e9|0)),w=DU.ly*.9;const out=[];for(let i=0;i<n;i++)out.push([(R()*2-1)*w,(R()*2-1)*.92]);return out}
@@ -2964,19 +3038,25 @@ function duDot(g,X,Y,r,fill,ring){g.fillStyle=fill;g.beginPath();g.arc(X,Y,r,0,7
 function duLab(g,X,Y,txt,col,fs,al){g.save();g.font=`italic ${fs}px ${SER}`;g.textAlign=al||'left';g.fillStyle=col;g.shadowColor='#000';g.shadowBlur=5;g.fillText(txt,X,Y);g.restore()}
 function duVorView(st){const V=DU.V;V.s=Math.max(.3,V.s);const a=p2c(V,st,0,0),b=p2c(V,st,st.w,st.h);return[a[0],b[1],b[0],a[1]]}
 function duDrawVor(st){const g=st.ctx,V=DU.V,sm=st.w<420,C2=z=>c2p(V,st,z);duBG(g,st);const[x0,y0,x1,y1]=duVorView(st);DU.ly=(x1-x0)/2;if(!DU.inited){DU.inited=true;DU.seeds=duRand(15,7);duGeo();duRead()}const G=DU.geo,P=DU.seeds;if(!G)return;
-  const hue=i=>(i*137.508+200)%360;
+  const dc=i=>CLPAL[(DU.col&&DU.col[i]>=0?DU.col[i]:i)%4];
+  /* glossy cells: a highlight up and to the left of each seed, shading toward the rim, dark borders */
   if(DU.cells)G.cells.forEach((c,i)=>{let poly=c;for(const[a,b,cc]of[[1,0,x1],[-1,0,-x0],[0,1,y1],[0,-1,-y0]])poly=duClip(poly,a,b,cc,-1);if(poly.length<3)return;
-    const S=C2(P[i]),R=Math.max(40,st.h*.35),gr=g.createRadialGradient(S[0],S[1],0,S[0],S[1],R);gr.addColorStop(0,`hsla(${hue(i)},92%,64%,.72)`);gr.addColorStop(1,`hsla(${hue(i)},80%,28%,.5)`);
-    g.fillStyle=gr;g.beginPath();poly.forEach((q,k)=>{const Q=C2(q);k?g.lineTo(Q[0],Q[1]):g.moveTo(Q[0],Q[1])});g.closePath();g.fill();g.strokeStyle=i===DU.sel?'#fff':'rgba(235,240,255,.6)';g.lineWidth=i===DU.sel?2.6:1.2;g.stroke()});
+    const Q=poly.map(C2);let ar=0;for(let k=0;k<Q.length;k++){const p=Q[k],q=Q[(k+1)%Q.length];ar+=p[0]*q[1]-q[0]*p[1]}
+    const S=C2(P[i]),R=Math.max(8,Math.min(st.h*.6,Math.sqrt(Math.abs(ar/2))*.95)),gr=g.createRadialGradient(S[0]-R*.25,S[1]-R*.3,0,S[0],S[1],R),h=dc(i);
+    gr.addColorStop(0,clMix(h,'#fff',.28));gr.addColorStop(.45,h);gr.addColorStop(1,clMix(h,'#000',.42));
+    g.fillStyle=gr;g.beginPath();Q.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill();g.lineJoin='round';g.strokeStyle='#07080b';g.lineWidth=sm?1.8:2.4;g.stroke()});
+  if(DU.cells&&DU.sel>=0&&G.cells[DU.sel]){let poly=G.cells[DU.sel];for(const[a,b,cc]of[[1,0,x1],[-1,0,-x0],[0,1,y1],[0,-1,-y0]])poly=duClip(poly,a,b,cc,-1);if(poly.length>2){g.strokeStyle='#fff';g.lineWidth=2.6;g.beginPath();poly.forEach((q,k)=>{const Q=C2(q);k?g.lineTo(Q[0],Q[1]):g.moveTo(Q[0],Q[1])});g.closePath();g.stroke()}}
   if(DU.allc){g.strokeStyle='rgba(255,121,198,.22)';g.lineWidth=1;for(const t of G.tris){const c=C2([t.x,t.y]),r=Math.sqrt(t.r2)*st.h/(2*V.s);g.beginPath();g.arc(c[0],c[1],r,0,7);g.stroke()}}
-  if(DU.del){for(const[i,j]of G.edges){const A=C2(P[i]),B=C2(P[j]),hi=i===DU.sel||j===DU.sel;g.strokeStyle=hi?'#fff6c8':'rgba(244,211,69,.88)';g.lineWidth=hi?2.8:1.7;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}}
+  if(DU.del){g.lineCap='round';for(const[i,j]of G.edges){const A=C2(P[i]),B=C2(P[j]),hi=i===DU.sel||j===DU.sel;g.strokeStyle=hi?'#fff':'rgba(255,255,255,.75)';g.lineWidth=hi?2.6:1.4;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}}
   const t=G.tris[G.sel];
   if(t){const tr=[t.a,t.b,t.c],c=C2([t.x,t.y]),r=Math.sqrt(t.r2)*st.h/(2*V.s);g.fillStyle='rgba(255,121,198,.16)';g.beginPath();tr.forEach((i,k)=>{const Q=C2(P[i]);k?g.lineTo(Q[0],Q[1]):g.moveTo(Q[0],Q[1])});g.closePath();g.fill();
     g.save();g.shadowColor=PINK;g.shadowBlur=12;g.strokeStyle=PINK;g.lineWidth=2.2;g.setLineDash([7,5]);g.beginPath();g.arc(c[0],c[1],r,0,7);g.stroke();g.restore();g.setLineDash([]);
     const pc=[C.teal,C.orange,'#9fd8ff'];[[t.a,t.b],[t.b,t.c],[t.c,t.a]].forEach(([i,j],k)=>{const A=C2(P[i]),B=C2(P[j]);g.strokeStyle=pc[k];g.lineWidth=3.2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
       const cell=G.cells[i];for(let m=0;m<cell.length;m++)if(cell[m][2]===j){const Q=cell[m],R2=cell[(m+1)%cell.length],U=C2(Q),W=C2(R2);g.setLineDash([2,4]);g.lineWidth=3;g.beginPath();g.moveTo(U[0],U[1]);g.lineTo(W[0],W[1]);g.stroke();g.setLineDash([])}});
     duDot(g,c[0],c[1],sm?4.5:5.5,'#0b0c0e','#fff');if(!sm){const rt=c[0]>st.w*.55;duLab(g,c[0]+(rt?-9:9),c[1]-8,'Voronoi corner = center of the empty circle','#ffd6ee',13,rt?'right':'left')}}
-  P.forEach((p,i)=>{const S=C2(p);duDot(g,S[0],S[1],i===DU.sel?(sm?6:7):(sm?4.2:5),'#fff',`hsl(${hue(i)},80%,45%)`)});
+  /* seeds: dots in their cell's color with a dark ring, like capitals */
+  P.forEach((p,i)=>{const S=C2(p),r=i===DU.sel?(sm?6.5:8):(sm?4.6:6);g.save();g.fillStyle=dc(i);g.shadowColor=g.fillStyle;g.shadowBlur=10;g.beginPath();g.arc(S[0],S[1],r,0,7);g.fill();g.restore();
+    g.strokeStyle=i===DU.sel?'#fff':'#07080b';g.lineWidth=i===DU.sel?2.4:1.6;g.beginPath();g.arc(S[0],S[1],r,0,7);g.stroke()});
   if(P.length<1){g.fillStyle=C.dim;g.font=`italic ${sm?15:18}px ${SER}`;g.textAlign='center';g.fillText('No seeds: tap to plant some',st.w/2,st.h/2)}}
 function duP3(st,S,yaw,pitch,p,oy){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),x1=p[0]*cy-p[1]*sy,y1=p[0]*sy+p[1]*cy,y2=y1*cp-p[2]*sp,z2=y1*sp+p[2]*cp;return[st.w/2+S*x1,st.h*(oy||.5)-S*z2,y2]}
 function duDrawLift(st){const g=st.ctx,G=DU.geo,P=DU.seeds,sm=st.w<360,zs=.7,S=Math.min(st.w,st.h)*.34,cx=DU.V.cx,cy=DU.V.cy,L=p=>duP3(st,S,DU.lp+.0,DU.lpt||.5,[p[0]-cx,p[1]-cy,(p[0]*p[0]+p[1]*p[1])*zs-.5],.6);duBG(g,st);if(!G)return;
@@ -3110,7 +3190,7 @@ const duNear=(st,V,p,q,r)=>{const S=c2p(V,st,q);return Math.hypot(S[0]-p[0],S[1]
 duPtr(DA,{dbl:()=>DU.view==='globe',
   down(p,touch){const r=touch?26:16;
     if(DU.view==='vor'){const V=DU.V;let hit=-1,bd=r;DU.seeds.forEach((q,i)=>{const S=c2p(V,DA,q),d=Math.hypot(S[0]-p[0],S[1]-p[1]);if(d<bd){bd=d;hit=i}});if(hit<0)return null;DU.sel=hit;
-      return{move(q){DU.seeds[hit]=p2c(V,DA,q[0],q[1]);duGeo();duReq()},up(moved){if(!moved){DU.seeds.splice(hit,1);DU.sel=-1;duGeo()}duReq()}}}
+      return{move(q){DU.seeds[hit]=p2c(V,DA,q[0],q[1]);duGeo();duReq()},up(moved){if(!moved){DU.seeds.splice(hit,1);if(DU.col)DU.col.splice(hit,1);DU.sel=-1;duGeo()}duReq()}}}
     if(DU.view==='globe'){const P=duGP(DA),Cp=P([DU.sx,DU.sy,DU.h]),R=Math.min(DA.w,DA.h)/6.2*DU.gz;if(Math.hypot(p[0]-Cp[0],p[1]-Cp[1])>R*1.1)return null;let last=p;
       return{move(q){const dx=q[0]-last[0],dy=q[1]-last[1];last=q;const cy=Math.cos(DU.gyaw),sy=Math.sin(DU.gyaw),cp=Math.cos(DU.gpitch),sp=Math.sin(DU.gpitch),r=[cy,-sy,0],u=[sy*sp,cy*sp,cp];
         duTurn([u[0]*dx+r[0]*dy,u[1]*dx+r[1]*dy,u[2]*dx+r[2]*dy],Math.hypot(dx,dy)/R);DU.spin=false;$('#du-spin').textContent='Tumble';duReq()}}}
@@ -3135,7 +3215,7 @@ loop(t=>{const dt=Math.min(.05,Math.max(0,(t-DU.last)/1000));DU.last=t;if(!activ
 duSetView('vor');
 window.mathExplorer=Object.assign(window.mathExplorer||{},{duality:{view:v=>{duSetView(v);return DU.view},sub:s=>{duSub(s);return DU.sub},seeds:P=>{duSeeds(P);return{n:DU.seeds.length,dup:DU.dup}},
   delaunay:P=>{const{pts}=duClean(P),v=duVoronoi(pts);return{points:pts,tris:duDelaunay(pts).map(t=>({v:[t.a,t.b,t.c],x:t.x,y:t.y,r2:t.r2})),vedges:v.edges}},
-  state:()=>{const G=DU.geo;return{view:DU.view,sub:DU.sub,n:DU.seeds.length,tris:G?G.tris.length:0,edges:G?G.edges.length:0,dup:DU.dup,sel:G?G.sel:-1,P:DU.P.slice(),x0:DU.x0,probe:DU.probe.slice(),zoom:DU.V.s}},
+  state:()=>{const G=DU.geo;return{view:DU.view,sub:DU.sub,n:DU.seeds.length,tris:G?G.tris.length:0,edges:G?G.edges.length:0,dup:DU.dup,sel:G?G.sel:-1,cellColors:(DU.col||[]).slice(),P:DU.P.slice(),x0:DU.x0,probe:DU.probe.slice(),zoom:DU.V.s}},
   stereo:(x,y)=>duISt([x,y]),unstereo:(X,Y,Z)=>duSt([X,Y,Z]),
   sphere:o=>{o=o||{};if(Array.isArray(o.q)&&o.q.length===4&&o.q.every(fin)){const m=Math.hypot(...o.q);if(m>1e-12)DU.q=o.q.map(x=>x/m)}if(fin(o.h))sDuH.set(Math.max(-.8,Math.min(1.5,o.h)));if(fin(o.sx))sDuX.set(Math.max(-2,Math.min(2,o.sx)));if(fin(o.sy))sDuY.set(Math.max(-2,Math.min(2,o.sy)));
     if(Array.isArray(o.probe)&&o.probe.every(fin))DU.probe=o.probe.slice(0,2);duReq();return{q:DU.q.slice(),h:DU.h,sx:DU.sx,sy:DU.sy}},

@@ -777,6 +777,131 @@ test('coloring: grid BFS reaches every square, a maze is a spanning tree, and So
   await expect(page.locator('#cl-mapctl')).toBeVisible();
 });
 
+/* checks on the drawn (irregular) map, run in the page: shared borders match from both sides, the geometric
+   adjacency is the Voronoi adjacency, outlines are simple, the countries tile the map, and everything is finite */
+const clGeomCheck = page => page.evaluate(() => {
+  const m = window.mathExplorer.coloring, st = m.state(), G = m.geom(), out = { n: st.n, mismatch: 0, missing: 0, jagged: 0, shared: 0, finite: true, selfX: 0, cover: [], pick: 0, adjSame: true, area: 0 };
+  const geoAdj = G.map(() => new Set());
+  G.forEach((c, i) => {
+    for (const p of c.W) if (!Number.isFinite(p[0]) || !Number.isFinite(p[1])) out.finite = false;
+    for (const e of c.E) {
+      if (e.lab < 0) continue; out.shared++; if (e.pts.length > 2) out.jagged++;
+      const len = Math.hypot(e.pts[e.pts.length - 1][0] - e.pts[0][0], e.pts[e.pts.length - 1][1] - e.pts[0][1]);
+      if (e.j !== i && len > 1e-9) geoAdj[i].add(e.j);
+      const back = G[e.j].E.find(f => f.j === i && f.o[0] === -e.o[0] && f.o[1] === -e.o[1]);
+      if (!back) { out.missing++; continue; }
+      if (back.pts.length !== e.pts.length) { out.mismatch++; continue; }
+      for (let k = 0; k < e.pts.length; k++) { const p = e.pts[k], q = back.pts[e.pts.length - 1 - k]; if (Math.hypot(p[0] - q[0] - e.o[0], p[1] - q[1] - e.o[1]) > 1e-9) { out.mismatch++; break; } }
+    }
+    /* an outline is simple: no two non-neighboring segments cross */
+    const W = c.W, L = W.length, cr = (a, b, c2) => (b[0] - a[0]) * (c2[1] - a[1]) - (b[1] - a[1]) * (c2[0] - a[0]);
+    for (let a = 0; a < L; a++) for (let b = a + 2; b < L; b++) { if (a === 0 && b === L - 1) continue;
+      const p = W[a], q = W[(a + 1) % L], r = W[b], s = W[(b + 1) % L];
+      if (Math.max(p[0], q[0]) < Math.min(r[0], s[0]) || Math.max(r[0], s[0]) < Math.min(p[0], q[0]) || Math.max(p[1], q[1]) < Math.min(r[1], s[1]) || Math.max(r[1], s[1]) < Math.min(p[1], q[1])) continue;
+      if (cr(p, q, r) * cr(p, q, s) < 0 && cr(r, s, p) * cr(r, s, q) < 0) out.selfX++; }
+  });
+  out.adjSame = geoAdj.every((s, i) => s.size === st.adj[i].length && st.adj[i].every(j => s.has(j)));
+  out.area = st.areas.reduce((s, a) => s + a, 0);
+  let z = 7; const R = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
+  const w = st.torus ? 1 : out.area;
+  for (let k = 0; k < 300; k++) { const x = R() * w, y = R(); out.cover.push(m.cover(x, y)); const i = m.pick(x, y); if (i >= 0 && i < st.n) out.pick++; }
+  return out;
+});
+
+test('coloring: irregular borders are shared exactly, keep the Voronoi adjacency, tile the map, and toggle off', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'coloring');
+  await expect(page.locator('#cl-irr')).toHaveText('Irregular borders: on');
+  expect((await clApi(page, 'm.state()')).irregular).toBe(true);
+  for (const [n, seed, torus] of [[80, 3, false], [50, 4, true], [160, 8, false]]) {
+    await clApi(page, 'm.newMap(arg[0], arg[1], arg[2])', [n, seed, torus]);
+    const plain = (await clApi(page, 'm.state()')).adj;
+    const g = await clGeomCheck(page);
+    const tag = `${n} countries${torus ? ' on a torus' : ''}`;
+    expect(g.finite, tag).toBe(true);
+    expect(g.missing, tag).toBe(0);
+    expect(g.mismatch, tag + ': each border is the same polyline from both sides').toBe(0);
+    expect(g.jagged / g.shared, tag).toBeGreaterThan(0.9);
+    expect(g.adjSame, tag + ': drawn borders give the Voronoi adjacency').toBe(true);
+    expect(g.selfX, tag + ': outlines are simple').toBe(0);
+    expect(g.cover.every(c => c === 1), tag + ': every point lies in exactly one country').toBe(true);
+    expect(g.pick).toBe(300);
+    if (torus) expect(g.area).toBeCloseTo(1, 6);
+    await page.click('#cl-irr');
+    await expect(page.locator('#cl-irr')).toHaveText('Irregular borders: off');
+    const off = await clApi(page, 'm.state()');
+    expect(off.irregular).toBe(false);
+    expect(off.adj, tag + ': same neighbors as plain Voronoi').toEqual(plain);
+    const g0 = await clGeomCheck(page);
+    expect(g0.jagged).toBe(0);
+    expect(g0.mismatch + g0.missing).toBe(0);
+    expect(g0.cover.every(c => c === 1)).toBe(true);
+    expect(off.areas.reduce((s, a) => s + a, 0)).toBeCloseTo(off.voronoiAreas.reduce((s, a) => s + a, 0), 9);
+    await page.click('#cl-irr');
+    await expect(page.locator('#cl-irr')).toHaveText('Irregular borders: on');
+  }
+  await page.click('#cl-k7');
+  const k7 = await clApi(page, 'm.state()');
+  expect(k7.irregular).toBe(true);
+  expect(k7.adj.every(a => a.length === 6)).toBe(true);
+  const gk = await clGeomCheck(page);
+  expect(gk.mismatch + gk.missing + gk.selfX).toBe(0);
+  expect(gk.cover.every(c => c === 1)).toBe(true);
+  expect(clProper(await clApi(page, '(m.solve("backtrack"), m.state())'))).toBe('ok');
+  expect((await clApi(page, 'm.state()')).used).toBe(7);
+});
+
+test('coloring: tapping screen(i) paints country i on the irregular map, flat and torus', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'coloring');
+  await page.click('#cl-mode [data-m=paint]');
+  for (const torus of [false, true]) {
+    await clApi(page, 'm.newMap(arg[0], arg[1], arg[2])', [torus ? 30 : 60, 17, torus]);
+    await page.click('#cl-clear');
+    const n = (await clApi(page, 'm.state()')).n, picks = [0, 5, 11, 17, 23, n - 1];
+    let tested = 0;
+    for (const [k, i] of picks.entries()) {
+      const c = k % 4;
+      await page.click(`#cl-pal [data-c="${c}"]`);
+      await page.locator('#cl-c').scrollIntoViewIfNeeded();
+      const q = await clApi(page, 'm.screen(arg)', i), box = await page.locator('#cl-c').boundingBox();
+      if (q[0] < box.x + 4 || q[1] < box.y + 4 || q[0] > box.x + box.width - 4 || q[1] > box.y + box.height - 4) continue;
+      const ins = await page.locator('#coloring .pane.mini').boundingBox();
+      if (q[0] > ins.x - 4 && q[1] > ins.y - 4) continue;
+      const before = (await clApi(page, 'm.state()')).colors;
+      await clTap(page, () => clApi(page, 'm.screen(arg)', i));
+      const after = (await clApi(page, 'm.state()')).colors;
+      expect(after[i], `country ${i}${torus ? ' on the torus' : ''}`).toBe(c);
+      expect(after.filter((v, j) => j !== i && v !== before[j]).length).toBe(0);
+      tested++;
+    }
+    expect(tested).toBeGreaterThanOrEqual(3);
+  }
+});
+
+test('coloring: irregular sad paths (2, collinear, duplicate seeds, 1 and 400 countries) stay finite', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'coloring');
+  const cases = [['m.setSeeds(arg, false)', [[0.2, 0.5], [0.8, 0.5]]], ['m.setSeeds(arg, true)', [[0.2, 0.5], [0.8, 0.5]]],
+    ['m.setSeeds(arg, false)', [0.1, 0.25, 0.4, 0.55, 0.7, 0.85].map(t => [t, t])], ['m.setSeeds(arg, true)', [0.1, 0.3, 0.5, 0.7, 0.9].map(t => [t, 0.5])],
+    ['m.setSeeds(arg, true)', [[0.5, 0.5], [0.5, 0.5], [0.5, 0.5]]], ['m.setSeeds(arg, false)', [[0.3, 0.3], [0.3, 0.3 + 1e-5], [0.7, 0.7]]],
+    ['m.newMap(1, 3, false)'], ['m.newMap(1, 3, true)'], ['m.newMap(400, 3, false)'], ['m.newMap(400, 3, true)']];
+  for (const [js, arg] of cases) {
+    await clApi(page, js, arg);
+    const g = await clGeomCheck(page);
+    expect(g.finite, js).toBe(true);
+    expect(g.mismatch + g.missing, js).toBe(0);
+    expect(g.cover.every(c => c === 1), js).toBe(true);
+    await clApi(page, 'm.solve("kempe")');
+    const st = await clApi(page, 'm.state()');
+    expect(clProper(st), js).toBe('ok');
+    expect(st.areas.every(Number.isFinite)).toBe(true);
+    const s = await clApi(page, '[...Array(m.state().n).keys()].map(i => m.screen(i)).flat()');
+    expect(s.every(Number.isFinite)).toBe(true);
+    await expect(page.locator('#cl-read')).not.toContainText(/NaN|undefined|Infinity/);
+  }
+});
+
 test('duality: Delaunay circles are empty and match the Voronoi neighbors for random seeds', async ({ page }) => {
   await go(page, 'duality');
   await expect(page.locator('#du-read')).toContainText('Voronoi cell');
@@ -798,6 +923,26 @@ test('duality: Delaunay circles are empty and match the Voronoi neighbors for ra
     expect(x.tris).toBeGreaterThan(0);
     expect(x.worst, 'no seed strictly inside any circumcircle').toBeLessThan(1e-9);
     expect(x.same, 'Delaunay edges are exactly the Voronoi neighbor pairs').toBe(true);
+  }
+  /* the glossy Voronoi cells are four-colored, neighbors never sharing a color, and colors stay put as one seed moves */
+  const cc = await page.evaluate(() => {
+    const D = window.mathExplorer.duality, out = [];
+    let s = 777; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (const n of [3, 15, 40, 90]) {
+      const P = []; for (let i = 0; i < n; i++) P.push([R() * 1.6 - 0.8, R() * 1.6 - 0.8]);
+      D.seeds(P); const st = D.state(), g = D.delaunay(P), col = st.cellColors;
+      const bad = g.vedges.filter(([i, j]) => col[i] === col[j]).length;
+      P[0] = [P[0][0] + 0.004, P[0][1] - 0.003]; D.seeds(P); const col2 = D.state().cellColors;
+      out.push({ n, len: col.length, max: Math.max(...col), min: Math.min(...col), bad, kept: col.filter((c, i) => c === col2[i]).length });
+    }
+    return out;
+  });
+  for (const x of cc) {
+    expect(x.len, `${x.n} seeds`).toBe(x.n);
+    expect(x.min).toBeGreaterThanOrEqual(0);
+    expect(x.max).toBeLessThanOrEqual(3);
+    expect(x.bad, `${x.n} seeds: neighboring cells differ`).toBe(0);
+    expect(x.kept, `${x.n} seeds: colors are steady`).toBeGreaterThanOrEqual(x.n - 3);
   }
   await page.evaluate(() => window.mathExplorer.duality.seeds([[0.5, 0.5], [-0.5, -0.5], [0.5, -0.5], [-0.4, 0.3], [0.1, 0.6]]));
   await page.click('#du-tap [data-t=circle]');
