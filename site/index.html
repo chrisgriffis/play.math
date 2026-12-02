@@ -2552,7 +2552,9 @@ function skCPath(g,L,w,h,col){const geo=[];for(const p of L){const n=p.length;le
 function skCPaint(g,items,w,h){const bk=new Map(),solo=[];
   for(const it of items){if(!(it.al>.01))continue;if(it.fl>.03){solo.push(it);continue}const al=Math.round(it.al*20)/20,k=it.col+'|'+al;let b=bk.get(k);if(!b)bk.set(k,b={col:it.col,al,l:[]});b.l.push(it.pts)}
   g.lineCap='round';g.lineJoin='round';for(const b of bk.values()){g.globalAlpha=b.al;skCPath(g,b.l,w,h,b.col)}
-  for(const it of solo){g.globalAlpha=it.al;g.save();g.shadowColor='#fff';g.shadowBlur=16*it.fl;skCPath(g,[it.pts],w+1.4*it.fl,h+2*it.fl,skMix(it.col,.85*it.fl));g.restore()}
+  /* the white pulse: a soft halo of wide translucent strokes (cheaper than shadowBlur on software canvases) */
+  for(const it of solo){const p=it.pts;g.strokeStyle='#fff';for(const[k,a]of[[7,.16],[3.5,.3]]){g.globalAlpha=it.al*a*it.fl;g.lineWidth=w+k*2*it.fl;g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.stroke()}
+    g.globalAlpha=it.al;skCPath(g,[p],w+1.4*it.fl,h+2*it.fl,skMix(it.col,.85*it.fl))}
   g.globalAlpha=1;g.lineCap='butt';g.lineJoin='miter'}
 /* lay the scene onto a view: map (u, v) to the viewer; du, dv(L) give the side offset of a level's arrows in (u, v) */
 function skCLay(sc,map,off,ns,front){const items=[],labs=[];

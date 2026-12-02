@@ -709,6 +709,7 @@ test('stokes: the cells start at the finest grid; every level cancels its inside
 });
 
 test('stokes: the field-arrow slider thins and thickens the field within its cap', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // draws on demand only, so the dense field stays cheap on slow CI
   await go(page, 'stokes');
   const s0 = await page.evaluate(() => window.mathExplorer.stokes.state());
   expect(s0.fieldArrows).toBeGreaterThan(150);
@@ -738,6 +739,7 @@ test('stokes: the field-arrow slider thins and thickens the field within its cap
 });
 
 test('stokes: scrubbing during play, stepping, swapping views and reshaping mid-animation stay finite', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // frames are drawn only while the cells play or the cap morphs
   await go(page, 'stokes');
   const api = (o) => page.evaluate(o => window.mathExplorer.stokes.cells(o), o);
   const st = () => page.evaluate(() => window.mathExplorer.stokes.cellState());
@@ -777,6 +779,7 @@ test('stokes: scrubbing during play, stepping, swapping views and reshaping mid-
     expect(r.t).toBeGreaterThanOrEqual(0);
     expect(r.t).toBeLessThanOrEqual(r.T);
   }
+  expect((await api({ play: false })).playing).toBe(false); // the rest reshapes a paused frame
   await page.click('#sk-field [data-f=whirl]');
   await page.click('#sk-morph');
   const b0 = (await page.evaluate(() => window.mathExplorer.stokes.state())).bulge;
