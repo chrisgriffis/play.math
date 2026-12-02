@@ -1174,6 +1174,113 @@ test('duality: pole and polar are an involution; Pascal, Brianchon and Legendre 
   expect(png.length).toBeGreaterThan(6000);
 });
 
+test('duality: tangent ↔ normal: df kills tangent vectors, normals move by the inverse transpose, a × b is the normal', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'duality');
+  await page.click('#du-view [data-v=tan]');
+  await expect(page.locator('#du-read')).toContainText('df(v)');
+  await expect(page.locator('#du-c-tan')).toBeVisible();
+  const r = await page.evaluate(() => {
+    const D = window.mathExplorer.duality; let s = 4242; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(...a), cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const sinAng = (a, b) => len(cr(a, b)) / (len(a) * len(b)), cosAng = (a, b) => Math.abs(dot(a, b)) / (len(a) * len(b));
+    const o = { onS: 0, tanDf: 0, tanVn: 0, normDf: 0, corrPerp: 0, naiveMax: 0, pairing: 0, axbPar: 0, area: 0, cof: 0, cofPar: 0, corrAngle: 0, naiveAngleMin: 90, frame: 0 };
+    for (let k = 0; k < 40; k++) {
+      const p = [(R() - .5) * 5, (R() - .5) * 5, (R() - .5) * 5];
+      const M = k % 4 === 0 ? [[1, 0, 1.2 * R()], [0, 1, 0], [0, 0, 1]] : [[.6 + R(), R() - .5, R() - .5], [R() - .5, .6 + R(), R() - .5], [R() - .5, R() - .5, (k % 2 ? 1 : -1) * (.6 + R())]];
+      let t = D.tangent({ p, M, a: [R() - .5, R() - .5], b: [R() - .5, R() - .5] });
+      o.onS = Math.max(o.onS, Math.abs(t.f - 1));
+      o.frame = Math.max(o.frame, Math.abs(dot(t.e1, t.n)), Math.abs(dot(t.e2, t.n)), Math.abs(len(t.n) - 1));
+      const tv = [0, 1, 2].map(i => .6 * t.e1[i] - .3 * t.e2[i]);
+      t = D.tangent({ v: tv });
+      o.tanDf = Math.max(o.tanDf, Math.abs(t.dfv)); o.tanVn = Math.max(o.tanVn, Math.abs(t.vn));
+      if (!t.tangent) o.tanDf = 1;
+      const nv = t.n.map(x => .4 * x); const u = D.tangent({ v: nv });
+      o.normDf = Math.max(o.normDf, Math.abs(u.dfv - u.gradLen * .4), Math.abs(u.dfv - u.gradLen * u.vn));
+      o.pairing = Math.max(o.pairing, Math.abs(u.dfvM - u.dfv) / (1 + Math.abs(u.dfv)));
+      for (const w of [t.Mt1, t.Mt2]) { o.corrPerp = Math.max(o.corrPerp, cosAng(t.correct, w)); o.naiveMax = Math.max(o.naiveMax, cosAng(t.naive, w)); }
+      o.corrAngle = Math.max(o.corrAngle, Math.abs(t.correctAngle - 90)); o.naiveAngleMin = Math.min(o.naiveAngleMin, t.naiveAngle);
+      o.axbPar = Math.max(o.axbPar, sinAng(t.axb, t.n));
+      const A = t.a, B = t.b, para = Math.sqrt(Math.max(0, dot(A, A) * dot(B, B) - dot(A, B) ** 2));
+      o.area = Math.max(o.area, Math.abs(t.area - para), Math.abs(t.area - len(t.axb)));
+      o.cof = Math.max(o.cof, len(t.MaxMb.map((x, i) => x - t.cof[i])) / (1 + len(t.cof)));
+      o.cofPar = Math.max(o.cofPar, sinAng(t.MaxMb, t.correct));
+    }
+    return o;
+  });
+  expect(r.onS, 'p stays on f = 1').toBeLessThan(1e-12);
+  expect(r.frame).toBeLessThan(1e-12);
+  expect(r.tanDf, 'df(v) = 0 for tangent v').toBeLessThan(1e-12);
+  expect(r.tanVn).toBeLessThan(1e-12);
+  expect(r.normDf, 'df(v) = |∇f| (v · n)').toBeLessThan(1e-12);
+  expect(r.pairing, '(df ∘ M⁻¹)(Mv) = df(v)').toBeLessThan(1e-12);
+  expect(r.corrPerp, '(M⁻¹)ᵀ n is perpendicular to the pushed tangent vectors').toBeLessThan(1e-12);
+  expect(r.corrAngle).toBeLessThan(1e-6);
+  expect(r.naiveMax, 'the naive M n is generally not perpendicular').toBeGreaterThan(0.1);
+  expect(r.naiveAngleMin).toBeLessThan(80);
+  expect(r.axbPar, 'a × b is parallel to n').toBeLessThan(1e-12);
+  expect(r.area, '|a × b| is the parallelogram area').toBeLessThan(1e-12);
+  expect(r.cof, 'Ma × Mb = det M (M⁻¹)ᵀ (a × b)').toBeLessThan(1e-12);
+  expect(r.cofPar).toBeLessThan(1e-9);
+  /* the UI: presets, the squash slider, the readout */
+  await page.evaluate(() => window.mathExplorer.duality.tangent({ M: null, p: [0.956, 0.147, 0.656], v: [0.2, 0.1, 0.4] }));
+  await page.click('#du-tmap [data-m=shear]');
+  await setRange(page, 'du-tamt', 0.8);
+  await expect(page.locator('#du-read')).toContainText('meets it at 90.0°');
+  const sh = await page.evaluate(() => window.mathExplorer.duality.tangent({}));
+  expect(sh.M[0][2]).toBeCloseTo(0.96, 9);
+  expect(sh.naiveAngle).toBeLessThan(85);
+  await page.click('#du-tsnap');
+  await expect(page.locator('#du-read')).toContainText('kernel of df');
+  expect(Math.abs(await page.evaluate(() => window.mathExplorer.duality.tangent({}).dfv))).toBeLessThan(1e-12);
+  /* drag p across the potato, then the tip of v; p stays on the surface */
+  await page.locator('#du-a').scrollIntoViewIfNeeded();
+  const box = await page.locator('#du-a').boundingBox();
+  const scr = () => page.evaluate(() => window.mathExplorer.duality.tangentScreen());
+  let s0 = await scr();
+  const p0 = sh.p;
+  await page.mouse.move(box.x + s0.p[0], box.y + s0.p[1]);
+  await page.mouse.down(); await page.mouse.move(box.x + s0.p[0] - box.width * 0.18, box.y + s0.p[1] + box.height * 0.08, { steps: 8 }); await page.mouse.up();
+  await expect.poll(async () => { const t = await page.evaluate(() => window.mathExplorer.duality.tangent({})); return Math.hypot(...t.p.map((x, i) => x - p0[i])); }).toBeGreaterThan(0.1);
+  const t1 = await page.evaluate(() => window.mathExplorer.duality.tangent({}));
+  expect(Math.abs(t1.f - 1)).toBeLessThan(1e-12);
+  s0 = await scr();
+  const v0 = t1.v;
+  await page.mouse.move(box.x + s0.v[0], box.y + s0.v[1]);
+  await page.mouse.down(); await page.mouse.move(box.x + s0.v[0] + 30, box.y + s0.v[1] - 40, { steps: 6 }); await page.mouse.up();
+  await expect.poll(async () => { const t = await page.evaluate(() => window.mathExplorer.duality.tangent({})); return Math.hypot(...t.v.map((x, i) => x - v0[i])); }).toBeGreaterThan(0.02);
+  /* the inset: swap it to the front and drag the tip of a */
+  await page.click('#duality .swap');
+  await expect(page.locator('#duality .pane.full canvas')).toHaveId('du-b');
+  await page.locator('#du-b').scrollIntoViewIfNeeded();
+  const bb = await page.locator('#du-b').boundingBox(); s0 = await scr();
+  const a0 = t1.a;
+  await page.mouse.move(bb.x + s0.a[0], bb.y + s0.a[1]);
+  await page.mouse.down(); await page.mouse.move(bb.x + s0.a[0] - 25, bb.y + s0.a[1] + 20, { steps: 6 }); await page.mouse.up();
+  await expect.poll(async () => { const t = await page.evaluate(() => window.mathExplorer.duality.tangent({})); return Math.hypot(...t.a.map((x, i) => x - a0[i])); }).toBeGreaterThan(0.02);
+  const t2 = await page.evaluate(() => window.mathExplorer.duality.tangent({}));
+  const c = t2.axb, n = t2.n; expect(Math.hypot(c[1] * n[2] - c[2] * n[1], c[2] * n[0] - c[0] * n[2], c[0] * n[1] - c[1] * n[0]) / Math.hypot(...c)).toBeLessThan(1e-12);
+  await page.click('#duality .swap');
+  await page.click('#du-tsheet');
+  await expect(page.locator('#du-tsheet')).toHaveText('Sheets of df: off');
+  await page.click('#du-treset');
+  const png = await page.locator('#duality .fig').screenshot();
+  expect(png.length).toBeGreaterThan(6000);
+});
+
+test('duality: tangent ↔ normal: the squash animates and stops', async ({ page }) => {
+  await go(page, 'duality');
+  await page.click('#du-view [data-v=tan]');
+  await page.click('#du-tplay');
+  await expect(page.locator('#du-tplay')).toHaveText('Stop');
+  await expect.poll(() => page.evaluate(() => +document.getElementById('du-tamt').value), { timeout: 10_000 }).toBeGreaterThan(0.02);
+  await page.click('#du-tplay');
+  await expect(page.locator('#du-tplay')).toHaveText('Animate the squash');
+  const a = await page.evaluate(() => +document.getElementById('du-tamt').value);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => +document.getElementById('du-tamt').value)).toBe(a);
+});
+
 /* ---------- sad paths ---------- */
 test('duality: one, two, duplicate and collinear seeds, and degenerate poles, stay finite', async ({ page }) => {
   await go(page, 'duality');
@@ -1205,6 +1312,52 @@ test('duality: one, two, duplicate and collinear seeds, and degenerate poles, st
   await page.click('#du-sub [data-s=pp]');
   await page.evaluate(d => eval(d).setP([0, 0]), D);
   await expect(page.locator('#du-read')).toContainText('line at infinity');
+  const png = await page.locator('#duality .fig').screenshot();
+  expect(png.length).toBeGreaterThan(6000);
+});
+
+test('duality: tangent ↔ normal survives junk input, near-singular maps and extreme drags', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'duality');
+  await page.click('#du-view [data-v=tan]');
+  const out = await page.evaluate(() => {
+    const D = window.mathExplorer.duality, res = [];
+    const finite = x => Array.isArray(x) ? x.every(finite) : typeof x === 'number' ? Number.isFinite(x) : true;
+    const inputs = [undefined, null, 'x', {}, { p: [NaN, 1, 2] }, { p: [0, 0, 0] }, { p: [1e300, -1e300, 1] }, { p: 'x' }, { p: [1, 2] }, { p: [Infinity, 0, 0] },
+      { v: [1e9, -1e9, 1e9] }, { v: [NaN, 0, 0] }, { v: [0, 0, 0] }, { a: [0, 0], b: [0, 0] }, { a: [1e9, 1e9], b: [NaN, 1] }, { a: [1, 2, 3], b: [3, 2, 1] }, { a: [1, 0], b: [2, 0] },
+      { M: [[0, 0, 0], [0, 0, 0], [0, 0, 0]] }, { M: [[1, 0, 0], [0, 1, 0], [0, 0, 1e-9]] }, { M: [[1, 2, 3], [2, 4, 6], [3, 6, 9]] }, { M: [[NaN]] }, { M: [[1e9, 0, 0], [0, -1e9, 0], [0, 0, 1e-12]] }, { M: 'junk' },
+      { preset: 'nope', amount: 1e9 }, { preset: 'squash', amount: -5 }, { preset: 'stretch', amount: NaN }, { preset: 'squash', amount: 1 }];
+    for (const o of inputs) {
+      const t = D.tangent(o);
+      const bad = Object.entries(t).filter(([, v]) => !finite(v)).map(([k]) => k);
+      res.push({ o: JSON.stringify(o) || String(o), bad, f: Math.abs(t.f - 1), det: Math.abs(t.det), clamped: t.clamped, corr: t.correctAngle });
+    }
+    return res;
+  });
+  for (const x of out) {
+    expect(x.bad, x.o).toEqual([]);
+    expect(x.f, x.o).toBeLessThan(1e-12);
+    expect(x.det, x.o + ': the map is clamped away from singular').toBeGreaterThan(1e-3);
+    expect(Math.abs(x.corr - 90), x.o).toBeLessThan(1e-6);
+  }
+  expect(out.find(x => x.o.startsWith('{"M":[[0,0,0]')).clamped).toBe(true);
+  expect(out.find(x => x.o.includes('1e-9')).clamped).toBe(true);
+  await page.locator('#du-a').scrollIntoViewIfNeeded();
+  const box = await page.locator('#du-a').boundingBox();
+  const scr = () => page.evaluate(() => window.mathExplorer.duality.tangentScreen());
+  for (const [dx, dy] of [[3000, -2000], [-4000, 4000], [0, 9000]]) {
+    let s = await scr();
+    await page.mouse.move(box.x + s.p[0], box.y + s.p[1]); await page.mouse.down(); await page.mouse.move(box.x + s.p[0] + dx, box.y + s.p[1] + dy, { steps: 5 }); await page.mouse.up();
+    s = await scr();
+    await page.mouse.move(box.x + s.v[0], box.y + s.v[1]); await page.mouse.down(); await page.mouse.move(box.x + s.v[0] - dx, box.y + s.v[1] - dy, { steps: 5 }); await page.mouse.up();
+    await page.mouse.move(box.x + 8, box.y + 8); await page.mouse.down(); await page.mouse.move(box.x + 8 + dx / 10, box.y + 8 + dy / 10, { steps: 4 }); await page.mouse.up();
+  }
+  for (let k = 0; k < 6; k++) await page.mouse.wheel(0, k % 2 ? 3000 : -3000);
+  const t = await page.evaluate(() => window.mathExplorer.duality.tangent({}));
+  expect(Math.abs(t.f - 1)).toBeLessThan(1e-12);
+  expect([...t.p, ...t.v, ...t.n].every(Number.isFinite)).toBe(true);
+  expect(Math.hypot(...t.v)).toBeLessThanOrEqual(1.1 + 1e-9);
+  await expect(page.locator('#du-read')).toContainText('on the surface f = 1');
   const png = await page.locator('#duality .fig').screenshot();
   expect(png.length).toBeGreaterThan(6000);
 });
