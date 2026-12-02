@@ -967,6 +967,101 @@ test("spin: Euler's disk obeys the rolling law and speeds up as a power of t0 - 
   await expect(page.locator('#sb-read')).toContainText('Settled');
 });
 
+test("spin: the disk's normal traces a glowing wire that grows, tightens toward the vertical and drops", async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'spin');
+  await page.click('#sb-view [data-v=disk]');
+  await expect(page.locator('#sb-ntr')).toBeChecked();
+  const r = await sbRun(page, () => {
+    const S = window.mathExplorer.spin; S.pause(); S.restart();
+    const snap = () => S.state().disk, out = [snap()];
+    for (const T of [0.05, 0.3, 1, 4]) { S.advance(T); out.push(snap()); }
+    const d = snap(); S.advance(d.tend - d.t - 0.05); out.push(snap());
+    return out;
+  });
+  for (let i = 1; i < r.length; i++) {
+    const d = r[i], p = r[i - 1];
+    expect(d.trace.total, 'the wire keeps growing').toBeGreaterThan(p.trace.total);
+    expect(d.trace.n).toBeGreaterThanOrEqual(Math.min(p.trace.n, 2400));
+    expect(d.trace.n).toBeLessThanOrEqual(2400);
+    for (const v of [...d.trace.tip, ...d.trace.last]) expect(Number.isFinite(v)).toBe(true);
+    const L = d.trace.len, rad = Math.hypot(d.trace.tip[0], d.trace.tip[1]);
+    expect(rad).toBeCloseTo(L * Math.sin(d.alpha), 9);
+    expect(d.trace.tip[2]).toBeCloseTo(Math.sin(d.alpha) + L * Math.cos(d.alpha), 9);
+    expect(Math.hypot(d.trace.last[0], d.trace.last[1]), 'the newest wire sample sits on the current circle').toBeCloseTo(L * Math.sin(d.alpha), 1);
+    expect(rad, 'the circle tightens').toBeLessThan(Math.hypot(p.trace.tip[0], p.trace.tip[1]));
+    expect(d.trace.tip[2], 'and drops').toBeLessThan(p.trace.tip[2]);
+  }
+  /* the toggle really hides the wire (paused, so the frame is otherwise identical) */
+  await page.locator('#sb-main').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  const on = await page.locator('#sb-main').screenshot();
+  await page.click('#sb-ntr');
+  await expect.poll(async () => (await sbState(page)).disk.trace.on).toBe(false);
+  await page.waitForTimeout(200);
+  const off = await page.locator('#sb-main').screenshot();
+  expect(Buffer.compare(on, off), 'turning the trace off changes the picture').not.toBe(0);
+  await page.click('#sb-ntr');
+  await expect.poll(async () => (await sbState(page)).disk.trace.on).toBe(true);
+});
+
+test('spin: the energy landscape ball sits at E(alpha) and only ever goes down; the inset selector works', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'spin');
+  await page.click('#sb-view [data-v=disk]');
+  expect((await sbState(page)).disk.inset).toBe('land');
+  await expect(page.locator('#sb-icapm')).toHaveText('energy');
+  await expect(page.locator('#sb-lnote')).toBeVisible();
+  const r = await sbRun(page, () => {
+    const S = window.mathExplorer.spin; S.pause(); S.restart(); const out = [S.state().disk];
+    for (let i = 0; i < 40 && !out[out.length - 1].settled; i++) { S.advance(0.4); out.push(S.state().disk); }
+    return out;
+  });
+  expect(r[r.length - 1].settled).toBe(true);
+  expect(r[0].energy.E).toBeCloseTo(r[0].energy.E0, 12);
+  for (let i = 0; i < r.length; i++) {
+    const d = r[i], e = d.energy, E = 1.5 * e.M * e.g * e.a * Math.sin(d.alpha);
+    expect(e.ball[2], 'the ball height is the model energy').toBeCloseTo(E, 12);
+    expect(e.E).toBeCloseTo(E, 12);
+    expect(e.ball[0]).toBeCloseTo(d.alpha * Math.cos(d.phi), 9);
+    expect(e.ball[1]).toBeCloseTo(d.alpha * Math.sin(d.phi), 9);
+    expect(e.drawn[2], 'the drawn height is E to scale').toBeCloseTo(E * e.zPerJ, 9);
+    if (i) expect(e.E, 'energy only drains').toBeLessThan(r[i - 1].energy.E);
+  }
+  await expect(page.locator('#sb-read')).toContainText('mJ');
+  await expect(page.locator('#sb-read')).toContainText('% left');
+  /* orbit the landscape inset */
+  const l0 = (await sbState(page)).cam;
+  await page.locator('#sb-inset').scrollIntoViewIfNeeded();
+  const box = await page.locator('#sb-inset').boundingBox();
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.3);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.45, { steps: 2 });
+  await page.mouse.up();
+  const l1 = (await sbState(page)).cam;
+  expect(l1.lyaw).not.toBeCloseTo(l0.lyaw, 3);
+  expect(l1.lpitch).toBeGreaterThanOrEqual(0.62);
+  expect(l1.yaw, 'the main view did not move').toBeCloseTo(l0.yaw, 9);
+  /* switch to the log-log plot and back */
+  await page.click('#sb-ins [data-i=loglog]');
+  await expect(page.locator('#sb-icapm')).toHaveText('log–log');
+  await expect(page.locator('#sb-lnote')).toBeHidden();
+  expect((await sbState(page)).disk.inset).toBe('loglog');
+  await page.click('#sb-ins [data-i=land]');
+  await expect(page.locator('#sb-icapm')).toHaveText('energy');
+  expect(await sbRun(page, () => window.mathExplorer.spin.inset('nope'))).toBe(false);
+  /* the landscape also works as the big view */
+  await page.click('#spin .swap');
+  await expect(page.locator('#spin .pane.full canvas')).toHaveId('sb-inset');
+  const png = await page.locator('#spin .fig').first().screenshot();
+  expect(png.length).toBeGreaterThan(6000);
+  await page.click('#spin .swap');
+  await page.click('#sb-reset');
+  expect((await sbState(page)).cam.lyaw).toBeCloseTo(-0.6, 9);
+});
+
 test('spin: the top nutates between its turning circles in the pattern its launch predicts', async ({ page }) => {
   test.setTimeout(150000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -1050,6 +1145,54 @@ test('spin: no spin, no gravity, extreme settings and junk input stay finite', a
   await sbRun(page, () => window.mathExplorer.spin.advance(5));
   const t = (await sbState(page)).top;
   expect(Number.isFinite(t.theta) && Number.isFinite(t.phi)).toBe(true);
+  const png = await page.locator('#spin .fig').first().screenshot();
+  expect(png.length).toBeGreaterThan(6000);
+});
+
+test("spin: the disk's wire and landscape stay finite through extreme sliders, pause and resume, and view switches mid-run", async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'spin');
+  await page.click('#sb-view [data-v=disk]');
+  const finite = d => [d.alpha, d.phi, d.omega, ...d.trace.tip, ...(d.trace.last || []), d.energy.E, ...d.energy.ball, ...d.energy.drawn].every(Number.isFinite);
+  for (const [tilt, diss] of [[3, 0.6], [3, -0.6], [40, 0.6], [40, -0.6]]) {
+    await setRange(page, 'sb-tilt', tilt); await setRange(page, 'sb-diss', diss);
+    for (const ins of ['land', 'loglog']) {
+      await page.click(`#sb-ins [data-i=${ins}]`);
+      const d = await sbRun(page, () => { const S = window.mathExplorer.spin; S.advance(0.37); S.advance(600); return S.state().disk; });
+      expect(finite(d), `tilt ${tilt}, strength ${diss}, ${ins}`).toBe(true);
+      expect(d.settled).toBe(true);
+      expect(d.trace.n).toBeLessThanOrEqual(2400);
+      expect(d.energy.E).toBeGreaterThan(0);
+      await expect(page.locator('#sb-read')).not.toContainText(/NaN|undefined|Infinity/);
+    }
+  }
+  await setRange(page, 'sb-tilt', 20); await setRange(page, 'sb-diss', 0);
+  await page.click('#sb-ins [data-i=land]');
+  /* pause, resume */
+  await page.click('#sb-go');
+  await expect.poll(async () => (await sbState(page)).disk.t, { timeout: 20_000 }).toBeGreaterThan(0.05);
+  await page.click('#sb-pause');
+  await expect(page.locator('#sb-pause')).toHaveText('Play');
+  const t0 = (await sbState(page)).disk.t;
+  await page.waitForTimeout(300);
+  expect((await sbState(page)).disk.t).toBe(t0);
+  await page.click('#sb-pause');
+  await expect.poll(async () => (await sbState(page)).disk.t, { timeout: 20_000 }).toBeGreaterThan(t0);
+  /* switch away and back mid-run: the disk starts over cleanly */
+  await page.click('#sb-view [data-v=top]');
+  await page.click('#sb-view [data-v=disk]');
+  const d = await sbState(page);
+  expect(finite(d.disk)).toBe(true);
+  expect(d.disk.trace.on).toBe(true);
+  await page.click('#spin .swap');
+  await page.click('#sb-view [data-v=racket]');
+  await page.click('#sb-view [data-v=disk]');
+  await page.click('#sb-ntr');
+  await sbRun(page, () => window.mathExplorer.spin.advance(3));
+  expect(finite((await sbState(page)).disk)).toBe(true);
+  await expect(page.locator('#sb-read')).not.toContainText(/NaN|undefined|Infinity/);
+  await page.click('#sb-ntr');
   const png = await page.locator('#spin .fig').first().screenshot();
   expect(png.length).toBeGreaterThan(6000);
 });

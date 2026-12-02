@@ -729,6 +729,10 @@ footer.homage a:hover{color:var(--blue)}
       <h3>What drains the energy</h3>
       <div class="seg" id="sb-law"><button data-l="roll" class="on">Rolling friction</button><button data-l="air">Air (Moffatt)</button></div>
       <div id="sb-dsl"></div>
+      <label class="bgopt"><input type="checkbox" id="sb-ntr" checked> Trace the normal</label>
+      <h3>In the inset</h3>
+      <div class="seg" id="sb-ins"><button data-i="land" class="on">Energy landscape</button><button data-i="loglog">Log–log plot</button></div>
+      <p class="note" id="sb-lnote">The landscape: across is (α cos φ, α sin φ), the tilt α measured out from the center at the wobble angle φ; up is the energy E = (3/2)Mga sin α. The ball is the disk's state, sinking as friction drains E. Drag it to orbit; ⇄ makes it the big view.</p>
     </div>
     <div id="sb-c-top" hidden>
       <h3>Nudge it so the tip draws</h3>
@@ -750,8 +754,10 @@ footer.homage a:hover{color:var(--blue)}
 <p>Louis Poinsot described the effect in 1834. In 1985, on the Salyut 7 rescue mission, the cosmonaut Vladimir Dzhanibekov showed it in orbit with a spinning T-handle nut that flipped back and forth in weightlessness, and the effect now carries his name too. The T-handle here is built from three boxes; its stem axis is the middle one.</p>
 <h3>Euler's disk</h3>
 <p>A heavy coin spun on a table rolls on its rim while its tilt α slowly drops. Rolling steadily, the wobble rate obeys Ω² sin α = 4g/a, where a is the radius. As α shrinks toward 0, Ω grows without bound, so the whirring rises in pitch, and it would become infinite at a finite time t₀. That is a finite-time singularity. Meanwhile the face of the coin hardly turns at all: it creeps round at Ω(1 − cos α). The toy Euler's Disk was invented by Joseph Bendik between 1987 and 1990.</p>
-<p>What drains the energy E = (3/2)Mga sin α? Keith Moffatt proposed in 2000 that it was the viscous air squeezed under the disk, which gives Ω ∝ (t₀ − t)<sup>−1/6</sup>. Later that year van den Engh, Nelson and Roach spun disks in a vacuum and found they behaved much the same, and later work points to rolling and slipping friction at the contact, with air mattering only in the last moments. Rolling friction gives Ω ∝ (t₀ − t)<sup>−1/3</sup>. The inset plots log Ω against log(t₀ − t), so a power law shows up as a straight line; compare the slopes.</p>
+<p>What drains the energy E = (3/2)Mga sin α? Keith Moffatt proposed in 2000 that it was the viscous air squeezed under the disk, which gives Ω ∝ (t₀ − t)<sup>−1/6</sup>. Later that year van den Engh, Nelson and Roach spun disks in a vacuum and found they behaved much the same, and later work points to rolling and slipping friction at the contact, with air mattering only in the last moments. Rolling friction gives Ω ∝ (t₀ − t)<sup>−1/3</sup>. The log–log inset plots log Ω against log(t₀ − t), so a power law shows up as a straight line; compare the slopes.</p>
 <p><em>The model here is reduced, and says so.</em> The disk is kept in steady rolling with its center fixed, and its tilt drains according to the chosen law. The true motion has extra fast wobbles that this leaves out. The strength slider is a free knob: both laws are scaled to finish in about the same time so their shapes can be compared.</p>
+<h3>The normal's wire and the energy pothole</h3>
+<p>The pink arrow is the disk's unit normal n, standing out of the center of its face. Its tip runs round a circle once per wobble, and as the tilt α drains, that circle shrinks toward the vertical and drops a little, so the glowing wire it leaves in the air coils inward and down while the loops come faster and faster. The inset can tell the same story as a landscape. Across is the point (α cos φ, α sin φ), where φ is how far the disk has wobbled round; up is the energy E = (3/2)Mga sin α of the same reduced model (with M = 0.45 kg and a = 4 cm). The ball is the disk's state: it whirls round the bowl at the wobble rate and sinks as friction drains E, and seen from straight above its path is very nearly the shadow of the normal's tip. The bowl ends in a point, not a smooth dip, because E falls in proportion to sin α, and the ball circles ever faster as it falls in.</p>
 <h3>Why a top doesn't fall</h3>
 <p>Gravity pulls a tilted top's center of mass down, a torque that would topple it. But a fast spin gives the top a large angular momentum L along its axis, and a torque changes L in the direction of the torque, which is sideways. So the axis swings round instead of falling: that is precession, at about Ω ≈ Mgl / (I₃ω₃), slower the faster it spins. On top of that the axis bobs up and down (nutation), and the tip draws waves, loops, or cusps depending on how it was launched. Let go of a tilted top with no sideways push and you get cusps: the tip stops dead once per bob.</p><div><a href="https://en.wikipedia.org/wiki/Tennis_racket_theorem" target="_blank" rel="noopener">Tennis racket theorem &rarr;</a><a href="https://en.wikipedia.org/wiki/Euler%27s_Disk" target="_blank" rel="noopener">Euler's Disk &rarr;</a><a href="https://www.nature.com/articles/35009017" target="_blank" rel="noopener">Moffatt (2000), Nature &rarr;</a><a href="https://en.wikipedia.org/wiki/Precession" target="_blank" rel="noopener">Precession &rarr;</a></div></aside>
 </section>
@@ -3086,7 +3092,7 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{duality:{view:v=>{duS
 
 /* ================= SPINNING BODIES ================= */
 const SBG0=9.81;
-const SB={view:'racket',run:true,yaw:-.75,pitch:.3,zoom:1,iyaw:-.55,ipitch:.42,last:0,rt:0,lw:true,ts:{racket:1,disk:1,top:.35}};
+const SB={view:'racket',run:true,yaw:-.75,pitch:.3,zoom:1,iyaw:-.55,ipitch:.42,lyaw:-.6,lpitch:.9,last:0,rt:0,lw:true,ntr:true,dins:'land',lc:null,ts:{racket:1,disk:1,top:.35}};
 /* --- the T-handle: three boxes; principal axes are the body x, y, z axes by symmetry --- */
 const SBBOX=[{c:[0,0,0],h:[1,.1,.1],m:1,col:'#58c4dd'},{c:[0,.52,0],h:[.085,.42,.085],m:.45,col:'#f4d345'},{c:[0,1.01,0],h:[.13,.07,.13],m:.1,col:'#ff79c6'}];
 const SBI=(()=>{let M=0,cy=0;for(const b of SBBOX){M+=b.m;cy+=b.m*b.c[1]}cy/=M;for(const b of SBBOX)b.c=[b.c[0],b.c[1]-cy,b.c[2]];
@@ -3120,15 +3126,22 @@ const SBPOL=(()=>{const I=SBI,a=SBRANK,f=L=>{const w=[L[0]/I[0],L[1]/I[1],L[2]/I
   return out})();
 /* --- Euler's disk: quasi-steady rolling with the center fixed; tilt drains by the chosen law --- */
 const SBDA=.04,SBDMIN=.25*Math.PI/180;
-const SBD={law:'roll',a0:20,k:1,t:0,al:0,phi:0,psi:0,tend:0,tsing:0,settled:false,hist:[],trail:[]};
+const SBD={law:'roll',a0:20,k:1,t:0,al:0,phi:0,psi:0,tend:0,tsing:0,settled:false,hist:[],trail:[],tnext:0,traced:0};
+/* the normal n (length SBDLN, from the disk's center) leaves a wire: one sample per 1/48 turn of the wobble, the newest SBDTN kept */
+const SBDLN=1.6,SBDDP=2*Math.PI/48,SBDTN=2400,SBDM=.45;
+const sbDE=al=>1.5*SBDM*SBG0*SBDA*Math.sin(al);/* total energy of steady rolling, joules */
+const sbDTip=(al,ph)=>[SBDLN*Math.sin(al)*Math.cos(ph),SBDLN*Math.sin(al)*Math.sin(ph),Math.sin(al)+SBDLN*Math.cos(al)];
 const sbDOm=al=>Math.sqrt(4*SBG0/(SBDA*Math.sin(Math.max(al,1e-9))));
 function sbDRate(al){return SBD.law==='roll'?-(2/3)*4.7e-4*SBD.k*sbDOm(al):-1.0e-3*SBD.k/(al*al*Math.cos(al))}
 function sbDH(al,rem){return Math.min(rem,.002,.04*al/Math.abs(sbDRate(al)))}
 function sbDAdv(al,h){const m=al+sbDRate(al)*h/2;return al+sbDRate(Math.max(m,1e-9))*h}
-function sbDReset(){const D=SBD;D.al=D.a0*Math.PI/180;D.t=0;D.phi=0;D.psi=0;D.settled=false;D.hist=[];D.trail=[];
+function sbDReset(){const D=SBD;D.al=D.a0*Math.PI/180;D.t=0;D.phi=0;D.psi=0;D.settled=false;D.hist=[];D.trail=[[D.al,0]];D.tnext=SBDDP;D.traced=1;
   let a=D.al,t=0,te=0,g=0;while(a>1e-6&&g<200000){const h=sbDH(a,1);a=sbDAdv(a,h);t+=h;g++;if(!te&&a<=SBDMIN)te=t}D.tend=te||t;D.tsing=t}
 function sbDStep(T){const D=SBD;if(D.settled)return;let rem=T;
-  while(rem>1e-12){const h=sbDH(D.al,rem),Om=sbDOm(D.al);D.phi+=Om*h;D.psi-=Om*Math.cos(D.al)*h;D.al=sbDAdv(D.al,h);D.t+=h;rem-=h;if(D.al<=SBDMIN){D.al=SBDMIN;D.settled=true;break}}
+  while(rem>1e-12){const h=sbDH(D.al,rem),Om=sbDOm(D.al),p0=D.phi,a0=D.al;D.phi+=Om*h;D.psi-=Om*Math.cos(D.al)*h;D.al=sbDAdv(D.al,h);D.t+=h;rem-=h;if(D.al<=SBDMIN){D.al=SBDMIN;D.settled=true}
+    while(D.tnext<=D.phi){const f=(D.tnext-p0)/(D.phi-p0||1);D.trail.push([a0+(D.al-a0)*f,D.tnext]);D.tnext+=SBDDP;D.traced++}
+    if(D.trail.length>4*SBDTN)D.trail.splice(0,D.trail.length-SBDTN);if(D.settled)break}
+  if(D.trail.length>SBDTN)D.trail.splice(0,D.trail.length-SBDTN);
   const x=D.tsing-D.t,f=sbDOm(D.al)/(2*Math.PI);if(x>0){const l=Math.log10(x),last=D.hist[D.hist.length-1];if(!last||Math.abs(last[0]-l)>.006)D.hist.push([l,Math.log10(f)])}
   }
 /* --- heavy symmetric top (per unit mass); Euler angles theta (tilt), phi (precession), psi (spin) --- */
@@ -3175,6 +3188,7 @@ function sbDisc(g,P,c,n,e1,e2,r,th,sp,cols,N){const top=[],bot=[];for(let i=0;i<
       const col=s===0?cols.mark:s%2?cols.a:cols.b,f=sbShade(col,k);sbPoly(g,w,f,f,.6)}
     g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.beginPath();S.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke()}}
 /* --- racket view --- */
+const sbMini=st=>!!(st.cv&&st.cv.closest('.mini'));
 function sbDrawRacket(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<360,R=SBR,cam=sbCam(st,{span:3.3,D:9}),P=p=>sbP(st,cam,p);sbBg(g,W,H,true);
   if(R.trail.length>1){g.lineCap='round';for(let k=1;k<R.trail.length;k++){const A=P(R.trail[k-1]),B=P(R.trail[k]);g.strokeStyle=`rgba(255,121,198,${(.55*k/R.trail.length).toFixed(3)})`;g.lineWidth=2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}}
   const faces=[];for(const b of SBBOX){const cs=[];for(const sx of[-1,1])for(const sy of[-1,1])for(const sz of[-1,1])cs.push(qrot(R.q,[b.c[0]+sx*b.h[0],b.c[1]+sy*b.h[1],b.c[2]+sz*b.h[2]]));
@@ -3183,7 +3197,7 @@ function sbDrawRacket(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<360,R=SB
   faces.sort((a,b)=>b.z-a.z);for(const f of faces)sbPoly(g,f.q,f.col,f.col,.8);
   if(SB.lw){const L=qrot(R.q,R.w.map((v,i)=>v*SBI[i])),Ln=sbLen(L)||1,O=P([0,0,0]);sbArrow(g,O,P(sbV(L,1.35/Ln)),C.yellow,'L',2.6,sm);
     const w=qrot(R.q,R.w),wn=2*Math.PI*R.rate||1;sbArrow(g,O,P(sbV(w,1.05/Math.max(wn,sbLen(w)))),'#ff9aa8','ω',2,sm)}
-  g.font=`${sm?11:13}px Inter,sans-serif`;g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=C.dim;g.fillText(`t = ${R.t.toFixed(1)} s · flips: ${R.flips}`,12,sm?18:22)}
+  g.font=`${sm?11:13}px Inter,sans-serif`;g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=C.dim;if(!sbMini(st))g.fillText(`t = ${R.t.toFixed(1)} s · flips: ${R.flips}`,12,sm?18:22)}
 function sbDrawPolhode(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<300,r=Math.min(W,H)*.36,cx=W/2,cy=H/2+(sm?6:10),cyw=Math.cos(SB.iyaw),syw=Math.sin(SB.iyaw),cp=Math.cos(SB.ipitch),sp=Math.sin(SB.ipitch);
   /* body axes drawn as x right-ish, z up */
   const P=v=>{const x1=v[0]*cyw-v[1]*syw,y1=v[0]*syw+v[1]*cyw,y2=y1*cp-v[2]*sp,z2=y1*sp+v[2]*cp;return[cx+r*x1,cy-r*z2,y2]};
@@ -3196,13 +3210,79 @@ function sbDrawPolhode(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<300,r=M
   const hs=SBR.hist;if(hs.length>1){g.lineWidth=2;for(let k=1;k<hs.length;k++){const A=P(hs[k-1]),B=P(hs[k]);g.strokeStyle=`rgba(255,255,255,${(.8*k/hs.length*(B[2]<0?1:.4)).toFixed(3)})`;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
     const Q=P(hs[hs.length-1]);g.save();g.globalCompositeOperation='lighter';sbGlow(g,Q[0],Q[1],sm?9:13,'244,211,69',1);g.restore()}}
 /* --- disk view --- */
-function sbDrawDisk(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<360,D=SBD,cam=sbCam(st,{span:3.9,D:7,c:[0,0,.15],oy:.55}),P=p=>sbP(st,cam,p);sbBg(g,W,H,false);
+/* a glowing wire through projected points S (oldest first) that fades with age; keep(i) says whether segment i..i+1 belongs to this pass */
+function sbWire(g,S,keep,w){const n=S.length;if(n<2)return;const nb=14;g.save();g.lineJoin='round';g.lineCap='round';
+  for(let b=0;b<nb;b++){const i0=Math.floor(b*(n-1)/nb),i1=Math.floor((b+1)*(n-1)/nb);if(i1<=i0)continue;const a=Math.pow((b+1)/nb,1.5);let any=false;
+    g.beginPath();let on=false;for(let i=i0;i<i1;i++){if(!keep(i)){on=false;continue}const A=S[i],B=S[i+1];if(!on){g.moveTo(A[0],A[1]);on=true}g.lineTo(B[0],B[1]);any=true}
+    if(!any)continue;g.globalCompositeOperation='source-over';
+    for(const[lw,col]of[[4.6*w,`rgba(110,78,8,${(.6*a).toFixed(3)})`],[3*w,`rgba(244,211,69,${(.92*a).toFixed(3)})`],[1.1*w,`rgba(255,249,222,${a.toFixed(3)})`]]){g.lineWidth=lw;g.strokeStyle=col;g.stroke()}
+    g.globalCompositeOperation='lighter';g.lineWidth=10*w;g.strokeStyle=`rgba(244,196,56,${(.08*a).toFixed(3)})`;g.stroke()}
+  g.restore()}
+function sbDrawDisk(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<360,D=SBD,cam=sbCam(st,{span:4.1,D:7,c:[0,0,.72],oy:.56}),P=p=>sbP(st,cam,p);sbBg(g,W,H,false);
   sbFloor(g,P,2,8);const al=D.al,h=[Math.cos(D.phi),Math.sin(D.phi),0],c=sbAdd(sbV(h,Math.cos(al)),[0,0,-Math.sin(al)]),e=[-Math.sin(D.phi),Math.cos(D.phi),0],n=sbAdd(sbV(h,Math.sin(al)),[0,0,Math.cos(al)]),ctr=[0,0,Math.sin(al)];
   {const sh=[];for(let i=0;i<40;i++){const a=2*Math.PI*i/40;sh.push(P([.95*Math.cos(a)*(.5+.5*Math.cos(al))+.02,.95*Math.sin(a),0]))}sbPoly(g,sh,'rgba(0,0,0,.35)')}
   {g.strokeStyle='rgba(92,208,179,.55)';g.lineWidth=1.6;g.setLineDash([5,5]);g.beginPath();for(let j=0;j<=72;j++){const t=2*Math.PI*j/72,q=P([Math.cos(al)*Math.cos(t),Math.cos(al)*Math.sin(t),0]);j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke();g.setLineDash([])}
+  const cpp=Math.cos(SB.pitch),toCam=[-cpp*Math.sin(SB.yaw),-cpp*Math.cos(SB.yaw),Math.sin(SB.pitch)],nFront=sbDot(n,toCam)>0,cz=P(ctr)[2],tip=sbAdd(ctr,sbV(n,SBDLN));
+  let S=null;
+  if(SB.ntr){/* a faint guide dome: the sphere the tip lives on, its starting circle, and the circle it runs on now */
+    const ring=(th,col,dash,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash);g.beginPath();for(let j=0;j<=96;j++){const t=2*Math.PI*j/96,q=P(sbAdd(ctr,[SBDLN*Math.sin(th)*Math.cos(t),SBDLN*Math.sin(th)*Math.sin(t),SBDLN*Math.cos(th)]));j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke();g.setLineDash([])};
+    for(const d of[15,30,45,60])ring(d*Math.PI/180,'rgba(140,220,245,.08)',[],1);
+    g.strokeStyle='rgba(140,220,245,.06)';g.lineWidth=1;g.beginPath();for(let k=0;k<12;k++){const t=2*Math.PI*k/12;for(let j=0;j<=20;j++){const th=j*Math.PI/60,q=P(sbAdd(ctr,[SBDLN*Math.sin(th)*Math.cos(t),SBDLN*Math.sin(th)*Math.sin(t),SBDLN*Math.cos(th)]));j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}}g.stroke();
+    ring(D.a0*Math.PI/180,'rgba(255,255,255,.2)',[3,5],1);ring(al,'rgba(244,211,69,.42)',[5,5],1.2);
+    {const A=P(ctr),B=P(sbAdd(ctr,[0,0,SBDLN*1.12]));g.strokeStyle='rgba(255,255,255,.16)';g.setLineDash([2,4]);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();g.setLineDash([])}
+    const tr=D.trail;S=[];for(let i=Math.max(0,tr.length-SBDTN);i<tr.length;i++)S.push(P(sbDTip(tr[i][0],tr[i][1])));S.push(P(tip));
+    /* ghost rings: the circle the tip ran round at each whole degree of tilt it has passed */
+    const deg=al*180/Math.PI,gh=[];for(let d=Math.floor(D.a0-1e-9);d>deg;d--){const a=d*Math.PI/180,pts=[];for(let j=0;j<=72;j++)pts.push(P(sbDTip(a,2*Math.PI*j/72)));gh.push({pts,o:.2+.4*Math.pow(1-(d-deg)/Math.max(1,D.a0-deg),2)})}
+    SB.gh=(front)=>{g.lineWidth=sm?1:1.3;for(const r of gh){g.strokeStyle=`rgba(244,211,69,${r.o.toFixed(3)})`;g.beginPath();let on=false;for(let j=0;j<72;j++){const A=r.pts[j],B=r.pts[j+1];if((A[2]+B[2]>2*cz)===front){on=false;continue}if(!on){g.moveTo(A[0],A[1]);on=true}g.lineTo(B[0],B[1])}g.stroke()}};
+    SB.gh(false);sbWire(g,S,i=>S[i][2]+S[i+1][2]>2*cz,sm?.8:1)}
+  const base=P(sbAdd(ctr,sbV(n,.04))),T=P(tip),arrow=()=>{sbArrow(g,base,T,PINK,'n',sm?2.2:2.8,sm)};
+  if(!nFront)arrow();
   sbDisc(g,P,ctr,n,c,e,1,.07,-D.psi,{rim:'#c9a227',a:'#e8c54a',b:'#d4ae2f',mark:'#ff79c6',n:16},72);
-  const cp=P(sbAdd(ctr,c));g.save();g.globalCompositeOperation='lighter';sbGlow(g,cp[0],cp[1],sm?10:14,'92,208,179',.9);g.restore();
-  g.font=`${sm?11:13}px Inter,sans-serif`;g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=C.dim;g.fillText(`t = ${D.t.toFixed(2)} s · tilt ${(al*180/Math.PI).toFixed(2)}° · wobble ${(sbDOm(al)/2/Math.PI).toFixed(1)} Hz`,12,sm?18:22)}
+  if(S){SB.gh(true);sbWire(g,S,i=>S[i][2]+S[i+1][2]<=2*cz,sm?.8:1)}
+  if(nFront)arrow();
+  const cp=P(sbAdd(ctr,c));g.save();g.globalCompositeOperation='lighter';sbGlow(g,cp[0],cp[1],sm?10:14,'92,208,179',.9);sbGlow(g,T[0],T[1],sm?9:13,'255,121,198',.9);g.restore();
+  g.font=`${sm?11:13}px Inter,sans-serif`;g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=C.dim;if(!sbMini(st))g.fillText(`t = ${D.t.toFixed(2)} s · tilt ${(al*180/Math.PI).toFixed(2)}° · wobble ${(sbDOm(al)/2/Math.PI).toFixed(1)} Hz`,12,sm?18:22)}
+/* --- the energy landscape: across (α cos φ, α sin φ), up E(α); a funnel that ends in a point --- */
+const SBLA=Math.PI/4,SBLR=1.6,SBLZ=.95,SBLE=sbDE(SBLA);
+const sbLP=(al,ph)=>{const r=SBLR*al/SBLA;return[r*Math.cos(ph),r*Math.sin(ph),SBLZ*sbDE(al)/SBLE]};
+const SBLRING=(()=>{const o=[0],E1=sbDE(Math.PI/2);for(let k=1;k*.01<SBLE-.003;k++)o.push(Math.asin(k*.01/E1));o.push(SBLA);return o})();/* contours every 10 mJ */
+const SBLRAMP=[[0,[8,14,34]],[.3,[22,52,104]],[.62,[36,112,150]],[1,[88,178,190]]];
+function sbLRamp(u){u=Math.max(0,Math.min(1,u));let k=0;while(k<SBLRAMP.length-2&&u>SBLRAMP[k+1][0])k++;const[a,A]=SBLRAMP[k],[b,B]=SBLRAMP[k+1],f=(u-a)/(b-a);return A.map((v,i)=>v+(B[i]-v)*f)}
+function sbLCam(st){const m=Math.min(st.w,st.h),sm=m<300;return{yaw:SB.lyaw,pitch:SB.lpitch,D:8,c:[0,0,.38],S:m/(sm?3.9:4.3),ox:.5,oy:sm?.6:.56}}
+function sbLBase(st,cam){const key=[st.w,st.h,st.dpr,cam.yaw,cam.pitch].join();let L=SB.lc;if(!L)L=SB.lc={cv:document.createElement('canvas'),key:''};if(L.key===key)return L.cv;
+  const cv=L.cv;cv.width=Math.max(1,Math.round(st.w*st.dpr));cv.height=Math.max(1,Math.round(st.h*st.dpr));const g=cv.getContext('2d'),W=st.w,H=st.h,sm=Math.min(W,H)<300,P=p=>sbP(st,cam,p);g.setTransform(st.dpr,0,0,st.dpr,0,0);
+  sbBg(g,W,H,false);sbFloor(g,P,2,8);
+
+  /* the bowl, back to front */
+  const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),tc=[-sy*cp,-cy*cp,sp],rt=[cy,-sy,0],Lr=[tc[0]*.55-rt[0]*.5,tc[1]*.55-rt[1]*.5,tc[2]*.55+.8],Ll=Math.hypot(...Lr),Lv=Lr.map(x=>x/Ll),Hh=sbAdd(Lv,tc),Hl=Math.hypot(...Hh),Hv=Hh.map(x=>x/Hl);
+  const R=SBLRING,NS=sm?40:64,G=R.map(a=>{const row=[];for(let j=0;j<=NS;j++)row.push(P(sbLP(a,2*Math.PI*j/NS)));return row}),items=[];
+  for(let i=0;i<R.length-1;i++){const r0=SBLR*R[i]/SBLA,r1=SBLR*R[i+1]/SBLA,z0=sbLP(R[i],0)[2],z1=sbLP(R[i+1],0)[2],sl=(z1-z0)/(r1-r0),u=(sbDE(R[i])+sbDE(R[i+1]))/2/SBLE,base=sbLRamp(u),major=i+1<R.length-1&&(i+1)%5===0,rim=i+1===R.length-1;
+    for(let j=0;j<NS;j++){const th=2*Math.PI*(j+.5)/NS,nl=Math.hypot(sl,1),nv=[-sl*Math.cos(th)/nl,-sl*Math.sin(th)/nl,1/nl],front=sbDot(nv,tc)>=0,nn=front?nv:sbV(nv,-1);
+      const dif=Math.max(0,sbDot(nn,Lv)),spc=Math.pow(Math.max(0,sbDot(nn,Hv)),18)*.3,k=front?.35+.7*dif:.18+.3*dif,col=`rgb(${base.map(v=>Math.min(255,v*k+255*spc)|0).join(',')})`;
+      const a=G[i][j],b=G[i+1][j],c2=G[i+1][j+1],d=G[i][j+1],ev=j%(NS/8)===0;
+      items.push({z:(a[2]+b[2]+c2[2]+d[2])/4,f(){g.fillStyle=col;g.strokeStyle=col;g.lineWidth=.6;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c2[0],c2[1]);g.lineTo(d[0],d[1]);g.closePath();g.fill();g.stroke();
+        g.lineWidth=rim?1.6:major?1.2:.8;g.strokeStyle=rim?'rgba(230,250,255,.55)':major?'rgba(235,250,255,.45)':'rgba(220,245,255,.17)';g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(c2[0],c2[1]);g.stroke();
+        if(ev){g.strokeStyle='rgba(220,245,255,.1)';g.lineWidth=.8;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}})}}
+  items.sort((p,q)=>q.z-p.z);for(const it of items)it.f();
+  /* the two horizontal directions, as arrows leaving the rim */
+  for(const[e,l]of[[[1,0,0],'α cos φ'],[[0,1,0],'α sin φ']]){const z=[0,0,SBLZ];g.save();sbArrow(g,P(sbAdd(sbV(e,SBLR+.04),z)),P(sbAdd(sbV(e,SBLR+.42),z)),'rgba(255,255,255,.6)','',1.4,true);g.restore();
+    if(!sm){g.font=`italic 15px ${SER}`;g.fillStyle='rgba(232,230,225,.85)';g.textAlign='center';g.textBaseline='middle';const Q=P(sbAdd(sbV(e,SBLR+.68),z));g.fillText(l,Math.max(34,Math.min(W-34,Q[0])),Math.max(14,Math.min(H-14,Q[1])))}}
+  {const A=P([0,0,0]),B=P([0,0,1.32]);sbArrow(g,A,B,'rgba(255,255,255,.7)',sm?'':'E',1.4,sm)}
+  /* label a few contours on the side nearest the viewer */
+  if(!sm){let th=0,best=-1e9;for(let j=0;j<32;j++){const t=2*Math.PI*j/32,q=P(sbLP(SBLA,t));if(q[1]-.45*q[0]>best){best=q[1]-.45*q[0];th=t}}g.font=`12px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+    for(const mj of[50,100,150]){const q=P(sbLP(Math.asin(mj/1000/sbDE(Math.PI/2)),th));g.fillStyle='rgba(0,0,0,.55)';g.fillText(mj+' mJ',q[0]+1,q[1]+1);g.fillStyle='rgba(235,250,255,.85)';g.fillText(mj+' mJ',q[0],q[1])}}
+  L.key=key;return cv}
+function sbDrawLand(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<300,D=SBD,cam=sbLCam(st),P=p=>sbP(st,cam,p);
+  g.drawImage(sbLBase(st,cam),0,0,W,H);
+  const circ=(al,col,dash,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash);g.beginPath();for(let j=0;j<=96;j++){const q=P(sbLP(al,2*Math.PI*j/96));j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke();g.setLineDash([])};
+  const a0=D.a0*Math.PI/180;circ(a0,'rgba(255,255,255,.45)',[4,5],1.1);
+  {const deg=D.al*180/Math.PI;for(let d=Math.floor(D.a0-1e-9);d>deg;d--)circ(d*Math.PI/180,`rgba(244,211,69,${(.16+.36*Math.pow(1-(d-deg)/Math.max(1,D.a0-deg),2)).toFixed(3)})`,[],sm?.8:1.1)}circ(D.al,'rgba(244,211,69,.5)',[],1.2);
+  const tr=D.trail,S=[];for(let i=Math.max(0,tr.length-SBDTN/2);i<tr.length;i++)S.push(P(sbLP(tr[i][0],tr[i][1])));const B=P(sbLP(D.al,D.phi));S.push(B);
+  sbWire(g,S,()=>true,sm?.55:.85);
+  const r=sm?4.5:7.5;g.save();g.globalCompositeOperation='lighter';sbGlow(g,B[0],B[1],r*3.2,'244,211,69',.9);g.restore();
+  const bg=g.createRadialGradient(B[0]-r*.35,B[1]-r*.4,r*.1,B[0],B[1],r);bg.addColorStop(0,'#fffbe6');bg.addColorStop(.45,'#f4d345');bg.addColorStop(1,'#8a6410');g.fillStyle=bg;g.beginPath();g.arc(B[0],B[1],r,0,7);g.fill();
+  const E=sbDE(D.al),E0=sbDE(a0);g.font=`${sm?10:13}px Inter,sans-serif`;g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=C.dim;
+  g.fillText(`E = ${(E*1e3).toFixed(1)} mJ${sm?'':` · ${(100*E/E0).toFixed(0)}% left`}`,sm?7:12,H-(sm?7:12))}
 function sbDrawDiskPlot(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<300,D=SBD,pl=sm?30:44,pr=10,pt=sm?26:30,pb=sm?24:34;g.fillStyle='#06070a';g.fillRect(0,0,W,H);
   const x0=Math.log10(Math.max(D.tsing,1.2))+.05,x1=Math.log10(Math.max(1e-6,D.tsing-D.tend))-.1,fmax=sbDOm(SBDMIN)/2/Math.PI,fmin=sbDOm(D.a0*Math.PI/180)/2/Math.PI,y0=Math.log10(fmin)-.08,y1=Math.log10(fmax)+.1;
   const X=l=>pl+(l-x0)/(x1-x0)*(W-pl-pr),Y=l=>H-pb-(l-y0)/(y1-y0)*(H-pb-pt);
@@ -3244,18 +3324,18 @@ function sbDrawTopPlot(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<300,T=S
   g.fillStyle=C.dim;g.font=`italic ${sm?11:13}px ${SER}`;g.textAlign='left';g.fillText(T.kind==='falls'?'too slow: it falls':T.kind,10,H-10)}
 /* --- read-outs, captions, loop --- */
 const sbF=(v,d)=>(v<0?'−':'')+Math.abs(v).toFixed(d);
-const SBCAP={racket:['a T-handle spinning in free fall; drag to orbit','T-handle','angular momentum in the body frame: polhodes','polhodes'],disk:["a rolling coin, its tilt draining away; drag to orbit",'the coin','wobble rate against time left, log–log','log–log'],top:['a heavy top: the tip draws its path; drag to orbit','the top','the tip seen from above','from above']};
-const SBHELP={racket:'Pick an axis and spin. The middle axis turns a tiny wobble into an end-over-end flip, over and over. The other two stay put.',disk:'A coin rolling on its rim. As it tips flatter the wobble gets faster and faster, heading for infinity at a finite time.',top:'A spinning top leans but does not fall: the axis swings round instead (precession) and bobs (nutation). The launch decides the pattern.'};
+const SBCAP={racket:['a T-handle spinning in free fall; drag to orbit','T-handle','angular momentum in the body frame: polhodes','polhodes'],disk:["a rolling coin, its tilt draining away; drag to orbit",'the coin','wobble rate against time left, log–log','log–log'],land:['the energy as a landscape: the state sinks into the pothole; drag to orbit','energy'],top:['a heavy top: the tip draws its path; drag to orbit','the top','the tip seen from above','from above']};
+const SBHELP={racket:'Pick an axis and spin. The middle axis turns a tiny wobble into an end-over-end flip, over and over. The other two stay put.',disk:'A coin rolling on its rim. As it tips flatter the wobble gets faster and faster, heading for infinity at a finite time. The tip of its pink normal draws a glowing wire that coils inward and down.',top:'A spinning top leans but does not fall: the axis swings round instead (precession) and bobs (nutation). The launch decides the pattern.'};
 function sbRead(){let h='';const v=SB.view;
   if(v==='racket'){const R=SBR,E=Math.abs(sbE(R.w)/R.E0-1),L=Math.abs(sbL(R.w)/R.L0-1),rk=SBRANK.indexOf(R.axis),dr=Math.max(E,L);
     h=`spinning about the ${SBAXN[R.axis]} (axis ${rk+1}: ${['smallest','middle','largest'][rk]} I)<br>ω = (${R.w.map(x=>sbF(x,2)).join(', ')}) rad/s, body frame<br>flips so far: ${R.flips}${R.halfP?`, about ${R.halfP.toFixed(2)} s apart`:''}<br><small>I = (${SBI.map(x=>x.toFixed(3)).join(', ')}). Energy and |L| are conserved to ${dr<1e-14?'the last digit':dr.toExponential(1).replace('-','−')} by the RK4 integrator.</small>`}
-  else if(v==='disk'){const D=SBD,f=sbDOm(D.al)/2/Math.PI,face=sbDOm(D.al)*(1-Math.cos(D.al))/2/Math.PI;
-    h=`tilt α = ${(D.al*180/Math.PI).toFixed(2)}°, wobble Ω/2π = ${f.toFixed(1)} Hz<br>the face turns at only ${face.toFixed(3)} rev/s<br>${D.settled?`<b style="color:${C.yellow}">Settled</b> at t = ${D.t.toFixed(2)} s; the wobble had reached ${f.toFixed(0)} Hz.`:`t = ${D.t.toFixed(2)} s; it settles at about ${D.tend.toFixed(2)} s, and Ω would blow up at t₀ = ${D.tsing.toFixed(2)} s`}<br><small>${D.law==='roll'?'Rolling friction: Ω ∝ (t₀ − t)<sup>−1/3</sup>':'Air under the disk (Moffatt): Ω ∝ (t₀ − t)<sup>−1/6</sup>'}</small>`}
+  else if(v==='disk'){const D=SBD,f=sbDOm(D.al)/2/Math.PI,face=sbDOm(D.al)*(1-Math.cos(D.al))/2/Math.PI,E=sbDE(D.al),E0=sbDE(D.a0*Math.PI/180);
+    h=`tilt α = ${(D.al*180/Math.PI).toFixed(2)}°, wobble Ω/2π = ${f.toFixed(1)} Hz<br>the face turns at only ${face.toFixed(3)} rev/s<br>energy E = (3/2)Mga sin α = ${(E*1e3).toFixed(1)} mJ (${(100*E/E0).toFixed(1)}% left)<br>${D.settled?`<b style="color:${C.yellow}">Settled</b> at t = ${D.t.toFixed(2)} s; the wobble had reached ${f.toFixed(0)} Hz.`:`t = ${D.t.toFixed(2)} s; it settles at about ${D.tend.toFixed(2)} s, and Ω would blow up at t₀ = ${D.tsing.toFixed(2)} s`}<br><small>${D.law==='roll'?'Rolling friction: Ω ∝ (t₀ − t)<sup>−1/3</sup>':'Air under the disk (Moffatt): Ω ∝ (t₀ − t)<sup>−1/6</sup>'}</small>`}
   else{const T=SBT,d=x=>(x*180/Math.PI).toFixed(1)+'°';
     h=`spin ${T.w3.toFixed(1)} rev/s, tilt now ${d(T.th)}<br>the tilt swings between ${d(T.b[0])} and ${d(Math.min(T.b[1],1.62))}<br>${T.fell?'<b style="color:#ff9aa8">It fell over.</b> Too little spin to hold it up.':T.kind==='falls'?'This launch tips past horizontal: watch it fall.':`pattern: <b>${T.kind}</b>`}<br><small>${T.slow===null?'No steady precession exists at this spin: the top is too slow to be gyroscopic.':T.slow===0?'No gravity: the axis just coasts round a cone.':`steady precession would be ${T.slow.toFixed(2)} rad/s (about Mgl / I₃ω₃ = ${(T.g*SBTL/(SBTI3*T.W3)).toFixed(2)})`}</small>`}
   $('#sb-read').innerHTML=h}
 function sbDrawAll(){const st=SBM,si=SBN;if(st.w){const g=st.ctx;g.setLineDash([]);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(SB.view==='racket')sbDrawRacket(st);else if(SB.view==='disk')sbDrawDisk(st);else sbDrawTop(st)}
-  if(si.w){const g=si.ctx;g.setLineDash([]);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(SB.view==='racket')sbDrawPolhode(si);else if(SB.view==='disk')sbDrawDiskPlot(si);else sbDrawTopPlot(si)}}
+  if(si.w){const g=si.ctx;g.setLineDash([]);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(SB.view==='racket')sbDrawPolhode(si);else if(SB.view==='disk'){if(SB.dins==='land')sbDrawLand(si);else sbDrawDiskPlot(si)}else sbDrawTopPlot(si)}}
 const reqSB=raf(()=>{sbDrawAll();sbRead()});
 const SBM=canv('#sb-main',()=>reqSB()),SBN=canv('#sb-inset',()=>reqSB());
 function sbRestart(){if(SB.view==='racket')sbRReset();else if(SB.view==='disk')sbDReset();else sbTReset();reqSB()}
@@ -3271,22 +3351,26 @@ const sTp=slider($('#sb-tsl'),{id:'sb-pre',label:'Starting sideways push (× ste
 const sTg=slider($('#sb-tsl'),{id:'sb-g',label:'Gravity g',min:0,max:25,step:.01,value:SBG0,fmt:v=>v.toFixed(2)+' m/s²',on:v=>{SBT.g=v;sbTReset();sbTZones();reqSB()}});
 function sbTZones(){zones(sTw,v=>sbTSlow(SBT.th0*Math.PI/180,2*Math.PI*v,SBT.g)===null,120)}
 function sbAxisBtns(){$('#sb-axis').innerHTML=SBRANK.map((ax,rk)=>`<button data-a="${ax}" class="${ax===SBR.axis?'on':''}">${['Smallest','Middle','Largest'][rk]} I<br><small>${SBAXN[ax]}</small></button>`).join('')}
+function sbCaps(){const v=SB.view,c=SBCAP[v],ic=v==='disk'&&SB.dins==='land'?SBCAP.land:c.slice(2);$('#sb-capf').textContent=c[0];$('#sb-capm').textContent=c[1];$('#sb-icapf').textContent=ic[0];$('#sb-icapm').textContent=ic[1]}
+function sbInset(i){if(!['land','loglog'].includes(i))return false;SB.dins=i;for(const b of $('#sb-ins').children)b.classList.toggle('on',b.dataset.i===i);$('#sb-lnote').hidden=i!=='land';sbCaps();reqSB();return true}
 function sbSetView(v){SB.view=v;for(const b of $('#sb-view').children)b.classList.toggle('on',b.dataset.v===v);for(const k of['racket','disk','top'])$('#sb-c-'+k).hidden=k!==v;
-  sTS.set(SB.ts[v],true);$('#sb-help').textContent=SBHELP[v];const c=SBCAP[v];$('#sb-capf').textContent=c[0];$('#sb-capm').textContent=c[1];$('#sb-icapf').textContent=c[2];$('#sb-icapm').textContent=c[3];
+  sTS.set(SB.ts[v],true);$('#sb-help').textContent=SBHELP[v];sbCaps();
   Object.assign(SB,v==='racket'?{yaw:-.75,pitch:.3}:v==='disk'?{yaw:-.6,pitch:.42}:{yaw:-.6,pitch:.28});SB.zoom=1;sbRestart();SB.run=true;$('#sb-pause').textContent='Pause'}
 $('#sb-view').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sbSetView(b.dataset.v)});
 $('#sb-axis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SBR.axis=+b.dataset.a;sbAxisBtns();sbRReset();SB.run=true;$('#sb-pause').textContent='Pause';reqSB()});
 $('#sb-law').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SBD.law=b.dataset.l;for(const x of $('#sb-law').children)x.classList.toggle('on',x===b);sbDReset();reqSB()});
 $('#sb-tpre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SBT.pre=+b.dataset.p;sTp.set(SBT.pre,true);sbTReset();SB.run=true;$('#sb-pause').textContent='Pause';reqSB()});
 $('#sb-lw').addEventListener('change',e=>{SB.lw=e.target.checked;reqSB()});
+$('#sb-ntr').addEventListener('change',e=>{SB.ntr=e.target.checked;reqSB()});
+$('#sb-ins').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sbInset(b.dataset.i)});
 $('#sb-go').onclick=()=>{sbRestart();SB.run=true;$('#sb-pause').textContent='Pause'};
 $('#sb-pause').onclick=e=>{SB.run=!SB.run;e.currentTarget.textContent=SB.run?'Pause':'Play'};
-$('#sb-reset').onclick=()=>{Object.assign(SB,{zoom:1,iyaw:-.55,ipitch:.42});Object.assign(SB,SB.view==='racket'?{yaw:-.75,pitch:.3}:SB.view==='disk'?{yaw:-.6,pitch:.42}:{yaw:-.6,pitch:.28});reqSB()};
+$('#sb-reset').onclick=()=>{Object.assign(SB,{zoom:1,iyaw:-.55,ipitch:.42,lyaw:-.6,lpitch:.9});Object.assign(SB,SB.view==='racket'?{yaw:-.75,pitch:.3}:SB.view==='disk'?{yaw:-.6,pitch:.42}:{yaw:-.6,pitch:.28});reqSB()};
 function sbOrbit(st,inset){const cv=st.cv,pts=new Map();let last=null,pinch=null;
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,pos(st,e));if(pts.size===2&&!inset){const[a,b]=[...pts.values()];pinch={d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),z:SB.zoom};last=null}else last=pos(st,e)});
   cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pos(st,e);pts.set(e.pointerId,p);
     if(pinch&&pts.size===2){const[a,b]=[...pts.values()];SB.zoom=Math.max(.4,Math.min(3,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));reqSB();return}
-    if(!last)return;const dx=(p[0]-last[0])*.01,dy=(p[1]-last[1])*.01;last=p;if(inset){if(SB.view!=='racket')return;SB.iyaw+=dx;SB.ipitch=Math.max(-1.5,Math.min(1.5,SB.ipitch+dy))}else{SB.yaw+=dx;SB.pitch=Math.max(-.2,Math.min(1.5,SB.pitch+dy))}reqSB()});
+    if(!last)return;const dx=(p[0]-last[0])*.01,dy=(p[1]-last[1])*.01;last=p;if(inset){if(SB.view==='racket'){SB.iyaw+=dx;SB.ipitch=Math.max(-1.5,Math.min(1.5,SB.ipitch+dy))}else if(SB.view==='disk'&&SB.dins==='land'){SB.lyaw+=dx;SB.lpitch=Math.max(.62,Math.min(1.5,SB.lpitch+dy))}else return}else{SB.yaw+=dx;SB.pitch=Math.max(-.2,Math.min(1.5,SB.pitch+dy))}reqSB()});
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)last=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   if(!inset)cv.addEventListener('wheel',e=>{e.preventDefault();SB.zoom=Math.max(.4,Math.min(3,SB.zoom*Math.pow(.999,e.deltaY)));reqSB()},{passive:false})}
 sbOrbit(SBM,false);sbOrbit(SBN,true);
@@ -3298,9 +3382,12 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{spin:{
   pause:()=>{SB.run=false;$('#sb-pause').textContent='Play';return true},
   advance:T=>{if(!fin(T)||T<0||T>600)return false;sbAdvance(T);reqSB();return true},
   restart:()=>{sbRestart();return true},
-  state:()=>{const R=SBR,D=SBD,T=SBT;return{view:SB.view,running:SB.run,cam:{yaw:SB.yaw,pitch:SB.pitch,zoom:SB.zoom},inertia:SBI.slice(),rank:SBRANK.slice(),
+  inset:i=>sbInset(i),
+  state:()=>{const R=SBR,D=SBD,T=SBT;return{view:SB.view,running:SB.run,cam:{yaw:SB.yaw,pitch:SB.pitch,zoom:SB.zoom,lyaw:SB.lyaw,lpitch:SB.lpitch},inertia:SBI.slice(),rank:SBRANK.slice(),
     racket:{t:R.t,axis:R.axis,w:R.w.slice(),flips:R.flips,halfP:R.halfP,drift:Math.max(Math.abs(sbE(R.w)/R.E0-1),Math.abs(sbL(R.w)/R.L0-1)),q:R.q.slice()},
-    disk:{t:D.t,alpha:D.al,omega:sbDOm(D.al),tend:D.tend,tsing:D.tsing,settled:D.settled,law:D.law,hist:D.hist.length},
+    disk:{t:D.t,alpha:D.al,phi:D.phi,omega:sbDOm(D.al),tend:D.tend,tsing:D.tsing,settled:D.settled,law:D.law,hist:D.hist.length,
+      trace:{on:SB.ntr,n:D.trail.length,total:D.traced,len:SBDLN,tip:sbDTip(D.al,D.phi),last:D.trail.length?sbDTip(...D.trail[D.trail.length-1]):null},
+      energy:{E:sbDE(D.al),E0:sbDE(D.a0*Math.PI/180),M:SBDM,a:SBDA,g:SBG0,ball:[D.al*Math.cos(D.phi),D.al*Math.sin(D.phi),sbDE(D.al)],drawn:sbLP(D.al,D.phi),zPerJ:SBLZ/SBLE},inset:SB.dins},
     top:{t:T.t,theta:T.th,phi:T.phi,bounds:T.b.slice(),kind:T.kind,fell:T.fell,slow:T.slow,w3:T.w3}}}}});
 /* ================= GALLERY (persistent tile strip) ================= */
 {const gal=$('#gallery');document.querySelectorAll('#home .tile').forEach(t=>{const a=document.createElement('a');a.href=t.getAttribute('href');a.dataset.tab=a.href.split('#')[1];const im=document.createElement('img');im.src=t.querySelector('img').getAttribute('src');im.alt='';im.loading='lazy';const sp=document.createElement('span');sp.textContent=t.querySelector('h2').textContent;a.append(im,sp);gal.appendChild(a)});
