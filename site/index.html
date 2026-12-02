@@ -145,6 +145,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 }
 #gol-mega{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#gol-mega button{white-space:normal;line-height:1.25;padding:8px 10px}
 .stage.warping .pane.mini,.stage.warping .swap{display:none}
+.scrub{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;margin-top:10px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:#0d0f12}.scrub>button{flex:none;min-width:84px}.scrub>div{flex:1;min-width:0}.scrub .row{margin:0}
 #hodge .figs>.fig.wide,#hodge .figs>.fig.strip{width:min(100%,max(320px,calc((100vh - 330px)*4/3)))}
 #hodge .figs>.fig.strip{aspect-ratio:auto;height:190px}
 @media(max-width:600px){#hodge .figs>.fig.wide,#hodge .figs>.fig.strip{width:100%}#hodge .figs>.fig.strip{height:172px}}
@@ -157,23 +158,23 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <header>
   <h1><a href="#home">Math <i>Explorer</i></a></h1>
   <nav>
-    <a href="#quaternions" id="tab-quaternions">Quaternions</a>
-    <a href="#zeta" id="tab-zeta">Riemann zeta</a>
     <a href="#hodge" id="tab-hodge">Hodge conjecture</a>
     <a href="#padic" id="tab-padic">p-adic numbers</a>
-    <a href="#collatz" id="tab-collatz">Collatz family</a>
-    <a href="#polynomials" id="tab-polynomials">Polynomial roots</a>
     <a href="#mandelbrot" id="tab-mandelbrot">Mandelbrot &amp; Julia</a>
+    <a href="#polynomials" id="tab-polynomials">Polynomial roots</a>
+    <a href="#zeta" id="tab-zeta">Riemann zeta</a>
     <a href="#pendulum" id="tab-pendulum">Double pendulum</a>
     <a href="#newton" id="tab-newton">Newton fractal</a>
-    <a href="#times" id="tab-times">Times tables</a>
+    <a href="#quaternions" id="tab-quaternions">Quaternions</a>
     <a href="#life" id="tab-life">Game of Life</a>
+    <a href="#collatz" id="tab-collatz">Collatz family</a>
+    <a href="#times" id="tab-times">Times tables</a>
   </nav>
 </header>
 <div id="toast" role="status" hidden></div>
 <nav id="gallery" aria-label="Playgrounds"></nav>
 <main>
-<section id="home"><p class="lede">Eleven playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a></div></section>
+<section id="home"><p class="lede">Eleven playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a></div></section>
 
 
 <section id="quaternions">
@@ -436,14 +437,14 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <div class="pane full"><canvas id="zgl"></canvas><canvas id="zov"></canvas><div class="cap bot" id="z-cap">ζ(s) coloured by argument; drag or tap to move s</div></div>
     <div class="pane mini"><canvas id="zcur"></canvas><div class="cap">ζ(½ + it): drag to pick t</div></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
-  </div></div>
+  </div><div class="scrub" id="z-scrub" hidden><button id="z-wplay">Pause</button><div id="z-scrub-sl"></div></div></div>
   <aside class="ctl">
     <h2>Riemann zeta</h2>
     <p>ζ(s) = 1 + 1/2ˢ + 1/3ˢ + … extended to the whole complex plane. Hue shows the direction of ζ(s), and the bands show its size doubling. All hues meet at a zero. The dashed yellow line is Re s = ½; the shaded band is the critical strip.</p>
     <div class="btns"><button class="pri" id="z-play">Play t</button><button id="z-reset">Reset view</button></div>
     <h3>Watch the plane move</h3>
     <div class="btns" id="z-warp"><button data-w="full">Play s ↦ ζ(s)</button><button data-w="series">Play Σ n<sup>−s</sup>, then continue</button><button data-w="sq">Warm-up: s ↦ s<sup>2</sup></button><button data-w="off" id="z-warp-off" hidden>Back to colouring</button></div>
-    <p class="note" style="margin:0 0 6px">Every point s of the coloured grid slides in a straight line to ζ(s). "Then continue" first moves only Re s &gt; 1, where the sum 1 + 1/2<sup>s</sup> + 1/3<sup>s</sup> + … makes sense, then grows the analytic continuation into the rest of the plane.</p>
+    <p class="note" style="margin:0 0 6px">Every point s of the coloured grid slides in a straight line to ζ(s). It plays by itself; grab the Transition slider under the picture to scrub back and forth. "Then continue" first moves only Re s &gt; 1, where the sum 1 + 1/2<sup>s</sup> + 1/3<sup>s</sup> + … makes sense, then grows the analytic continuation into the rest of the plane.</p>
     <label class="bgopt"><input type="checkbox" data-bg="zeta" id="bg-zeta"> Keep running when I leave this tab</label>
     <div id="z-slid"></div>
     <h3>Jump to a nontrivial zero</h3>
@@ -1469,7 +1470,9 @@ function readZ(){if(WP.mode){$('#z-read').innerHTML=`Animating ${WP.mode==='sq'?
   $('#z-read').innerHTML=h}
 
 /* ---- plane-warp animation: s slides to f(s) along a straight line ---- */
-const WP={mode:null,lines:null,t0:0,saved:null,raf:0};
+const WP={mode:null,lines:null,T:0,play:false,last:0,saved:null,raf:0},WA=4.5;
+const warpLen=M=>M==='series'?.5+WA+.6+3.6:.5+WA+.2;
+function warpPlay(on){WP.play=on;WP.last=performance.now();$('#z-wplay').textContent=on?'Pause':'Play';if(on)reqZ()}
 const WCOL=x=>x<0?'#7d97ff':x<1?'#e9f1ff':x<3?'#ff7f5e':'#f4d345';
 function warpLines(f){const L=[],X0=-5,X1=7,Y=3,h=.25,ds=.025,FMAX=60;
   const pt=(x,y)=>{const v=f(x,y);return{s:[x,y],f:v&&fin(v[0])&&fin(v[1])&&Math.hypot(v[0],v[1])<FMAX?v:null}};
@@ -1479,7 +1482,9 @@ function warpLines(f){const L=[],X0=-5,X1=7,Y=3,h=.25,ds=.025,FMAX=60;
 const ease=u=>u<.5?2*u*u:1-2*(1-u)*(1-u);
 function drawWarp(g,st,V){g.clearRect(0,0,st.w,st.h);g.fillStyle='rgba(4,5,7,.94)';g.fillRect(0,0,st.w,st.h);
   lattice(g,st,V,{grid:'rgba(120,200,230,.14)',axis:'rgba(255,255,255,.5)',fs:13});
-  const T=(performance.now()-WP.t0)/1000,M=WP.mode,A=4.5;let u1,rev=null,label;
+  const M=WP.mode,A=WA,L=warpLen(M);let u1,rev=null,label;
+  if(WP.play){const now=performance.now();WP.T+=Math.min(.1,Math.max(0,(now-WP.last)/1000));WP.last=now;if(WP.T>=L){WP.T=L;warpPlay(false)}}
+  WP.T=Math.min(L,Math.max(0,fin(WP.T)?WP.T:0));const T=WP.T;if(ZSCR)ZSCR.set(T/L,true);
   if(M==='series'){u1=ease(Math.min(1,Math.max(0,(T-.5)/A)));const v=Math.min(1,Math.max(0,(T-.5-A-.6)/3.5));rev=1-(1+5)*ease(v);label=T<.5+A+.6?(st.w<520?'Re s > 1: Σ n⁻ˢ converges':'Re s > 1: the sum Σ n⁻ˢ converges here'):(st.w<520?'continuation fills the rest':'analytic continuation fills in the rest')}
   else{u1=ease(Math.min(1,Math.max(0,(T-.5)/A)));label=M==='sq'?'warm-up: s ↦ s²':'s ↦ ζ(s)'}
   const P=z=>c2p(V,st,z);g.lineCap='round';
@@ -1492,13 +1497,16 @@ function drawWarp(g,st,V){g.clearRect(0,0,st.w,st.h);g.fillStyle='rgba(4,5,7,.94
       prev=S}}
   const sm=st.w<520;g.globalAlpha=1;g.fillStyle='#fff';g.font=`italic ${sm?16:20}px ${SER}`;g.textAlign='left';g.fillText(label,12,sm?22:28);
   if(M!=='sq'){g.font=`${sm?12:14}px Inter,sans-serif`;g.fillStyle=C.dim;if(sm){g.fillText('blue: Re s < 0 · white: 0 to 1',12,40);g.fillText('red: 1 to 3 · yellow: over 3',12,55)}else g.fillText('blue Re s < 0 · white 0 to 1 · red 1 to 3 · yellow over 3',14,50)}
-  const done=M==='series'?T>.5+A+.6+3.6:T>.5+A+.2;if(!done&&!WP.raf)WP.raf=requestAnimationFrame(()=>{WP.raf=0;reqZ()})}
+  if(WP.play&&!WP.raf)WP.raf=requestAnimationFrame(()=>{WP.raf=0;reqZ()})}
 function warpStart(mode){stopWarpAnim();if(ZEt.play){ZEt.play=false;$('#z-play').textContent='Play t'}
   const f=mode==='sq'?(x,y)=>[x*x-y*y,2*x*y]:(x,y)=>{const r=zetaJ(x,y);return r&&r.v?r.v:null};
   WP.lines=warpLines(f);if(!WP.mode)WP.saved={...ZEt.V};const stg=$('#zgl').closest('.stage'),zp=$('#zgl').closest('.pane');if(zp.classList.contains('mini'))stg.querySelectorAll(':scope>.pane').forEach(q=>{q.classList.toggle('full');q.classList.toggle('mini')});stg.classList.add('warping');
-  $('#z-cap').textContent=mode==='sq'?'each grid point s slides to s²':'each grid point s slides to ζ(s)';Object.assign(ZEt.V,cview(1,0,mode==='sq'?6:4.2));WP.mode=mode;WP.t0=performance.now();$('#z-warp-off').hidden=false;reqZ()}
+  $('#z-cap').textContent=mode==='sq'?'each grid point s slides to s²':'each grid point s slides to ζ(s)';Object.assign(ZEt.V,cview(1,0,mode==='sq'?6:4.2));WP.mode=mode;WP.T=0;$('#z-warp-off').hidden=false;$('#z-scrub').hidden=false;warpPlay(true);reqZ()}
 function stopWarpAnim(){if(WP.raf){cancelAnimationFrame(WP.raf);WP.raf=0}}
-function warpOff(){stopWarpAnim();if(WP.saved)Object.assign(ZEt.V,WP.saved);WP.mode=null;WP.lines=null;WP.saved=null;$('#z-warp-off').hidden=true;$('#zgl').closest('.stage').classList.remove('warping');$('#z-cap').textContent='ζ(s) coloured by argument; drag or tap to move s';reqZ()}
+function warpOff(){stopWarpAnim();if(WP.saved)Object.assign(ZEt.V,WP.saved);WP.mode=null;WP.lines=null;WP.saved=null;WP.play=false;$('#z-warp-off').hidden=true;$('#z-scrub').hidden=true;$('#zgl').closest('.stage').classList.remove('warping');$('#z-cap').textContent='ζ(s) coloured by argument; drag or tap to move s';reqZ()}
+const ZSCR=slider($('#z-scrub-sl'),{id:'z-scrub-r',label:'Transition',min:0,max:1,step:.001,value:0,fmt:v=>Math.round(v*100)+'%',on:v=>{if(!WP.mode)return;if(WP.play)warpPlay(false);WP.T=v*warpLen(WP.mode);reqZ()}});
+ZSCR.el.addEventListener('pointerdown',()=>{if(WP.play)warpPlay(false)});
+$('#z-wplay').onclick=()=>{if(!WP.mode)return;if(!WP.play&&WP.T>=warpLen(WP.mode)-1e-6)WP.T=0;warpPlay(!WP.play)};
 $('#z-warp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w==='off')warpOff();else warpStart(b.dataset.w)});
 const reqZ=raf(()=>{drawZeta();readZ()});
 panZoom(ZEo,ZEt.V,reqZ,{minS:.02,maxS:120,hit:p=>{const q=c2p(ZEt.V,ZEo,ZEt.s);return Math.hypot(q[0]-p[0],q[1]-p[1])<16?z=>{ZEt.s=z;if(Math.abs(z[0]-.5)<ZEt.V.s*.02){ZEt.s[0]=.5;sZt.set(Math.max(0,Math.min(ZEt.T,z[1])),true)}reqZ()}:null},tap:z=>{ZEt.s=z;reqZ()}});
@@ -1654,7 +1662,7 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{hodge:{set:(x,y)=>{hg
 {const gal=$('#gallery');document.querySelectorAll('#home .tile').forEach(t=>{const a=document.createElement('a');a.href=t.getAttribute('href');a.dataset.tab=a.href.split('#')[1];const im=document.createElement('img');im.src=t.querySelector('img').getAttribute('src');im.alt='';im.loading='lazy';const sp=document.createElement('span');sp.textContent=t.querySelector('h2').textContent;a.append(im,sp);gal.appendChild(a)});
   const hdr=()=>document.documentElement.style.setProperty('--hdr',(document.querySelector('header').offsetHeight+8)+'px');hdr();addEventListener('resize',hdr)}
 /* ================= ROUTING ================= */
-const TABS=['home','quaternions','zeta','hodge','padic','collatz','polynomials','mandelbrot','pendulum','newton','times','life'];
+const TABS=['home','hodge','padic','mandelbrot','polynomials','zeta','pendulum','newton','quaternions','life','collatz','times'];
 try{history.scrollRestoration='manual'}catch(e){}
 function route(){let h=location.hash.slice(1);if(!TABS.includes(h))h='home';for(const t of TABS){$('#'+t).classList.toggle('on',t===h);const tb=$('#tab-'+t);if(tb)tb.classList.toggle('on',t===h)}scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0));setTimeout(()=>scrollTo(0,0),60);document.body.dataset.tab=h;document.querySelectorAll('#gallery a').forEach(a=>a.classList.toggle('on',a.dataset.tab===h));
   if(h==='collatz'&&!Z.inited){Z.inited=true;requestAnimationFrame(()=>zcompute())}}
