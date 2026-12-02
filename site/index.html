@@ -3509,6 +3509,9 @@ function bpCam(st){const e=bpEase(BP.f),W=st.w,H=st.h,hz=.62*(1-e),pitch=BP.pitc
   return{e,hz,pitch,yaw,S,P,tc:[-sy*cp,-cy*cp,sp],key:[W,H,st.dpr,BP.yaw.toFixed(4),BP.pitch.toFixed(4),BP.zoom.toFixed(4),BP.f.toFixed(4),BP.pre].join('|')}}
 const bpXY=(p,w)=>[(w[0]-p.c[0])/p.R,(w[1]-p.c[1])/p.R];
 function bpVis(cam,X,Y,Z){if(cam.e>.97)return true;const t=cam.tc;for(let s=.04;s<3;s+=.05){const x=X+t[0]*s,y=Y+t[1]*s,z=Z+t[2]*s;if(x<-1||x>1||y<-1||y>1||z>cam.hz*1.26)return true;if(cam.hz*bpZd(x,y)>z+.004)return false}return true}
+/* the −∇L arrows of the flat map: a grid of unit directions, longer where the ground is steeper */
+function bpArrowField(){const p=bpP(),G=BP.grid,na=BPSM?12:16,out=[];for(let j=0;j<na;j++)for(let i=0;i<na;i++){const X=-1+(2*i+1)/na,Y=-1+(2*j+1)/na,w=[p.c[0]+p.R*X,p.c[1]+p.R*Y],gr=p.G(w[0],w[1]),gm=Math.hypot(gr[0],gr[1]);if(!(gm>1e-12)||!fin(gm))continue;
+  out.push({X,Y,w,d:[-gr[0]/gm,-gr[1]/gm],len:(.32+.68*Math.tanh(gm/G.gref*.7))*(.72/na)})}return out}
 /* ---- the terrain, drawn once per camera into a cached image ---- */
 function bpTerrain(st,cam){const p=bpP(),G=BP.grid,N=G.N,n1=N+1,dpr=st.dpr,cw=Math.max(1,Math.round(st.w*dpr)),ch=Math.max(1,Math.round(st.h*dpr));
   if(!BP.cache)BP.cache=document.createElement('canvas');const cv=BP.cache;if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
@@ -3523,8 +3526,7 @@ function bpTerrain(st,cam){const p=bpP(),G=BP.grid,N=G.N,n1=N+1,dpr=st.dpr,cw=Ma
     for(let k=0;k<N;k++){wall(k,0,k+1,0);wall(k,N,k+1,N);wall(0,k,0,k+1);wall(N,k,N,k+1)}}
   /* −∇L arrows on the ground, fading in as it flattens */
   const aA=bpEase((BP.f-.2)/.6);BP.arrows=[];
-  if(aA>.01){const na=BPSM?12:16;for(let j=0;j<na;j++)for(let i=0;i<na;i++){const X=-1+(2*i+1)/na,Y=-1+(2*j+1)/na,w=[p.c[0]+p.R*X,p.c[1]+p.R*Y],gr=p.G(w[0],w[1]),gm=Math.hypot(gr[0],gr[1]);if(!(gm>1e-12)||!fin(gm))continue;
-      const d=[-gr[0]/gm,-gr[1]/gm],len=(.32+.68*Math.tanh(gm/G.gref*.7))*(.72/na);BP.arrows.push({w,d});
+  if(aA>.01){BP.arrows=bpArrowField();for(const{X,Y,d,len}of BP.arrows){
       const X1=X+d[0]*len,Y1=Y+d[1]*len,A=cam.P(X-d[0]*len*.45,Y-d[1]*len*.45,hz*bpZd(X,Y)+.02),B=cam.P(X1,Y1,hz*bpZd(X1,Y1)+.02);items.push({d:Math.min(A[2],B[2])-.02,ar:[A,B,aA]})}}
   /* minima and saddles */
   const cr=bpCrit(p);for(const m of cr.mins){const[X,Y]=bpXY(p,m.w),A=cam.P(X,Y,hz*bpDisp(m.L)+.015);items.push({d:A[2]-.03,mk:[A,m]})}
@@ -3686,7 +3688,7 @@ const sBPn=slider($('#bp-slid'),{id:'bp-n',label:'Marbles per rain',min:1,max:15
 function bpZones(){const lm=2*(1+BP.mom)/bpCrit(bpP()).lam;zones(sBPl,v=>bpLR(v)>lm)}
 function bpFlatBtn(){const t=BP.fT!==null?BP.fT:BP.f>=.5?1:0;$('#bp-flat').textContent=t>=.5?'Back to 3D':'Flatten';if(BP.mode==='mar')$('#bp-capm').textContent=t>=.5?'the map':'the terrain'}
 function bpPreset(k,keep){if(!BPP[k])return false;BP.pre=k;for(const b of $('#bp-pre').children)b.classList.toggle('on',b.dataset.p===k);const p=BPP[k];bpCrit(p);bpGrid();
-  BP.M=[];BP.sel=-1;BP.steps=0;BP.divN=0;BP.msg='';if(!keep){BP.lr=p.lr;BP.mom=p.mom;BP.spd=p.spd;sBPl.set(Math.log10(p.lr),true);sBPm.set(p.mom,true);sBPs.set(p.spd,true)}
+  BP.M=[];BP.sel=-1;BP.steps=0;BP.divN=0;BP.msg='';BP.arrows=[];if(!keep){BP.lr=p.lr;BP.mom=p.mom;BP.spd=p.spd;sBPl.set(Math.log10(p.lr),true);sBPm.set(p.mom,true);sBPs.set(p.spd,true)}
   bpZones();bpCaps();BP.dirty=true;return true}
 function bpInit(){if(BP.inited)return;BP.inited=true;bpPreset('pot');bpRain(sBPn.v,7)}
 $('#bp-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bpInit();bpPreset(b.dataset.p);bpRain(sBPn.v)});
@@ -3875,7 +3877,7 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{backprop:{set:bpSet,s
   clear:()=>{$('#bp-clear').click();bpRead();return true},select:i=>{i=Math.floor(+i);if(!fin(i)||!BP.M[i])return false;BP.sel=i;BP.dirty=true;return true},
   loss:(a,b)=>{bpInit();return fin(+a)&&fin(+b)?bpP().L(+a,+b):null},grad:(a,b)=>{bpInit();return fin(+a)&&fin(+b)?bpP().G(+a,+b):null},
   backprop:(a,b)=>{if(!fin(+a)||!fin(+b))return null;const rows=[],r=bpNet(+a,+b,rows);return{L:r.L,g:r.g,rows}},
-  arrows:()=>BP.arrows.map(q=>({w:q.w.slice(),d:q.d.slice()})),
+  arrows:()=>{bpInit();return bpEase((BP.f-.2)/.6)>.01?bpArrowField().map(q=>({w:q.w.slice(),d:q.d.slice()})):[]},
   mode:m=>bpMode(m),
   untangle:{set:utApiSet,state:()=>{bpMode('unt');return utState()},train:n=>{bpMode('unt');n=Math.floor(+n);if(!fin(n)||n<0)n=0;n=Math.min(n,2e4);for(let i=0;i<n;i++)utStep();utEval();utRead();return utState()},
     map:(x,y,tau)=>{bpMode('unt');x=+x;y=+y;tau=tau===undefined?2*UT.K:+tau;if(!fin(x)||!fin(y)||!fin(tau))return null;return Array.from(utMap(x,y,Math.max(0,Math.min(2*UT.K,tau)),new Float64Array(3))).slice(0,UT.d)},
