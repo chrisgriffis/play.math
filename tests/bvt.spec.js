@@ -386,6 +386,19 @@ test('hodge: Wander moves tau and Stop freezes it; swap exchanges the views', as
   await expect.poll(() => page.evaluate(() => { const e = window.mathExplorer.hodge.state(); return Number.isFinite(e.x) && e.y > 0; })).toBe(true);
 });
 
+test('plaque credits: 3Blue1Brown and Mathologer on the right tabs, none elsewhere', async ({ page }) => {
+  await page.goto('/index.html');
+  const yt3 = 'https://www.youtube.com/@3blue1brown', pt3 = 'https://www.patreon.com/3blue1brown';
+  const ytm = 'https://www.youtube.com/@Mathologer', ptm = 'https://www.patreon.com/mathologer';
+  const want = { quaternions: [yt3, pt3], zeta: [yt3, pt3], newton: [yt3, pt3], mandelbrot: [yt3, pt3], times: [ytm, ptm] };
+  for (const [tab, hrefs] of Object.entries(want)) {
+    const got = await page.locator(`#${tab} .plq .credit a`).evaluateAll(a => a.map(e => e.getAttribute('href')));
+    expect(got, tab).toEqual(hrefs);
+  }
+  for (const tab of ['padic', 'collatz', 'polynomials', 'pendulum', 'life', 'hodge'])
+    await expect(page.locator(`#${tab} .plq .credit`), tab).toHaveCount(0);
+});
+
 /* ---------- sad paths ---------- */
 test('zeta and HashLife: bad inputs are reported, not thrown', async ({ page }) => {
   await go(page, 'zeta');

@@ -48,6 +48,9 @@ main>section.on{display:grid}
 .plq{background:#131519;border:1px solid var(--line);border-radius:12px;padding:18px 20px 16px;font:15.5px/1.6 "STIX Two Text",Georgia,serif;color:#d9d6cf}
 .plq h2{font:600 23px/1.15 "STIX Two Text",serif;margin:0;color:var(--ink)}
 .plq .by{font:italic 15px/1.4 "STIX Two Text",serif;color:var(--dim);margin:4px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.plq .credit{font:italic 14px/1.5 "STIX Two Text",serif;color:var(--dim);margin:-6px 0 12px}
+.plq .credit a{display:inline-block;min-height:0;margin:0;padding:8px 0;font:inherit;color:var(--blue);text-decoration:underline;text-decoration-color:rgba(88,196,221,.4);text-underline-offset:3px}
+.plq .credit a:hover{text-decoration-color:var(--blue)}
 .plq p{margin:0 0 10px}
 .plq h3{font:600 14px Inter,sans-serif;color:var(--yellow);margin:16px 0 6px}
 .plq .lad{list-style:none;padding:0;margin:4px 0 10px}
@@ -193,7 +196,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <div class="btns" style="margin-top:0"><button id="qview">Reset view</button></div>
     <div class="read" id="qread"></div>
   </aside>
-  <aside class="plq" aria-label="About Quaternions"><h2>Quaternions</h2><div class="by">Numbers that rotate 3D space, and secretly live in 4D</div><h3>The number ladder</h3>
+  <aside class="plq" aria-label="About Quaternions"><h2>Quaternions</h2><div class="by">Numbers that rotate 3D space, and secretly live in 4D</div><div class="credit">Inspired by <a href="https://www.youtube.com/@3blue1brown" target="_blank" rel="noopener">3Blue1Brown</a> · <a href="https://www.patreon.com/3blue1brown" target="_blank" rel="noopener">Patreon</a></div><h3>The number ladder</h3>
 <p>Each time a kind of number can't do something, mathematicians invent a bigger kind that can. Every climb gains a power and costs a comfort.</p>
 <ul class="lad">
 <li><b>ℕ</b><span>1, 2, 3: counting. <em>You can't undo + (what is 3 − 5?).</em></span></li>
@@ -307,7 +310,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <label class="bgopt"><input type="checkbox" data-bg="mandelbrot" id="bg-mandelbrot"> Keep running when I leave this tab</label>
     <div class="read" id="mread"></div>
   </aside>
-  <aside class="plq" aria-label="About The Mandelbrot and Julia sets"><h2>The Mandelbrot and Julia sets</h2><div class="by">One line of arithmetic, infinitely deep</div><h3>The whole rule</h3>
+  <aside class="plq" aria-label="About The Mandelbrot and Julia sets"><h2>The Mandelbrot and Julia sets</h2><div class="by">One line of arithmetic, infinitely deep</div><div class="credit">Inspired by <a href="https://www.youtube.com/@3blue1brown" target="_blank" rel="noopener">3Blue1Brown</a>’s holomorphic dynamics videos · <a href="https://www.patreon.com/3blue1brown" target="_blank" rel="noopener">Patreon</a></div><h3>The whole rule</h3>
 <p>Take a number z, square it, add a fixed number c. Do it again. And again. Either z stays trapped in a small region forever, or it runs away to infinity. That's all there is.</p>
 <h3>Two ways to ask the question</h3>
 <p><b>Mandelbrot set:</b> always start from z₀ = 0 and ask, for each c, "does it stay bounded?" The c's that do are coloured black. That's "viewer = c".</p>
@@ -357,7 +360,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <div class="btns"><button class="pri" id="nanim">Animate steps</button><button id="npre1">z³ − 1</button><button id="npre2">Trap: z³ − 2z + 2</button><button id="nrand">New roots</button><button id="nreset">Reset view</button><button id="nshade">Shading: on</button></div>
     <div class="read" id="nread"></div>
   </aside>
-  <aside class="plq" aria-label="About Newton's fractal"><h2>Newton's fractal</h2><div class="by">A root-finding recipe, set loose on the complex plane</div><h3>Newton's method</h3>
+  <aside class="plq" aria-label="About Newton's fractal"><h2>Newton's fractal</h2><div class="by">A root-finding recipe, set loose on the complex plane</div><div class="credit">Inspired by <a href="https://www.youtube.com/@3blue1brown" target="_blank" rel="noopener">3Blue1Brown</a> · <a href="https://www.patreon.com/3blue1brown" target="_blank" rel="noopener">Patreon</a></div><h3>Newton's method</h3>
 <p>To solve f(z) = 0, start with a guess. Draw the tangent line at that point, slide down it to where it hits zero, and use that as the next guess. Repeat. Near a root this homes in astonishingly fast, which is why calculators and computers use it all the time.</p>
 <h3>Now do it everywhere</h3>
 <p>Start a guess at every point of the complex plane and colour each one by the root it ends up at. Set the steps to 0 and you get the obvious answer: each point takes the colour of its nearest root, with straight borders. Add steps and the borders explode into fractal lace.</p>
@@ -379,7 +382,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <div class="seg" id="tdisc"><button data-d="0" class="on">Dark</button><button data-d="1">White disc</button></div>
     <div class="read" id="tread"></div>
   </aside>
-  <aside class="plq" aria-label="About Times tables on a circle"><h2>Times tables on a circle</h2><div class="by">Multiplication draws a heart</div><h3>The recipe</h3>
+  <aside class="plq" aria-label="About Times tables on a circle"><h2>Times tables on a circle</h2><div class="by">Multiplication draws a heart</div><div class="credit">Inspired by <a href="https://www.youtube.com/@Mathologer" target="_blank" rel="noopener">Mathologer</a> · <a href="https://www.patreon.com/mathologer" target="_blank" rel="noopener">Patreon</a></div><h3>The recipe</h3>
 <p>Put N points evenly around a circle and number them 0, 1, 2, … N − 1. Pick a multiplier m. Draw a straight line from every point k to the point m·k, wrapping around when you pass N (that's arithmetic "mod N"). Nothing else.</p>
 <h3>What appears</h3>
 <p>With m = 2, a heart-shaped curve called a cardioid appears, even though every line is straight. Nobody drew a curve: it's the <i>envelope</i> the lines crowd against. With m = 3 you get a nephroid, the kidney-shaped glint of light you see in the bottom of a coffee cup. In general, multiplier m gives a curve with m − 1 cusps.</p>
@@ -447,7 +450,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <div class="btns" id="z-zeros"></div>
     <div class="read" id="z-read"></div>
   </aside>
-  <aside class="plq" aria-label="About the Riemann zeta function"><h2>The Riemann zeta function</h2><div class="by">A sum over whole numbers that secretly knows where the primes are</div>
+  <aside class="plq" aria-label="About the Riemann zeta function"><h2>The Riemann zeta function</h2><div class="by">A sum over whole numbers that secretly knows where the primes are</div><div class="credit">Inspired by <a href="https://www.youtube.com/@3blue1brown" target="_blank" rel="noopener">3Blue1Brown</a> · <a href="https://www.patreon.com/3blue1brown" target="_blank" rel="noopener">Patreon</a></div>
 <h3>Start with a sum</h3>
 <p>Take 1 + 1/2ˢ + 1/3ˢ + 1/4ˢ + … For s = 2 it adds up to π²/6, a famous surprise from Euler. For s = 1 it is the harmonic series and runs off to infinity. That sum only makes sense when the real part of s is bigger than 1.</p>
 <h3>Why primes</h3>
