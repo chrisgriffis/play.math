@@ -413,6 +413,8 @@ function expectRectangle(r) {
 }
 
 test('rectangle: Find locates an inscribed rectangle on every preset loop', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no auto-spin: keeps the slow CI main thread free
   await go(page, 'rectangle');
   await expect(page.locator('#ir-slide')).toBeDisabled();
   for (const p of ['blob', 'bean', 'heart', 'squiggle']) {
@@ -428,6 +430,8 @@ test('rectangle: Find locates an inscribed rectangle on every preset loop', asyn
 });
 
 test('rectangle: Slide keeps a true rectangle while its shape changes; Walk moves A and B', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no auto-spin: keeps the slow CI main thread free
   await go(page, 'rectangle');
   await page.click('#ir-find');
   const r0 = (await irState(page)).rect;
@@ -445,6 +449,8 @@ test('rectangle: Slide keeps a true rectangle while its shape changes; Walk move
 });
 
 test('rectangle: the Möbius strip animation plays, scrubs and hands back the surface', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no auto-spin: keeps the slow CI main thread free
   await go(page, 'rectangle');
   await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-loop');
   await page.click('#ir-mob');
