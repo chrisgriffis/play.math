@@ -2,7 +2,7 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'newton', 'quaternions', 'life', 'collatz', 'times', 'rectangle', 'sandpile'];
+const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'newton', 'quaternions', 'life', 'collatz', 'times', 'rectangle', 'sandpile', 'stokes'];
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
@@ -169,7 +169,7 @@ test('quaternions: pass S3 sweeps w and can be stopped', async ({ page }) => {
 test('background running is a per-sim option, not a global header toggle', async ({ page }) => {
   await go(page, 'pendulum');
   await expect(page.locator('header .bgopt')).toHaveCount(0);
-  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge', 'rectangle', 'sandpile']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
+  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge', 'rectangle', 'sandpile', 'stokes']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
   await page.check('#bg-pendulum');
   await page.goto('/index.html#times');
   await go(page, 'pendulum');
@@ -345,7 +345,7 @@ test('order: tiles, tab row and gallery share the curated order', async ({ page 
   expect(await page.locator('header nav a').evaluateAll(a => a.map(e => e.getAttribute('href')).filter(h => h !== '#home'))).toEqual(want);
   expect(await page.locator('#gallery a').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
   await expect(page.locator('.tile[href="#zeta"] img')).toHaveAttribute('src', 'thumbs/zeta.jpg');
-  await expect(page.locator('#home .lede')).toContainText('Thirteen playgrounds');
+  await expect(page.locator('#home .lede')).toContainText('Fourteen playgrounds');
 });
 
 test('hodge: tau = i lights (1, 0, 1) with rho 4; a generic tau gives rho 3', async ({ page }) => {
@@ -579,6 +579,80 @@ test('sandpile: rain records avalanches in the inset', async ({ page }) => {
   await expect(page.locator('#sp-read')).toContainText('biggest');
 });
 
+test('stokes: both sides agree for every field, and rotation gives 2 x area(D)', async ({ page }) => {
+  await go(page, 'stokes');
+  const read = page.locator('#sk-read');
+  await expect(read).toContainText('∮');
+  for (const f of ['rot', 'whirl', 'grad']) {
+    await page.click(`#sk-field [data-f=${f}]`);
+    await expect(page.locator(`#sk-field [data-f=${f}]`)).toHaveClass(/on/);
+    const s = await page.evaluate(() => window.mathExplorer.stokes.state());
+    expect(s.field).toBe(f);
+    expect(Math.abs(s.flux - s.circ), f).toBeLessThan(1e-6 * Math.max(1, Math.abs(s.circ)));
+    if (f === 'rot') expect(s.circ).toBeCloseTo(2 * s.area, 6);
+    if (f === 'whirl') expect(Math.abs(s.circ)).toBeGreaterThan(0.1);
+  }
+  await expect(read).toContainText('φ');
+});
+
+test('stokes: reshaping the cap leaves the flux unchanged; moving C changes it', async ({ page }) => {
+  await go(page, 'stokes');
+  for (const field of ['rot', 'whirl']) {
+    const a = await page.evaluate(f => window.mathExplorer.stokes.set({ field: f, bulge: 1, ax: 0, ay: 0 }), field);
+    const shapes = [{ bulge: -0.7 }, { bulge: 2.6 }, { ax: 0.5, ay: -0.3 }, { bulge: 0.2, ax: -0.4, ay: 0.4 }];
+    for (const o of shapes) {
+      const b = await page.evaluate(x => window.mathExplorer.stokes.set(x), o);
+      expect(Math.abs(b.flux - a.flux), field + ' ' + JSON.stringify(o)).toBeLessThan(1e-6 * Math.max(1, Math.abs(a.flux)));
+      expect(Math.abs(b.circ - a.circ)).toBeLessThan(1e-9 * Math.max(1, Math.abs(a.circ)));
+    }
+  }
+  await setRange(page, 'sk-bulge', 2.2);
+  await expect(page.locator('#sk-read')).toContainText('the flux moved by');
+  const c = await page.evaluate(() => window.mathExplorer.stokes.state());
+  await setRange(page, 'sk-size', 0.6);
+  const d = await page.evaluate(() => window.mathExplorer.stokes.state());
+  expect(Math.abs(d.flux - c.flux)).toBeGreaterThan(0.01);
+  expect(Math.abs(d.flux - d.circ)).toBeLessThan(1e-6 * Math.max(1, Math.abs(d.circ)));
+});
+
+test('stokes: a gradient field gives zero on both sides', async ({ page }) => {
+  await go(page, 'stokes');
+  await page.click('#sk-field [data-f=grad]');
+  for (const bulge of [-0.8, 1, 2.6]) {
+    const s = await page.evaluate(b => window.mathExplorer.stokes.set({ bulge: b }), bulge);
+    expect(Math.abs(s.circ)).toBeLessThan(1e-6);
+    expect(Math.abs(s.flux)).toBeLessThan(1e-6);
+  }
+});
+
+test('stokes: tile area is |n| du dv, cells and morph animate, inset drags the point, swap works', async ({ page }) => {
+  await go(page, 'stokes');
+  const s = await page.evaluate(() => window.mathExplorer.stokes.state());
+  expect(s.tileA).toBeCloseTo(s.tileN, 9);
+  expect(Math.abs(s.patch - s.tileA) / s.tileA).toBeLessThan(0.2);
+  await page.click('#sk-cells');
+  await expect(page.locator('#sk-cells')).toHaveText('Hide the cells');
+  await page.click('#sk-morph');
+  await expect(page.locator('#sk-morph')).toHaveText('Stop morphing');
+  const b0 = s.bulge;
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.stokes.state().bulge), { timeout: 10_000 }).not.toBe(b0);
+  const m = await page.evaluate(() => window.mathExplorer.stokes.state());
+  expect(Math.abs(m.flux - m.circ)).toBeLessThan(1e-6 * Math.max(1, Math.abs(m.circ)));
+  await page.click('#sk-morph');
+  await expect(page.locator('#sk-morph')).toHaveText('Morph the cap');
+  await page.click('#sk-arrows');
+  await expect(page.locator('#sk-arrows')).toHaveText('Field arrows: off');
+  await expect(page.locator('#stokes .pane.full canvas')).toHaveId('sk3d');
+  await page.click('#stokes .swap');
+  await expect(page.locator('#stokes .pane.full canvas')).toHaveId('skuv');
+  await expect.poll(async () => (await page.locator('#skuv').boundingBox()).width).toBeGreaterThan(300);
+  const box = await page.locator('#skuv').boundingBox();
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await expect.poll(() => page.evaluate(() => { const t = window.mathExplorer.stokes.state(); return t.u > 0.3 && t.u < 0.7 && t.v > 2 && t.v < 4.3; })).toBe(true);
+  const png = await page.locator('#stokes .fig').screenshot();
+  expect(png.length).toBeGreaterThan(6000);
+});
+
 /* ---------- sad paths ---------- */
 test('rectangle: tiny, self-crossing and junk loops are rejected; degenerate pairs stay finite', async ({ page }) => {
   test.setTimeout(150000);
@@ -621,6 +695,32 @@ test('rectangle: tiny, self-crossing and junk loops are rejected; degenerate pai
   await page.click('#ir-find');
   expectRectangle((await irState(page)).rect);
   await expect(page.locator('#toast')).toBeHidden();
+});
+
+test('stokes: extreme bulge, a tiny domain and junk input stay finite', async ({ page }) => {
+  await go(page, 'stokes');
+  await setRange(page, 'sk-bulge', 2.6); await setRange(page, 'sk-size', 0.05); await setRange(page, 'sk-wob', 0.8); await setRange(page, 'sk-mesh', 16);
+  const r = await page.evaluate(() => {
+    const k = window.mathExplorer.stokes, out = [k.state()];
+    out.push(k.set({ bulge: 1e9, size: 0, u: -5, v: 1e12 }));
+    out.push(k.set({ bulge: NaN, size: Infinity, ax: NaN, ay: 1e300, u: NaN, v: -Infinity, nu: NaN, field: 'nope' }));
+    out.push(k.set({ bulge: -1e9, size: 1e9, ax: 50, ay: -50, nu: 99 }));
+    for (const f of ['whirl', 'grad', 'rot']) out.push(k.set({ field: f, size: 0.02, bulge: 2.6 }));
+    return out;
+  });
+  for (const s of r) {
+    for (const k of ['circ', 'flux', 'area', 'tileA', 'tileN', 'patch', 'u', 'v', 'bulge', 'size', 'ax', 'ay']) expect(Number.isFinite(s[k]), k).toBe(true);
+    expect(Math.abs(s.flux - s.circ)).toBeLessThan(1e-6 * Math.max(1, Math.abs(s.circ)));
+    expect(Math.hypot(s.ax, s.ay)).toBeLessThanOrEqual(0.6 + 1e-9);
+  }
+  expect(r[1].size).toBeGreaterThan(0);
+  const box = await page.locator('#sk3d').boundingBox();
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.6);
+  await page.mouse.down(); await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.3, { steps: 5 }); await page.mouse.up();
+  await page.mouse.wheel(0, -400);
+  await page.click('#sk-view'); await page.click('#sk-reset');
+  const png = await page.locator('#stokes .fig').screenshot();
+  expect(png.length).toBeGreaterThan(6000);
 });
 
 test('zeta and HashLife: bad inputs are reported, not thrown', async ({ page }) => {
