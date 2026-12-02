@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Math Explorer</title>
 <link rel="artifact-thumbnail" href="og.jpg">
-<meta name="description" content="Twelve interactive math playgrounds: quaternions, the Riemann zeta function, the Hodge conjecture, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, the Game of Life, and the inscribed rectangle problem.">
+<meta name="description" content="Thirteen interactive math playgrounds: quaternions, the Riemann zeta function, the Hodge conjecture, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, the Game of Life, the inscribed rectangle problem, and sandpiles.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Math Explorer">
-<meta property="og:description" content="Twelve interactive math playgrounds you can drag, zoom and break.">
+<meta property="og:description" content="Thirteen interactive math playgrounds you can drag, zoom and break.">
 <meta property="og:url" content="https://play.math.chrisgriffis.co/">
 <meta property="og:image" content="https://play.math.chrisgriffis.co/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -152,6 +152,9 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 .stage .pane.mini .cap .cf,.stage .pane.full .cap .cm{display:none}
 @media(max-width:600px){#rectangle .pane.full .cap.bot{right:38%;font-size:14px}}
 #rectangle button:disabled{opacity:.45;cursor:not-allowed}
+#sandpile .stage .pane.mini{width:min(24%,240px)}
+@media(max-width:600px){#sandpile .fig.wide{aspect-ratio:1/1.36}#sandpile .stage .pane.mini{width:35%}}
+#sandpile .legend{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:#3a1d22;color:#ffd9dd;border:1px solid #fc6255;border-radius:10px;padding:10px 14px;max-width:min(560px,92vw);font-size:14px}
 .note{font-size:13px;color:var(--dim);margin:12px 0 0}
 :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
@@ -173,12 +176,13 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <a href="#collatz" id="tab-collatz">Collatz family</a>
     <a href="#times" id="tab-times">Times tables</a>
     <a href="#rectangle" id="tab-rectangle">Inscribed rectangle</a>
+    <a href="#sandpile" id="tab-sandpile">Sandpiles</a>
   </nav>
 </header>
 <div id="toast" role="status" hidden></div>
 <nav id="gallery" aria-label="Playgrounds"></nav>
 <main>
-<section id="home"><p class="lede">Twelve playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a></div></section>
+<section id="home"><p class="lede">Thirteen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a></div></section>
 
 
 <section id="quaternions">
@@ -528,6 +532,45 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <h3>Every shape of rectangle</h3>
 <p>In 2020 Joshua Greene and Andrew Lobb proved that a smooth loop has inscribed rectangles of every shape: pick any aspect ratio and some rectangle of exactly that shape has its corners on the loop (published in the Annals of Mathematics, 2021). Their proof also comes down to a Klein bottle that cannot exist: one sitting in four-dimensional space in a special "Lagrangian" way.</p><div><a href="https://www.3blue1brown.com/lessons/inscribed-rect-v2" target="_blank" rel="noopener">3Blue1Brown lesson &rarr;</a><a href="https://en.wikipedia.org/wiki/Inscribed_square_problem" target="_blank" rel="noopener">Inscribed square problem &rarr;</a><a href="https://arxiv.org/abs/2005.09193" target="_blank" rel="noopener">Greene and Lobb (arXiv) &rarr;</a></div></aside>
 </section>
+<section id="sandpile">
+  <div class="figs"><div class="fig wide stage">
+    <div class="pane full"><canvas id="sp-c" aria-label="The sandpile: tap or drag to drop sand"></canvas></div>
+    <div class="pane mini"><canvas id="sp-h"></canvas><div class="cap">avalanche sizes</div></div>
+    <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
+  </div></div>
+  <aside class="ctl">
+    <h2>Sandpiles</h2>
+    <p>Each square holds grains of sand. A square with 4 or more topples: it passes one grain to each of its four neighbours, and grains pushed over the edge are lost. Tap or drag to drop sand, pinch or scroll to zoom.</p>
+    <div class="btns"><button class="pri" id="sp-stab">Stabilize now</button><button id="sp-rain">Rain grains</button><button id="sp-clear">Clear</button></div>
+    <div id="sp-slid"></div>
+    <h3>Add two sandpiles</h3>
+    <div class="btns" id="sp-ops"><button data-op="rand">+ a random pile</button><button data-op="three">+ all 3s</button><button data-op="double">+ itself</button></div>
+    <h3>The zero</h3>
+    <div class="btns"><button id="sp-zero">+ the zero e</button><button id="sp-find">Watch e form</button></div>
+    <p class="note" style="margin:0 0 6px">e = (6 − (6)°)°. Here 6 means six grains on every square, and ° means “topple until stable”. Add e to a recurrent pile and nothing changes.</p>
+    <h3>A pile at the centre</h3>
+    <div id="sp-kslid"></div>
+    <div class="btns"><button id="sp-centre">Clear, drop 2ᵏ on the centre</button><button id="sp-view">Reset zoom</button></div>
+    <div class="seg" id="sp-pal"><button data-p="0" class="on">Chalk</button><button data-p="1">Neon</button><button data-p="2">Ember</button></div>
+    <label class="bgopt"><input type="checkbox" data-bg="sandpile" id="bg-sandpile"> Keep running when I leave this tab</label>
+    <div class="read" id="sp-read"></div>
+    <div class="legend" id="sp-leg" aria-label="Square colours"></div>
+  </aside>
+  <aside class="plq" aria-label="About sandpiles"><h2>Sandpiles</h2><div class="by">Pour sand on a grid, and it starts doing arithmetic</div><div class="credit">Inspired by <a href="https://www.youtube.com/@numberphile" target="_blank" rel="noopener">Numberphile</a> (Brady Haran) · <a href="https://www.patreon.com/numberphile" target="_blank" rel="noopener">Patreon</a></div>
+<h3>One rule</h3>
+<p>Every square holds some grains. When a square has 4 or more, it topples: one grain goes to each neighbour above, below, left and right. Grains pushed over the edge fall off and are gone. One toppling can tip a neighbour over, which tips another: an avalanche. It always stops, because sand keeps leaking off the edge.</p>
+<h3>Order doesn't matter</h3>
+<p>Topple squares in any order you like: you always end with the same stable pile, and each square topples the same number of times. Deepak Dhar noticed this in 1990, and it's why the model is called <i>abelian</i>, the word mathematicians use when order doesn't matter, as in 2 + 3 = 3 + 2.</p>
+<h3>Adding sandpiles</h3>
+<p>To add two piles, add them square by square, then topple until stable. Try “+ a random pile”. Keep dropping sand at random and some piles keep coming back while others never return. The ones that come back are called <i>recurrent</i>, and they form a group: you can add them, and every one has a negative.</p>
+<h3>Where is zero?</h3>
+<p>A group needs a zero, a pile you can add to anything without changing it. The empty pile is no good: it isn't recurrent. The real zero is the pile e shown when you open this tab. Here is the trick for finding it. Put 6 grains everywhere and topple to get (6)°. The difference 6 − (6)° is exactly the sand that toppling carried away, so in sandpile arithmetic it counts as nothing at all. It has at least 3 grains on every square, which forces its stable form to be recurrent. So e = (6 − (6)°)° is the one recurrent pile that equals zero. Tap “+ all 3s”, let it settle, then “+ the zero e”: the pile topples wildly and lands exactly where it started.</p>
+<p>Nobody would guess that zero looks like this: flat triangles, crisp fractal borders, and the square's symmetry. Why it has these shapes is still being worked out by researchers. Change the grid size and it redraws itself. One more surprise: the number of recurrent piles equals the number of spanning trees of the grid (Kirchhoff's matrix-tree theorem).</p>
+<h3>Self-organized criticality</h3>
+<p>Per Bak, Chao Tang and Kurt Wiesenfeld invented the model in 1987, in a paper called “Self-organized criticality: an explanation of 1/f noise”. Drop single grains at random for long enough and the pile tunes itself to a knife edge. Most grains do nothing, some start small slides, and now and then one sets off an avalanche that sweeps the whole grid. There is no typical size: plotted on log–log axes (the inset), the sizes fall on a rough straight line, a power law. They offered it as a picture of how nature can make fractal shapes and flicker noise with nobody fine-tuning anything.</p>
+<h3>A pile at the centre</h3>
+<p>Drop 2ᵏ grains on a single square and let it go. Out grows a fractal with the symmetry of the square, its area growing in step with the number of grains.</p><div><a href="https://www.numberphile.com/videos/sandpiles" target="_blank" rel="noopener">Numberphile: Sandpiles &rarr;</a><a href="https://en.wikipedia.org/wiki/Abelian_sandpile_model" target="_blank" rel="noopener">Abelian sandpile model &rarr;</a><a href="https://doi.org/10.1103/PhysRevLett.59.381" target="_blank" rel="noopener">Bak, Tang and Wiesenfeld (1987) &rarr;</a></div></aside>
+</section>
 </main>
 
 <script>
@@ -559,7 +602,7 @@ addEventListener('error',e=>report(e.error||e.message));addEventListener('unhand
 function loop(fn){const f=t=>{try{fn(t)}catch(e){report(e)}requestAnimationFrame(f)};requestAnimationFrame(f)}
 const fin=v=>Number.isFinite(v);
 const sup=n=>String(n).replace(/[0-9-]/g,d=>d==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
-const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic','zeta','hodge','rectangle'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
+const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic','zeta','hodge','rectangle','sandpile'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
 function active(id){return !!BGS[id]||(!document.hidden&&document.getElementById(id).classList.contains('on'))}
 function pos(st,e){const r=st.cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 
@@ -1967,11 +2010,187 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{rectangle:{
   view:(yaw,pitch,zoom)=>{if(![yaw,pitch,zoom].every(fin))return false;IR.yaw=yaw;IR.pitch=Math.max(-.2,Math.min(1.5,pitch));IR.zoom=Math.max(.5,Math.min(3,zoom));IR.spin=false;reqIR();return true},
   screen:u=>{const st=IRLC,r=st.cv.getBoundingClientRect(),q=irS(irV(st),irPt(fin(u)?u:0));return[r.left+q[0],r.top+q[1]]},
   setPair:(a,b)=>{if(!fin(a)||!fin(b))return false;IR.a=irWrap(a);IR.b=irWrap(b);IR.slide=null;IR.dirty=true;reqIR();return true}}});
+
+/* ================= SANDPILES (abelian sandpile model) ================= */
+const SPPAL=[['#090a11','#ff5f8f','#f6d84a','#2d5fc4'],['#0a0a12','#ff79c6','#5cd0b3','#2b59c3'],['#0d0907','#ffe7a3','#ff9a3d','#b5312c']];
+const SP={n:0,W:0,a:null,q:null,heat:null,st:null,isB:null,box:null,added:0,lost:0,top:0,fast:false,fj:null,task:null,busy:'',ident:new Map(),msg:'',rain:false,fc:0,hist:new Float64Array(48),av0:0,avN:0,avMax:0,avLast:0,rec:null,recT:0,isE:false,hot:false,view:{z:1,cx:0,cy:0},pal:0,lut:new Uint8Array(15),cnt:new Float64Array(5),inited:false,readT:0,lay:null,L:null,dst:null,dirty:true};
+SP.oc=document.createElement('canvas');SP.ox=SP.oc.getContext('2d');SP.gc=document.createElement('canvas');SP.gx=SP.gc.getContext('2d');
+const spSmall=matchMedia('(max-width:600px)').matches;
+const spFmt=v=>Math.round(v).toLocaleString('en-US');
+const spFits=(n,k)=>2*Math.sqrt(2**k/(2.125*Math.PI))<=n-4;
+const sSPn=slider($('#sp-slid'),{id:'sp-n',label:'Grid size',min:16,max:256,step:1,value:spSmall?100:160,fmt:v=>v+' × '+v,on:v=>spResize(v)});
+const sSPv=slider($('#sp-slid'),{id:'sp-v',label:'Toppling speed',min:0,max:12,step:1,value:9,fmt:v=>v<3?`1 wave every ${2**(3-v)} frames`:v>=12?'flat out':v===3?'1 wave per frame':`${2**(v-3)} waves per frame`});
+const sSPg=slider($('#sp-slid'),{id:'sp-g',label:'Grains per tap',min:0,max:14,step:1,value:6,fmt:v=>spFmt(2**v)});
+const sSPk=slider($('#sp-kslid'),{id:'sp-k',label:'Grains on the centre square',min:8,max:18,step:1,value:15,fmt:k=>`2${sup(k)} = ${spFmt(2**k)}`});
+function spLut(){const c=SPPAL[SP.pal].concat(['#fffaf0']);c.forEach((h,i)=>{for(let j=0;j<3;j++)SP.lut[i*3+j]=parseInt(h.slice(1+2*j,3+2*j),16)});
+  $('#sp-leg').innerHTML=['empty','1 grain','2 grains','3 grains','4+: about to topple'].map((t,i)=>`<span><i style="background:${c[i]}${i?'':';border:1px solid #3a3f48'}"></i>${t}</span>`).join('');SP.dirty=true}
+const spIn=(n,f)=>{const W=n+2;for(let y=1;y<=n;y++){let o=y*W+1;for(let x=0;x<n;x++,o++)f(o,x,y-1)}};
+function spCount(a,n){let s=0;spIn(n,o=>{s+=a[o]});return s}
+function spGrid(){const n=SP.n,e=new Int32Array(n*n);let k=0;spIn(n,o=>{e[k++]=SP.a[o]});return e}
+function spDrain(a,n){const W=n+2,E=(W-1)*W;let s=0;for(let x=0;x<W;x++){s+=a[x]+a[E+x];a[x]=0;a[E+x]=0}for(let y=1;y<=n;y++){const o=y*W;s+=a[o]+a[o+W-1];a[o]=0;a[o+W-1]=0}return s}
+function spAlloc(n){const W=n+2,old=SP.a,on=SP.n,oW=SP.W,a=new Int32Array(W*W);
+  if(old){const d=Math.floor((n-on)/2);for(let y=1;y<=on;y++)for(let x=1;x<=on;x++){const X=x+d,Y=y+d;if(X>=1&&Y>=1&&X<=n&&Y<=n)a[Y*W+X]=old[y*oW+x]}}
+  const B=new Uint8Array(W*W);for(let i=0;i<W;i++){B[i]=B[(W-1)*W+i]=B[i*W]=B[i*W+W-1]=1}
+  Object.assign(SP,{n,W,a,q:new Int32Array(W*W+2*W),heat:new Uint8Array(W*W),st:new Int32Array(W*W+8),isB:B,lay:null,view:{z:1,cx:n/2,cy:n/2},lost:0,top:0,rec:null,isE:false,dirty:true});
+  SP.oc.width=SP.oc.height=n;SP.img=SP.ox.createImageData(n,n);const gn=Math.max(4,Math.round(n/3));SP.gc.width=SP.gc.height=gn;
+  SP.added=spCount(a,n);spFindBox()}
+function spFindBox(){const n=SP.n,a=SP.a;let x0=1e9,y0=1e9,x1=-1,y1=-1;spIn(n,(o,x,y)=>{if(a[o]>=4){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}});SP.box=x1<0?null:[x0+1,y0+1,x1+1,y1+1]}
+function spGrow(X,Y){const b=SP.box;if(!b)SP.box=[X,Y,X,Y];else{if(X<b[0])b[0]=X;if(Y<b[1])b[1]=Y;if(X>b[2])b[2]=X;if(Y>b[3])b[3]=Y}}
+/* one synchronous wave: every unstable square topples at once (all its multiples of 4) */
+function spWave(heatLvl){const S=SP,a=S.a,q=S.q,W=S.W,h8=S.heat,B=S.isB,b=S.box;if(!b)return;const[x0,y0,x1,y1]=b;let top=0,lost=0,nx0=1e9,ny0=1e9,nx1=-1,ny1=-1;
+  for(let y=y0;y<=y1;y++){let o=y*W+x0;for(let x=x0;x<=x1;x++,o++){const h=a[o];if(h>=4){const k=h>>2;q[o+W]=k;a[o]=h&3;top+=k;h8[o]=heatLvl}}}
+  for(let y=y0-1;y<=y1+1;y++){let o=y*W+x0-1;for(let x=x0-1;x<=x1+1;x++,o++){const p=o+W,s=q[p-1]+q[p+1]+q[p-W]+q[p+W];if(!s)continue;
+    if(B[o]){lost+=s;continue}const v=a[o]+s;a[o]=v;if(v>=4){if(x<nx0)nx0=x;if(x>nx1)nx1=x;if(y<ny0)ny0=y;if(y>ny1)ny1=y}}}
+  for(let y=y0;y<=y1;y++)q.fill(0,(y+1)*W+x0,(y+1)*W+x1+1);
+  S.top+=top;S.lost+=lost;S.box=nx1<0?null:[nx0,ny0,nx1,ny1]}
+/* in-place sweeps (fast, not pretty); yields once per sweep so the page never freezes */
+function* spGSG(a,n,acc){const W=n+2,rd=new Uint8Array(W);rd.fill(1,1,n+1);
+  for(;;){let any=false,top=0;for(let y=1;y<=n;y++){if(!rd[y])continue;rd[y]=0;let o=y*W+1,ra=false;const e=o+n;
+      for(;o<e;o++){const h=a[o];if(h>=4){const k=h>>2;a[o]=h&3;a[o-1]+=k;a[o+1]+=k;a[o-W]+=k;a[o+W]+=k;top+=k;ra=true}}
+      if(ra){any=true;rd[y-1]=1;rd[y]=1;rd[y+1]=1}}
+    acc.top+=top;acc.lost+=spDrain(a,n);rd[0]=rd[n+1]=0;if(!any)return;yield 'work'}}
+function spDST(n){if(SP.dst&&SP.dst.n===n)return SP.dst;const S=new Float64Array(n*n),lam=new Float64Array(n),c=Math.sqrt(2/(n+1));
+  for(let j=0;j<n;j++){lam[j]=2-2*Math.cos(Math.PI*(j+1)/(n+1));for(let x=0;x<n;x++)S[j*n+x]=c*Math.sin(Math.PI*(j+1)*(x+1)/(n+1))}return SP.dst={n,S,lam}}
+function* spSinG(A,n,O){const S=spDST(n).S,T=new Float64Array(n*n);O.fill(0);
+  for(let y=0;y<n;y++){const r=y*n;for(let x=0;x<n;x++){const v=A[r+x];if(!v)continue;const s=x*n;for(let k=0;k<n;k++)T[r+k]+=v*S[s+k]}if((y&15)===15)yield 'work'}
+  for(let j=0;j<n;j++){const r=j*n;for(let y=0;y<n;y++){const v=S[r+y],t=y*n;for(let k=0;k<n;k++)O[r+k]+=v*T[t+k]}if((j&15)===15)yield 'work'}}
+/* least action: every square must topple at least G(c - 3) times (G = inverse of the toppling matrix), so fire that much in one go */
+function* spPreG(a,n,acc){const W=n+2;let ex=0;spIn(n,o=>{if(a[o]>3)ex+=a[o]-3});if(ex<64*n)return;
+  const R=new Float64Array(n*n),H=new Float64Array(n*n),U=new Float64Array(n*n),lam=spDST(n).lam;let k=0;spIn(n,o=>{R[k++]=a[o]-3});
+  yield* spSinG(R,n,H);for(let j=0;j<n;j++)for(let i=0;i<n;i++)H[j*n+i]/=lam[j]+lam[i];yield* spSinG(H,n,U);
+  let sv=0;k=0;spIn(n,o=>{const g=U[k++],v=g>1?Math.floor(g-1e-6-1e-9*g):0;if(v>0){a[o]-=4*v;a[o-1]+=v;a[o+1]+=v;a[o-W]+=v;a[o+W]+=v;sv+=v}});
+  acc.top+=sv;acc.lost+=spDrain(a,n)}
+function* spStabG(a,n,acc){yield* spPreG(a,n,acc);yield* spGSG(a,n,acc)}
+/* stack relaxation for single grains (rain) and the burning test */
+function spRelax(a,n,len,acc,heat,hl){const W=n+2,st=SP.st,B=SP.isB;let top=0,lost=0;
+  while(len>0){const o=st[--len],h=a[o];if(h<4)continue;const k=h>>2;a[o]=h&3;top+=k;if(heat)heat[o]=hl;
+    for(let d=0;d<4;d++){const j=d===0?o-1:d===1?o+1:d===2?o-W:o+W;if(B[j]){lost+=k;continue}const v=a[j]+k;a[j]=v;if(v>=4&&v-k<4)st[len++]=j}}
+  acc.top+=top;acc.lost+=lost;return top}
+/* Dhar's burning test: c is recurrent exactly when adding one grain per edge-to-the-outside gives c back */
+function spRecurrent(a,n){const W=n+2,b=a.slice(),st=SP.st;let len=0;const add=o=>{b[o]++;if(b[o]===4)st[len++]=o};
+  for(let i=1;i<=n;i++){add(W+i);add(n*W+i);add(i*W+1);add(i*W+n)}spRelax(b,n,len,{top:0,lost:0},null);
+  for(let y=1;y<=n;y++){let o=y*W+1;for(let x=0;x<n;x++,o++)if(b[o]!==a[o])return false}return true}
+function* spZeroG(n){const W=n+2,a=new Int32Array(W*W),acc={top:0,lost:0};spIn(n,o=>{a[o]=6});yield* spStabG(a,n,acc);
+  spIn(n,o=>{a[o]=6-a[o]});yield* spStabG(a,n,acc);const e=new Uint8Array(n*n);let k=0;spIn(n,o=>{e[k++]=a[o]});SP.ident.set(n,e);return e}
+function spSame(e){const a=SP.a;let k=0,ok=true;spIn(SP.n,o=>{if(a[o]!==e[k++])ok=false});return ok}
+function spTouched(){SP.rec=null;SP.isE=false;SP.dirty=true}
+function spCancel(){SP.wantE=false;SP.task=null;SP.busy='';SP.fast=false;SP.fj=null}
+function spSet(f){const a=SP.a;spIn(SP.n,(o,x,y)=>{a[o]=f(o,x,y)});SP.added=spCount(a,SP.n);SP.lost=0;SP.top=0;spFindBox();spTouched()}
+function spAdd(f){const a=SP.a;let mx=0;spIn(SP.n,o=>{if(a[o]>mx)mx=a[o]});if(mx>(1<<26)){SP.msg='That pile is still enormous: let it settle first.';return false}
+  let s=0;spIn(SP.n,(o,x,y)=>{const v=f(o,x,y);a[o]+=v;s+=v});SP.added+=s;spFindBox();spTouched();return true}
+function spSettled(){SP.fj=null;spTouched();if(!SP.task)SP.fast=false}
+function* spTaskShow(){const n=SP.n;SP.busy=`Working out the zero for ${n} × ${n}…`;const e=SP.ident.get(n)||(yield* spZeroG(n));if(SP.n!==n)return;
+  SP.wantE=false;spSet((o,x,y)=>e[y*n+x]);SP.msg=`This is e, the zero of the ${n} × ${n} sandpile group. Add it to any recurrent pile and nothing changes.`}
+function* spTaskZero(){const n=SP.n;SP.busy='Letting the pile settle first…';while(SP.box)yield 'settle';
+  let e=SP.ident.get(n);if(!e){SP.busy=`Working out the zero for ${n} × ${n}…`;e=yield* spZeroG(n)}if(SP.n!==n)return;
+  const before=spGrid(),wasE=spSame(e);SP.busy='Adding e and toppling…';spAdd((o,x,y)=>e[y*n+x]);while(SP.box)yield 'settle';
+  const after=spGrid();let same=true;for(let i=0;i<after.length;i++)if(after[i]!==before[i]){same=false;break}
+  SP.msg=same?(wasE?'e + e = e: the zero plus itself is still the zero. ✓':'Added e and the pile came back exactly as it was. ✓ It is recurrent, so e acts as zero.'):'Added e and the pile changed: it wasn’t recurrent. Now it is, so adding e again changes nothing.';SP.busy=''}
+function* spTaskFind(){const n=SP.n;spSet(()=>6);SP.busy='Step 1 of 2: six grains on every square, toppling to (6)°';SP.msg='';while(SP.box)yield 'settle';
+  spSet(o=>6-SP.a[o]);SP.busy='Step 2 of 2: 6 − (6)°, toppling to e';while(SP.box)yield 'settle';
+  if(!SP.ident.has(n))SP.ident.set(n,Uint8Array.from(spGrid()));SP.busy='';SP.msg=`That is e for ${n} × ${n}: the sandpile that acts as zero.`}
+function spResize(n){const wasE=SP.isE||SP.wantE;spCancel();SP.rain=false;$('#sp-rain').textContent='Rain grains';spAlloc(n);SP.msg='';spFitK(n);if(wasE){SP.wantE=true;SP.task=spTaskShow()}reqSP()}
+function spFitK(n){if(!spFits(n,sSPk.v)||!spFits(n,sSPk.v+1)){let k=8;while(k<18&&spFits(n,k+1))k++;sSPk.set(k,true)}}
+function spDrop(x,y,G){const S=SP,o=(y+1)*S.W+x+1,v=Math.min(S.a[o]+G,1<<28);S.added+=v-S.a[o];S.a[o]=v;if(v>=4)spGrow(x+1,y+1);spTouched();S.msg=''}
+function spAval(sz){const S=SP;S.avN++;S.avLast=sz;if(!sz){S.av0++;return}S.hist[Math.min(47,Math.floor(Math.log2(sz)))]++;if(sz>S.avMax)S.avMax=sz}
+function spRain(t0,B){const S=SP,v=sSPv.v;let m;if(v<6){if(++S.fc<2**(6-v))return;S.fc=0;m=1}else m=v>=12?1e9:2**(v-6);const n=S.n,W=S.W;
+  for(let i=0;i<m;i++){const o=(1+(Math.random()*n|0))*W+1+(Math.random()*n|0);S.a[o]++;S.added++;let sz=0;if(S.a[o]>=4){S.st[0]=o;sz=spRelax(S.a,n,1,S,S.heat,150)}spAval(sz);if((i&7)===7&&performance.now()-t0>B)break}spTouched()}
+/* drawing */
+function spPaint(){const S=SP,n=S.n,W=S.W,a=S.a,h8=S.heat,d=S.img.data,P=S.lut,cnt=S.cnt;let hot=false,k=0;cnt.fill(0);
+  for(let y=1;y<=n;y++){let o=y*W+1;for(let x=0;x<n;x++,o++,k+=4){const v=a[o],c=v>3?4:v<0?0:v;cnt[c]++;let r=P[c*3],g=P[c*3+1],b=P[c*3+2];const t=h8[o];
+    if(t){hot=true;const f=t*(.78/255);r+=(255-r)*f;g+=(255-g)*f;b+=(255-b)*f;h8[o]=t>40?t-(t>>2)-4:0}d[k]=r;d[k+1]=g;d[k+2]=b;d[k+3]=255}}
+  S.hot=hot;S.ox.putImageData(S.img,0,0);const gc=S.gc;S.gx.clearRect(0,0,gc.width,gc.height);S.gx.imageSmoothingEnabled=true;S.gx.drawImage(S.oc,0,0,gc.width,gc.height)}
+function spLayout(st,full){const W=st.w,H=st.h;if(!full){const s=Math.min(W,H);return{gx:(W-s)/2,gy:(H-s)/2,s}}
+  const key=W+'x'+H;if(SP.lay&&SP.lay.key===key)return SP.lay;const sr=st.cv.getBoundingClientRect(),mr=st.cv.closest('.stage').querySelector('.pane.mini').getBoundingClientRect();
+  const mx=mr.left-sr.left,my=mr.top-sr.top,p=8,C=Math.min(W,H)-2*p,A=Math.min(H-2*p,mx-2*p),V=Math.min(W-2*p,my-2*p);let L;
+  if(Math.max(A,V)>=.85*C)L=A>=V?{gx:p,gy:(H-A)/2,s:A,strip:{x:2*p+A,y:p,w:W-3*p-A,h:my-2*p}}:{gx:(W-V)/2,gy:p,s:V,strip:{x:p,y:2*p+V,w:mx-2*p,h:H-3*p-V}};
+  else L={gx:(W-C)/2,gy:(H-C)/2,s:C};L.key=key;return SP.lay=L}
+function spDraw(){const st=SPC;if(!st.w||!SP.a)return;spPaint();const g=st.ctx,full=st.cv.parentNode.classList.contains('full'),L=spLayout(st,full),n=SP.n,V=SP.view;SP.L=L;
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#07080b';g.fillRect(0,0,st.w,st.h);
+  const{gx,gy,s}=L,cs=s*V.z/n,ox=gx+s/2-V.cx*cs,oy=gy+s/2-V.cy*cs;
+  g.save();g.beginPath();g.rect(gx,gy,s,s);g.clip();g.imageSmoothingEnabled=false;g.drawImage(SP.oc,ox,oy,n*cs,n*cs);
+  g.globalCompositeOperation='lighter';g.globalAlpha=.14;g.imageSmoothingEnabled=true;g.drawImage(SP.gc,ox,oy,n*cs,n*cs);g.restore();
+  g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=1;g.strokeRect(gx-.5,gy-.5,s+1,s+1);
+  const T=L.strip;if(T&&T.w>=64&&T.h>=64)spLegend(g,T)}
+function spWrap(g,t,w){const out=[];let line='';for(const wd of t.split(' ')){const tr=line?line+' '+wd:wd;if(line&&g.measureText(tr).width>w){out.push(line);line=wd}else line=tr}if(line)out.push(line);return out}
+function spLegend(g,T){const pal=SPPAL[SP.pal],n=SP.n,wide=T.w>T.h,fs=wide?Math.min(20,T.w/11):Math.min(22,Math.max(14,T.w/6.5));g.textBaseline='alphabetic';g.textAlign='left';
+  const title=SP.isE?`e, the zero of the ${n} × ${n} sandpile group`:SP.box?'toppling…':'tap or drag to drop sand';g.font=`italic ${Math.round(fs*.78)}px ${SER}`;g.fillStyle=SP.isE?C.yellow:C.dim;
+  const lines=spWrap(g,title,T.w-4).slice(0,3),lh=fs*.98;lines.forEach((l,i)=>g.fillText(l,T.x,T.y+lh*(i+.8)));let y=T.y+lh*(lines.length+.5);
+  const it=(i,x,yy)=>{const col=i<4?pal[i]:'#fffaf0',sw=fs*.85;g.fillStyle=col;g.shadowColor=col;g.shadowBlur=i?10:0;g.fillRect(x,yy-sw*.8,sw,sw);g.shadowBlur=0;
+    if(!i){g.strokeStyle='#3a3f48';g.lineWidth=1;g.strokeRect(x+.5,yy-sw*.8+.5,sw-1,sw-1)}g.fillStyle=C.ink;g.font=`italic ${Math.round(fs)}px ${SER}`;g.fillText(i<4?String(i):'4+',x+sw+5,yy);
+    return g.measureText(i<4?String(i):'4+').width+sw+5};
+  if(wide){const cw=T.w/5;for(let i=0;i<5;i++){const x=T.x+i*cw;it(i,x,y+fs);g.fillStyle=C.dim;g.font=`${Math.max(10,Math.round(fs*.55))}px Inter,sans-serif`;g.fillText(spFmt(SP.cnt[i]),x,y+fs*2)}}
+  else{const rh=Math.min((T.y+T.h-y)/5,fs*2.1);for(let i=0;i<5;i++){const yy=y+rh*(i+.75),w=it(i,T.x,yy);g.fillStyle=C.dim;g.font=`${Math.max(10,Math.round(fs*.55))}px Inter,sans-serif`;g.fillText(spFmt(SP.cnt[i]),T.x+w+7,yy)}}}
+function spDrawH(){const st=SPH;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h,sm=W<300,S=SP,hb=S.hist;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#07080b';g.fillRect(0,0,W,H);
+  let bmax=-1,tot=0;for(let b=0;b<hb.length;b++)if(hb[b]){bmax=b;tot+=hb[b]}
+  if(bmax<2){g.fillStyle=C.dim;g.textAlign='center';g.font=`italic ${sm?12:17}px ${SER}`;const ls=sm?['Tap “Rain grains”','to record avalanches']:['Tap “Rain grains” to drop sand one grain at a time.','Each avalanche is counted here by its size.'];
+    ls.forEach((t,i)=>g.fillText(t,W/2,H/2+(i-.5)*(sm?16:24)));return}
+  const pl=sm?14:52,pr=sm?8:18,pt=sm?26:40,pb=sm?14:44,X0=pl,X1=W-pr,Y0=pt,Y1=H-pb,xm=bmax+1;const pts=[];
+  for(let b=0;b<=bmax;b++)if(hb[b])pts.push([b+.5,Math.log2(hb[b]/2**b/tot),b,hb[b]]);let ymin=Infinity,ymax=-Infinity;for(const p of pts){ymin=Math.min(ymin,p[1]);ymax=Math.max(ymax,p[1])}if(ymax-ymin<1)ymin=ymax-1;
+  const px=l=>X0+l/xm*(X1-X0),py=v=>Y1-(v-ymin)/(ymax-ymin)*(Y1-Y0);
+  g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=1;g.beginPath();g.moveTo(X0,Y0);g.lineTo(X0,Y1);g.lineTo(X1,Y1);g.stroke();
+  if(!sm){g.fillStyle=C.dim;g.font=`italic 13px ${SER}`;g.textAlign='center';for(let d=0,s=1;Math.log2(s)<=xm;d++,s*=10){const X=px(Math.log2(s));g.beginPath();g.moveTo(X,Y1);g.lineTo(X,Y1+4);g.stroke();g.fillText(d<3?String(s):'10'+sup(d),X,Y1+18)}
+    g.font='12px Inter,sans-serif';g.fillText('avalanche size (topplings)',(X0+X1)/2,H-8);g.save();g.translate(16,(Y0+Y1)/2);g.rotate(-Math.PI/2);g.fillText('how often (log scale)',0,0);g.restore()}
+  const fit=pts.filter(p=>p[3]>=4&&p[2]<=bmax-2);let slope=null;if(fit.length>=3){let sx=0,sy=0,sxx=0,sxy=0;for(const p of fit){sx+=p[0];sy+=p[1];sxx+=p[0]*p[0];sxy+=p[0]*p[1]}const m=fit.length,den=m*sxx-sx*sx;
+    if(Math.abs(den)>1e-9){slope=(m*sxy-sx*sy)/den;const c0=(sy-slope*sx)/m,a0=fit[0][0]-.5,a1=fit[fit.length-1][0]+.5;g.strokeStyle='rgba(88,196,221,.85)';g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();g.moveTo(px(a0),py(c0+slope*a0));g.lineTo(px(a1),py(c0+slope*a1));g.stroke();g.setLineDash([])}}
+  g.save();g.globalCompositeOperation='lighter';for(const p of pts){const X=px(p[0]),Y=py(p[1]),r=sm?2.4:4;g.fillStyle='rgba(244,211,69,.25)';g.beginPath();g.arc(X,Y,r*2.4,0,7);g.fill();g.fillStyle=C.yellow;g.beginPath();g.arc(X,Y,r,0,7);g.fill()}g.restore();
+  if(S.avLast>0){const b=Math.min(47,Math.floor(Math.log2(S.avLast)));const p=pts.find(q=>q[2]===b);if(p){g.strokeStyle=PINK;g.lineWidth=1.5;g.beginPath();g.arc(px(p[0]),py(p[1]),sm?6:9,0,7);g.stroke()}}
+  if(slope!==null&&fin(slope)){g.fillStyle=C.ink;g.textAlign='right';g.font=`italic ${sm?11:15}px ${SER}`;g.textAlign='left';g.fillText(`slope ≈ ${slope<0?'−':''}${Math.abs(slope).toFixed(2)}`,X0+(sm?4:10),Y1-(sm?5:10))}}
+function spRead(){const S=SP,n=S.n,gr=spCount(S.a,n);let h=`${n} × ${n} grid · <b>${spFmt(gr)}</b> grains · ${spFmt(S.lost)} fell off the edge<br><small>${spFmt(S.top)} topplings so far · ${S.box?'toppling…':S.rain?'raining':'stable'}`;
+  if(!S.box&&!S.rain&&S.rec!==null)h+=S.rec?' · recurrent':' · not recurrent';h+='</small>';
+  if(S.busy)h+='<br>'+S.busy;else if(S.msg)h+='<br>'+S.msg;
+  if(S.avN)h+=`<br><small>${spFmt(S.avN)} grains rained · ${spFmt(S.avN-S.av0)} started avalanches · biggest ${spFmt(S.avMax)} topplings</small>`;$('#sp-read').innerHTML=h}
+const reqSP=raf(spDraw),reqSPH=raf(spDrawH);
+const SPC=canv('#sp-c',()=>{SP.lay=null;reqSP()}),SPH=canv('#sp-h',()=>reqSPH());
+function spFrame(){const S=SP,t0=performance.now(),B=spSmall?9:12;let ch=S.dirty;S.dirty=false;
+  if(S.box){ch=true;if(S.fast){if(!S.fj)S.fj=spStabG(S.a,S.n,S);while(performance.now()-t0<B){if(S.fj.next().done){S.fj=null;spFindBox();break}}}
+    else{const v=sSPv.v;if(v<3){if(++S.fc>=2**(3-v)){S.fc=0;spWave(230)}}else{const m=v>=12?1e9:2**(v-3),hl=v<6?230:v<9?150:90;for(let i=0;i<m&&S.box;i++){spWave(hl);if((i&3)===3&&performance.now()-t0>B)break}}}
+    if(!S.box)spSettled()}
+  if(!S.box&&S.task){ch=true;while(performance.now()-t0<B){const r=S.task.next();if(r.done){S.task=null;S.busy='';S.fast=false;break}if(S.box)break}if(!S.box&&!S.task)spSettled()}
+  if(!S.box&&!S.task&&S.rain){ch=true;spRain(t0,B);reqSPH()}
+  if(!S.box&&!S.task&&!S.rain&&S.rec===null){S.rec=spRecurrent(S.a,S.n);const e=S.ident.get(S.n);S.isE=!!e&&spSame(e);ch=true}
+  if(ch||S.hot)spDraw();if(ch&&t0-S.readT>120){S.readT=t0;spRead()}else if(ch)S.rdue=true;else if(S.rdue&&t0-S.readT>120){S.rdue=false;S.readT=t0;spRead()}}
+loop(()=>{if(!SP.inited){if(!$('#sandpile').classList.contains('on'))return;SP.inited=true;spLut();spAlloc(sSPn.v);spFitK(SP.n);SP.task=spTaskShow()}if(active('sandpile'))spFrame()});
+/* touch: one finger drops sand, two fingers pinch-zoom; wheel zooms */
+function spCell(p){const L=SP.L;if(!L)return null;const n=SP.n,V=SP.view,cs=L.s*V.z/n,X=V.cx+(p[0]-L.gx-L.s/2)/cs,Y=V.cy+(p[1]-L.gy-L.s/2)/cs;
+  if(p[0]<L.gx||p[1]<L.gy||p[0]>L.gx+L.s||p[1]>L.gy+L.s||!(X>=0&&Y>=0&&X<n&&Y<n))return null;return[Math.floor(X),Math.floor(Y)]}
+function spClampV(){const V=SP.view,n=SP.n;V.z=Math.min(Math.max(1,V.z),Math.max(1,n/6));const h=n/(2*V.z);V.cx=Math.min(n-h,Math.max(h,V.cx));V.cy=Math.min(n-h,Math.max(h,V.cy));SP.dirty=true}
+function spZoomAt(p,z){const L=SP.L;if(!L)return;const V=SP.view,n=SP.n,cs=L.s*V.z/n,gx=V.cx+(p[0]-L.gx-L.s/2)/cs,gy=V.cy+(p[1]-L.gy-L.s/2)/cs;V.z=z;spClampV();const c2=L.s*V.z/n;V.cx=gx-(p[0]-L.gx-L.s/2)/c2;V.cy=gy-(p[1]-L.gy-L.s/2)/c2;spClampV()}
+{const cv=SPC.cv,pts=new Map();let mode=null,last=null,pin=null;
+  const drop=c=>{if(!SP.a)return;spDrop(c[0],c[1],2**sSPg.v)};
+  cv.addEventListener('pointerdown',e=>{if(!SP.a)return;cv.setPointerCapture(e.pointerId);const p=pos(SPC,e);pts.set(e.pointerId,p);
+    if(pts.size===1){mode='paint';spCancel();const c=spCell(p);last=c;if(c)drop(c)}
+    else if(pts.size===2){const[a,b]=[...pts.values()],L=SP.L;mode='pinch';if(!L)return;const V=SP.view,cs=L.s*V.z/SP.n,m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      pin={d:Math.max(8,Math.hypot(a[0]-b[0],a[1]-b[1])),z:V.z,g:[V.cx+(m[0]-L.gx-L.s/2)/cs,V.cy+(m[1]-L.gy-L.s/2)/cs]}}});
+  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pos(SPC,e);pts.set(e.pointerId,p);
+    if(mode==='paint'){const c=spCell(p);if(c&&last){const dx=c[0]-last[0],dy=c[1]-last[1],m=Math.max(Math.abs(dx),Math.abs(dy));for(let i=1;i<=m;i++)drop([Math.round(last[0]+dx*i/m),Math.round(last[1]+dy*i/m)])}else if(c)drop(c);last=c}
+    else if(mode==='pinch'&&pin&&pts.size===2){const[a,b]=[...pts.values()],L=SP.L,V=SP.view;V.z=pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pin.d;spClampV();const cs=L.s*V.z/SP.n,m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      V.cx=pin.g[0]-(m[0]-L.gx-L.s/2)/cs;V.cy=pin.g[1]-(m[1]-L.gy-L.s/2)/cs;spClampV()}});
+  const up=e=>{pts.delete(e.pointerId);if(!pts.size){mode=null;pin=null;last=null}else if(mode==='pinch')mode='done'};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  /* real wheels only: a synthetic wheel is the global double-tap zoom, and here quick taps mean more sand */
+  cv.addEventListener('wheel',e=>{e.preventDefault();if(e.isTrusted)spZoomAt(pos(SPC,e),SP.view.z*Math.exp(-e.deltaY*.0015))},{passive:false})}
+$('#sp-stab').onclick=()=>{if(SP.box||SP.task)SP.fast=true;else SP.msg='Already stable.';SP.dirty=true};
+$('#sp-rain').onclick=e=>{SP.rain=!SP.rain;if(SP.rain)spCancel();e.currentTarget.textContent=SP.rain?'Stop rain':'Rain grains';SP.dirty=true};
+$('#sp-clear').onclick=()=>{spCancel();spSet(()=>0);SP.hist.fill(0);Object.assign(SP,{av0:0,avN:0,avMax:0,avLast:0,msg:''});reqSPH()};
+$('#sp-ops').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!SP.a)return;spCancel();const op=b.dataset.op,a=SP.a;
+  if(op==='rand'&&spAdd(()=>Math.random()*4|0))SP.msg='Added a random pile (0 to 3 grains on each square).';
+  if(op==='three'&&spAdd(()=>3))SP.msg='Added 3 grains everywhere. Whatever settles out is now recurrent.';
+  if(op==='double'){const c=a.slice();if(spAdd(o=>c[o]))SP.msg='Added the pile to itself.'}});
+$('#sp-zero').onclick=()=>{if(!SP.a)return;spCancel();SP.task=spTaskZero();SP.dirty=true};
+$('#sp-find').onclick=()=>{if(!SP.a)return;spCancel();SP.task=spTaskFind();SP.dirty=true};
+$('#sp-centre').onclick=()=>{if(!SP.a)return;spCancel();const n=SP.n,k=sSPk.v,c=Math.floor(n/2);spSet((o,x,y)=>x===c&&y===c?2**k:0);
+  SP.msg=spFits(n,k)?`2${sup(k)} grains on one square. Watch the fractal grow.`:`2${sup(k)} grains is more than a ${n} × ${n} grid can hold: some will fall off the edge.`};
+$('#sp-view').onclick=()=>{SP.view={z:1,cx:SP.n/2,cy:SP.n/2};SP.dirty=true};
+$('#sp-pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SP.pal=+b.dataset.p;for(const x of $('#sp-pal').children)x.classList.toggle('on',x===b);spLut()});
+window.mathExplorer=Object.assign(window.mathExplorer||{},{sandpile:{state:()=>{const S=SP;if(!S.a)return null;if(!S.box&&!S.task&&S.rec===null)S.rec=spRecurrent(S.a,S.n);
+  return{n:S.n,grains:spCount(S.a,S.n),lost:S.lost,added:S.added,topples:S.top,stable:!S.box&&!S.task,busy:!!S.task,recurrent:S.rec,isZero:S.isE,avalanches:S.avN,zoom:S.view.z}},
+  grid:()=>SP.a?Array.from(spGrid()):null,zero:()=>{const e=SP.ident.get(SP.n);return e?Array.from(e):null}}});
+
 /* ================= GALLERY (persistent tile strip) ================= */
 {const gal=$('#gallery');document.querySelectorAll('#home .tile').forEach(t=>{const a=document.createElement('a');a.href=t.getAttribute('href');a.dataset.tab=a.href.split('#')[1];const im=document.createElement('img');im.src=t.querySelector('img').getAttribute('src');im.alt='';im.loading='lazy';const sp=document.createElement('span');sp.textContent=t.querySelector('h2').textContent;a.append(im,sp);gal.appendChild(a)});
   const hdr=()=>document.documentElement.style.setProperty('--hdr',(document.querySelector('header').offsetHeight+8)+'px');hdr();addEventListener('resize',hdr)}
 /* ================= ROUTING ================= */
-const TABS=['home','hodge','padic','mandelbrot','polynomials','zeta','pendulum','newton','quaternions','life','collatz','times','rectangle'];
+const TABS=['home','hodge','padic','mandelbrot','polynomials','zeta','pendulum','newton','quaternions','life','collatz','times','rectangle','sandpile'];
 try{history.scrollRestoration='manual'}catch(e){}
 function route(){let h=location.hash.slice(1);if(!TABS.includes(h))h='home';for(const t of TABS){$('#'+t).classList.toggle('on',t===h);const tb=$('#tab-'+t);if(tb)tb.classList.toggle('on',t===h)}scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0));setTimeout(()=>scrollTo(0,0),60);document.body.dataset.tab=h;document.querySelectorAll('#gallery a').forEach(a=>a.classList.toggle('on',a.dataset.tab===h));
   if(h==='collatz'&&!Z.inited){Z.inited=true;requestAnimationFrame(()=>zcompute())}}
