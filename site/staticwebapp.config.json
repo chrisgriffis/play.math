@@ -7,10 +7,17 @@
       "/*.png",
       "/patterns/*",
       "/thumbs/*",
-      "/*.ico"
+      "/*.ico",
+      "/icons/*"
     ]
   },
   "routes": [
+    {
+      "route": "/icons/*",
+      "headers": {
+        "cache-control": "public, max-age=604800"
+      }
+    },
     {
       "route": "/thumbs/*",
       "headers": {

@@ -2374,10 +2374,11 @@ test('a deep link opens at the top with the header and tabs visible', async ({ p
   }
 });
 
-test('favicon: static icons resolve and the tab icon animates', async ({ page, request }) => {
-  for (const f of ['/favicon.ico', '/favicon-32.png', '/apple-touch-icon.png']) expect((await request.get(f)).status(), f).toBe(200);
+test('favicon: static icons resolve and the tab icon rotates through exhibit icons', async ({ page, request }) => {
+  for (const f of ['/favicon.ico', '/favicon-32.png', '/apple-touch-icon.png', '/icons/zeta.png', '/icons/backprop.png']) expect((await request.get(f)).status(), f).toBe(200);
   await page.goto('/index.html');
   const h0 = await page.locator('#favicon').getAttribute('href');
-  await expect.poll(() => page.locator('#favicon').getAttribute('href'), { timeout: 5000 }).not.toBe(h0);
-  expect(await page.locator('#favicon').getAttribute('href')).toMatch(/^data:image\/png;base64,/);
+  expect(h0).toMatch(/^icons\/[a-z]+\.png$/);
+  await expect.poll(() => page.locator('#favicon').getAttribute('href'), { timeout: 12000 }).not.toBe(h0);
+  expect(await page.locator('#favicon').getAttribute('href')).toMatch(/^icons\/[a-z]+\.png$/);
 });
