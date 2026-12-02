@@ -7,7 +7,7 @@ Live target: https://play.math.chrisgriffis.co
 
 ## Playgrounds
 
-Landing page: fourteen square tiles with live-captured thumbnails (site/thumbs/), one per playground.
+Landing page: fifteen square tiles with live-captured thumbnails (site/thumbs/), one per playground.
 
 - Quaternions: rotate / multiply / slice scenes. Drag the cube (trackball), drag q anywhere
   on the projected 3-sphere, drag the dashed circle to spin. Slice shows S3 passing through
@@ -52,6 +52,12 @@ Landing page: fourteen square tiles with live-captured thumbnails (site/thumbs/)
   curl F through S) are integrated numerically and agree; bulge and lean the cap and the flux stays
   put. A draggable tangent tile shows r_u, r_v and n = r_u x r_v; "Watch the cells cancel"
   animates interior edges cancelling. Inset: the flat (u, v) domain coloured by (curl F).n.
+- Map colouring: a Voronoi map (tap to found a country, drag or tap its capital) on a flat rectangle
+  or a flat torus (opposite edges glued, drawn tiled). Greedy, DSATUR, Kempe chains (smallest-last
+  order, chain swaps flash) and backtracking with random restarts (proves 4, 5, 6 impossible on the
+  seven-country torus map, which is K7). Paint mode with red conflict borders and a colour count;
+  dual graph overlay; inset chord diagram of borders grouped by colour. Grid graph view: BFS and
+  Dijkstra (terrain costs) floods, random spanning tree maze, and Solve.
 
 On desktop a slim strip of tile thumbnails down the left edge switches playgrounds.
 
