@@ -645,6 +645,7 @@ test('stokes: tile area is |n| du dv, cells and morph animate, inset drags the p
   await expect(page.locator('#stokes .pane.full canvas')).toHaveId('sk3d');
   await page.click('#stokes .swap');
   await expect(page.locator('#stokes .pane.full canvas')).toHaveId('skuv');
+  await expect.poll(async () => (await page.locator('#skuv').boundingBox()).width).toBeGreaterThan(300);
   const box = await page.locator('#skuv').boundingBox();
   await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
   await expect.poll(() => page.evaluate(() => { const t = window.mathExplorer.stokes.state(); return t.u > 0.3 && t.u < 0.7 && t.v > 2 && t.v < 4.3; })).toBe(true);

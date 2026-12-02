@@ -2406,7 +2406,7 @@ function skPick(st,p){const P=skProj(st);let best=null,bd=Infinity;for(let i=0;i
       if(Math.abs(det)>1e-6){const wx=(d*dx-b*dy)/det,wy=(-c*dx+a*dy)/det,R0=Math.max(.05,skR0());skSetAx(SK.ax+wx/R0,SK.ay+wy/R0);skUpdate()}}});
   const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(!pts.size)mode=null;else if(mode==='pinch'){mode=null}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();SK.zoom=Math.max(.45,Math.min(3.5,SK.zoom*Math.pow(.999,e.deltaY)));reqSK()},{passive:false})}
-{const cv=SKU.cv;let dn=false;const at=e=>{const G=skUVg(SKU),p=pos(SKU,e);SK.u=Math.max(0,Math.min(1,(p[0]-G.l)/G.w));SK.v=Math.max(0,Math.min(TWOPI*.9999,(G.t+G.h-p[1])/G.h*TWOPI));skTileCalc();skRead();reqSK()};
+{const cv=SKU.cv;let dn=false;const at=e=>{const rc=cv.getBoundingClientRect(),G=skUVg({w:rc.width,h:rc.height}),p=pos(SKU,e);SK.u=Math.max(0,Math.min(1,(p[0]-G.l)/G.w));SK.v=Math.max(0,Math.min(TWOPI*.9999,(G.t+G.h-p[1])/G.h*TWOPI));skTileCalc();skRead();reqSK()};
   cv.addEventListener('pointerdown',e=>{dn=true;cv.setPointerCapture(e.pointerId);at(e)});cv.addEventListener('pointermove',e=>{if(dn)at(e)});const up=()=>dn=false;cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
 loop(t=>{const dt=Math.min(.05,Math.max(0,(t-SK.last)/1000));SK.last=t;if(!active('stokes'))return;SK.t+=dt;if(SK.cells)SK.ct+=dt;
   if(SK.morph){SK.mt+=dt;SK.bulge=Math.max(-.8,Math.min(2.6,.9+1.4*Math.sin(.8*SK.mt)));skSetAx(.38*Math.cos(.5*SK.mt),.38*Math.sin(.5*SK.mt));sSkB.set(SK.bulge,true);skUpdate()}
