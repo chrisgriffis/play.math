@@ -7,7 +7,7 @@ Live target: https://play.math.chrisgriffis.co
 
 ## Playgrounds
 
-Landing page: twelve square tiles with live-captured thumbnails (site/thumbs/), one per playground.
+Landing page: thirteen square tiles with live-captured thumbnails (site/thumbs/), one per playground.
 
 - Quaternions: rotate / multiply / slice scenes. Drag the cube (trackball), drag q anywhere
   on the projected 3-sphere, drag the dashed circle to spin. Slice shows S3 passing through
@@ -41,6 +41,11 @@ Landing page: twelve square tiles with live-captured thumbnails (site/thumbs/), 
   pairs, hashes them in 3D, and Newton-polishes two distinct pairs with equal midpoint and length
   (a self-intersection, i.e. an inscribed rectangle); "Slide along the family" continues along the
   self-intersection curve. Includes a fold-cut-flip-roll animation of why the pairs form a Moebius strip.
+- Sandpiles: the abelian sandpile model. Tap or drag to drop grains; 4 or more topple to the 4
+  neighbours and grains fall off the edge. Animated toppling waves, instant Stabilize (in-place
+  sweeps after a least-action pre-firing from a discrete Poisson solve), random / all-3s / self
+  addition, the identity e = (6 - (6)deg)deg with an "e + pile = pile" check (Dhar's burning test for
+  recurrence), 2^k grains on the centre, and rain mode with a log-log avalanche-size inset.
 
 On desktop a slim strip of tile thumbnails down the left edge switches playgrounds.
 

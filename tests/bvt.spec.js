@@ -2,7 +2,7 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'newton', 'quaternions', 'life', 'collatz', 'times', 'rectangle'];
+const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'newton', 'quaternions', 'life', 'collatz', 'times', 'rectangle', 'sandpile'];
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
@@ -169,7 +169,7 @@ test('quaternions: pass S3 sweeps w and can be stopped', async ({ page }) => {
 test('background running is a per-sim option, not a global header toggle', async ({ page }) => {
   await go(page, 'pendulum');
   await expect(page.locator('header .bgopt')).toHaveCount(0);
-  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge', 'rectangle']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
+  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge', 'rectangle', 'sandpile']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
   await page.check('#bg-pendulum');
   await page.goto('/index.html#times');
   await go(page, 'pendulum');
@@ -345,7 +345,7 @@ test('order: tiles, tab row and gallery share the curated order', async ({ page 
   expect(await page.locator('header nav a').evaluateAll(a => a.map(e => e.getAttribute('href')).filter(h => h !== '#home'))).toEqual(want);
   expect(await page.locator('#gallery a').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
   await expect(page.locator('.tile[href="#zeta"] img')).toHaveAttribute('src', 'thumbs/zeta.jpg');
-  await expect(page.locator('#home .lede')).toContainText('Twelve playgrounds');
+  await expect(page.locator('#home .lede')).toContainText('Thirteen playgrounds');
 });
 
 test('hodge: tau = i lights (1, 0, 1) with rho 4; a generic tau gives rho 3', async ({ page }) => {
@@ -388,11 +388,12 @@ test('hodge: Wander moves tau and Stop freezes it; swap exchanges the views', as
   await expect.poll(() => page.evaluate(() => { const e = window.mathExplorer.hodge.state(); return Number.isFinite(e.x) && e.y > 0; })).toBe(true);
 });
 
-test('plaque credits: 3Blue1Brown and Mathologer on the right tabs, none elsewhere', async ({ page }) => {
+test('plaque credits: 3Blue1Brown, Mathologer and Numberphile on the right tabs, none elsewhere', async ({ page }) => {
   await page.goto('/index.html');
   const yt3 = 'https://www.youtube.com/@3blue1brown', pt3 = 'https://www.patreon.com/3blue1brown';
   const ytm = 'https://www.youtube.com/@Mathologer', ptm = 'https://www.patreon.com/mathologer';
-  const want = { quaternions: [yt3, pt3], zeta: [yt3, pt3], newton: [yt3, pt3], mandelbrot: [yt3, pt3], times: [ytm, ptm], rectangle: [yt3, pt3] };
+  const ytn = 'https://www.youtube.com/@numberphile', ptn = 'https://www.patreon.com/numberphile';
+  const want = { quaternions: [yt3, pt3], zeta: [yt3, pt3], newton: [yt3, pt3], mandelbrot: [yt3, pt3], times: [ytm, ptm], rectangle: [yt3, pt3], sandpile: [ytn, ptn] };
   for (const [tab, hrefs] of Object.entries(want)) {
     const got = await page.locator(`#${tab} .plq .credit a`).evaluateAll(a => a.map(e => e.getAttribute('href')));
     expect(got, tab).toEqual(hrefs);
@@ -498,6 +499,84 @@ test('rectangle: dragging A along the loop and a freehand loop both work', async
   expect(s1.loop).not.toEqual(s0.loop);
   await page.click('#ir-find');
   expectRectangle((await irState(page)).rect);
+});
+
+const spState = page => page.evaluate(() => window.mathExplorer.sandpile.state());
+async function spSettle(page) {
+  await page.click('#sp-stab');
+  await expect.poll(async () => { const s = await spState(page); return !!s && s.stable; }, { timeout: 30_000 }).toBe(true);
+  return spState(page);
+}
+
+test('sandpile: opens on the zero e; e + a recurrent pile gives the same pile back', async ({ page }) => {
+  await go(page, 'sandpile');
+  await expect.poll(async () => { const s = await spState(page); return !!s && s.isZero; }, { timeout: 30_000 }).toBe(true);
+  await setRange(page, 'sp-n', 40);
+  await page.click('#sp-ops [data-op=three]');
+  const s = await spSettle(page);
+  expect(s.recurrent, 'anything + all 3s settles into a recurrent pile').toBe(true);
+  const before = await page.evaluate(() => window.mathExplorer.sandpile.grid());
+  await page.click('#sp-zero');
+  await expect(page.locator('#sp-read')).toContainText('came back exactly', { timeout: 30_000 });
+  expect(await page.evaluate(() => window.mathExplorer.sandpile.grid())).toEqual(before);
+  const e = await page.evaluate(() => window.mathExplorer.sandpile.zero());
+  expect(e.length).toBe(1600);
+  expect(e.every(v => v >= 0 && v <= 3)).toBe(true);
+  expect(e.some(v => v !== 3), 'e is not the all-3 pile').toBe(true);
+});
+
+test('sandpile: Watch e form animates (6 − (6)°)° into the same zero', async ({ page }) => {
+  await go(page, 'sandpile');
+  await setRange(page, 'sp-n', 24);
+  await page.click('#sp-find');
+  await expect(page.locator('#sp-read')).toContainText('Step', { timeout: 10_000 });
+  await expect(page.locator('#sp-read')).toContainText('acts as zero', { timeout: 30_000 });
+  const s = await spState(page);
+  expect(s.isZero).toBe(true);
+  expect(s.recurrent).toBe(true);
+  expect(await page.evaluate(() => window.mathExplorer.sandpile.grid())).toEqual(await page.evaluate(() => window.mathExplorer.sandpile.zero()));
+});
+
+test('sandpile: stabilizing keeps every grain except those lost off the edge', async ({ page }) => {
+  await go(page, 'sandpile');
+  await setRange(page, 'sp-n', 32);
+  await setRange(page, 'sp-k', 14);
+  await page.click('#sp-centre');
+  await expect(page.locator('#sp-read')).toContainText('fall off the edge');
+  let s = await spSettle(page);
+  expect(s.added).toBe(16384);
+  expect(s.lost).toBeGreaterThan(0);
+  expect(s.grains + s.lost).toBe(s.added);
+  expect((await page.evaluate(() => window.mathExplorer.sandpile.grid())).every(v => v >= 0 && v <= 3)).toBe(true);
+  await page.click('#sp-ops [data-op=rand]');
+  await page.click('#sp-ops [data-op=double]');
+  s = await spSettle(page);
+  expect(s.grains + s.lost).toBe(s.added);
+  await setRange(page, 'sp-n', 121);
+  await setRange(page, 'sp-k', 13);
+  await page.click('#sp-centre');
+  s = await spSettle(page);
+  expect(s.lost, 'a pile that fits loses nothing').toBe(0);
+  expect(s.grains).toBe(8192);
+  const g = await page.evaluate(() => window.mathExplorer.sandpile.grid()), n = 121, at = (x, y) => g[y * n + x];
+  let sym = true;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (at(x, y) !== at(n - 1 - x, y) || at(x, y) !== at(y, x)) sym = false;
+  expect(sym, 'the centre pile has the symmetry of the square').toBe(true);
+});
+
+test('sandpile: rain records avalanches in the inset', async ({ page }) => {
+  await go(page, 'sandpile');
+  await setRange(page, 'sp-n', 48);
+  await page.click('#sp-ops [data-op=three]');
+  await spSettle(page);
+  await setRange(page, 'sp-v', 12);
+  await page.click('#sp-rain');
+  await expect(page.locator('#sp-rain')).toHaveText('Stop rain');
+  await expect.poll(async () => (await spState(page)).avalanches, { timeout: 15_000 }).toBeGreaterThan(200);
+  await page.click('#sp-rain');
+  const s = await spState(page);
+  expect(s.grains + s.lost).toBe(s.added);
+  await expect(page.locator('#sp-read')).toContainText('biggest');
 });
 
 /* ---------- sad paths ---------- */
@@ -678,4 +757,43 @@ test('double-tap on a viewer zooms in one step (touch)', async ({ page }, info) 
   await page.waitForTimeout(60);
   await page.touchscreen.tap(x, y);
   await expect(page.locator('#mread')).not.toHaveText(s0);
+});
+
+test('sandpile: size extremes, rapid taps and drags stay finite', async ({ page }) => {
+  await go(page, 'sandpile');
+  for (const n of [16, 256, 16, 255, 17]) await setRange(page, 'sp-n', n);
+  await setRange(page, 'sp-g', 14);
+  await setRange(page, 'sp-v', 0);
+  const box = await page.locator('#sp-c').boundingBox();
+  for (let i = 0; i < 30; i++) await page.mouse.click(box.x + box.width * (0.05 + 0.03 * i), box.y + box.height * (0.9 - 0.025 * i));
+  await page.mouse.move(box.x + 5, box.y + 5); await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 5, box.y + box.height - 5, { steps: 12 }); await page.mouse.up();
+  await page.click('#sp-ops [data-op=double]');
+  await setRange(page, 'sp-v', 12);
+  const s = await spSettle(page);
+  expect(s.grains + s.lost).toBe(s.added);
+  expect(Number.isFinite(s.topples)).toBe(true);
+  await page.click('#sp-stab');
+  await expect(page.locator('#sp-read')).toContainText('Already stable');
+  await page.click('#sp-rain'); await page.click('#sp-rain');
+  await page.click('#sp-clear');
+  await expect(page.locator('#sp-read')).toContainText(/grid · 0 grains/);
+  await page.click('#sandpile .swap');
+  await expect(page.locator('#sandpile .pane.full canvas')).toHaveId('sp-h');
+  await page.click('#sandpile .swap');
+});
+
+test('sandpile: a quick double tap drops sand twice instead of zooming (touch)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'touch gesture');
+  await go(page, 'sandpile');
+  await setRange(page, 'sp-n', 40);
+  await page.click('#sp-clear');
+  await setRange(page, 'sp-g', 3);
+  const box = await page.locator('#sp-c').boundingBox();
+  const x = box.x + box.width * 0.4, y = box.y + box.width * 0.4;
+  await page.touchscreen.tap(x, y);
+  await page.waitForTimeout(60);
+  await page.touchscreen.tap(x, y);
+  await expect.poll(async () => (await spState(page)).added).toBe(16);
+  expect((await spState(page)).zoom).toBe(1);
 });
