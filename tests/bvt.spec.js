@@ -2,7 +2,7 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['hodge', 'padic', 'backprop', 'polynomials', 'mandelbrot', 'zeta', 'pendulum', 'coloring', 'newton', 'sandpile', 'stokes', 'rectangle', 'quaternions', 'spin', 'times', 'duality', 'life', 'collatz'];
+const TABS = ['hodge', 'padic', 'backprop', 'polynomials', 'mandelbrot', 'zeta', 'pendulum', 'duality', 'newton', 'sandpile', 'stokes', 'rectangle', 'coloring', 'quaternions', 'spin', 'times', 'life', 'collatz'];
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
