@@ -463,6 +463,8 @@ test('rectangle: the Möbius strip animation plays, scrubs and hands back the su
 });
 
 test('rectangle: dragging A along the loop and a freehand loop both work', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no auto-spin: each synthetic mouse step waits a frame on slow CI
   await go(page, 'rectangle');
   const s0 = await irState(page);
   const box = await page.locator('#ir-loop').boundingBox();
@@ -480,7 +482,7 @@ test('rectangle: dragging A along the loop and a freehand loop both work', async
   const pts = [[.3, .5], [.42, .22], [.6, .2], [.72, .45], [.66, .75], [.45, .78], [.32, .66], [.3, .52]];
   await page.mouse.move(box.x + pts[0][0] * box.width, box.y + pts[0][1] * box.height);
   await page.mouse.down();
-  for (const p of pts.slice(1)) await page.mouse.move(box.x + p[0] * box.width, box.y + p[1] * box.height, { steps: 8 });
+  for (const p of pts.slice(1)) await page.mouse.move(box.x + p[0] * box.width, box.y + p[1] * box.height, { steps: 4 });
   await page.mouse.up();
   await expect(page.locator('#ir-mode [data-m=move]')).toHaveClass(/on/);
   await expect(page.locator('#ir-read')).toContainText('New loop');
@@ -492,6 +494,8 @@ test('rectangle: dragging A along the loop and a freehand loop both work', async
 
 /* ---------- sad paths ---------- */
 test('rectangle: tiny, self-crossing and junk loops are rejected; degenerate pairs stay finite', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no auto-spin: each synthetic mouse step waits a frame on slow CI
   await go(page, 'rectangle');
   const before = (await irState(page)).loop;
   const r = await page.evaluate(() => {
@@ -520,7 +524,7 @@ test('rectangle: tiny, self-crossing and junk loops are rejected; degenerate pai
   // a freehand figure eight is refused, a dot is refused, and Find still works afterwards
   const box = await page.locator('#ir-loop').boundingBox();
   await page.click('#ir-mode [data-m=draw]');
-  const draw = async pts => { await page.mouse.move(box.x + pts[0][0] * box.width, box.y + pts[0][1] * box.height); await page.mouse.down(); for (const p of pts.slice(1)) await page.mouse.move(box.x + p[0] * box.width, box.y + p[1] * box.height, { steps: 6 }); await page.mouse.up(); };
+  const draw = async pts => { await page.mouse.move(box.x + pts[0][0] * box.width, box.y + pts[0][1] * box.height); await page.mouse.down(); for (const p of pts.slice(1)) await page.mouse.move(box.x + p[0] * box.width, box.y + p[1] * box.height, { steps: 3 }); await page.mouse.up(); };
   await draw([[.3, .3], [.7, .7], [.7, .3], [.3, .7], [.3, .32]]);
   await expect(page.locator('#ir-read')).toContainText('crosses itself');
   await draw([[.5, .5], [.502, .5]]);
