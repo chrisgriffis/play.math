@@ -2,7 +2,7 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'coloring', 'newton', 'sandpile', 'stokes', 'rectangle', 'quaternions', 'spin', 'times', 'duality', 'life', 'collatz', 'backprop'];
+const TABS = ['hodge', 'padic', 'backprop', 'polynomials', 'mandelbrot', 'zeta', 'pendulum', 'coloring', 'newton', 'sandpile', 'stokes', 'rectangle', 'quaternions', 'spin', 'times', 'duality', 'life', 'collatz'];
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
@@ -344,7 +344,7 @@ test('order: tiles, tab row and gallery share the curated order', async ({ page 
   expect(await page.locator('.tile').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
   expect(await page.locator('header nav a').evaluateAll(a => a.map(e => e.getAttribute('href')).filter(h => h !== '#home'))).toEqual(want);
   expect(await page.locator('#gallery a').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
-  await expect(page.locator('.tile[href="#zeta"] img')).toHaveAttribute('src', 'thumbs/zeta.jpg');
+  await expect(page.locator('.tile[href="#zeta"] img')).toHaveAttribute('src', /^thumbs\/zeta\.jpg\?v=[0-9a-f]{10}$/);
   await expect(page.locator('#home .lede')).toContainText('Eighteen playgrounds');
 });
 
@@ -388,17 +388,20 @@ test('hodge: Wander moves tau and Stop freezes it; swap exchanges the views', as
   await expect.poll(() => page.evaluate(() => { const e = window.mathExplorer.hodge.state(); return Number.isFinite(e.x) && e.y > 0; })).toBe(true);
 });
 
-test('plaque credits: 3Blue1Brown, Mathologer, Numberphile and Chris Olah on the right tabs, none elsewhere', async ({ page }) => {
+test('plaque credits: each inspired exhibit credits its creator, none elsewhere', async ({ page }) => {
   await page.goto('/index.html');
-  const yt3 = 'https://www.youtube.com/@3blue1brown', pt3 = 'https://www.patreon.com/3blue1brown';
-  const ytm = 'https://www.youtube.com/@Mathologer', ptm = 'https://www.patreon.com/mathologer';
-  const ytn = 'https://www.youtube.com/@numberphile', ptn = 'https://www.patreon.com/numberphile';
-  const want = { quaternions: [yt3, pt3], zeta: [yt3, pt3], newton: [yt3, pt3], mandelbrot: [yt3, pt3], times: [ytm, ptm], rectangle: [yt3, pt3], sandpile: [ytn, ptn], backprop: [yt3, 'https://www.3blue1brown.com/topics/neural-networks', pt3, 'https://colah.github.io/posts/2014-03-NN-Manifolds-Topology/', 'https://github.com/colah/NN-Topology-Post'] };
+  const b3 = ['https://www.youtube.com/@3blue1brown', 'https://www.patreon.com/3blue1brown'];
+  const sw = ['https://www.youtube.com/@twoswap', 'https://www.patreon.com/2swap'];
+  const want = { quaternions: b3, zeta: b3, newton: b3, rectangle: b3, mandelbrot: sw, polynomials: sw, pendulum: sw,
+    sandpile: ['https://www.youtube.com/@numberphile', 'https://www.patreon.com/numberphile'],
+    times: ['https://www.youtube.com/@Mathologer', 'https://www.patreon.com/mathologer'],
+    life: ['https://www.youtube.com/@RationalAnimations', 'https://www.rationalanimations.com/donate'],
+    backprop: ['https://colah.github.io/posts/2014-03-NN-Manifolds-Topology/', 'https://github.com/colah/NN-Topology-Post'] };
   for (const [tab, hrefs] of Object.entries(want)) {
     const got = await page.locator(`#${tab} .plq .credit a`).evaluateAll(a => a.map(e => e.getAttribute('href')));
     expect(got, tab).toEqual(hrefs);
   }
-  for (const tab of ['padic', 'collatz', 'polynomials', 'pendulum', 'life', 'hodge', 'coloring', 'spin'])
+  for (const tab of ['hodge', 'padic', 'coloring', 'stokes', 'spin', 'duality', 'collatz'])
     await expect(page.locator(`#${tab} .plq .credit`), tab).toHaveCount(0);
 });
 
@@ -1663,14 +1666,25 @@ test('the tab row keeps the active tab in view', async ({ page }) => {
   }
 });
 
-test('homage footer: not-affiliated disclaimer and Patreon links on every page', async ({ page }) => {
-  for (const tab of ['home', 'zeta', 'times']) {
-    await page.goto('/index.html' + (tab === 'home' ? '' : '#' + tab));
-    const f = page.locator('footer.homage');
-    await expect(f).toBeVisible();
-    await expect(f).toContainText('Not affiliated with or endorsed by');
-    for (const h of ['https://www.patreon.com/3blue1brown', 'https://www.patreon.com/numberphile', 'https://www.patreon.com/mathologer']) await expect(f.locator(`a[href="${h}"]`)).toHaveCount(1);
-  }
+test('homage footer: per exhibit, only where the exhibit is inspired by someone', async ({ page }) => {
+  const f = page.locator('footer.homage');
+  await page.goto('/index.html#pendulum');
+  await expect(f).toBeVisible();
+  await expect(f).toContainText('2swap');
+  await expect(f).toContainText('Not affiliated with or endorsed by 2swap');
+  await expect(f.locator('a[href="https://www.patreon.com/2swap"]')).toHaveCount(1);
+  await expect(f).not.toContainText('3Blue1Brown');
+  await page.goto('/index.html#times');
+  await expect(f).toContainText('Mathologer');
+  await expect(f).not.toContainText('2swap');
+  await page.goto('/index.html#life');
+  await expect(f.locator('a[href="https://www.rationalanimations.com/donate"]')).toHaveCount(1);
+  await page.goto('/index.html#backprop');
+  await expect(f).toContainText('Chris Olah');
+  for (const tab of ['hodge', 'stokes', 'collatz']) { await page.goto('/index.html#' + tab); await expect(f).toBeHidden(); }
+  await page.goto('/index.html');
+  await expect(f).toBeVisible();
+  await expect(f).toContainText('independent project');
 });
 
 /* ---------- backpropagation ---------- */
@@ -2002,4 +2016,15 @@ test('untangle: controls, the movie, drag-orbit in 3D, and junk input stay finit
   await page.click('#bp-mode [data-m=mar]');
   await expect(page.locator('#bp-c-mar')).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.mathExplorer.backprop.state().mode)).toBe('mar');
+});
+
+test('thumbnail URLs carry a fresh content stamp (run scripts/stamp-thumbs.py after changing a thumbnail)', async () => {
+  const fs = require('fs'), path = require('path'), crypto = require('crypto');
+  const site = path.join(__dirname, '..', 'site'), html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
+  const refs = [...html.matchAll(/thumbs\/([a-z0-9_-]+\.jpg)(\?v=([0-9a-f]+))?/g)];
+  expect(refs.length).toBeGreaterThanOrEqual(18);
+  for (const [, name, , v] of refs) {
+    const h = crypto.createHash('sha1').update(fs.readFileSync(path.join(site, 'thumbs', name))).digest('hex').slice(0, 10);
+    expect(v, name + ' stamp').toBe(h);
+  }
 });
