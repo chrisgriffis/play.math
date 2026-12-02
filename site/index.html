@@ -772,29 +772,38 @@ footer.homage a:hover{color:var(--blue)}
   </div></div>
   <aside class="ctl">
     <h2>Backpropagation</h2>
-    <div class="seg" id="bp-mode"><button data-m="mar" class="on">Marbles</button><button data-m="unt">Untangle</button></div>
-    <div id="bp-c-mar">
-    <p>Each marble is a guess at two weights, w₁ and w₂. The height of the ground is the loss L(w₁, w₂): how wrong that guess is. Every step, a marble moves a little way against the slope, downhill. Tap the terrain to drop a marble, drag to orbit, then press Flatten to see the same descent as a map with arrows.</p>
+    <div class="seg" id="bp-mode"><button data-m="net" class="on">Network</button><button data-m="mar">Marbles</button><button data-m="unt">Untangle</button></div>
+    <div id="bp-c-net">
+    <p>A small neural network learns to tell yellow points from blue ones, one example at a time. Watch the values flow forward through the layers, the error at the end, the blame flow backward (that's backpropagation), and every weight nudge itself downhill. An edge's thickness is the size of its weight: blue is positive, orange negative. Tap an edge to see its slope, or tap the data plane to add a point.</p>
+    <div class="seg" id="bp-nd"><button data-d="blobs">Blobs</button><button data-d="xor" class="on">XOR</button><button data-d="circle">Circle</button><button data-d="spiral">Spiral</button></div>
+    <div class="btns"><button class="pri" id="bp-nff">Fast-forward</button><button id="bp-npause">Pause</button><button id="bp-nstep">Step</button><button id="bp-nshuf">Shuffle weights</button><button id="bp-ncls">Adding: yellow</button><button id="bp-nclr">Clear points</button></div>
+    <div id="bp-nslid"></div>
+    </div>
+    <div id="bp-c-mar" hidden>
+    <p>Each marble is a guess at two weights, w₁ and w₂. The height of the ground is the loss L(w₁, w₂): how wrong that guess is. Every step, a marble moves a little way against the slope, downhill. Tap the terrain to drop a marble, drag to orbit, then press Flatten to 2D to see the same descent as a map with arrows.</p>
     <div class="seg" id="bp-pre"><button data-p="pot" class="on">Potholes</button><button data-p="ros">Banana</button><button data-p="sad">Saddle</button><button data-p="nn">Tiny net</button></div>
-    <div class="btns"><button class="pri" id="bp-rain">Rain marbles</button><button id="bp-flat">Flatten</button><button id="bp-pause">Pause</button><button id="bp-clear">Clear</button><button id="bp-view">Reset view</button></div>
+    <div class="btns"><button class="pri" id="bp-rain">Rain marbles</button><button id="bp-flat">Flatten to 2D</button><button id="bp-pause">Pause</button><button id="bp-clear">Clear</button><button id="bp-view">Reset view</button><button id="bp-rand">Random terrain</button></div>
     <div id="bp-slid"></div>
     </div>
     <div id="bp-c-unt" hidden>
     <p>A tiny network learns to sort blue points from yellow ones. Each layer stretches, turns and shifts the whole plane (W x + b), then squashes it (tanh). Watch the plane itself bend, layer by layer, until one straight line splits the colors. It keeps training as you watch.</p>
     <div class="seg" id="bp-data"><button data-d="spiral">Spirals</button><button data-d="rings">Rings</button><button data-d="xor" class="on">XOR</button></div>
-    <div class="btns"><button class="pri" id="bp-lift">Lift to 3D</button><button id="bp-lplay">Pause the movie</button><button id="bp-tpause">Pause training</button><button id="bp-retrain">Retrain</button></div>
+    <div class="btns"><button class="pri" id="bp-lift">Flatten to 2D</button><button id="bp-lplay">Pause the movie</button><button id="bp-tpause">Pause training</button><button id="bp-retrain">Retrain</button></div>
     <div id="bp-uslid"></div>
     </div>
     <label class="bgopt"><input type="checkbox" data-bg="backprop" id="bg-backprop"> Keep running when I leave this tab</label>
     <div class="read" id="bp-read"></div>
-    <p class="note" id="bp-note-mar">Each step is w ← w − η∇L, or with momentum v ← βv − η∇L, w ← w + v. A marble settles when the slope under it is less than 10⁻⁵ and it has stopped moving, and it is counted under the pothole it settled in. A marble that leaves the map is marked as flown off and fades away. Past the gray stretch of the learning-rate slider, even the sharpest pothole can't hold a marble.</p>
+    <p class="note" id="bp-note-net">Each hidden unit computes h = tanh(w · a + b) from the values a coming in, and the output ŷ = σ(w · h + b) is the network's confidence that the point is yellow. The loss on one example is the cross-entropy ℓ = −[y log ŷ + (1 − y) log(1 − ŷ)], and its slope at the output is simply ŷ − y. Going backward, a unit's blame δ is the weighted sum of the blame of the units it feeds, times tanh′ = 1 − h². An edge's slope is ∂ℓ/∂w = δ · a, and the update is w ← w − η ∂ℓ/∂w: stochastic gradient descent, one example at a time. Fast-forward trains on 600 examples quickly, then goes back to one at a time.</p>
+    <p class="note" id="bp-note-mar" hidden>Each step is w ← w − η∇L, or with momentum v ← βv − η∇L, w ← w + v. A marble settles when the slope under it is less than 10⁻⁵ and it has stopped moving, and it is counted under the pothole it settled in. A marble that leaves the map is marked as flown off and fades away. Past the gray stretch of the learning-rate slider, even the sharpest pothole can't hold a marble. Animation speed only sets how many steps play each second; it never changes where a marble goes. Random terrain scatters the chosen number of potholes, kept apart so each one holds its own minimum.</p>
     <p class="note" id="bp-note-unt" hidden>The movie slides every point in a straight line from where it is to where the next step sends it. Training uses Adam, a form of gradient descent that gives each weight its own step size, on the cross-entropy loss plus a small penalty for each W straying far from the identity, which keeps the bending gentle; the slopes come from backpropagation. With 3 neurons per layer the plane starts as the flat sheet z = 0 in space.</p>
   </aside>
   <aside class="plq" aria-label="About backpropagation"><h2>Backpropagation</h2><div class="by">How a neural network learns: roll downhill on its mistakes, and let the chain rule find the slope</div>
+<h3>How a network learns</h3>
+<p>The Network view shows a small neural network: two inputs x₁ and x₂ (a point of the plane), a layer or two of hidden units, and one output ŷ, the network's confidence that the point is yellow. Every edge is a weight. Training repeats four moves, one example at a time. Forward pass: the point's coordinates flow left to right; each hidden unit adds up its weighted inputs plus a bias and squashes the sum with tanh, and the output squashes its sum into a probability with the sigmoid σ. Error: compare ŷ with the right answer y, 1 for yellow and 0 for blue. The loss ℓ = −[y log ŷ + (1 − y) log(1 − ŷ)] is small when the network is confidently right, and its slope at the output is simply ŷ − y. Backward pass: that error flows right to left. Each unit's share of the blame, δ, is the weighted sum of the blame of the units it feeds, times the slope of its own tanh, 1 − h². An edge's slope is then ∂ℓ/∂w = δ · a: the blame at its right end times the value at its left end. Update: every weight steps downhill, w ← w − η ∂ℓ/∂w, so the edges visibly thicken, thin or change color. Repeat for a few thousand examples and the colored map in the inset, the network's guess at every point of the plane, bends to fit the data.</p>
 <h3>A landscape made of mistakes</h3>
 <p>A neural network is a machine with knobs, called weights. Show it an example, compare its answer with the right one, and score how wrong it was. Average that score over all the examples and you get one number, the loss L. Real networks have millions or billions of knobs. Give a machine just two, w₁ and w₂, and every setting of the knobs is a point on the floor, and the loss is the height of the ground above it. Training means finding a low spot.</p>
 <h3>Which way is down?</h3>
-<p>Standing anywhere on the terrain, the gradient ∇L = (∂L/∂w₁, ∂L/∂w₂) is an arrow on the floor. It points the way the ground rises fastest, and its length says how steep that is. To go down, step the opposite way: w ← w − η∇L. That is gradient descent, an idea Augustin-Louis Cauchy described in 1847. Press Flatten and the hills fold down into a contour map seen from above. The white arrows show −∇L: they cross the contour lines at right angles and point downhill, toward the lettered minima. The marbles are the same in both views.</p>
+<p>Standing anywhere on the terrain, the gradient ∇L = (∂L/∂w₁, ∂L/∂w₂) is an arrow on the floor. It points the way the ground rises fastest, and its length says how steep that is. To go down, step the opposite way: w ← w − η∇L. That is gradient descent, an idea Augustin-Louis Cauchy described in 1847. Press Flatten to 2D and the hills fold down into a contour map seen from above. The white arrows show −∇L: they cross the contour lines at right angles and point downhill, toward the lettered minima. The marbles are the same in both views.</p>
 <h3>Local versus global</h3>
 <p>A marble only feels the slope right under its feet. It settles in the first pothole it rolls into, a local minimum, even if a deeper one sits just over the ridge. Rain a swarm and count where they land: where a marble starts decides where it ends. The deepest pothole is the global minimum, labeled A. The × marks are saddles: flat spots that go up one way and down the other.</p>
 <h3>Step size and momentum</h3>
@@ -811,7 +820,7 @@ footer.homage a:hover{color:var(--blue)}
 <h3>Ambient isotopy</h3>
 <p>If W can be undone (its determinant isn't 0), the layer is a continuous, one-to-one deformation of the plane with a continuous way back: it stretches and squashes, but never tears or glues. Better, you can get there by a smooth movie that deforms the whole surrounding space a little at a time, starting from doing nothing at all. A movie like that, where all of space moves and carries the data with it, is what topologists call an ambient isotopy. Some layers flip the plane over like a mirror; relabeling two neurons undoes the flip, and the straight-line movie used here can briefly squash the plane flat at those moments.</p>
 <h3>Why the rings get stuck</h3>
-<p>Pick Rings and keep the network in the plane, with 2 neurons per layer. The inner ring sits inside the outer one, and a deformation that never tears can't get it out: it stays inside wherever the outer ring goes, and a straight line with the whole outer ring on one side has everything inside it on that side too. A layer whose W can't be undone is no help either, because it squashes the plane onto a line, where the inner ring's shadow lands inside the outer ring's. Olah argues that, however many layers you stack, a network with 2 neurons per layer can't classify these rings perfectly. Watch the accuracy stall below 100%.</p>
+<p>Pick Rings and press Flatten to 2D, so the network stays in the plane with 2 neurons per layer. The inner ring sits inside the outer one, and a deformation that never tears can't get it out: it stays inside wherever the outer ring goes, and a straight line with the whole outer ring on one side has everything inside it on that side too. A layer whose W can't be undone is no help either, because it squashes the plane onto a line, where the inner ring's shadow lands inside the outer ring's. Olah argues that, however many layers you stack, a network with 2 neurons per layer can't classify these rings perfectly. Watch the accuracy stall below 100%.</p>
 <h3>Room to move</h3>
 <p>Now press Lift to 3D. With 3 neurons per layer, the plane becomes a flat sheet inside space and the layers bend it in three dimensions. The inner ring can simply rise out of the sheet, past the outer one, and a flat plane slides between them. Extra dimensions make untangling possible. The same happens one step up: a knotted loop of string in space can't be untied without cutting it, but in four dimensions every such knot comes undone. Olah notes that any n-dimensional shape can be untangled in 2n + 2 dimensions. That is one picture of why wider layers help.</p><div><a href="https://en.wikipedia.org/wiki/Backpropagation" target="_blank" rel="noopener">Backpropagation &rarr;</a><a href="https://en.wikipedia.org/wiki/Gradient_descent" target="_blank" rel="noopener">Gradient descent &rarr;</a><a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener">Rumelhart, Hinton and Williams (1986) &rarr;</a><a href="https://arxiv.org/abs/1406.2572" target="_blank" rel="noopener">Dauphin et al. (2014) &rarr;</a><a href="https://en.wikipedia.org/wiki/Ambient_isotopy" target="_blank" rel="noopener">Ambient isotopy &rarr;</a></div></aside>
 </section>
@@ -3524,28 +3533,47 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{spin:{
       energy:{E:sbDE(D.al),E0:sbDE(D.a0*Math.PI/180),M:SBDM,a:SBDA,g:SBG0,ball:[D.al*Math.cos(D.phi),D.al*Math.sin(D.phi),sbDE(D.al)],drawn:sbLP(D.al,D.phi),zPerJ:SBLZ/SBLE},inset:SB.dins},
     top:{t:T.t,theta:T.th,phi:T.phi,bounds:T.b.slice(),kind:T.kind,fell:T.fell,slow:T.slow,w3:T.w3}}}}});
 /* ================= BACKPROPAGATION (loss landscapes, gradient descent, the chain rule) ================= */
-const BPWL=[[-1.6,1.25,1.6,.62],[1.45,1.5,1.05,.55],[1.55,-1.35,1.3,.7],[-1.35,-1.55,.75,.48],[.15,-.05,.55,.42]],BPRG={a:[-.4,2.8],b:[.35,.5],h:.9,s:.28};
+/* the hand-made Potholes: [w₁, w₂, depth, width] of each well (the middle one first, so any count from 1 to 6 keeps the bowl's center filled) */
+const BPWL=[[.15,-.05,.55,.42],[-1.6,1.25,1.6,.62],[1.55,-1.35,1.3,.7],[1.45,1.5,1.05,.55],[-1.35,-1.55,.75,.48],[-2.35,-.05,.8,.42]],BPRG={a:[-.4,2.8],b:[.35,.5],h:.9,s:.28},BPNP=6,BPNPMAX=24;
 /* the tiny net's data: roughly 1.3 tanh(1.4x) plus a little noise */
 const BPX=[-2,-1.3,-.7,-.2,.4,.9,1.5,2.1],BPY=[-1.21,-1.333,-.929,-.415,.76,1.066,1.332,1.203];
 const BPMC=[C.yellow,C.teal,PINK,C.blue,C.green,C.orange,C.purple,C.red];
 const BPSM=matchMedia('(max-width:600px)').matches;
-function bpRidge(x,y){const a=BPRG.a,b=BPRG.b,dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy))),px=a[0]+t*dx-x,py=a[1]+t*dy-y,s2=BPRG.s*BPRG.s,e=BPRG.h*Math.exp(-(px*px+py*py)/(2*s2));return[e,e*px/s2,e*py/s2]}
+function bpRidge(x,y,RG){const a=RG.a,b=RG.b,dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy))),px=a[0]+t*dx-x,py=a[1]+t*dy-y,s2=RG.s*RG.s,e=RG.h*Math.exp(-(px*px+py*py)/(2*s2));return[e,e*px/s2,e*py/s2]}
+/* a pothole terrain: a shallow bowl centered at bc, minus Gaussian wells W, plus a ridge RG */
+function bpMkT(o){const W=o.W,k=o.k,bc=o.bc,RG=o.RG;return{name:o.name,R:3,c:[0,0],k:0,lr:.03,mom:.8,spd:3.5,lab:o.lab,W,np:W.length,seed:o.seed,
+  L(x,y){let s=k*((x-bc[0])*(x-bc[0])+(y-bc[1])*(y-bc[1]));for(const[a,b,d,w]of W)s-=d*Math.exp(-((x-a)*(x-a)+(y-b)*(y-b))/(2*w*w));return s+bpRidge(x,y,RG)[0]},
+  G(x,y){let gx=2*k*(x-bc[0]),gy=2*k*(y-bc[1]);for(const[a,b,d,w]of W){const e=d*Math.exp(-((x-a)*(x-a)+(y-b)*(y-b))/(2*w*w))/(w*w);gx+=e*(x-a);gy+=e*(y-b)}const r=bpRidge(x,y,RG);return[gx+r[1],gy+r[2]]}}}
+const bpWord=n=>['no','one','two','three','four','five','six','seven','eight','nine'][n]||String(n);
+const bpWellsLab=(n,how)=>`L = a shallow bowl, minus ${bpWord(n)} Gaussian pothole${n===1?'':'s'}${how}, plus a ridge`;
+/* random potholes: centers kept apart (so no two wells melt into one), random depths and widths, a bowl centered on the deepest well and a ridge pointing away from it; retried until every well holds its own minimum */
+function bpGenRand(seed,n,name){seed=Math.floor(Math.abs(+seed))%4294967296;n=Math.max(1,Math.min(BPNPMAX,Math.round(+n)||1));let best=null;
+  for(let t=0;t<10;t++){const r=bpRng((Math.imul(seed,0x9E3779B1)^Math.imul(n,0x85EBCA77)^Math.imul(t+1,0xC2B2AE3D))>>>0),W=[];let sep=Math.min(2.4,4.7/Math.sqrt(n));
+    for(let i=0;i<n;i++){let c=null;for(let a=0;a<900&&!c;a++){if(a&&a%150===0)sep*=.92;const x=2.5*(2*r()-1),y=2.5*(2*r()-1);if(W.every(q=>Math.hypot(q[0]-x,q[1]-y)>=sep))c=[x,y]}
+      if(!c)break;W.push([c[0],c[1],.5+1.1*r(),Math.min(.75,Math.max(.2,sep*(.26+.1*r())))])}
+    let ia=0;W.forEach((q,i)=>{if(q[2]>W[ia][2])ia=i});const bc=[W[ia][0],W[ia][1]];let a=[bc[0]+1,bc[1]],b=[bc[0]+2.2,bc[1]];
+    for(let q=0;q<16;q++){const th=2*Math.PI*r(),u=[Math.cos(th),Math.sin(th)],tm=Math.min(...[0,1].map(k=>u[k]>1e-9?(2.8-bc[k])/u[k]:u[k]<-1e-9?(-2.8-bc[k])/u[k]:1e9));
+      if(tm<1.9)continue;const L=Math.min(tm,1.9+1.6*r());a=[bc[0]+u[0],bc[1]+u[1]];b=[bc[0]+u[0]*L,bc[1]+u[1]*L];break}
+    const p=bpMkT({name:name||'Random potholes',W,bc,k:.02,RG:{a,b,h:.3+.4*r(),s:.2+.1*r()},seed,lab:bpWellsLab(W.length,name?'':' at random')+(name?'':` (seed ${seed})`)}),m=bpCrit(p).mins.length;
+    if(!best||Math.abs(m-n)<Math.abs(best.m-n))best={p,m};if(m===n&&W.length===n)break}
+  return best.p}
+/* the Potholes preset: the hand-made wells for up to 6, a fixed random layout beyond that */
+function bpPotT(n){n=Math.max(1,Math.min(BPNPMAX,Math.round(+n)||BPNP));if(n>BPWL.length)return bpGenRand(1,n,'Potholes');
+  return bpMkT({name:'Potholes',W:BPWL.slice(0,n),bc:[0,0],k:.035,RG:BPRG,lab:bpWellsLab(n,'')})}
 /* forward and backward pass of y-hat = w2 tanh(w1 x) with loss = mean squared error; rows gets the per-example values */
 function bpNet(a,b,rows){let L=0,g1=0,g2=0;const n=BPX.length;
   for(let i=0;i<n;i++){const x=BPX[i],z=a*x,h=Math.tanh(z),yh=b*h,e=yh-BPY[i],dyh=2*e,dh=dyh*b,dz=dh*(1-h*h),dw1=dz*x,dw2=dyh*h;L+=e*e/n;g1+=dw1/n;g2+=dw2/n;
     if(rows)rows.push({x,y:BPY[i],z,h,yh,l:e*e,dyh,dh,dz,dw1,dw2})}
   return{L,g:[g1,g2]}}
 const BPP={
-  pot:{name:'Potholes',R:3,c:[0,0],k:0,lr:.03,mom:.8,spd:0,lab:'L = a shallow bowl, minus five Gaussian potholes, plus a ridge',
-    L(x,y){let s=.035*(x*x+y*y);for(const[a,b,d,w]of BPWL)s-=d*Math.exp(-((x-a)*(x-a)+(y-b)*(y-b))/(2*w*w));return s+bpRidge(x,y)[0]},
-    G(x,y){let gx=.07*x,gy=.07*y;for(const[a,b,d,w]of BPWL){const e=d*Math.exp(-((x-a)*(x-a)+(y-b)*(y-b))/(2*w*w))/(w*w);gx+=e*(x-a);gy+=e*(y-b)}const r=bpRidge(x,y);return[gx+r[1],gy+r[2]]}},
-  ros:{name:'Rosenbrock banana valley',R:1.4,c:[0,.7],k:1,lr:3e-4,mom:.85,spd:5,lab:'L = (1 − w₁)² + 100(w₂ − w₁²)²',
+  pot:bpPotT(BPNP),
+  ros:{name:'Rosenbrock banana valley',R:1.4,c:[0,.7],k:1,lr:3e-4,mom:.85,spd:10,lab:'L = (1 − w₁)² + 100(w₂ − w₁²)²',
     L(x,y){return(1-x)*(1-x)+100*(y-x*x)*(y-x*x)},G(x,y){const q=y-x*x;return[-2*(1-x)-400*x*q,200*q]}},
-  sad:{name:'Saddle',R:3,c:[0,0],k:0,lr:.05,mom:.8,spd:0,lab:'L = 0.3w₁² + 0.12(w₂² − 2.25)² + 0.15w₂',
+  sad:{name:'Saddle',R:3,c:[0,0],k:0,lr:.05,mom:.8,spd:3.5,lab:'L = 0.3w₁² + 0.12(w₂² − 2.25)² + 0.15w₂',
     L(x,y){return .3*x*x+.12*(y*y-2.25)*(y*y-2.25)+.15*y},G(x,y){return[.6*x,.48*y*(y*y-2.25)+.15]}},
-  nn:{name:'Tiny neural net',R:3,c:[0,0],k:1,lr:.08,mom:.7,spd:2,lab:'L = average of (w₂ tanh(w₁x) − y)² over 8 data points',
+  nn:{name:'Tiny neural net',R:3,c:[0,0],k:1,lr:.08,mom:.7,spd:6,lab:'L = average of (w₂ tanh(w₁x) − y)² over 8 data points',
     L(a,b){return bpNet(a,b).L},G(a,b){return bpNet(a,b).g}}};
-const BP={mode:'mar',pre:'pot',lr:.03,mom:.8,spd:0,f:0,fT:null,yaw:-.55,pitch:.68,zoom:1,M:[],sel:-1,steps:0,run:true,fc:0,divN:0,msg:'',t:0,last:0,inited:false,dirty:true,readT:0,id:0,grid:null,cache:null,ckey:'',arrows:[],cam:null};
+const BP={mode:'net',pre:'pot',np:BPNP,seed:1,acc:0,lr:.03,mom:.8,spd:3.5,f:0,fT:null,yaw:-.55,pitch:.68,zoom:1,M:[],sel:-1,steps:0,run:true,fc:0,divN:0,msg:'',t:0,last:0,inited:false,dirty:true,readT:0,id:0,grid:null,cache:null,ckey:'',arrows:[],cam:null};
 const bpP=()=>BPP[BP.pre];
 function bpHess(p,x,y){const h=1e-5*p.R,a=p.G(x+h,y),b=p.G(x-h,y),c=p.G(x,y+h),d=p.G(x,y-h);return[(a[0]-b[0])/(2*h),((a[1]-b[1])+(c[0]-d[0]))/(4*h),(c[1]-d[1])/(2*h)]}
 function bpEig(H){const tr=H[0]+H[2],det=H[0]*H[2]-H[1]*H[1],s=Math.sqrt(Math.max(0,tr*tr/4-det));return[tr/2-s,tr/2+s]}
@@ -3554,9 +3582,11 @@ function bpCrit(p){if(p.crit)return p.crit;const out=[],K=12,R=p.R;
   const add=(x,y)=>{if(!fin(x)||!fin(y)||Math.abs(x-p.c[0])>R||Math.abs(y-p.c[1])>R)return;const g=p.G(x,y);if(!(Math.hypot(g[0],g[1])<1e-8))return;if(out.some(m=>Math.hypot(m.w[0]-x,m.w[1]-y)<2e-3*R))return;
     const ev=bpEig(bpHess(p,x,y));out.push({w:[x,y],L:p.L(x,y),lam:ev[1],type:ev[0]>0?'min':ev[1]<0?'max':'saddle'})};
   const newton=(x,y)=>{for(let it=0;it<60;it++){const g=p.G(x,y),H=bpHess(p,x,y),det=H[0]*H[2]-H[1]*H[1];if(!(Math.abs(det)>1e-14))return[NaN,NaN];let dx=(H[2]*g[0]-H[1]*g[1])/det,dy=(H[0]*g[1]-H[1]*g[0])/det;const s=Math.hypot(dx,dy),cap=.25*R;if(s>cap){dx*=cap/s;dy*=cap/s}x-=dx;y-=dy;if(s<1e-12)break}return[x,y]};
-  for(let i=0;i<K;i++)for(let j=0;j<K;j++){const x0=p.c[0]+R*(2*(i+.5)/K-1),y0=p.c[1]+R*(2*(j+.5)/K-1);add(...newton(x0,y0));let x=x0,y=y0;
-    for(let it=0;it<300;it++){const g=p.G(x,y),gg=g[0]*g[0]+g[1]*g[1];if(!(gg>1e-16))break;const L0=p.L(x,y);let t=R;while(t>1e-14&&!(p.L(x-t*g[0],y-t*g[1])<=L0-.3*t*gg))t*=.5;x-=t*g[0];y-=t*g[1]}add(...newton(x,y))}
-  out.sort((a,b)=>a.L-b.L);const mins=out.filter(m=>m.type==='min');mins.forEach((m,i)=>{m.lab='ABCDEFGH'[i]||'?';m.col=BPMC[i%BPMC.length]});
+  const from=(x0,y0)=>{add(...newton(x0,y0));let x=x0,y=y0;
+    for(let it=0;it<300;it++){const g=p.G(x,y),gg=g[0]*g[0]+g[1]*g[1];if(!(gg>1e-16))break;const L0=p.L(x,y);let t=R;while(t>1e-14&&!(p.L(x-t*g[0],y-t*g[1])<=L0-.3*t*gg))t*=.5;x-=t*g[0];y-=t*g[1]}add(...newton(x,y))};
+  for(let i=0;i<K;i++)for(let j=0;j<K;j++)from(p.c[0]+R*(2*(i+.5)/K-1),p.c[1]+R*(2*(j+.5)/K-1));
+  if(p.W)for(const q of p.W)from(q[0],q[1]);
+  out.sort((a,b)=>a.L-b.L);const mins=out.filter(m=>m.type==='min');mins.forEach((m,i)=>{m.lab='ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i]||'?';m.col=BPMC[i%BPMC.length]});
   return p.crit={mins,sads:out.filter(m=>m.type==='saddle'),lam:Math.max(1e-9,...mins.map(m=>m.lam))}}
 /* the height grid, the color of the ground and its contour lines */
 function bpGrid(){const p=bpP(),N=BPSM?44:60,n1=N+1,Lg=new Float64Array(n1*n1),D=new Float64Array(n1*n1);let lo=Infinity,hi=-Infinity;
@@ -3650,7 +3680,7 @@ function bpDrop(a,b){a=+a;b=+b;if(!fin(a)||!fin(b))return false;const p=bpP(),q=
   bpAdd(bpNew(x,y));BP.sel=BP.M.length-1;BP.msg=x!==a||y!==b?'That spot is off the map, so the marble was placed on its edge.':'';return BP.sel}
 function bpDiverge(m,x,y){const p=bpP(),q=1.06*p.R;m.st='div';m.fade=1;BP.divN++;if(fin(x)&&fin(y))m.w=[Math.max(p.c[0]-q,Math.min(p.c[0]+q,x)),Math.max(p.c[1]-q,Math.min(p.c[1]+q,y))];
   m.L=p.L(m.w[0],m.w[1]);if(!fin(m.L))m.L=BP.grid.hi;m.v=[0,0];BP.msg='A marble flew off the map: its step overshot the pothole. Try a smaller learning rate η.'}
-function bpStep1(m,p){if(m.st!=='roll')return;const lr=BP.lr,b=BP.mom,g=p.G(m.w[0],m.w[1]);if(!fin(g[0])||!fin(g[1])){bpDiverge(m);return}m.g=g;
+function bpStep1(m,p){if(m.st!=='roll')return;m.pw=m.w;const lr=BP.lr,b=BP.mom,g=p.G(m.w[0],m.w[1]);if(!fin(g[0])||!fin(g[1])){bpDiverge(m);return}m.g=g;
   let vx=b*m.v[0]-lr*g[0],vy=b*m.v[1]-lr*g[1];const vm=Math.hypot(vx,vy),cap=4*p.R;if(!(vm<=cap)){const k=vm>0&&fin(vm)?cap/vm:0;vx*=k;vy*=k}
   const x=m.w[0]+vx,y=m.w[1]+vy;m.n++;if(!fin(x)||!fin(y)||Math.abs(x-p.c[0])>1.3*p.R||Math.abs(y-p.c[1])>1.3*p.R){bpDiverge(m,x,y);return}
   m.w=[x,y];m.v=[vx,vy];m.L=p.L(x,y);if(!fin(m.L)){bpDiverge(m);return}
@@ -3659,6 +3689,9 @@ function bpStep1(m,p){if(m.st!=='roll')return;const lr=BP.lr,b=BP.mom,g=p.G(m.w[
   if(Math.hypot(g[0],g[1])<1e-5&&Math.hypot(vx,vy)<1e-6*p.R){const cr=bpCrit(p);let bi=-1,bd=.03*p.R;cr.mins.forEach((q,i)=>{const d=Math.hypot(q.w[0]-x,q.w[1]-y);if(d<bd){bd=d;bi=i}});
     if(bi>=0){m.st='set';m.b=bi}else{const ev=bpEig(bpHess(p,x,y));if(ev[0]>0){m.st='set';m.b=-1}else m.st='stall'}m.g=p.G(x,y)}}
 function bpStepAll(){const p=bpP();for(const m of BP.M)bpStep1(m,p);BP.steps++;BP.dirty=true}
+/* where to draw a marble: between its last two steps, so a slow animation glides instead of jumping */
+function bpAt(m,p){const a=BP.acc,q=m.pw;if(!q||q===m.w||!(a>0)||m.st==='div')return[m.w[0],m.w[1],m.L];const x=q[0]+(m.w[0]-q[0])*a,y=q[1]+(m.w[1]-q[1])*a,L=p.L(x,y);return fin(L)?[x,y,L]:[m.w[0],m.w[1],m.L]}
+const bpRate=()=>Math.pow(2,BP.spd);
 function bpSelM(){const M=BP.M;let m=M[BP.sel];if(m&&!(m.st==='div'&&m.fade<=0))return m;for(let i=M.length-1;i>=0;i--)if(M[i].st!=='div')return M[i];return null}
 /* ---- drawing the main view ---- */
 function bpDraw(){const st=BPC;if(!st.w||!BP.grid)return;const g=st.ctx,cam=bpCam(st),p=bpP(),sm=Math.min(st.w,st.h)<420,mini=st.cv.parentNode.classList.contains('mini');BP.cam=cam;
@@ -3668,17 +3701,18 @@ function bpDraw(){const st=BPC;if(!st.w||!BP.grid)return;const g=st.ctx,cam=bpCa
   g.lineCap='round';g.lineJoin='round';
   for(const m of BP.M){const T=m.tr;if(T.length<2||m.fade<=0)continue;if(m.vk!==cam.key){m.vk=cam.key;m.vis=[]}
     while(m.vis.length<T.length){const q=T[m.vis.length],[X,Y]=bpXY(p,q);m.vis.push(bpVis(cam,X,Y,hz*q[2]+lift)?1:.15)}
-    const col=bpCol8(m),pts=T.map(q=>{const[X,Y]=bpXY(p,q);return cam.P(X,Y,hz*q[2]+lift)}),n=pts.length,cur=cam.P(...bpXY(p,m.w),hz*bpDisp(m.L)+lift);pts.push(cur);m.vis.push(m.vis[m.vis.length-1]);
-    g.strokeStyle=col;for(let k=1;k<=n;k++){const a=(.08+.62*k/n)*m.fade*Math.min(m.vis[k-1],m.vis[k]);g.globalAlpha=a;g.lineWidth=sm?1.6:2.2;g.beginPath();g.moveTo(pts[k-1][0],pts[k-1][1]);g.lineTo(pts[k][0],pts[k][1]);g.stroke()}m.vis.pop()}
+    const at=bpAt(m,p),lt=T[T.length-1],cut=at[0]!==m.w[0]&&lt[0]===m.w[0]&&lt[1]===m.w[1]?1:0,col=bpCol8(m),pts=T.slice(0,T.length-cut).map(q=>{const[X,Y]=bpXY(p,q);return cam.P(X,Y,hz*q[2]+lift)}),n=pts.length,cur=cam.P(...bpXY(p,at),hz*bpDisp(at[2])+lift);
+    if(n<1)continue;pts.push(cur);m.vis.splice(n,0,m.vis[n-1]);
+    g.strokeStyle=col;for(let k=1;k<=n;k++){const a=(.08+.62*k/n)*m.fade*Math.min(m.vis[k-1],m.vis[k]);g.globalAlpha=a;g.lineWidth=sm?1.6:2.2;g.beginPath();g.moveTo(pts[k-1][0],pts[k-1][1]);g.lineTo(pts[k][0],pts[k][1]);g.stroke()}m.vis.splice(n,1)}
   g.globalAlpha=1;
   /* marbles */
   const sel=bpSelM();g.globalCompositeOperation='lighter';
-  for(const m of BP.M){if(m.fade<=0)continue;const[X,Y]=bpXY(p,m.w),Z=hz*bpDisp(m.L)+lift,A=cam.P(X,Y,Z),v=bpVis(cam,X,Y,Z)?1:.3,r=(sm?11:15)*(m===sel?1.25:1);m.scr=A;
+  for(const m of BP.M){if(m.fade<=0)continue;const at=bpAt(m,p),[X,Y]=bpXY(p,at),Z=hz*bpDisp(at[2])+lift,A=cam.P(X,Y,Z),v=bpVis(cam,X,Y,Z)?1:.3,r=(sm?11:15)*(m===sel?1.25:1);m.scr=A;
     g.globalAlpha=m.fade*v;g.drawImage(bpSprite(bpCol8(m)),A[0]-r,A[1]-r,2*r,2*r)}
   g.globalCompositeOperation='source-over';g.globalAlpha=1;
   /* the followed marble: a ring and its −∇L arrow */
   if(sel&&sel.scr){const A=sel.scr,gr=p.G(sel.w[0],sel.w[1]),gm=Math.hypot(gr[0],gr[1]);g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(A[0],A[1],sm?8:10,0,7);g.stroke();
-    if(sel.st==='roll'&&gm>1e-9&&fin(gm)){const[X,Y]=bpXY(p,sel.w),len=.05+.13*Math.tanh(gm/BP.grid.gref),X1=X-gr[0]/gm*len,Y1=Y-gr[1]/gm*len,B=cam.P(X1,Y1,hz*bpZd(X1,Y1)+lift);g.save();g.shadowColor=PINK;g.shadowBlur=8;skArrow(g,A,B,PINK,2.4,sm?8:10);g.restore()}}
+    if(sel.st==='roll'&&gm>1e-9&&fin(gm)){const[X,Y]=bpXY(p,bpAt(sel,p)),len=.05+.13*Math.tanh(gm/BP.grid.gref),X1=X-gr[0]/gm*len,Y1=Y-gr[1]/gm*len,B=cam.P(X1,Y1,hz*bpZd(X1,Y1)+lift);g.save();g.shadowColor=PINK;g.shadowBlur=8;skArrow(g,A,B,PINK,2.4,sm?8:10);g.restore()}}
   /* titles */
   if(!mini){const fs=sm?13:16;g.textAlign='left';g.font=`italic ${fs}px ${SER}`;g.fillStyle='rgba(255,255,255,.88)';g.shadowColor='#000';g.shadowBlur=5;g.fillText(p.name,12,fs+8);
     g.fillStyle='rgba(255,255,255,.6)';g.font=`italic ${fs-2}px ${SER}`;g.fillText(cam.e>.5?'seen from above: arrows show −∇L, downhill':'height = loss L(w₁, w₂)',12,2*fs+10);
@@ -3689,7 +3723,7 @@ function bpDrawCurves(st){const g=st.ctx,W=st.w,H=st.h,sm=W<300,p=bpP(),cr=bpCri
   for(const m of BP.M){n=Math.max(n,m.h.length*m.hs);for(const L of m.h)dmax=Math.max(dmax,bpDisp(L))}dmax=Math.min(1.25,dmax*1.05);
   const px=k=>X0+k/n*(X1-X0),py=d=>Y1-d/dmax*(Y1-Y0);
   g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1;g.beginPath();g.moveTo(X0,Y0);g.lineTo(X0,Y1);g.lineTo(X1,Y1);g.stroke();
-  g.setLineDash([4,4]);g.font=`600 ${fs}px ${SER}`;g.textAlign='right';const used=[];for(const m of cr.mins){const y=py(bpDisp(m.L)),k=used.filter(u=>Math.abs(u-y)<fs).length;used.push(y);g.strokeStyle=m.col;g.globalAlpha=.55;g.beginPath();g.moveTo(X0,y);g.lineTo(X1,y);g.stroke();g.globalAlpha=1;g.fillStyle=m.col;g.fillText(m.lab,X1-k*fs*.85,y-3)}g.setLineDash([]);
+  g.setLineDash([4,4]);g.font=`600 ${fs}px ${SER}`;g.textAlign='right';const used=[];cr.mins.forEach((m,i)=>{const y=py(bpDisp(m.L)),k=used.filter(u=>Math.abs(u-y)<fs).length;g.strokeStyle=m.col;g.globalAlpha=i<8?.55:.3;g.beginPath();g.moveTo(X0,y);g.lineTo(X1,y);g.stroke();g.globalAlpha=1;if(i<8&&k<6){used.push(y);g.fillStyle=m.col;g.fillText(m.lab,X1-k*fs*.85,y-3)}});g.setLineDash([]);
   const sel=bpSelM(),list=BP.M.slice(-160);g.lineJoin='round';
   for(const m of list){if(m.h.length<2)continue;g.strokeStyle=bpCol8(m);g.globalAlpha=(m===sel?1:.5)*Math.max(.25,m.fade);g.lineWidth=m===sel?2.4:1.2;g.beginPath();m.h.forEach((L,i)=>{const x=px(i*m.hs),y=py(bpDisp(L));i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
   g.globalAlpha=1;if(!sm){g.fillStyle=C.dim;g.font='12px Inter,sans-serif';g.textAlign='center';g.fillText(`steps (0 to ${n.toLocaleString('en-US')})`,(X0+X1)/2,H-10);
@@ -3741,14 +3775,14 @@ function bpDrawNet(st){const g=st.ctx,W=st.w,H=st.h,big=W>=300,fs=big?Math.max(1
   rows.forEach((q,i)=>{g.strokeStyle='rgba(255,121,198,.55)';g.setLineDash([3,3]);g.beginPath();g.moveTo(fx(q.x),fy2(q.y));g.lineTo(fx(q.x),fy2(Math.max(-2.4,Math.min(2.4,q.yh))));g.stroke();g.setLineDash([]);
     g.fillStyle=C.yellow;g.beginPath();g.arc(fx(q.x),fy2(q.y),i===si?(big?5:3.5):(big?3.5:2.4),0,7);g.fill();if(i===si){g.strokeStyle='#fff';g.lineWidth=1.4;g.beginPath();g.arc(fx(q.x),fy2(q.y),big?9:6,0,7);g.stroke()}})}
 function bpDrawInset(){const st=BPI;if(!st.w)return;if(BP.pre==='nn')bpDrawNet(st);else bpDrawCurves(st)}
-function bpCaps(){if(BP.mode==='unt'){$('#bp-icapf').textContent='loss (orange) and accuracy (green) while it trains';$('#bp-icapm').textContent='loss and accuracy';$('#bp-cap').textContent=UTCAP[UT.d];$('#bp-capm').textContent=UT.d===3?'the bent sheet':'the bent plane';return}$('#bp-capm').textContent=BP.f>=.5?'the map':'the terrain';$('#bp-cap').textContent='drag to orbit · tap to drop a marble · pinch to zoom';const nn=BP.pre==='nn';$('#bp-icapf').textContent=nn?'the tiny net: values forward (blue), slopes back (pink)':'loss of every marble, step by step';$('#bp-icapm').textContent=nn?'forward and back':'loss per marble'}
+function bpCaps(){if(BP.mode==='net'){$('#bp-cap').textContent='tap an edge to see its slope';$('#bp-capm').textContent='the network';$('#bp-icapf').textContent='the data and the network’s guess: tap to add a point';$('#bp-icapm').textContent='the data';return}if(BP.mode==='unt'){$('#bp-icapf').textContent='loss (orange) and accuracy (green) while it trains';$('#bp-icapm').textContent='loss and accuracy';$('#bp-cap').textContent=UTCAP[UT.d];$('#bp-capm').textContent=UT.d===3?'the bent sheet':'the bent plane';return}$('#bp-capm').textContent=BP.f>=.5?'the map':'the terrain';$('#bp-cap').textContent='drag to orbit · tap to drop a marble · pinch to zoom';const nn=BP.pre==='nn';$('#bp-icapf').textContent=nn?'the tiny net: values forward (blue), slopes back (pink)':'loss of every marble, step by step';$('#bp-icapm').textContent=nn?'forward and back':'loss per marble'}
 /* ---- readout ---- */
 function bpNum(x,d){if(!fin(x))return'—';const a=Math.abs(x);if(a>0&&a<1e-3){const e=Math.floor(Math.log10(a));return(x<0?'−':'')+(a/Math.pow(10,e)).toFixed(1)+' × 10'+sup(e)}if(a>=1e5){const e=Math.floor(Math.log10(a));return(x<0?'−':'')+(a/Math.pow(10,e)).toFixed(1)+' × 10'+sup(e)}return(x<0?'−':'')+a.toFixed(d===undefined?3:d)}
 function bpCounts(){const cr=bpCrit(bpP()),c=cr.mins.map(()=>0);let roll=0,div=0,stall=0,other=0;for(const m of BP.M){if(m.st==='set'){if(m.b>=0)c[m.b]++;else other++}else if(m.st==='div')div++;else if(m.st==='stall')stall++;else roll++}return{c,roll,div,stall,other}}
 function bpBest(){let b=null;for(const m of BP.M)if(m.st!=='div'&&fin(m.L)&&(!b||m.L<b.L))b=m;return b}
-function bpRead(){if(BP.mode==='unt'){utRead();return}const p=bpP(),cr=bpCrit(p),k=bpCounts(),best=bpBest(),sel=bpSelM();
-  let h=`<b>${p.name}</b>: ${p.lab}<br><b>${BP.M.length}</b> marble${BP.M.length===1?'':'s'} · ${BP.steps.toLocaleString('en-US')} steps · η = ${BP.lr===0?'0':bpNum(BP.lr,BP.lr<.01?4:3)} · β = ${BP.mom.toFixed(2)}${BP.run?'':' · paused'}<br>`;
-  h+=cr.mins.map((m,i)=>`<span class="sw" style="background:${m.col}"></span>${m.lab}${i===0?' (global)':''} <small>L = ${bpNum(m.L)}</small>: <b>${k.c[i]}</b>`).join(' · ');
+function bpRead(){if(BP.mode==='net'){ntRead();return}if(BP.mode==='unt'){utRead();return}const p=bpP(),cr=bpCrit(p),k=bpCounts(),best=bpBest(),sel=bpSelM();
+  let h=`<b>${p.name}</b>: ${p.lab}<br><b>${BP.M.length}</b> marble${BP.M.length===1?'':'s'} · ${BP.steps.toLocaleString('en-US')} steps · ${bpRateTxt(bpRate())} · η = ${BP.lr===0?'0':bpNum(BP.lr,BP.lr<.01?4:3)} · β = ${BP.mom.toFixed(2)}${BP.run?'':' · paused'}<br>`;
+  const many=cr.mins.length>8;h+=cr.mins.map((m,i)=>`<span style="white-space:nowrap"><span class="sw" style="background:${m.col}"></span>${m.lab}${i===0?' (global)':''}${many&&i?'':` <small>L = ${bpNum(m.L)}</small>`}: <b>${k.c[i]}</b></span>`).join(' · ');
   h+=`<br><small>still rolling ${k.roll} · stuck on a saddle ${k.stall} · flew off ${k.div}${k.other?' · settled elsewhere '+k.other:''}</small>`;
   h+=best?`<br>Best loss so far: L = <b>${bpNum(best.L,4)}</b> at (w₁, w₂) = (${bpNum(best.w[0],2)}, ${bpNum(best.w[1],2)})`:'<br>Best loss so far: none yet. Rain some marbles.';
   if(sel){const gr=p.G(sel.w[0],sel.w[1]);h+=`<br><small>Followed marble: w = (${bpNum(sel.w[0],2)}, ${bpNum(sel.w[1],2)}), L = ${bpNum(sel.L,4)}, |∇L| = ${bpNum(Math.hypot(gr[0],gr[1]))}, ${sel.st==='set'?'settled':sel.st==='div'?'flew off':sel.st==='stall'?'stuck on a saddle':'rolling'}</small>`;
@@ -3756,26 +3790,38 @@ function bpRead(){if(BP.mode==='unt'){utRead();return}const p=bpP(),cr=bpCrit(p)
       h+=`<br><small>Backprop there: ∂L/∂w₁ = ${bpNum(q.g[0],5)}, ∂L/∂w₂ = ${bpNum(q.g[1],5)}. Nudging each weight by 10⁻⁵ and measuring agrees to within ${err>0?bpNum(err):'0'}.</small>`}}
   if(BP.msg)h+='<br>'+BP.msg;$('#bp-read').innerHTML=h}
 function bpFD(a,b){const p=BPP.nn,e=1e-5;return[(p.L(a+e,b)-p.L(a-e,b))/(2*e),(p.L(a,b+e)-p.L(a,b-e))/(2*e)]}
-const reqBP=raf(()=>{if(BP.mode==='unt'){utDraw();utDrawCurves(BPI)}else{bpDraw();bpDrawInset()}});
+const reqBP=raf(()=>{if(BP.mode==='net'){ntDraw(BPC);ntDrawPlane(BPI)}else if(BP.mode==='unt'){utDraw();utDrawCurves(BPI)}else{bpDraw();bpDrawInset()}});
 const BPC=canv('#bp-c',()=>{BP.ckey='';reqBP()}),BPI=canv('#bp-i',()=>reqBP());
 /* ---- controls ---- */
 const bpLR=v=>v<=-4.5?0:Math.pow(10,v);
 const sBPf=slider($('#bp-slid'),{id:'bp-f',label:'Flatten: 3D terrain ↔ flat map',min:0,max:1,step:.01,value:0,fmt:v=>v===0?'3D':v===1?'flat':v.toFixed(2),on:v=>{BP.f=v;BP.fT=null;bpFlatBtn();BP.dirty=true}});
 const sBPl=slider($('#bp-slid'),{id:'bp-lr',label:'Learning rate η',min:-4.5,max:1,step:.05,value:Math.log10(.03),fmt:v=>v<=-4.5?'0 (frozen)':bpNum(bpLR(v),bpLR(v)<.01?4:3),on:v=>{BP.lr=bpLR(v);BP.dirty=true}});
 const sBPm=slider($('#bp-slid'),{id:'bp-mom',label:'Momentum β',min:0,max:.99,step:.01,value:.8,fmt:v=>v.toFixed(2),on:v=>{BP.mom=v;bpZones();BP.dirty=true}});
-const sBPs=slider($('#bp-slid'),{id:'bp-spd',label:'Speed',min:-3,max:6,step:1,value:0,fmt:v=>v<0?`1 step every ${2**-v} frames`:v===0?'1 step per frame':`${2**v} steps per frame`,on:v=>{BP.spd=v}});
+const bpRateTxt=r=>{const t=r<9.95?(+r.toFixed(1)).toString():Math.round(r).toLocaleString('en-US');return`${t} step${t==='1'?'':'s'} per second`};
+const sBPs=slider($('#bp-slid'),{id:'bp-spd',label:'Animation speed',min:0,max:12,step:.5,value:3.5,fmt:v=>bpRateTxt(2**v),on:v=>{BP.spd=v}});
+const sBPnp=slider($('#bp-slid'),{id:'bp-np',label:'Potholes',min:1,max:BPNPMAX,step:1,value:BPNP,on:v=>{clearTimeout(BP.npT);BP.npT=setTimeout(()=>{bpInit();bpPotholes(v,true)},120)}});
 const sBPn=slider($('#bp-slid'),{id:'bp-n',label:'Marbles per rain',min:1,max:150,step:1,value:BPSM?30:40});
 function bpZones(){const lm=2*(1+BP.mom)/bpCrit(bpP()).lam;zones(sBPl,v=>bpLR(v)>lm)}
-function bpFlatBtn(){const t=BP.fT!==null?BP.fT:BP.f>=.5?1:0;$('#bp-flat').textContent=t>=.5?'Back to 3D':'Flatten';if(BP.mode==='mar')$('#bp-capm').textContent=t>=.5?'the map':'the terrain'}
-function bpPreset(k,keep){if(!BPP[k])return false;BP.pre=k;for(const b of $('#bp-pre').children)b.classList.toggle('on',b.dataset.p===k);const p=BPP[k];bpCrit(p);bpGrid();
-  BP.M=[];BP.sel=-1;BP.steps=0;BP.divN=0;BP.msg='';BP.arrows=[];if(!keep){BP.lr=p.lr;BP.mom=p.mom;BP.spd=p.spd;sBPl.set(Math.log10(p.lr),true);sBPm.set(p.mom,true);sBPs.set(p.spd,true)}
+function bpFlatBtn(){const t=BP.fT!==null?BP.fT:BP.f>=.5?1:0;$('#bp-flat').textContent=t>=.5?'Back to 3D':'Flatten to 2D';if(BP.mode==='mar')$('#bp-capm').textContent=t>=.5?'the map':'the terrain'}
+function bpPreset(k,keep){if(!BPP[k])return false;BP.pre=k;for(const b of $('#bp-pre').children)b.classList.toggle('on',b.dataset.p===k);
+  if(k==='pot'&&BPP.pot.np!==BP.np)BPP.pot=bpPotT(BP.np);const p=BPP[k];bpCrit(p);bpGrid();sBPnp.el.disabled=!p.W;
+  BP.M=[];BP.sel=-1;BP.steps=0;BP.acc=0;BP.divN=0;BP.msg='';BP.arrows=[];if(!keep){BP.lr=p.lr;BP.mom=p.mom;BP.spd=p.spd;sBPl.set(Math.log10(p.lr),true);sBPm.set(p.mom,true);sBPs.set(p.spd,true)}
   bpZones();bpCaps();BP.dirty=true;return true}
-function bpInit(){if(BP.inited)return;BP.inited=true;bpPreset('pot');bpRain(sBPn.v,7)}
+function bpInit(){if(BP.inited)return;BP.inited=true;bpPreset('pot');bpRain(sBPn.v,7);if(!NT.th)ntSetData(NT.data);bpCaps()}
+/* the marble API works on the Marbles view, so it switches there from the Network view */
+function bpMar(){bpInit();if(BP.mode==='net')bpMode('mar')}
+/* a new random pothole terrain (seed and count), or the current one rebuilt with another count; both clear the marbles */
+function bpRandom(seed,n){if(seed===undefined||seed===null)seed=Math.floor(Math.random()*1e6);seed=+seed;if(!fin(seed))return false;if(n!==undefined){n=+n;if(!fin(n))return false;bpSetNP(n)}
+  BP.seed=Math.floor(Math.abs(seed))%4294967296;const keep=!!(BPP[BP.pre]&&BPP[BP.pre].W);BPP.rnd=bpGenRand(BP.seed,BP.np);bpPreset('rnd',keep);return true}
+function bpSetNP(n){BP.np=Math.max(1,Math.min(BPNPMAX,Math.round(n)));sBPnp.set(BP.np,true)}
+function bpPotholes(n,rain){n=+n;if(!fin(n))return false;bpSetNP(n);const p=bpP();if(!p.W)return true;
+  if(BP.pre==='rnd')BPP.rnd=bpGenRand(BP.seed,BP.np);bpPreset(BP.pre,true);if(rain)bpRain(sBPn.v);return true}
 $('#bp-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bpInit();bpPreset(b.dataset.p);bpRain(sBPn.v)});
 $('#bp-rain').onclick=()=>{bpInit();bpRain(sBPn.v)};
+$('#bp-rand').onclick=()=>{bpInit();bpRandom();bpRain(sBPn.v)};
 $('#bp-flat').onclick=()=>{const t=(BP.fT!==null?BP.fT:BP.f>=.5?1:0)>=.5?0:1;if(reduce){BP.f=t;BP.fT=null;sBPf.set(t,true)}else BP.fT=t;bpFlatBtn();BP.dirty=true};
 $('#bp-pause').onclick=e=>{BP.run=!BP.run;e.currentTarget.textContent=BP.run?'Pause':'Play';BP.dirty=true};
-$('#bp-clear').onclick=()=>{BP.M=[];BP.sel=-1;BP.steps=0;BP.divN=0;BP.msg='';BP.dirty=true};
+$('#bp-clear').onclick=()=>{BP.M=[];BP.sel=-1;BP.steps=0;BP.acc=0;BP.divN=0;BP.msg='';BP.dirty=true};
 $('#bp-view').onclick=()=>{Object.assign(BP,{yaw:-.55,pitch:.68,zoom:1});BP.dirty=true};
 /* ---- picking a point of the terrain under the finger ---- */
 function bpPick(sp){const cam=BP.cam,pr=BP.proj;if(!cam||!pr||pr.key!==cam.key||!BP.grid)return null;const G=BP.grid,N=G.N,n1=N+1;let best=-1,bd=1e9,bz=1e9;
@@ -3792,21 +3838,22 @@ function bpTap(sp,touch){const rr=touch?22:15;let bi=-1,bd=rr;BP.M.forEach((m,i)
     if(pts.size===2){const[a,b]=[...pts.values()];pin={d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),z:BP.mode==='unt'?UT.zoom:BP.zoom};mode='pinch';return}mode='orbit';last=p;start=p;t0=performance.now();moved=false});
   cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pos(BPC,e);pts.set(e.pointerId,p);
     if(mode==='pinch'&&pts.size===2){const[a,b]=[...pts.values()],z=pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pin.d;if(BP.mode==='unt')UT.zoom=Math.max(.4,Math.min(4,z));else BP.zoom=Math.max(.5,Math.min(4,z));BP.dirty=true;return}
-    if(mode==='orbit'){if(!moved&&Math.hypot(p[0]-start[0],p[1]-start[1])>6)moved=true;if(moved){if(BP.mode==='unt'){if(UT.d===3){UT.yaw-=(p[0]-last[0])*.009;UT.pitch=Math.max(-1.5,Math.min(1.5,UT.pitch+(p[1]-last[1])*.009))}}else{BP.yaw-=(p[0]-last[0])*.009;BP.pitch=Math.max(.12,Math.min(1.5,BP.pitch+(p[1]-last[1])*.009))}BP.dirty=true}last=p}});
-  const up=e=>{if(!pts.has(e.pointerId))return;const p=pos(BPC,e);pts.delete(e.pointerId);if(!pts.size){if(mode==='orbit'&&!moved&&BP.mode==='mar'&&performance.now()-t0<600)bpTap(p,e.pointerType==='touch');mode=null}else if(mode==='pinch')mode='done'};
+    if(mode==='orbit'){if(!moved&&Math.hypot(p[0]-start[0],p[1]-start[1])>6)moved=true;if(moved){if(BP.mode==='unt'){if(UT.d===3){UT.yaw-=(p[0]-last[0])*.009;UT.pitch=Math.max(-1.5,Math.min(1.5,UT.pitch+(p[1]-last[1])*.009))}}else if(BP.mode==='mar'){BP.yaw-=(p[0]-last[0])*.009;BP.pitch=Math.max(.12,Math.min(1.5,BP.pitch+(p[1]-last[1])*.009))}BP.dirty=true}last=p}});
+  const up=e=>{if(!pts.has(e.pointerId))return;const p=pos(BPC,e);pts.delete(e.pointerId);if(!pts.size){if(mode==='orbit'&&!moved&&performance.now()-t0<600){if(BP.mode==='mar')bpTap(p,e.pointerType==='touch');else if(BP.mode==='net')ntTapNet(p,e.pointerType==='touch')}mode=null}else if(mode==='pinch')mode='done'};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(!pts.size)mode=null});
   cv.addEventListener('wheel',e=>{e.preventDefault();if(!e.isTrusted)return;const k=Math.pow(.999,e.deltaY);if(BP.mode==='unt')UT.zoom=Math.max(.4,Math.min(4,UT.zoom*k));else BP.zoom=Math.max(.5,Math.min(4,BP.zoom*k));BP.dirty=true},{passive:false})}
 loop(t=>{const dt=Math.min(.05,Math.max(0,(t-BP.last)/1000));BP.last=t;if(!BP.inited){if(!$('#backprop').classList.contains('on'))return;bpInit()}if(!active('backprop'))return;
+  if(BP.mode==='net'){const ch=ntFrame(dt)||BP.dirty;BP.dirty=false;if(ch){ntDraw(BPC);ntDrawPlane(BPI)}if(ch&&t-BP.readT>150){BP.readT=t;ntRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;ntRead()}return}
   if(BP.mode==='unt'){const ch=utFrame(dt)||BP.dirty;BP.dirty=false;if(ch){utDraw();utDrawCurves(BPI)}if(ch&&t-BP.readT>150){BP.readT=t;utRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;utRead()}return}
   let ch=BP.dirty;BP.dirty=false;BP.t+=dt;
   if(BP.fT!==null){const d=BP.fT-BP.f,s=dt*.85;if(Math.abs(d)<=s){BP.f=BP.fT;BP.fT=null;bpFlatBtn()}else BP.f+=Math.sign(d)*s;sBPf.set(+BP.f.toFixed(2),true);ch=true}
-  if(BP.run&&BP.M.some(m=>m.st==='roll')){const v=BP.spd;if(v<0){if(++BP.fc>=2**-v){BP.fc=0;bpStepAll()}}else{const n=2**v,t1=performance.now();for(let i=0;i<n;i++){bpStepAll();if(performance.now()-t1>10)break}}ch=true}
+  if(BP.run&&BP.M.some(m=>m.st==='roll')){BP.acc+=dt*bpRate();const n=Math.floor(BP.acc),t1=performance.now();BP.acc-=n;for(let i=0;i<n;i++){bpStepAll();if(performance.now()-t1>10){BP.acc=0;break}}ch=true}
   for(const m of BP.M)if(m.st==='div'&&m.fade>0){m.fade=Math.max(0,m.fade-dt/1.6);ch=true}
   if(ch){bpDraw();bpDrawInset()}else if(BP.pre==='nn'&&!reduce)bpDrawInset();
   if(ch&&t-BP.readT>150){BP.readT=t;bpRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;bpRead()}});
 /* ---- Untangle: a tiny tanh network bends the plane, layer by layer, until a straight line splits the classes ---- */
 const UTWD=.002,UTN={spiral:'Two spirals',rings:'Two rings',xor:'XOR blobs'},UTK={spiral:4,rings:3,xor:2},UTM=48,UTR=1.5;
-const UT={data:'xor',d:2,K:2,th:null,am:null,av:null,it:0,P:[],steps:0,loss:NaN,acc:0,hist:[],hs:1,tau:0,play:true,ph:'fwd',hold:0,train:true,tspd:3,yaw:-.7,pitch:.45,zoom:1,vw:null,seed:1,ver:0,pv:-1,pc:null,pp:null,msg:''};
+const UT={data:'xor',d:3,K:2,th:null,am:null,av:null,it:0,P:[],steps:0,loss:NaN,acc:0,hist:[],hs:1,tau:0,play:true,ph:'fwd',hold:0,train:true,tspd:6,tacc:0,yaw:-.7,pitch:.45,zoom:1,vw:null,seed:1,ver:0,pv:-1,pc:null,pp:null,msg:''};
 function utGauss(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r())}
 function utData(kind){const r=bpRng(3),P=[];
   if(kind==='spiral'){const n=90;for(let c=0;c<2;c++)for(let i=0;i<n;i++){const t=i/n,a=t*2.4*Math.PI+c*Math.PI,rr=.15+t*.9;P.push([rr*Math.cos(a)+.02*utGauss(r),rr*Math.sin(a)+.02*utGauss(r),c])}}
@@ -3903,7 +3950,7 @@ function utRead(){const d=UT.d,dt=utDets(),stuck=UT.data==='rings'&&d===2&&UT.st
   else if(UT.data==='rings'&&d===3&&UT.acc===1)h+='<br>Separated: in 3D the inner ring rises out through the hole, and a flat plane slides between the rings.';
   if(UT.msg)h+='<br>'+UT.msg;$('#bp-read').innerHTML=h}
 function utFrame(dt){let ch=false;
-  if(UT.train&&UT.tspd>0){const n=2**(UT.tspd-1),t1=performance.now();for(let i=0;i<n;i++){utStep();if(performance.now()-t1>9)break}ch=true}
+  if(UT.train&&UT.tspd>0){UT.tacc+=dt*2**(UT.tspd-1);const n=Math.floor(UT.tacc),t1=performance.now();UT.tacc-=n;for(let i=0;i<n;i++){utStep();if(performance.now()-t1>9){UT.tacc=0;break}}if(n>0)ch=true}
   const T=2*UT.K;if(UT.play){if(reduce){if(UT.tau!==T){UT.tau=T;ch=true}}
     else{if(UT.ph==='fwd'){UT.tau=Math.min(T,UT.tau+dt*1.1);if(UT.tau>=T){UT.ph='hold';UT.hold=2.4}}else if(UT.ph==='hold'){UT.hold-=dt;if(UT.hold<=0)UT.ph='back'}else if(UT.ph==='back'){UT.tau=Math.max(0,UT.tau-dt*5);if(UT.tau<=0){UT.ph='hold0';UT.hold=.7}}else{UT.hold-=dt;if(UT.hold<=0)UT.ph='fwd'}
       sUTt.set(+(UT.tau/T).toFixed(3),true);ch=true}}
@@ -3912,53 +3959,207 @@ function utFrame(dt){let ch=false;
 const UTCAP={2:'the whole plane bends: the grid shows where every point goes',3:'drag to orbit · pinch or scroll to zoom'};
 const sUTk=slider($('#bp-uslid'),{id:'bp-k',label:'Layers',min:1,max:6,step:1,value:2,on:v=>{UT.K=v;utInit();UT.tau=sUTt.v*2*UT.K;BP.dirty=true}});
 const sUTt=slider($('#bp-uslid'),{id:'bp-tau',label:'Layer by layer',min:0,max:1,step:.001,value:1,fmt:v=>v===0?'the input':v===1?'the output':`step ${(v*2*UT.K).toFixed(1)} of ${2*UT.K}`,on:v=>{UT.tau=v*2*UT.K;utPlay(false);BP.dirty=true}});
-const sUTs=slider($('#bp-uslid'),{id:'bp-ts',label:'Training speed',min:0,max:5,step:1,value:3,fmt:v=>v?`${2**(v-1)} step${v>1?'s':''} per frame`:'stopped',on:v=>{UT.tspd=v}});
+const sUTs=slider($('#bp-uslid'),{id:'bp-ts',label:'Training speed',min:0,max:11,step:1,value:6,fmt:v=>v?bpRateTxt(2**(v-1)):'stopped',on:v=>{UT.tspd=v}});
 function utPlay(on){UT.play=on;if(on&&UT.tau>=2*UT.K){UT.ph='hold';UT.hold=.8}$('#bp-lplay').textContent=on?'Pause the movie':'Play the movie'}
 function utSetData(k){if(!UTN[k])return false;UT.data=k;UT.P=utData(k);UT.K=UTK[k];sUTk.set(UT.K,true);for(const b of $('#bp-data').children)b.classList.toggle('on',b.dataset.d===k);utInit();UT.tau=sUTt.v*2*UT.K;UT.vw=null;BP.dirty=true;return true}
-function utLift(on){UT.d=on?3:2;$('#bp-lift').textContent=on?'Back to the plane':'Lift to 3D';utInit();UT.vw=null;bpCaps();BP.dirty=true}
-function bpMode(m){if(m!=='mar'&&m!=='unt')return false;bpInit();BP.mode=m;for(const b of $('#bp-mode').children)b.classList.toggle('on',b.dataset.m===m);
-  $('#bp-c-mar').hidden=$('#bp-note-mar').hidden=m!=='mar';$('#bp-c-unt').hidden=$('#bp-note-unt').hidden=m!=='unt';if(m==='unt'&&!UT.th)utSetData(UT.data);bpCaps();BP.dirty=true;bpRead();return true}
+function utLift(on){UT.d=on?3:2;$('#bp-lift').textContent=on?'Flatten to 2D':'Lift to 3D';utInit();UT.vw=null;bpCaps();BP.dirty=true}
+function bpMode(m){if(m!=='mar'&&m!=='unt'&&m!=='net')return false;bpInit();BP.mode=m;for(const b of $('#bp-mode').children)b.classList.toggle('on',b.dataset.m===m);
+  $('#bp-c-net').hidden=$('#bp-note-net').hidden=m!=='net';$('#bp-c-mar').hidden=$('#bp-note-mar').hidden=m!=='mar';$('#bp-c-unt').hidden=$('#bp-note-unt').hidden=m!=='unt';if(m==='unt'&&!UT.th)utSetData(UT.data);if(m==='net'&&!NT.th)ntSetData(NT.data);bpCaps();BP.dirty=true;bpRead();return true}
 $('#bp-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bpMode(b.dataset.m)});
 $('#bp-data').addEventListener('click',e=>{const b=e.target.closest('button');if(b)utSetData(b.dataset.d)});
 $('#bp-lift').onclick=()=>utLift(UT.d===2);
 $('#bp-lplay').onclick=()=>utPlay(!UT.play);
 $('#bp-tpause').onclick=e=>{UT.train=!UT.train;e.currentTarget.textContent=UT.train?'Pause training':'Resume training';BP.dirty=true};
 $('#bp-retrain').onclick=()=>{utInit(UT.seed+1);BP.dirty=true};
-function utState(){return{yaw:UT.yaw,pitch:UT.pitch,zoom:UT.zoom,data:UT.data,width:UT.d,layers:UT.K,steps:UT.steps,loss:UT.loss,acc:UT.acc,dets:utDets(),tau:UT.tau,tauMax:2*UT.K,training:UT.train,movie:UT.play,n:UT.P.length,params:UT.th.length,seed:UT.seed}}
+function utState(){return{yaw:UT.yaw,pitch:UT.pitch,zoom:UT.zoom,data:UT.data,width:UT.d,layers:UT.K,steps:UT.steps,loss:UT.loss,acc:UT.acc,dets:utDets(),tau:UT.tau,tauMax:2*UT.K,training:UT.train,speed:UT.tspd,stepsPerSecond:UT.tspd?2**(UT.tspd-1):0,movie:UT.play,n:UT.P.length,params:UT.th.length,seed:UT.seed}}
 function utApiSet(o){bpMode('unt');o=o&&typeof o==='object'?o:{};const num=k=>o[k]!==undefined&&o[k]!==null&&fin(+o[k])?+o[k]:null;
   if(o.data!==undefined)utSetData(String(o.data));let v=num('width');if(v===2||v===3){if(v!==UT.d)utLift(v===3)}
   v=num('seed');if(v!==null)utInit(v);v=num('layers');if(v!==null){UT.K=Math.max(1,Math.min(6,Math.round(v)));sUTk.set(UT.K,true);utInit()}
   if(o.training!==undefined){UT.train=!!o.training;$('#bp-tpause').textContent=UT.train?'Pause training':'Resume training'}if(o.movie!==undefined)utPlay(!!o.movie);
-  v=num('speed');if(v!==null){UT.tspd=Math.max(0,Math.min(5,Math.round(v)));sUTs.set(UT.tspd,true)}
+  v=num('speed');if(v!==null){UT.tspd=Math.max(0,Math.min(11,Math.round(v)));sUTs.set(UT.tspd,true)}
   v=num('tau');if(v!==null){UT.tau=Math.max(0,Math.min(2*UT.K,v));sUTt.set(+(UT.tau/(2*UT.K)).toFixed(3),true)}
   v=num('yaw');if(v!==null)UT.yaw=v;v=num('pitch');if(v!==null)UT.pitch=Math.max(-1.5,Math.min(1.5,v));v=num('zoom');if(v!==null)UT.zoom=Math.max(.4,Math.min(4,v));
   BP.dirty=true;utRead();return utState()}
 function utGradCheck(){const th=UT.th,n=th.length,g=new Float64Array(n);utLossGrad(th,g);let worst=0;const e=1e-6;
   for(let i=0;i<n;i++){const s=th[i];th[i]=s+e;const a=utLossGrad(th,null).loss;th[i]=s-e;const b=utLossGrad(th,null).loss;th[i]=s;const fd=(a-b)/(2*e);worst=Math.max(worst,Math.abs(fd-g[i])/(1e-3+Math.abs(fd)))}return worst}
+/* ================= the Network view: a small network learns, one example at a time ================= */
+const NTN={blobs:'Two blobs',xor:'XOR',circle:'Circle',spiral:'Spiral'},NTR=1.5,NTPH={fwd:1.2,err:.7,bwd:1.2,upd:.8},NTSEQ=['fwd','err','bwd','upd'],NTMAX=400;
+const NT={data:'xor',H:4,K:1,S:[2,4,1],off:[0],th:null,seed:1,lr:.3,spd:0,P:[],cls:1,order:[],oi:0,orng:null,cur:-1,F:null,g:null,ph:'fwd',u:0,run:true,steps:0,ff:0,hist:[],hs:1,loss:NaN,acc:NaN,ver:0,img:null,iv:-1,pin:null,msg:'',edges:[],pos:[],pl:null};
+const ntSub=n=>String(n).replace(/\d/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]);
+function ntData(kind){const r=bpRng(5),P=[];
+  if(kind==='blobs'){for(let i=0;i<30;i++)P.push([-.5+.22*utGauss(r),-.35+.22*utGauss(r),0]);for(let i=0;i<30;i++)P.push([.5+.22*utGauss(r),.4+.22*utGauss(r),1])}
+  else if(kind==='xor'){for(const[sx,sy]of[[1,1],[-1,-1],[1,-1],[-1,1]])for(let i=0;i<16;i++)P.push([sx*.5+.16*utGauss(r),sy*.5+.16*utGauss(r),sx*sy>0?1:0])}
+  else if(kind==='circle'){for(let i=0;i<70;i++){const a=2*Math.PI*r(),rr=i<30?.45*Math.sqrt(r()):.75+.35*r();P.push([rr*Math.cos(a),rr*Math.sin(a),i<30?1:0])}}
+  else for(let c=0;c<2;c++)for(let i=0;i<40;i++){const t=i/40,a=t*2.5*Math.PI+c*Math.PI,rr=.1+t*.95;P.push([rr*Math.cos(a)+.03*utGauss(r),rr*Math.sin(a)+.03*utGauss(r),c])}
+  return P.map(p=>[Math.max(-NTR,Math.min(NTR,p[0])),Math.max(-NTR,Math.min(NTR,p[1])),p[2]])}
+const ntK=(l,j,i)=>NT.off[l-1]+j*(NT.S[l-1]+1)+i;
+function ntPinOk(q){return!!q&&q.l>=1&&q.l<NT.S.length&&q.j>=0&&q.j<NT.S[q.l]&&q.i>=0&&q.i<NT.S[q.l-1]}
+function ntInit(seed){if(seed!==undefined&&fin(+seed))NT.seed=Math.floor(Math.abs(+seed))%1e9;
+  const S=[2];for(let k=0;k<NT.K;k++)S.push(NT.H);S.push(1);NT.S=S;NT.off=[0];for(let l=1;l<S.length;l++)NT.off.push(NT.off[l-1]+S[l]*(S[l-1]+1));
+  const r=bpRng(NT.seed*7919+NT.H*31+NT.K),th=new Float64Array(NT.off[S.length-1]);let o=0;
+  for(let l=1;l<S.length;l++){const sc=1.6/Math.sqrt(S[l-1]);for(let j=0;j<S[l];j++){for(let i=0;i<S[l-1];i++)th[o++]=sc*utGauss(r);th[o++]=.1*utGauss(r)}}
+  Object.assign(NT,{th,steps:0,hist:[],hs:1,msg:'',ff:0,orng:bpRng(NT.seed*104729+17),order:[],oi:0});if(!ntPinOk(NT.pin))NT.pin=null;NT.ver++;ntEval();ntNext();ntFFBtn()}
+/* forward pass (A: every unit's activation) and, given g, the backward pass (D: every unit's δ = ∂ℓ/∂(its weighted sum)) adding ∂ℓ/∂w into g */
+function ntFB(th,x,y,cls,g){const S=NT.S,nl=S.length,off=NT.off,A=[[x,y]];let z=0;
+  for(let l=1;l<nl;l++){const a=new Array(S[l]),n=S[l-1],last=l===nl-1;for(let j=0;j<S[l];j++){const b=off[l-1]+j*(n+1);let s=th[b+n];for(let i=0;i<n;i++)s+=th[b+i]*A[l-1][i];if(last){z=s;a[j]=1/(1+Math.exp(-s))}else a[j]=Math.tanh(s)}A.push(a)}
+  const yh=A[nl-1][0],loss=Math.max(z,0)-z*cls+Math.log1p(Math.exp(-Math.abs(z)));if(!g)return{A,yh,z,loss};
+  const D=new Array(nl);D[nl-1]=[yh-cls];
+  for(let l=nl-1;l>=1;l--){const d=D[l],n=S[l-1];for(let j=0;j<S[l];j++){const b=off[l-1]+j*(n+1);for(let i=0;i<n;i++)g[b+i]+=d[j]*A[l-1][i];g[b+n]+=d[j]}
+    if(l>1){const dp=new Array(n);for(let i=0;i<n;i++){let s=0;for(let j=0;j<S[l];j++)s+=d[j]*th[off[l-1]+j*(n+1)+i];dp[i]=s*(1-A[l-1][i]*A[l-1][i])}D[l-1]=dp}}
+  return{A,D,yh,z,loss}}
+function ntEval(){const P=NT.P;if(!P.length){NT.loss=NaN;NT.acc=NaN;return}let L=0,ok=0;for(const p of P){const r=ntFB(NT.th,p[0],p[1],p[2],null);L+=r.loss;if((r.yh>.5?1:0)===p[2])ok++}NT.loss=L/P.length;NT.acc=ok/P.length}
+function ntPick(){if(NT.oi>=NT.order.length||NT.order.length!==NT.P.length){const o=NT.P.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(NT.orng()*(i+1));[o[i],o[j]]=[o[j],o[i]]}NT.order=o;NT.oi=0}return NT.order[NT.oi++]}
+function ntNext(){NT.ph='fwd';NT.u=0;if(!NT.P.length){NT.cur=-1;NT.F=null;NT.g=null;return}const i=ntPick(),p=NT.P[i],g=new Float64Array(NT.th.length);NT.F=ntFB(NT.th,p[0],p[1],p[2],g);NT.g=g;NT.cur=i}
+function ntHist(){if(!fin(NT.loss))return;NT.hist.push(NT.loss);if(NT.hist.length>300){NT.hist=NT.hist.filter((_,i)=>i%2===0);NT.hs*=2}}
+/* w ← w − η ∂ℓ/∂w, exactly; a blow-up reshuffles the weights */
+function ntApply(g){const th=NT.th,lr=NT.lr;let ok=true;for(let i=0;i<th.length;i++){th[i]-=lr*g[i];if(!fin(th[i]))ok=false}
+  if(!ok){ntInit(NT.seed+1);NT.msg='The weights blew up at this learning rate, so they were shuffled. Try a smaller η.';return false}NT.steps++;NT.ver++;return true}
+function ntTrain(n){n=Math.floor(+n);if(!fin(n)||n<1||!NT.P.length)return 0;n=Math.min(n,2e5);const g=new Float64Array(NT.th.length);let k=0;
+  for(;k<n;k++){const p=NT.P[ntPick()];g.fill(0);ntFB(NT.th,p[0],p[1],p[2],g);if(!ntApply(g))break;if(NT.steps%NT.hs===0){ntEval();ntHist()}}
+  ntEval();ntNext();return k}
+function ntPhase(){if(NT.cur<0){ntNext();return}if(NT.ph==='upd'){if(ntApply(NT.g)){ntEval();if(NT.steps%NT.hs===0)ntHist()}ntNext()}else{NT.ph=NTSEQ[NTSEQ.indexOf(NT.ph)+1];NT.u=0}}
+function ntRun(dt,budget){if(NT.cur<0)return false;NT.u+=dt*Math.pow(2,NT.spd);let it=0;const t1=performance.now();
+  while(NT.cur>=0&&NT.u>=NTPH[NT.ph]){const rest=NT.u-NTPH[NT.ph];ntPhase();NT.u=rest;if(++it>4000||(budget&&performance.now()-t1>budget)){NT.u=0;break}}return true}
+function ntFFBtn(){$('#bp-nff').textContent=NT.ff>0?'Stop fast-forward':'Fast-forward'}
+function ntFrame(dt){if(NT.ff>0){const n=Math.min(NT.ff,Math.max(1,Math.round(dt*500)));NT.ff-=n;ntTrain(n);if(NT.ff<=0||!NT.P.length){NT.ff=0;ntFFBtn()}return true}
+  if(!NT.run)return false;return ntRun(dt,8)}
+const ntW=k=>NT.ph==='upd'&&NT.g?NT.th[k]-bpEase(NT.u/NTPH.upd)*NT.lr*NT.g[k]:NT.th[k];
+const ntNf=(v,d)=>{if(!fin(v))return'—';const t=Math.abs(v).toFixed(d===undefined?2:d);return(v<0&&+t!==0?'−':'')+t};
+function ntName(l,j){return l===0?'x'+ntSub(j+1):l===NT.S.length-1?'ŷ':NT.K>1?`h${ntSub(j+1)} of layer ${l}`:'h'+ntSub(j+1)}
+/* ---- the main view: the network itself ---- */
+function ntDraw(st){if(!st.w||!NT.th)return;const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<420,mini=st.cv.parentNode.classList.contains('mini'),S=NT.S,nl=S.length,F=NT.F,G=NT.g,ph=NT.ph,fr=Math.min(1,NT.u/NTPH[ph]);
+  g.setTransform(st.dpr,0,0,st.dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.setLineDash([]);g.textBaseline='alphabetic';g.shadowBlur=0;
+  const bg=g.createRadialGradient(W*.45,H*.45,0,W*.45,H*.45,Math.max(W,H)*.8);bg.addColorStop(0,'#10151f');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  /* keep clear of the inset */
+  let mw=0,mh=0;if(!mini){const mp=st.cv.closest('.stage').querySelector('.pane.mini'),cr=st.cv.getBoundingClientRect();if(mp&&mp.offsetParent){const q=mp.getBoundingClientRect();mw=Math.max(0,cr.right-q.left+8);mh=Math.max(0,cr.bottom-q.top+8)}}
+  const fs=sm?12:15,wide=W/H>1.15,top=mini?8:3*fs+36,bot=Math.max(top+60,(wide||!mh?H-(mini?8:fs+22):H-mh-6)),left=mini?16:sm?50:76,right=Math.max(left+80,(wide&&mw?W-mw-8:W-8)-(mini?16:sm?74:112));
+  const maxN=Math.max(...S),r=Math.max(mini?3:6,Math.min(sm?14:22,(bot-top)/(maxN*2.6),(right-left)/(nl*3.4)));
+  const xs=S.map((_,l)=>left+r+(right-left-2*r)*l/(nl-1)),mid=(top+bot)/2,pos=S.map((n,l)=>{const sp=n>1?Math.min(bot-top-2*r,(n-1)*r*4.4):0,o=[];for(let j=0;j<n;j++)o.push([xs[l],n>1?mid-sp/2+sp*j/(n-1):mid]);return o});NT.pos=pos;
+  const fP=ph==='fwd'?fr*(nl-1):nl-1,bP=ph==='bwd'?(nl-1)*(1-fr):ph==='upd'?0:nl;
+  let gmax=0,dmax=0;if(G)for(let l=1;l<nl;l++)for(let j=0;j<S[l];j++){for(let i=0;i<S[l-1];i++)gmax=Math.max(gmax,Math.abs(G[ntK(l,j,i)]));if(F)dmax=Math.max(dmax,Math.abs(F.D[l][j]))}
+  const E=[];
+  for(let l=1;l<nl;l++)for(let j=0;j<S[l];j++)for(let i=0;i<S[l-1];i++){const k=ntK(l,j,i),A=pos[l-1][i],B=pos[l][j],w=ntW(k),aw=Math.abs(w);E.push({l,j,i,k,A,B});
+    g.globalAlpha=.28+.6*Math.tanh(aw);g.strokeStyle=w>=0?C.blue:C.orange;g.lineWidth=(mini?.3:.5)+(mini?2:sm?3.4:4.8)*Math.tanh(aw/1.5);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
+    if(G&&gmax>0&&bP<=l-1){const s=Math.abs(G[k])/gmax,fd=ph==='upd'?1-fr:1;g.save();g.globalAlpha=(.15+.75*s)*fd;g.shadowColor=PINK;g.shadowBlur=10;g.strokeStyle=PINK;g.lineWidth=1+4*s;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();g.restore()}}
+  g.globalAlpha=1;NT.edges=E;
+  const pin=ntPinOk(NT.pin)?NT.pin:null;if(pin){const e=E.find(q=>q.l===pin.l&&q.j===pin.j&&q.i===pin.i);if(e){g.save();g.setLineDash([5,4]);g.strokeStyle='#fff';g.lineWidth=1.6;g.shadowColor='#fff';g.shadowBlur=6;g.beginPath();g.moveTo(e.A[0],e.A[1]);g.lineTo(e.B[0],e.B[1]);g.stroke();g.restore()}}
+  /* pulses: forward (blue-white) and backward (pink) */
+  if(F&&!NT.ff){const dot=(q,col,s)=>{g.save();g.globalAlpha=.35+.65*s;g.shadowColor=col;g.shadowBlur=14;g.fillStyle=col;g.beginPath();g.arc(q[0],q[1],(mini?1.6:sm?2.6:3.6)+2.2*s,0,7);g.fill();g.restore()};
+    if(ph==='fwd'){const k=Math.min(nl-2,Math.floor(fP)),f=fP-k;for(const e of E)if(e.l===k+1)dot([e.A[0]+(e.B[0]-e.A[0])*f,e.A[1]+(e.B[1]-e.A[1])*f],'#bfefff',Math.min(1,Math.abs(ntW(e.k)*F.A[k][e.i])))}
+    if(ph==='bwd'){const k=Math.min(nl-2,Math.floor(bP)),f=bP-k;for(const e of E)if(e.l===k+1)dot([e.A[0]+(e.B[0]-e.A[0])*f,e.A[1]+(e.B[1]-e.A[1])*f],PINK,dmax>0?Math.min(1,Math.abs(F.D[k+1][e.j])/dmax):0)}}
+  /* nodes, filled by their activation */
+  for(let l=0;l<nl;l++)for(let j=0;j<S[l];j++){const[x,y]=pos[l][j],lit=F&&(l===0||ph!=='fwd'||l<=fP+1e-9),a=lit?F.A[l][j]:0;
+    g.fillStyle='#11141a';g.beginPath();g.arc(x,y,r,0,7);g.fill();
+    if(lit){g.fillStyle=l===nl-1?utMix(a,.92):a>=0?`rgba(88,196,221,${(.12+.8*Math.abs(a)).toFixed(3)})`:`rgba(255,138,61,${(.12+.8*Math.abs(a)).toFixed(3)})`;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+    g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=mini?1:1.5;g.beginPath();g.arc(x,y,r,0,7);g.stroke();
+    if(F&&l>=1&&bP<=l&&dmax>0){g.save();g.strokeStyle=PINK;g.shadowColor=PINK;g.shadowBlur=8;g.lineWidth=1.2+3.2*Math.abs(F.D[l][j])/dmax;g.beginPath();g.arc(x,y,r+3,0,7);g.stroke();g.restore()}
+    if(!mini&&(l===0||l===nl-1)){g.fillStyle=l===nl-1&&lit&&a>.55?'#1a1a1a':'#fff';g.font=`italic ${Math.round(r*1.05)}px ${SER}`;g.textAlign='center';g.fillText(l===0?'x'+ntSub(j+1):'ŷ',x,y+r*.36)}}
+  if(!mini){g.font=`${fs}px ${SER}`;g.shadowColor='#000';g.shadowBlur=4;
+    if(F){g.textAlign='right';g.fillStyle=C.blue;for(let j=0;j<2;j++)g.fillText(ntNf(F.A[0][j]),pos[0][j][0]-r-6,pos[0][j][1]+fs*.35);
+      const[ox,oy]=pos[nl-1][0],tx=ox+r+8,p=NT.P[NT.cur];g.textAlign='left';
+      if(ph!=='fwd'||fP>=nl-1-1e-9){g.fillStyle='#fff';g.fillText(`ŷ = ${ntNf(F.yh)}`,tx,oy-fs*.5)}
+      if(ph!=='fwd'&&p){g.fillStyle=p[2]?C.yellow:C.blue;g.fillText(`y = ${p[2]}`,tx,oy+fs*.9);g.fillStyle=PINK;g.fillText(`ŷ − y = ${ntNf(F.yh-p[2])}`,tx,oy+fs*2.3)}}
+    /* each edge's slope, while the blame flows back (when there's room) */
+    if(G&&!sm&&W>=480&&E.length<=16&&(ph==='bwd'||ph==='upd')){g.font=`${fs-3}px ${SER}`;g.textAlign='center';g.fillStyle=PINK;for(const e of E)if(bP<=e.l-1)g.fillText(ntNf(G[e.k],3),e.A[0]+(e.B[0]-e.A[0])*.62,e.A[1]+(e.B[1]-e.A[1])*.62-5)}
+    const ttl=[{fwd:'1 · forward pass: values flow left to right',err:'2 · error: compare ŷ with the target y',bwd:'3 · backward pass: blame flows back as slopes ∂ℓ/∂w',upd:`4 · update: every weight steps w ← w − η ∂ℓ/∂w`}[ph],'fast-forward: training on many examples','tap the data plane to add points'][NT.ff?1:F?0:2];
+    g.textAlign='left';g.font=`italic ${fs+1}px ${SER}`;g.fillStyle='rgba(255,255,255,.9)';g.fillText(`${NTN[NT.data]} · a ${S.join('–')} network`,12,fs+9);
+    g.font=`italic ${fs-1}px ${SER}`;g.fillStyle=NT.ff?C.yellow:ph==='bwd'||ph==='upd'?PINK:'rgba(255,255,255,.7)';g.fillText(ttl,12,2*fs+12);
+    g.font=`${sm?10:12}px Inter,sans-serif`;g.fillStyle='rgba(255,255,255,.55)';g.fillText('edges: blue w > 0 · orange w < 0 · thicker = bigger |w|',12,3*fs+14);g.shadowBlur=0}}
+/* ---- the inset: the data and the network's guess for every point of the plane ---- */
+function ntOut(x,y){return ntFB(NT.th,x,y,0,null).yh}
+function ntDrawPlane(st){if(!st.w||!NT.th)return;const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<300,full=st.cv.parentNode.classList.contains('full');g.setTransform(st.dpr,0,0,st.dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.setLineDash([]);g.shadowBlur=0;g.fillStyle='#06070a';g.fillRect(0,0,W,H);
+  const top=full?(sm?36:44):(sm?22:28),pad=full?(sm?28:40):(sm?6:12),side=Math.max(20,Math.min(W-2*pad,H-top-pad)),x0=(W-side)/2,y0=top+Math.max(0,(H-top-pad-side)/2),R=NTR;NT.pl={x0,y0,side};
+  const n=sm?36:48;if(NT.iv!==NT.ver||!NT.img||NT.img.width!==n){const c=NT.img&&NT.img.width===n?NT.img:document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n),V=new Float32Array(n*n);
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=ntOut(-R+2*R*(i+.5)/n,R-2*R*(j+.5)/n),q=fin(v)?v:.5,a=.3+.55*Math.abs(2*q-1),o=4*(j*n+i);V[j*n+i]=q;im.data[o]=6+(88+(244-88)*q-6)*a;im.data[o+1]=7+(196+(211-196)*q-7)*a;im.data[o+2]=10+(221+(69-221)*q-10)*a;im.data[o+3]=255}
+    x.putImageData(im,0,0);NT.img=c;NT.iv=NT.ver;NT.iV=V}
+  g.imageSmoothingEnabled=true;g.drawImage(NT.img,x0,y0,side,side);
+  /* the decision boundary ŷ = ½ */
+  const V=NT.iV,cs=side/n;g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=sm?1:1.5;g.beginPath();
+  for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){const d=[V[j*n+i],V[j*n+i+1],V[(j+1)*n+i+1],V[(j+1)*n+i]],c=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],pts=[];
+    for(let e=0;e<4;e++){const a=d[e]-.5,b=d[(e+1)%4]-.5;if(a*b<0){const t=a/(a-b);pts.push(x0+(c[e][0]+(c[(e+1)%4][0]-c[e][0])*t+.5)*cs,y0+(c[e][1]+(c[(e+1)%4][1]-c[e][1])*t+.5)*cs)}}
+    for(let q=0;q+3<pts.length;q+=4){g.moveTo(pts[q],pts[q+1]);g.lineTo(pts[q+2],pts[q+3])}}
+  g.stroke();g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1;g.strokeRect(x0,y0,side,side);
+  const rr=sm?2.6:full?5:3.6,S2=p=>[x0+(p[0]+R)/(2*R)*side,y0+(R-p[1])/(2*R)*side];
+  NT.P.forEach((p,i)=>{const[sx,sy]=S2(p),wrong=(ntOut(p[0],p[1])>.5?1:0)!==p[2];g.fillStyle=p[2]?C.yellow:C.blue;g.strokeStyle=wrong?PINK:'#05060a';g.lineWidth=wrong?2:1;g.beginPath();g.arc(sx,sy,wrong?rr+.8:rr,0,7);g.fill();g.stroke()});
+  if(NT.cur>=0&&NT.P[NT.cur]){const[sx,sy]=S2(NT.P[NT.cur]);g.save();g.strokeStyle='#fff';g.shadowColor='#fff';g.shadowBlur=8;g.lineWidth=2;g.beginPath();g.arc(sx,sy,rr+5,0,7);g.stroke();g.restore()}
+  if(!NT.P.length){g.fillStyle=C.dim;g.textAlign='center';g.font=`italic ${sm?11:15}px ${SER}`;g.fillText('Tap here to add points',W/2,y0+side/2)}
+  if(full){const fs=sm?12:15;g.font=`italic ${fs}px ${SER}`;g.fillStyle='rgba(255,255,255,.7)';g.textAlign='center';skTxt(g,x0+side/2,y0+side+fs+4,[['x',0],['1',1]],fs,'center');skTxt(g,x0-12,y0+side/2,[['x',0],['2',1]],fs,'center')}}
+function ntTapPlane(sp){const q=NT.pl;if(!q)return false;const x=-NTR+(sp[0]-q.x0)/q.side*2*NTR,y=NTR-(sp[1]-q.y0)/q.side*2*NTR;if(Math.abs(x)>NTR||Math.abs(y)>NTR)return false;return ntAdd(x,y)}
+function ntAdd(x,y,c){x=+x;y=+y;if(!fin(x)||!fin(y))return false;c=c===undefined?NT.cls:+c?1:0;if(NT.P.length>=NTMAX){NT.P.shift();if(NT.cur>=0)NT.cur--}
+  NT.P.push([Math.max(-NTR,Math.min(NTR,x)),Math.max(-NTR,Math.min(NTR,y)),c]);NT.order=[];ntEval();if(NT.cur<0)ntNext();NT.msg='';BP.dirty=true;return NT.P.length-1}
+function ntClear(){NT.P=[];NT.order=[];NT.ff=0;ntFFBtn();ntEval();ntNext();BP.dirty=true}
+function ntTapNet(sp,touch){let best=null,bd=touch?16:10;for(const e of NT.edges){const dx=e.B[0]-e.A[0],dy=e.B[1]-e.A[1],t=Math.max(0,Math.min(1,((sp[0]-e.A[0])*dx+(sp[1]-e.A[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(e.A[0]+t*dx-sp[0],e.A[1]+t*dy-sp[1]);if(d<bd){bd=d;best=e}}
+  NT.pin=best?{l:best.l,j:best.j,i:best.i}:null;BP.dirty=true;return!!best}
+function ntPinInfo(){const q=NT.pin;if(!ntPinOk(q))return null;const k=ntK(q.l,q.j,q.i),F=NT.F;return{l:q.l,j:q.j,i:q.i,k,w:NT.th[k],delta:F?F.D[q.l][q.j]:null,a:F?F.A[q.l-1][q.i]:null,g:NT.g?NT.g[k]:null}}
+function ntRead(){const S=NT.S,p=NT.cur>=0?NT.P[NT.cur]:null,F=NT.F,h=NT.hist;let sp='';
+  if(h.length>1){const lv=h.map(v=>Math.log10(Math.max(1e-4,v))),lo=Math.min(...lv),hi=Math.max(...lv,lo+.1);sp=` <svg width="120" height="24" viewBox="0 0 120 24" aria-hidden="true" style="vertical-align:middle"><polyline fill="none" stroke="${C.orange}" stroke-width="1.6" points="${lv.map((v,i)=>`${(118*i/(lv.length-1)+1).toFixed(1)},${(22-20*(v-lo)/(hi-lo)).toFixed(1)}`).join(' ')}"/></svg>`}
+  let s=`<b>${NTN[NT.data]}</b>: a ${S.join(' → ')} network, tanh hidden units and a sigmoid output · ${NT.th.length} weights and biases<br>${NT.steps.toLocaleString('en-US')} examples seen · η = ${bpNum(NT.lr,NT.lr<.01?4:3)} · loss <b>${bpNum(NT.loss,3)}</b> · accuracy <b>${fin(NT.acc)?(NT.acc*100).toFixed(1)+'%':'—'}</b>${sp}${NT.run?'':' · paused'}${NT.ff?' · fast-forwarding':''}<br>`;
+  s+=p&&F?`<small>This example: x = (${ntNf(p[0])}, ${ntNf(p[1])}), target y = ${p[2]} (${p[2]?'yellow':'blue'}), ŷ = ${ntNf(F.yh,3)}, error ŷ − y = ${ntNf(F.yh-p[2],3)}, loss ℓ = ${ntNf(F.loss,3)}</small>`:'No points yet: tap the data plane to add some.';
+  const q=ntPinInfo();if(q&&q.g!==null)s+=`<br>Pinned edge ${ntName(q.l-1,q.i)} → ${ntName(q.l,q.j)}: w = ${ntNf(q.w,3)}. For this example, ∂ℓ/∂w = δ · a = ${ntNf(q.delta,4)} × ${ntNf(q.a,4)} = <b>${ntNf(q.g,4)}</b>: δ is the blame at ${ntName(q.l,q.j)}, a the value flowing out of ${ntName(q.l-1,q.i)}. The update moves w by −η ∂ℓ/∂w = ${ntNf(-NT.lr*q.g,4)}.`;
+  else s+='<br><small>Tap an edge to see its chain rule.</small>';
+  if(NT.data==='spiral'&&(NT.H<8||NT.K<2)&&NT.steps>=2000&&NT.acc<.9)s+='<br>Spirals need more room: try 8 hidden units in 2 layers.';
+  if(NT.msg)s+='<br>'+NT.msg;$('#bp-read').innerHTML=s}
+const sNTh=slider($('#bp-nslid'),{id:'bp-nh',label:'Hidden units per layer',min:2,max:8,step:1,value:4,on:v=>{NT.H=v;ntInit();BP.dirty=true}});
+const sNTk=slider($('#bp-nslid'),{id:'bp-nk',label:'Hidden layers',min:1,max:2,step:1,value:1,on:v=>{NT.K=v;ntInit();BP.dirty=true}});
+const ntLR=v=>+Math.pow(10,v).toPrecision(2);
+const sNTl=slider($('#bp-nslid'),{id:'bp-nlr',label:'Learning rate η',min:-3,max:1,step:.01,value:-.52,fmt:v=>bpNum(ntLR(v),ntLR(v)<.01?4:3),on:v=>{NT.lr=ntLR(v);BP.dirty=true}});
+const sNTs=slider($('#bp-nslid'),{id:'bp-nspd',label:'Animation speed',min:-2,max:8,step:1,value:0,fmt:v=>{const t=(NTPH.fwd+NTPH.err+NTPH.bwd+NTPH.upd)/Math.pow(2,v);return`${Math.pow(2,v)}× · ${t>=.95?t.toFixed(1)+' s':Math.round(t*1000)+' ms'} per example`},on:v=>{NT.spd=v}});
+function ntSetData(k){if(!NTN[k])return false;NT.data=k;NT.P=ntData(k);for(const b of $('#bp-nd').children)b.classList.toggle('on',b.dataset.d===k);ntInit();BP.dirty=true;return true}
+function ntRunBtn(){$('#bp-npause').textContent=NT.run?'Pause':'Play'}
+$('#bp-nd').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ntSetData(b.dataset.d)});
+$('#bp-nff').onclick=()=>{if(!NT.th)return;NT.ff=NT.ff>0?0:NT.P.length?600:0;ntFFBtn();BP.dirty=true};
+$('#bp-npause').onclick=()=>{NT.run=!NT.run;ntRunBtn();BP.dirty=true};
+$('#bp-nstep').onclick=()=>{NT.run=false;ntRunBtn();ntPhase();BP.dirty=true};
+$('#bp-nshuf').onclick=()=>{ntInit(NT.seed+1);BP.dirty=true};
+$('#bp-ncls').onclick=e=>{NT.cls=1-NT.cls;e.currentTarget.textContent=NT.cls?'Adding: yellow':'Adding: blue';BP.dirty=true};
+$('#bp-nclr').onclick=()=>ntClear();
+{const cv=BPI.cv;let d0=null;cv.addEventListener('pointerdown',e=>{d0={x:e.clientX,y:e.clientY,t:performance.now()}});
+  cv.addEventListener('pointerup',e=>{if(!d0||BP.mode!=='net'){d0=null;return}const ok=Math.hypot(e.clientX-d0.x,e.clientY-d0.y)<8&&performance.now()-d0.t<600;d0=null;if(ok)ntTapPlane(pos(BPI,e))})}
+function ntState(){const p=NT.cur>=0?NT.P[NT.cur]:null;return{data:NT.data,hidden:NT.H,layers:NT.K,sizes:NT.S.slice(),params:NT.th.length,lr:NT.lr,speed:NT.spd,running:NT.run,ff:NT.ff,steps:NT.steps,loss:NT.loss,acc:NT.acc,n:NT.P.length,
+  classes:[NT.P.filter(q=>!q[2]).length,NT.P.filter(q=>q[2]).length],phase:NT.ph,u:NT.u,seed:NT.seed,cls:NT.cls,sample:p&&NT.F?{i:NT.cur,x:[p[0],p[1]],y:p[2],yh:NT.F.yh,err:NT.F.yh-p[2],loss:NT.F.loss}:null,
+  weights:Array.from(NT.th),grad:NT.g?Array.from(NT.g):null,pin:ntPinInfo(),edges:NT.edges.length,hist:NT.hist.length}}
+function ntApiSet(o){bpMode('net');o=o&&typeof o==='object'?o:{};const num=k=>o[k]!==undefined&&o[k]!==null&&fin(+o[k])?+o[k]:null;
+  if(o.data!==undefined)ntSetData(String(o.data));let re=false,v=num('hidden');if(v!==null){NT.H=Math.max(2,Math.min(8,Math.round(v)));sNTh.set(NT.H,true);re=true}
+  v=num('layers');if(v!==null){NT.K=Math.max(1,Math.min(2,Math.round(v)));sNTk.set(NT.K,true);re=true}v=num('seed');if(v!==null){ntInit(v);re=false}if(re)ntInit();
+  v=num('lr');if(v!==null){NT.lr=Math.max(1e-3,Math.min(10,v));sNTl.set(Math.log10(NT.lr),true)}v=num('speed');if(v!==null){NT.spd=Math.max(-2,Math.min(8,Math.round(v)));sNTs.set(NT.spd,true)}
+  if(o.running!==undefined){NT.run=!!o.running;ntRunBtn()}if(o.cls!==undefined){NT.cls=+o.cls?1:0;$('#bp-ncls').textContent=NT.cls?'Adding: yellow':'Adding: blue'}
+  BP.dirty=true;ntRead();return ntState()}
+function ntGradCheck(){const P=NT.P.slice(0,12),th=NT.th,n=th.length,e=1e-6;let worst=0;for(const p of P){const g=new Float64Array(n);ntFB(th,p[0],p[1],p[2],g);
+  for(let i=0;i<n;i++){const s=th[i];th[i]=s+e;const a=ntFB(th,p[0],p[1],p[2],null).loss;th[i]=s-e;const b=ntFB(th,p[0],p[1],p[2],null).loss;th[i]=s;const fd=(a-b)/(2*e);worst=Math.max(worst,Math.abs(fd-g[i])/(1+Math.abs(fd)))}}return worst}
+function ntScreen(st,q){const r=st.cv.getBoundingClientRect();return[r.left+q[0],r.top+q[1]]}
 /* ---- a deterministic API (tests use it; nothing here depends on the frame rate) ---- */
 function bpMS(m){const p=bpP(),g=p.G(m.w[0],m.w[1]);return{id:m.id,w:m.w.slice(),v:m.v.slice(),L:m.L,g,gn:Math.hypot(g[0],g[1]),st:m.st,basin:m.st==='set'&&m.b>=0?bpCrit(p).mins[m.b].lab:null,n:m.n,trail:m.tr.length}}
 function bpState(){bpInit();const p=bpP(),cr=bpCrit(p),k=bpCounts(),best=bpBest(),cam={e:bpEase(BP.f),hz:.62*(1-bpEase(BP.f)),pitch:BP.pitch+(Math.PI/2-BP.pitch)*bpEase(BP.f),yaw:BP.yaw-bpWrap(BP.yaw)*bpEase(BP.f)};
-  return{mode:BP.mode,preset:BP.pre,name:p.name,lr:BP.lr,momentum:BP.mom,speed:BP.spd,running:BP.run,steps:BP.steps,n:BP.M.length,rolling:k.roll,settled:BP.M.length-k.roll-k.div-k.stall,diverged:k.div,stalled:k.stall,
+  return{mode:BP.mode,preset:BP.pre,name:p.name,lr:BP.lr,momentum:BP.mom,speed:BP.spd,stepsPerSecond:bpRate(),potholes:BP.np,wells:p.W?p.W.length:null,seed:BP.pre==='rnd'?BP.seed:null,running:BP.run,steps:BP.steps,n:BP.M.length,rolling:k.roll,settled:BP.M.length-k.roll-k.div-k.stall,diverged:k.div,stalled:k.stall,
     counts:cr.mins.map((m,i)=>({lab:m.lab,n:k.c[i]})),minima:cr.mins.map(m=>({lab:m.lab,w:m.w.slice(),L:m.L,lam:m.lam})),saddles:cr.sads.map(m=>({w:m.w.slice(),L:m.L})),lrMax:2*(1+BP.mom)/cr.lam,
     best:best?{L:best.L,w:best.w.slice()}:null,sel:BP.sel,marbles:BP.M.map(bpMS),view:{flatten:BP.f,e:cam.e,heightScale:cam.hz,pitch:cam.pitch,yaw:cam.yaw,zoom:BP.zoom,userYaw:BP.yaw,userPitch:BP.pitch}}}
 function bpSet(o){bpInit();o=o&&typeof o==='object'?o:{};const num=k=>o[k]!==undefined&&fin(+o[k])?+o[k]:null;
-  if(o.mode!==undefined)bpMode(o.mode);
+  if(o.mode!==undefined)bpMode(o.mode);else bpMar();
   if(o.preset!==undefined)bpPreset(String(o.preset));
   let v=num('lr');if(v!==null){BP.lr=Math.max(0,Math.min(10,v));sBPl.set(BP.lr>0?Math.max(-4.45,Math.log10(BP.lr)):-4.5,true)}
   v=num('momentum');if(v!==null){BP.mom=Math.max(0,Math.min(.99,v));sBPm.set(BP.mom,true);bpZones()}
-  v=num('speed');if(v!==null){BP.spd=Math.max(-3,Math.min(6,Math.round(v)));sBPs.set(BP.spd,true)}
+  v=num('speed');if(v!==null){BP.spd=Math.max(0,Math.min(12,Math.round(2*v)/2));sBPs.set(BP.spd,true)}
   v=num('flatten');if(v!==null){BP.f=Math.max(0,Math.min(1,v));BP.fT=null;sBPf.set(+BP.f.toFixed(2),true);bpFlatBtn()}
   v=num('yaw');if(v!==null)BP.yaw=v;v=num('pitch');if(v!==null)BP.pitch=Math.max(.12,Math.min(1.5,v));v=num('zoom');if(v!==null)BP.zoom=Math.max(.5,Math.min(4,v));
   if(o.running!==undefined){BP.run=!!o.running;$('#bp-pause').textContent=BP.run?'Pause':'Play'}
   BP.dirty=true;bpRead();return bpState()}
 window.mathExplorer=Object.assign(window.mathExplorer||{},{backprop:{set:bpSet,state:bpState,
-  rain:(n,seed)=>{bpInit();const k=bpRain(n,seed);bpRead();return k},drop:(a,b)=>{bpInit();const k=bpDrop(a,b);bpRead();return k},
-  step:n=>{bpInit();n=Math.floor(+n);if(!fin(n)||n<0)n=0;n=Math.min(n,2e5);for(let i=0;i<n;i++)bpStepAll();bpRead();return bpState()},
-  clear:()=>{$('#bp-clear').click();bpRead();return true},select:i=>{i=Math.floor(+i);if(!fin(i)||!BP.M[i])return false;BP.sel=i;BP.dirty=true;return true},
+  rain:(n,seed)=>{bpMar();const k=bpRain(n,seed);bpRead();return k},drop:(a,b)=>{bpMar();const k=bpDrop(a,b);bpRead();return k},
+  step:n=>{bpMar();n=Math.floor(+n);if(!fin(n)||n<0)n=0;n=Math.min(n,2e5);for(let i=0;i<n;i++)bpStepAll();for(const m of BP.M)m.pw=m.w;BP.acc=0;bpRead();return bpState()},
+  randomTerrain:(seed,n)=>{bpMar();if(BP.mode!=='mar')bpMode('mar');const ok=bpRandom(seed,n);bpRead();return ok?bpState():false},
+  potholes:n=>{bpMar();const ok=bpPotholes(n,false);bpRead();return ok?bpState():false},
+  clear:()=>{bpMar();$('#bp-clear').click();bpRead();return true},select:i=>{i=Math.floor(+i);if(!fin(i)||!BP.M[i])return false;BP.sel=i;BP.dirty=true;return true},
   loss:(a,b)=>{bpInit();return fin(+a)&&fin(+b)?bpP().L(+a,+b):null},grad:(a,b)=>{bpInit();return fin(+a)&&fin(+b)?bpP().G(+a,+b):null},
   backprop:(a,b)=>{if(!fin(+a)||!fin(+b))return null;const rows=[],r=bpNet(+a,+b,rows);return{L:r.L,g:r.g,rows}},
-  arrows:()=>{bpInit();return bpEase((BP.f-.2)/.6)>.01?bpArrowField().map(q=>({w:q.w.slice(),d:q.d.slice()})):[]},
+  arrows:()=>{bpMar();return bpEase((BP.f-.2)/.6)>.01?bpArrowField().map(q=>({w:q.w.slice(),d:q.d.slice()})):[]},
   mode:m=>bpMode(m),
+  net:{set:ntApiSet,state:()=>{bpMode('net');return ntState()},train:n=>{bpMode('net');ntTrain(n);BP.dirty=true;ntRead();return ntState()},
+    advance:T=>{bpMode('net');T=+T;if(!fin(T)||T<0||T>600)return false;ntRun(T,0);BP.dirty=true;ntRead();return ntState()},phase:()=>{bpMode('net');ntPhase();BP.dirty=true;ntRead();return ntState()},
+    add:(x,y,c)=>{bpMode('net');const k=ntAdd(x,y,c);ntRead();return k},clear:()=>{bpMode('net');ntClear();ntRead();return true},
+    pin:(l,j,i)=>{bpMode('net');const q={l:+l,j:+j,i:+i};if(!ntPinOk(q))return false;NT.pin=q;BP.dirty=true;ntRead();return ntPinInfo()},
+    predict:(x,y)=>{bpMode('net');x=+x;y=+y;return fin(x)&&fin(y)?ntOut(x,y):null},gradCheck:()=>{bpMode('net');return ntGradCheck()},
+    edgeScreen:(l,j,i,t)=>{const e=NT.edges.find(q=>q.l===+l&&q.j===+j&&q.i===+i);if(!e)return null;t=fin(+t)?+t:.3;return ntScreen(BPC,[e.A[0]+(e.B[0]-e.A[0])*t,e.A[1]+(e.B[1]-e.A[1])*t])},
+    planeScreen:(x,y)=>{const q=NT.pl;if(!q||!fin(+x)||!fin(+y))return null;return ntScreen(BPI,[q.x0+(+x+NTR)/(2*NTR)*q.side,q.y0+(NTR-+y)/(2*NTR)*q.side])}},
   untangle:{set:utApiSet,state:()=>{bpMode('unt');return utState()},train:n=>{bpMode('unt');n=Math.floor(+n);if(!fin(n)||n<0)n=0;n=Math.min(n,2e4);for(let i=0;i<n;i++)utStep();utEval();utRead();return utState()},
     map:(x,y,tau)=>{bpMode('unt');x=+x;y=+y;tau=tau===undefined?2*UT.K:+tau;if(!fin(x)||!fin(y)||!fin(tau))return null;return Array.from(utMap(x,y,Math.max(0,Math.min(2*UT.K,tau)),new Float64Array(3))).slice(0,UT.d)},
     gradCheck:()=>{bpMode('unt');return utGradCheck()}},
