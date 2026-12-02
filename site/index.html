@@ -138,6 +138,9 @@ h1 a{color:inherit;text-decoration:none}
 .legend{display:grid;gap:6px;margin-top:10px;font-size:13px;color:var(--dim)}.legend span{display:flex;align-items:center;gap:8px}.legend i{width:14px;height:14px;border-radius:3px;flex:none}
 textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;background:#0b0c0e;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
 #gallery{display:none}
+footer.homage{margin:28px auto 10px;max-width:760px;padding:16px 14px 6px;border-top:1px solid var(--line);text-align:center;font:italic 13px/1.6 "STIX Two Text",serif;color:var(--dim)}
+footer.homage a{color:var(--dim);text-decoration:underline;text-decoration-color:rgba(154,160,168,.4);text-underline-offset:3px}
+footer.homage a:hover{color:var(--blue)}
 @media(min-width:1100px){
   body:not([data-tab=home]) #gallery{display:flex;flex-direction:column;gap:6px;position:fixed;left:8px;top:var(--hdr,80px);bottom:8px;width:96px;z-index:5;overflow:hidden}
   body:not([data-tab=home]) main{padding-left:108px}
@@ -752,6 +755,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <h3>Why a top doesn't fall</h3>
 <p>Gravity pulls a tilted top's center of mass down, a torque that would topple it. But a fast spin gives the top a large angular momentum L along its axis, and a torque changes L in the direction of the torque, which is sideways. So the axis swings round instead of falling: that is precession, at about Ω ≈ Mgl / (I₃ω₃), slower the faster it spins. On top of that the axis bobs up and down (nutation), and the tip draws waves, loops, or cusps depending on how it was launched. Let go of a tilted top with no sideways push and you get cusps: the tip stops dead once per bob.</p><div><a href="https://en.wikipedia.org/wiki/Tennis_racket_theorem" target="_blank" rel="noopener">Tennis racket theorem &rarr;</a><a href="https://en.wikipedia.org/wiki/Euler%27s_Disk" target="_blank" rel="noopener">Euler's Disk &rarr;</a><a href="https://www.nature.com/articles/35009017" target="_blank" rel="noopener">Moffatt (2000), Nature &rarr;</a><a href="https://en.wikipedia.org/wiki/Precession" target="_blank" rel="noopener">Precession &rarr;</a></div></aside>
 </section>
+<footer class="homage"><p>An independent homage to <a href="https://www.youtube.com/@3blue1brown" target="_blank" rel="noopener">3Blue1Brown</a>, <a href="https://www.youtube.com/@numberphile" target="_blank" rel="noopener">Numberphile</a> and <a href="https://www.youtube.com/@Mathologer" target="_blank" rel="noopener">Mathologer</a>. Not affiliated with or endorsed by any of them. If you enjoy their work, support them on Patreon: <a href="https://www.patreon.com/3blue1brown" target="_blank" rel="noopener">3Blue1Brown</a> · <a href="https://www.patreon.com/numberphile" target="_blank" rel="noopener">Numberphile</a> · <a href="https://www.patreon.com/mathologer" target="_blank" rel="noopener">Mathologer</a>.</p></footer>
 </main>
 
 <script>
