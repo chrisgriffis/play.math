@@ -1164,6 +1164,7 @@ test("spin: the disk's wire and landscape stay finite through extreme sliders, p
       expect(d.settled).toBe(true);
       expect(d.trace.n).toBeLessThanOrEqual(2400);
       expect(d.energy.E).toBeGreaterThan(0);
+      await expect(page.locator('#sb-read')).not.toContainText(/NaN|undefined|Infinity/);
     }
   }
   await setRange(page, 'sb-tilt', 20); await setRange(page, 'sb-diss', 0);
@@ -1190,6 +1191,7 @@ test("spin: the disk's wire and landscape stay finite through extreme sliders, p
   await page.click('#sb-ntr');
   await sbRun(page, () => window.mathExplorer.spin.advance(3));
   expect(finite((await sbState(page)).disk)).toBe(true);
+  await expect(page.locator('#sb-read')).not.toContainText(/NaN|undefined|Infinity/);
   await page.click('#sb-ntr');
   const png = await page.locator('#spin .fig').first().screenshot();
   expect(png.length).toBeGreaterThan(6000);
