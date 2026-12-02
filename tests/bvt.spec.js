@@ -297,6 +297,45 @@ test('switching tabs keeps the header and tab row in view', async ({ page }) => 
   }
 });
 
+test('zeta: each plane-warp button animates and Back restores the colouring', async ({ page }) => {
+  await go(page, 'zeta');
+  for (const w of ['full', 'series', 'sq']) {
+    await page.click(`#z-warp [data-w=${w}]`);
+    await expect(page.locator('#z-warp-off')).toBeVisible();
+    await expect(page.locator('#z-read')).toContainText('Animating');
+    await page.waitForTimeout(400);
+  }
+  await page.click('#z-warp-off');
+  await expect(page.locator('#z-warp-off')).toBeHidden();
+  await expect(page.locator('#z-read')).toContainText('s =');
+  await expect(page.locator('#z-cap')).toContainText('coloured by argument');
+});
+
+test('zeta: series mode reaches the analytic continuation stage', async ({ page }) => {
+  await go(page, 'zeta');
+  await page.click('#z-warp [data-w=series]');
+  await page.waitForTimeout(7000);
+  const label = await page.evaluate(() => { const c = document.getElementById('zov'); return c.width > 0 });
+  expect(label).toBe(true);
+  await expect(page.locator('#z-read')).toContainText('analytic continuation');
+  await page.click('#z-play');
+  await expect(page.locator('#z-warp-off')).toBeHidden();
+  await page.click('#z-play');
+});
+
+test('no caret exponents in visible text anywhere', async ({ page }) => {
+  await page.goto('/index.html');
+  const tabs = ['home', 'quaternions', 'padic', 'collatz', 'polynomials', 'mandelbrot', 'pendulum', 'newton', 'times', 'life', 'zeta'];
+  const bad = [];
+  for (const t of tabs) {
+    await page.evaluate(x => { location.hash = x }, t);
+    await page.waitForTimeout(200);
+    const txt = await page.evaluate(x => (document.getElementById(x) || document.body).innerText, t);
+    if (txt.includes('^')) bad.push(t + ': ' + txt.split('\n').filter(l => l.includes('^')).join(' | '));
+  }
+  expect(bad).toEqual([]);
+});
+
 /* ---------- sad paths ---------- */
 test('zeta and HashLife: bad inputs are reported, not thrown', async ({ page }) => {
   await go(page, 'zeta');
