@@ -349,8 +349,8 @@ test('zeta and HashLife: bad inputs are reported, not thrown', async ({ page }) 
   }
   await setRange(page, 'l-j', 24);
   await page.click('#gol-step');
-  const big = Number((await page.locator('#gol-read').innerText()).match(/population ([\d,]+)/)[1].replace(/,/g, ''));
-  expect(big, 'failed imports keep the gun; 2^24 generations later it has millions of cells').toBeGreaterThan(1e6);
+  const pop = async () => Number(((await page.locator('#gol-read').innerText()).match(/population ([\d,]+)/) || [0, '0'])[1].replace(/,/g, ''));
+  await expect.poll(pop, { message: 'failed imports keep the gun; 2^24 generations later it has millions of cells', timeout: 15000 }).toBeGreaterThan(1e6);
   await page.click('#gol-clear');
   await page.click('#gol-step');
   await expect(page.locator('#gol-read')).toContainText('population 0');
