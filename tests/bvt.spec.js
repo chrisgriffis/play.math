@@ -656,6 +656,147 @@ test('stokes: tile area is |n| du dv, cells and morph animate, inset drags the p
   expect(png.length).toBeGreaterThan(6000);
 });
 
+test('stokes: the cells start at the finest grid; every level cancels its inside edges and keeps the rim', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // starts paused, and keeps the canvas drag below cheap on slow CI
+  await go(page, 'stokes');
+  await page.click('#sk-cells');
+  await expect(page.locator('#sk-scrub')).toBeVisible();
+  await expect(page.locator('#sk-cread')).toBeVisible();
+  const c0 = await page.evaluate(() => window.mathExplorer.stokes.cellState());
+  const lv0 = await page.evaluate(() => window.mathExplorer.stokes.levels());
+  expect(c0.t).toBe(0);
+  expect(c0.level).toBe(0);
+  expect(c0.playing).toBe(false);
+  expect(c0.cells).toBe(Math.max(...lv0.map(l => l.cells)));
+  expect(c0.pairsLeft).toBe(c0.pairs);
+  expect(c0.pairs).toBeGreaterThan(100);
+  await expect(page.locator('#sk-cread')).toContainText('8 × 16 = 128 cells');
+  await expect(page.locator('#sk-scrub label')).toContainText('8 × 16');
+  for (const f of ['rot', 'whirl', 'grad']) {
+    const L = await page.evaluate(f => { const k = window.mathExplorer.stokes; k.set({ field: f }); return k.levels(); }, f);
+    expect(L.map(l => l.cells)).toEqual([128, 32, 8, 2, 1]);
+    for (const l of L) {
+      const tol = 1e-6 * Math.max(1, Math.abs(l.circ));
+      expect(Math.abs(l.inside), f + ' inside ' + l.cells).toBeLessThan(1e-9 * Math.max(1, l.insidePlus));
+      expect(Math.abs(l.rim - l.circ), f + ' rim ' + l.cells).toBeLessThan(tol);
+      expect(Math.abs(l.rim - l.flux), f + ' flux ' + l.cells).toBeLessThan(tol);
+      expect(Math.abs(l.cellSum - l.rim)).toBeLessThan(1e-9 * Math.max(1, l.insidePlus));
+    }
+    expect(L[0].insidePlus).toBeGreaterThan(1);
+    expect(L[4].pairs).toBe(0);
+  }
+  await page.evaluate(() => window.mathExplorer.stokes.set({ field: 'whirl' }));
+  const frames = await page.evaluate(() => { const k = window.mathExplorer.stokes, T = k.cellState().T, out = []; for (let i = 0; i <= 80; i++) out.push(k.cells({ t: T * i / 80 })); return out; });
+  for (let i = 0; i < frames.length; i++) {
+    const c = frames[i];
+    for (const k of ['t', 'inside', 'insidePlus', 'rim', 'cellSum']) expect(Number.isFinite(c[k]), k).toBe(true);
+    expect(Math.abs(c.inside)).toBeLessThan(1e-9 * Math.max(1, c.insidePlus));
+    expect(Math.abs(c.rim - c.circ)).toBeLessThan(1e-6 * Math.max(1, Math.abs(c.circ)));
+    if (i) { expect(c.pairsLeft).toBeLessThanOrEqual(frames[i - 1].pairsLeft); expect(c.level).toBeGreaterThanOrEqual(frames[i - 1].level); }
+  }
+  const end = frames[frames.length - 1];
+  expect(end.phase).toBe('final');
+  expect(end.pairsLeft).toBe(0);
+  await expect(page.locator('#sk-cread')).toContainText('Only the rim C is left');
+  const mid = await page.evaluate(() => window.mathExplorer.stokes.cells({ t: 3 }));
+  expect(mid.pairsLeft).toBeLessThan(c0.pairs);
+  expect(mid.pairsLeft).toBeGreaterThan(0);
+  const box = await page.locator('#sk3d').boundingBox();
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.8);
+  await page.mouse.down(); await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.7, { steps: 4 }); await page.mouse.up();
+  const png = await page.locator('#stokes .fig').screenshot();
+  expect(png.length).toBeGreaterThan(6000);
+});
+
+test('stokes: the field-arrow slider thins and thickens the field within its cap', async ({ page }) => {
+  await go(page, 'stokes');
+  const s0 = await page.evaluate(() => window.mathExplorer.stokes.state());
+  expect(s0.fieldArrows).toBeGreaterThan(150);
+  expect(s0.fieldGrid).toBeLessThanOrEqual(s0.fieldCap);
+  await expect(page.locator('label[for=sk-dens]')).toContainText('arrows');
+  await setRange(page, 'sk-dens', 1);
+  const lo = await page.evaluate(() => window.mathExplorer.stokes.state());
+  await setRange(page, 'sk-dens', 10);
+  const hi = await page.evaluate(() => window.mathExplorer.stokes.state());
+  expect(lo.fieldGrid).toBeLessThan(s0.fieldGrid);
+  expect(hi.fieldGrid).toBeGreaterThan(s0.fieldGrid);
+  expect(hi.fieldGrid).toBeLessThanOrEqual(hi.fieldCap);
+  expect(hi.fieldArrows).toBeLessThanOrEqual(hi.fieldCap);
+  await expect(page.locator('label[for=sk-dens]')).toContainText(String(hi.fieldGrid));
+  const junk = await page.evaluate(() => { const k = window.mathExplorer.stokes; return [k.set({ density: 1e9 }), k.set({ density: -1e9 }), k.set({ density: NaN }), k.set({ density: 'lots' })]; });
+  expect(junk[0].fieldGrid).toBe(hi.fieldGrid);
+  expect(junk[1].fieldGrid).toBe(lo.fieldGrid);
+  expect(junk[2].fieldGrid).toBe(lo.fieldGrid);
+  expect(junk[3].fieldGrid).toBe(lo.fieldGrid);
+  await page.click('#sk-field [data-f=whirl]');
+  await setRange(page, 'sk-dens', 10);
+  const w = await page.evaluate(() => window.mathExplorer.stokes.state());
+  expect(w.fieldArrows).toBeGreaterThan(0);
+  expect(w.fieldArrows).toBeLessThanOrEqual(w.fieldCap);
+  const png = await page.locator('#stokes .fig').screenshot();
+  expect(png.length).toBeGreaterThan(6000);
+});
+
+test('stokes: scrubbing during play, stepping, swapping views and reshaping mid-animation stay finite', async ({ page }) => {
+  await go(page, 'stokes');
+  const api = (o) => page.evaluate(o => window.mathExplorer.stokes.cells(o), o);
+  const st = () => page.evaluate(() => window.mathExplorer.stokes.cellState());
+  await page.click('#sk-cells');
+  await page.evaluate(() => window.mathExplorer.stokes.cells({ play: true }));
+  await expect.poll(async () => (await st()).t, { timeout: 15_000 }).toBeGreaterThan(0);
+  await setRange(page, 'sk-scrub-r', 0.5);
+  let c = await st();
+  expect(c.playing).toBe(false);
+  expect(c.t).toBeCloseTo(c.T / 2, 6);
+  await page.click('#sk-cplay');
+  await expect(page.locator('#sk-cplay')).toHaveText('Pause');
+  await page.click('#stokes .swap');
+  await expect(page.locator('#stokes .pane.full canvas')).toHaveId('skuv');
+  await expect.poll(async () => (await st()).t, { timeout: 15_000 }).toBeGreaterThan(c.t);
+  await setRange(page, 'sk-scrub-r', 0.01);
+  c = await st();
+  expect(c.playing).toBe(false);
+  await page.click('#sk-cstep');
+  c = await st();
+  expect(c.playing).toBe(true);
+  await page.click('#sk-cstep');
+  c = await st();
+  expect(c.playing).toBe(false);
+  expect(c.keys).toContain(c.t);
+  await setRange(page, 'sk-scrub-r', 1);
+  c = await st();
+  expect(c.phase).toBe('final');
+  await page.click('#sk-cplay');
+  c = await st();
+  expect(c.t).toBeLessThan(c.T / 2);
+  await page.click('#stokes .swap');
+  await expect(page.locator('#stokes .pane.full canvas')).toHaveId('sk3d');
+  for (const o of [{ t: NaN }, { t: 1e12 }, { t: -1e12 }, { frac: Infinity }, { frac: 0.37, step: true }, { play: 'yes' }, {}]) {
+    const r = await api(o);
+    for (const k of ['t', 'inside', 'rim', 'cellSum', 'pairsLeft', 'arrows']) expect(Number.isFinite(r[k]), JSON.stringify(o) + ' ' + k).toBe(true);
+    expect(r.t).toBeGreaterThanOrEqual(0);
+    expect(r.t).toBeLessThanOrEqual(r.T);
+  }
+  await page.click('#sk-field [data-f=whirl]');
+  await page.click('#sk-morph');
+  const b0 = (await page.evaluate(() => window.mathExplorer.stokes.state())).bulge;
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.stokes.state().bulge), { timeout: 10_000 }).not.toBe(b0);
+  c = await st();
+  expect(Math.abs(c.rim - c.circ)).toBeLessThan(1e-6 * Math.max(1, Math.abs(c.circ)));
+  expect(Math.abs(c.inside)).toBeLessThan(1e-9 * Math.max(1, c.insidePlus));
+  await page.click('#sk-morph');
+  await setRange(page, 'sk-size', 0.05);
+  await setRange(page, 'sk-bulge', 2.6);
+  await setRange(page, 'sk-dens', 10);
+  c = await st();
+  expect(Math.abs(c.rim - c.circ)).toBeLessThan(1e-6 * Math.max(1, Math.abs(c.circ)));
+  await page.click('#sk-cells');
+  await expect(page.locator('#sk-scrub')).toBeHidden();
+  await expect(page.locator('#sk-cread')).toBeHidden();
+  await expect(page.locator('#sk-cells')).toHaveText('Watch the cells cancel');
+  expect((await st()).on).toBe(false);
+});
+
 /* ---------- map coloring ---------- */
 const clApi = (page, js, arg) => page.evaluate(([js, arg]) => new Function('m', 'arg', 'return ' + js)(window.mathExplorer.coloring, arg), [js, arg]);
 function clProper(st) {
