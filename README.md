@@ -7,7 +7,7 @@ Live target: https://play.math.chrisgriffis.co
 
 ## Playgrounds
 
-Landing page: seventeen square tiles with live-captured thumbnails (site/thumbs/), one per playground.
+Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/), one per playground.
 
 - Quaternions: rotate / multiply / slice scenes. Drag the cube (trackball), drag q anywhere
   on the projected 3-sphere, drag the dashed circle to spin. Slice shows S3 passing through
@@ -71,6 +71,15 @@ Landing page: seventeen square tiles with live-captured thumbnails (site/thumbs/
   rolling friction (Omega ~ (t0 - t)^(-1/3)) or Moffatt's air law (^(-1/6)); log-log inset.
   Heavy symmetric top: Lagrange top in Euler angles; the tip traces waves, loops or cusps between
   the computed turning circles; the spin slider grays out speeds with no steady precession.
+- Backpropagation: two views. Marbles: glowing marbles run gradient descent (learning rate,
+  momentum) on a shaded 3D loss terrain with contours (Gaussian potholes with saddles and a ridge,
+  Rosenbrock's banana, a saddle, and the real loss of the tiny net y = w2 tanh(w1 x)); tap to drop,
+  Rain for a swarm, readout counts marbles per minimum. Flatten morphs the terrain into the
+  top-down contour map with -grad L arrows while the camera turns to look straight down. Inset: the
+  tiny net's forward values and chain-rule gradients (checked against finite differences), or
+  loss-per-step curves. Untangle: a tanh network trained live by backprop on spirals, rings or XOR;
+  the plane and a grid are deformed layer by layer ((1 - t) x + t layer(x)) until a line splits
+  the classes. Rings stay stuck at width 2; "Lift to 3D" (width 3) separates them with a plane.
 
 On desktop a slim strip of tile thumbnails down the left edge switches playgrounds.
 

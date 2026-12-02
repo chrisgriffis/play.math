@@ -2,7 +2,7 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'coloring', 'newton', 'sandpile', 'stokes', 'rectangle', 'quaternions', 'spin', 'times', 'duality', 'life', 'collatz'];
+const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'coloring', 'newton', 'sandpile', 'stokes', 'rectangle', 'quaternions', 'spin', 'times', 'duality', 'life', 'collatz', 'backprop'];
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
@@ -169,7 +169,7 @@ test('quaternions: pass S3 sweeps w and can be stopped', async ({ page }) => {
 test('background running is a per-sim option, not a global header toggle', async ({ page }) => {
   await go(page, 'pendulum');
   await expect(page.locator('header .bgopt')).toHaveCount(0);
-  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge', 'rectangle', 'sandpile', 'stokes', 'coloring', 'duality', 'spin']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
+  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge', 'rectangle', 'sandpile', 'stokes', 'coloring', 'duality', 'spin', 'backprop']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
   await page.check('#bg-pendulum');
   await page.goto('/index.html#times');
   await go(page, 'pendulum');
@@ -345,7 +345,7 @@ test('order: tiles, tab row and gallery share the curated order', async ({ page 
   expect(await page.locator('header nav a').evaluateAll(a => a.map(e => e.getAttribute('href')).filter(h => h !== '#home'))).toEqual(want);
   expect(await page.locator('#gallery a').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
   await expect(page.locator('.tile[href="#zeta"] img')).toHaveAttribute('src', 'thumbs/zeta.jpg');
-  await expect(page.locator('#home .lede')).toContainText('Seventeen playgrounds');
+  await expect(page.locator('#home .lede')).toContainText('Eighteen playgrounds');
 });
 
 test('hodge: tau = i lights (1, 0, 1) with rho 4; a generic tau gives rho 3', async ({ page }) => {
@@ -388,12 +388,12 @@ test('hodge: Wander moves tau and Stop freezes it; swap exchanges the views', as
   await expect.poll(() => page.evaluate(() => { const e = window.mathExplorer.hodge.state(); return Number.isFinite(e.x) && e.y > 0; })).toBe(true);
 });
 
-test('plaque credits: 3Blue1Brown, Mathologer and Numberphile on the right tabs, none elsewhere', async ({ page }) => {
+test('plaque credits: 3Blue1Brown, Mathologer, Numberphile and Chris Olah on the right tabs, none elsewhere', async ({ page }) => {
   await page.goto('/index.html');
   const yt3 = 'https://www.youtube.com/@3blue1brown', pt3 = 'https://www.patreon.com/3blue1brown';
   const ytm = 'https://www.youtube.com/@Mathologer', ptm = 'https://www.patreon.com/mathologer';
   const ytn = 'https://www.youtube.com/@numberphile', ptn = 'https://www.patreon.com/numberphile';
-  const want = { quaternions: [yt3, pt3], zeta: [yt3, pt3], newton: [yt3, pt3], mandelbrot: [yt3, pt3], times: [ytm, ptm], rectangle: [yt3, pt3], sandpile: [ytn, ptn] };
+  const want = { quaternions: [yt3, pt3], zeta: [yt3, pt3], newton: [yt3, pt3], mandelbrot: [yt3, pt3], times: [ytm, ptm], rectangle: [yt3, pt3], sandpile: [ytn, ptn], backprop: [yt3, 'https://www.3blue1brown.com/topics/neural-networks', pt3, 'https://colah.github.io/posts/2014-03-NN-Manifolds-Topology/', 'https://github.com/colah/NN-Topology-Post'] };
   for (const [tab, hrefs] of Object.entries(want)) {
     const got = await page.locator(`#${tab} .plq .credit a`).evaluateAll(a => a.map(e => e.getAttribute('href')));
     expect(got, tab).toEqual(hrefs);
@@ -1526,4 +1526,335 @@ test('homage footer: not-affiliated disclaimer and Patreon links on every page',
     await expect(f).toContainText('Not affiliated with or endorsed by');
     for (const h of ['https://www.patreon.com/3blue1brown', 'https://www.patreon.com/numberphile', 'https://www.patreon.com/mathologer']) await expect(f.locator(`a[href="${h}"]`)).toHaveCount(1);
   }
+});
+
+/* ---------- backpropagation ---------- */
+const bpState = page => page.evaluate(() => window.mathExplorer.backprop.state());
+
+test('backprop: marbles roll into minima (gradient ≈ 0) on every terrain', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  const known = { pot: 5, ros: 1, sad: 2, nn: 2 };
+  for (const [preset, steps] of [['pot', 3000], ['ros', 40000], ['sad', 3000], ['nn', 8000]]) {
+    const st = await page.evaluate(([p, n]) => { const m = window.mathExplorer.backprop; m.set({ preset: p, running: false }); m.rain(30, 11); return m.step(n); }, [preset, steps]);
+    expect(st.preset).toBe(preset);
+    expect(st.minima.length, preset + ' minima').toBe(known[preset]);
+    const live = st.marbles.filter(m => m.st !== 'div');
+    expect(live.length, preset + ': most marbles survive the default step size').toBeGreaterThanOrEqual(24);
+    for (const m of live) {
+      expect(m.st, preset).toBe('set');
+      expect(m.gn, preset + ': the slope under a settled marble is about 0').toBeLessThan(1e-4);
+      const mn = st.minima.find(q => q.lab === m.basin);
+      expect(mn, preset + ': settled in a known minimum').toBeTruthy();
+      expect(Math.hypot(m.w[0] - mn.w[0], m.w[1] - mn.w[1])).toBeLessThan(1e-3);
+    }
+    expect(st.counts.reduce((s, c) => s + c.n, 0)).toBe(live.length);
+    expect(st.best.L).toBeCloseTo(Math.min(...live.map(m => m.L)), 12);
+    if (preset === 'ros') { expect(st.minima[0].w[0]).toBeCloseTo(1, 6); expect(st.minima[0].w[1]).toBeCloseTo(1, 6); }
+    if (preset === 'nn') { // flipping both signs gives the same network
+      const [a, b] = st.minima;
+      expect(a.L).toBeCloseTo(b.L, 9); expect(a.w[0]).toBeCloseTo(-b.w[0], 5); expect(a.w[1]).toBeCloseTo(-b.w[1], 5);
+      expect(st.saddles.some(s => Math.hypot(s.w[0], s.w[1]) < 1e-6)).toBe(true);
+    }
+  }
+  await expect(page.locator('#bp-read')).toContainText('(global)');
+});
+
+test('backprop: Flatten gives a flat top-down map whose arrows point downhill; both views stay live', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  await page.evaluate(() => window.mathExplorer.backprop.set({ preset: 'pot', running: false, yaw: 0.9, pitch: 0.5 }));
+  let v = (await bpState(page)).view;
+  expect(v.heightScale).toBeGreaterThan(0.3);
+  await page.click('#bp-flat');
+  await expect(page.locator('#bp-flat')).toHaveText('Back to 3D');
+  await expect.poll(async () => (await bpState(page)).view.flatten).toBe(1);
+  v = (await bpState(page)).view;
+  expect(v.heightScale).toBe(0);
+  expect(v.pitch).toBeCloseTo(Math.PI / 2, 9);
+  expect(Math.cos(v.yaw)).toBeCloseTo(1, 9);
+  expect(v.userYaw).toBe(0.9);
+  for (const preset of ['pot', 'ros', 'sad', 'nn']) {
+    await page.evaluate(p => window.mathExplorer.backprop.set({ preset: p, flatten: 1 }), preset);
+    await expect.poll(() => page.evaluate(() => window.mathExplorer.backprop.arrows().length)).toBeGreaterThan(100);
+    const bad = await page.evaluate(() => {
+      const m = window.mathExplorer.backprop, R = m.state().preset === 'ros' ? 1.4 : 3, out = [];
+      for (const a of m.arrows()) {
+        const g = m.grad(a.w[0], a.w[1]), dot = -(g[0] * a.d[0] + g[1] * a.d[1]), e = 1e-4 * R;
+        if (!(dot > 0) || !(m.loss(a.w[0] + e * a.d[0], a.w[1] + e * a.d[1]) < m.loss(a.w[0], a.w[1]))) out.push(a);
+      }
+      return out;
+    });
+    expect(bad, preset + ': every arrow points downhill').toEqual([]);
+  }
+  const png = await page.locator('#backprop .fig').screenshot();
+  expect(png.length, 'flat map is not blank').toBeGreaterThan(6000);
+  // both views stay live: marbles keep rolling while flat, and the slider brings the terrain back
+  await page.evaluate(() => { const m = window.mathExplorer.backprop; m.set({ preset: 'pot', running: true, speed: 2 }); m.rain(10, 4); });
+  const s0 = (await bpState(page)).steps;
+  await expect.poll(async () => (await bpState(page)).steps, { timeout: 15000 }).toBeGreaterThan(s0);
+  await setRange(page, 'bp-f', 0.4);
+  v = (await bpState(page)).view;
+  expect(v.flatten).toBeCloseTo(0.4, 9);
+  expect(v.heightScale).toBeGreaterThan(0);
+  await setRange(page, 'bp-f', 0);
+  await expect(page.locator('#bp-flat')).toHaveText('Flatten');
+});
+
+test('backprop: the tiny net gradients from the chain rule match finite differences', async ({ page }) => {
+  await go(page, 'backprop');
+  const r = await page.evaluate(() => {
+    const m = window.mathExplorer.backprop, out = { worst: 0, rows: 0, grads: {} };
+    m.set({ preset: 'nn', running: false });
+    for (let i = 0; i < 60; i++) {
+      const a = -3 + 6 * ((i * 0.6180339) % 1), b = -3 + 6 * ((i * 0.3819660 + 0.1) % 1), bp = m.backprop(a, b), h = 1e-6;
+      const fd = [(m.loss(a + h, b) - m.loss(a - h, b)) / (2 * h), (m.loss(a, b + h) - m.loss(a, b - h)) / (2 * h)];
+      out.worst = Math.max(out.worst, ...[0, 1].map(k => Math.abs(bp.g[k] - fd[k]) / (1 + Math.abs(fd[k]))));
+      // each example's backward pass is the chain rule: dl/dw1 = dl/dyhat * dyhat/dh * dh/dw1
+      const n = bp.rows.length; let s1 = 0, s2 = 0;
+      for (const q of bp.rows) {
+        out.rows = Math.max(out.rows, Math.abs(q.dw1 - 2 * (q.yh - q.y) * b * (1 - q.h * q.h) * q.x), Math.abs(q.dw2 - 2 * (q.yh - q.y) * q.h));
+        s1 += q.dw1 / n; s2 += q.dw2 / n;
+      }
+      out.rows = Math.max(out.rows, Math.abs(s1 - bp.g[0]), Math.abs(s2 - bp.g[1]));
+    }
+    for (const p of ['pot', 'ros', 'sad', 'nn']) { // the analytic slopes of every terrain
+      m.set({ preset: p }); let w = 0; const st = m.state(), R = p === 'ros' ? 1.4 : 3, c = p === 'ros' ? 0.7 : 0;
+      for (let i = 0; i < 40; i++) {
+        const a = R * (2 * ((i * 0.7548776) % 1) - 1), b = c + R * (2 * ((i * 0.5698403) % 1) - 1), g = m.grad(a, b), h = 1e-6;
+        const fd = [(m.loss(a + h, b) - m.loss(a - h, b)) / (2 * h), (m.loss(a, b + h) - m.loss(a, b - h)) / (2 * h)];
+        w = Math.max(w, ...[0, 1].map(k => Math.abs(g[k] - fd[k]) / (1 + Math.abs(fd[k]))));
+      }
+      out.grads[p] = w;
+    }
+    return out;
+  });
+  expect(r.worst).toBeLessThan(1e-7);
+  expect(r.rows).toBeLessThan(1e-12);
+  for (const [p, w] of Object.entries(r.grads)) expect(w, p).toBeLessThan(1e-6);
+  await page.evaluate(() => { const m = window.mathExplorer.backprop; m.set({ preset: 'nn' }); m.drop(0.5, -0.8); });
+  await expect(page.locator('#bp-read')).toContainText('Backprop there');
+  await expect(page.locator('#bp-read')).toContainText('agrees to within');
+  await expect(page.locator('#bp-icapf')).toContainText('tiny net');
+  await page.click('#backprop .swap');
+  await expect(page.locator('#backprop .pane.full canvas')).toHaveId('bp-i');
+  const png = await page.locator('#backprop .fig').screenshot();
+  expect(png.length, 'network diagram is not blank').toBeGreaterThan(6000);
+});
+
+test('backprop: Rain, tap to drop, drag to orbit, presets, pause and swap', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  await expect.poll(async () => (await bpState(page)).n).toBeGreaterThan(0);
+  await page.click('#bp-clear');
+  expect((await bpState(page)).n).toBe(0);
+  await page.click('#bp-rain');
+  const per = +(await page.locator('#bp-n').inputValue());
+  expect((await bpState(page)).n).toBe(per);
+  await page.click('#bp-clear');
+  await page.click('#bp-pause');
+  await expect(page.locator('#bp-pause')).toHaveText('Play');
+  await page.locator('#bp-c').scrollIntoViewIfNeeded();
+  const box = await page.locator('#bp-c').boundingBox();
+  const x = box.x + box.width * 0.5, y = box.y + box.height * 0.55;
+  await page.mouse.click(x, y);
+  await expect.poll(async () => (await bpState(page)).n).toBe(1);
+  const st = await bpState(page);
+  expect(st.sel).toBe(0);
+  const q = await page.evaluate(w => window.mathExplorer.backprop.screen(w[0], w[1]), st.marbles[0].w);
+  expect(Math.hypot(q[0] - x, q[1] - y), 'the marble lands under the pointer').toBeLessThan(12);
+  const yaw0 = st.view.userYaw;
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.35, { steps: 2 });
+  await page.mouse.up();
+  const st2 = await bpState(page);
+  expect(st2.view.userYaw).not.toBeCloseTo(yaw0, 3);
+  expect(st2.n, 'a drag orbits, it does not drop').toBe(1);
+  const s0 = st2.steps;
+  await page.waitForTimeout(300);
+  expect((await bpState(page)).steps, 'paused').toBe(s0);
+  await page.click('#bp-pause');
+  await expect.poll(async () => (await bpState(page)).steps, { timeout: 15000 }).toBeGreaterThan(s0);
+  for (const [p, name] of [['ros', 'Rosenbrock'], ['sad', 'Saddle'], ['nn', 'Tiny neural net'], ['pot', 'Potholes']]) {
+    await page.click(`#bp-pre [data-p=${p}]`);
+    const s = await bpState(page);
+    expect(s.preset).toBe(p);
+    expect(s.n).toBe(per);
+    await expect(page.locator('#bp-read')).toContainText(name);
+  }
+  await expect(page.locator('#backprop .pane.full canvas')).toHaveId('bp-c');
+  await page.click('#backprop .swap');
+  await expect(page.locator('#backprop .pane.full canvas')).toHaveId('bp-i');
+  await page.click('#backprop .swap');
+  await expect(page.locator('#backprop .pane.full canvas')).toHaveId('bp-c');
+});
+
+test('backprop: huge, zero and junk steps, off-map drops and slider extremes stay finite', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  const finite = s => s.marbles.every(m => [...m.w, ...m.v, m.L, ...m.g, m.gn].every(Number.isFinite));
+  let st = await page.evaluate(() => { const m = window.mathExplorer.backprop; m.set({ preset: 'pot', running: false, lr: 10, momentum: 0.9 }); m.clear(); m.rain(40, 3); return m.step(300); });
+  expect(st.lr).toBe(10);
+  expect(st.diverged, 'a huge learning rate throws marbles off the map').toBeGreaterThan(0);
+  expect(finite(st)).toBe(true);
+  for (const m of st.marbles.filter(q => q.st === 'div')) expect(Math.max(Math.abs(m.w[0]), Math.abs(m.w[1]))).toBeLessThanOrEqual(3 * 1.06 + 1e-9);
+  await expect(page.locator('#bp-read')).toContainText('flew off');
+  await page.evaluate(() => window.mathExplorer.backprop.set({ running: true }));
+  await page.waitForTimeout(400);
+  // zero learning rate: nothing moves
+  st = await page.evaluate(() => { const m = window.mathExplorer.backprop; m.set({ lr: 0, running: false }); m.clear(); m.rain(10, 5); return m.state(); });
+  const st2 = await page.evaluate(() => window.mathExplorer.backprop.step(500));
+  expect(st2.marbles.map(m => m.w)).toEqual(st.marbles.map(m => m.w));
+  await expect(page.locator('#bp-read')).toContainText('η = 0');
+  await setRange(page, 'bp-lr', 0.5);
+  await setRange(page, 'bp-lr', -4.5);
+  expect((await bpState(page)).lr).toBe(0);
+  await expect(page.locator('label[for=bp-lr]')).toContainText('frozen');
+  // dropped off the edge, and junk
+  const r = await page.evaluate(() => {
+    const m = window.mathExplorer.backprop; m.set({ lr: 0.03, momentum: 0.8 }); m.clear();
+    const i = m.drop(1e9, -1e9), bad = [m.drop(NaN, 1), m.drop('junk', 0), m.drop(), m.rain('x'), m.rain(-5), m.rain(0), m.select(999), m.select('x'), m.backprop(NaN, 1), m.loss('a', 1), m.grad(1, Infinity)];
+    m.step('junk'); m.step(-3); m.set('junk'); m.set(null); m.set({ preset: 'nope', lr: NaN, momentum: 'x', flatten: Infinity, zoom: -1, pitch: 1e9, speed: 99 });
+    return { i, bad, st: m.step(2000) };
+  });
+  expect(r.i).toBe(0);
+  expect(r.bad).toEqual([false, false, false, 0, 0, 0, false, false, null, null, null]);
+  expect(r.st.preset).toBe('pot');
+  expect(r.st.n).toBe(1);
+  expect(Math.max(...r.st.marbles[0].w.map(Math.abs))).toBeLessThanOrEqual(3);
+  expect(r.st.marbles[0].st).toBe('set');
+  expect(r.st.view.zoom).toBe(0.5);
+  expect(r.st.view.userPitch).toBe(1.5);
+  expect(r.st.speed).toBe(6);
+  expect(finite(r.st)).toBe(true);
+  // the banana with too much of everything, and every slider at its ends
+  st = await page.evaluate(() => { const m = window.mathExplorer.backprop; m.set({ preset: 'ros', lr: 10, momentum: 0.99 }); m.rain(30, 9); return m.step(2000); });
+  expect(finite(st)).toBe(true);
+  expect(st.diverged).toBeGreaterThan(0);
+  await page.evaluate(() => window.mathExplorer.backprop.set({ running: true }));
+  for (const [id, a, b] of [['bp-mom', 0.99, 0], ['bp-spd', 6, -3], ['bp-n', 150, 1], ['bp-f', 1, 0], ['bp-lr', 1, -2]]) { await setRange(page, id, a); await setRange(page, id, b); }
+  await page.click('#bp-rain');
+  await page.waitForTimeout(500);
+  expect(finite(await bpState(page))).toBe(true);
+});
+
+test('backprop: a quick double tap drops two marbles instead of zooming (touch)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'touch gesture');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  await page.evaluate(() => { const m = window.mathExplorer.backprop; m.set({ preset: 'pot', running: false }); m.clear(); });
+  await page.locator('#bp-c').scrollIntoViewIfNeeded();
+  const box = await page.locator('#bp-c').boundingBox();
+  const x = box.x + box.width * 0.5, y = box.y + box.height * 0.55;
+  await page.touchscreen.tap(x, y);
+  await page.waitForTimeout(60);
+  await page.touchscreen.tap(x + 28, y);
+  await expect.poll(async () => (await bpState(page)).n).toBe(2);
+  expect((await bpState(page)).view.zoom).toBe(1);
+  await page.touchscreen.tap(x, y);
+  await expect.poll(async () => (await bpState(page)).sel, 'tapping a marble follows it').toBe(0);
+  expect((await bpState(page)).n).toBe(2);
+});
+
+/* ---------- backpropagation: the Untangle view ---------- */
+const utApi = (page, f, arg) => page.evaluate(([src, a]) => (0, eval)(src)(window.mathExplorer.backprop.untangle, a), [f.toString(), arg]);
+
+test('untangle: the movie starts at the identity and slides points in straight lines; backprop matches finite differences', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  await page.click('#bp-mode [data-m=unt]');
+  await expect(page.locator('#bp-c-unt')).toBeVisible();
+  await expect(page.locator('#bp-c-mar')).toBeHidden();
+  for (const width of [2, 3]) {
+    const r = await utApi(page, (u, w) => {
+      u.set({ data: 'spiral', width: w, seed: 2, training: false, movie: false }); u.train(300);
+      const pts = [[0.3, -0.7], [-1.1, 0.4], [0, 0], [0.9, 0.9]], T = u.state().tauMax, out = { id: 0, mid: 0, T };
+      for (const [x, y] of pts) {
+        const a = u.map(x, y, 0), want = w === 3 ? [x, y, 0] : [x, y];
+        out.id = Math.max(out.id, ...a.map((v, i) => Math.abs(v - want[i])));
+        for (let s = 0; s < T; s++) { const p = u.map(x, y, s), q = u.map(x, y, s + 1), m = u.map(x, y, s + 0.5); out.mid = Math.max(out.mid, ...m.map((v, i) => Math.abs(v - (p[i] + q[i]) / 2))); }
+      }
+      out.len = u.map(0.1, 0.2).length; out.grad = u.gradCheck(); return out;
+    }, width);
+    expect(r.id, 'tau = 0 is the identity').toBe(0);
+    expect(r.mid, 'each step is a straight-line slide').toBeLessThan(1e-12);
+    expect(r.len).toBe(width);
+    expect(r.grad, 'backprop agrees with finite differences').toBeLessThan(1e-5);
+  }
+});
+
+test('untangle: XOR and spirals separate; rings stay stuck in the plane and come apart in 3D', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  const run = (data, width, n) => utApi(page, (u, a) => { u.set({ data: a[0], width: a[1], seed: 2, training: false, movie: false }); return u.train(a[2]); }, [data, width, n]);
+  let s = await run('xor', 2, 2000);
+  expect(s.width).toBe(2);
+  expect(s.acc, 'XOR in the plane').toBeGreaterThanOrEqual(0.97);
+  s = await run('spiral', 3, 4000);
+  expect(s.acc, 'spirals with 3 neurons per layer').toBeGreaterThanOrEqual(0.97);
+  s = await run('rings', 2, 3000);
+  expect(s.acc, 'rings in the plane can never reach 100%').toBeLessThan(1);
+  expect(s.dets.every(d => Math.abs(d) > 1e-3), 'and every layer is invertible').toBe(true);
+  await expect(page.locator('#bp-read')).toContainText('Stuck below 100%');
+  s = await run('rings', 3, 3000);
+  expect(s.acc, 'lifted into 3D, the rings separate').toBe(1);
+  await expect(page.locator('#bp-read')).toContainText('Separated');
+  await expect(page.locator('#bp-lift')).toHaveText('Back to the plane');
+  const png = await page.locator('#backprop .fig').screenshot();
+  expect(png.length, 'the 3D sheet is not blank').toBeGreaterThan(6000);
+});
+
+test('untangle: controls, the movie, drag-orbit in 3D, and junk input stay finite', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  await page.click('#bp-mode [data-m=unt]');
+  await expect(page.locator('#bp-icapf')).toContainText('accuracy');
+  await page.click('#bp-data [data-d=rings]');
+  expect((await utApi(page, u => u.state())).data).toBe('rings');
+  await setRange(page, 'bp-tau', 0);
+  await expect(page.locator('#bp-lplay')).toHaveText('Play the movie');
+  expect((await utApi(page, u => u.state())).tau).toBe(0);
+  await expect(page.locator('#bp-read')).toContainText('the input');
+  await setRange(page, 'bp-tau', 0.5);
+  expect((await utApi(page, u => u.state())).tau).toBeCloseTo(3, 9);
+  await page.click('#bp-lplay');
+  await expect(page.locator('#bp-lplay')).toHaveText('Pause the movie');
+  await page.click('#bp-lift');
+  expect((await utApi(page, u => u.state())).width).toBe(3);
+  const s0 = (await utApi(page, u => u.state())).steps;
+  await expect.poll(async () => (await utApi(page, u => u.state())).steps, { timeout: 15000 }).toBeGreaterThan(s0);
+  await page.locator('#bp-c').scrollIntoViewIfNeeded();
+  const box = await page.locator('#bp-c').boundingBox(), y0 = (await utApi(page, u => u.state())).yaw;
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.4);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.45, { steps: 2 });
+  await page.mouse.up();
+  expect((await utApi(page, u => u.state())).yaw).not.toBeCloseTo(y0, 3);
+  await page.click('#bp-tpause');
+  await expect(page.locator('#bp-tpause')).toHaveText('Resume training');
+  await page.click('#bp-retrain');
+  for (const [id, a, b] of [['bp-k', 6, 1], ['bp-ts', 5, 0], ['bp-tau', 1, 0], ['bp-k', 3, 3]]) { await setRange(page, id, a); await setRange(page, id, b); }
+  const r = await utApi(page, u => {
+    const bad = [u.map(NaN, 1), u.map('x', 0), u.map(0, 0, Infinity)];
+    u.set('junk'); u.set(null); u.set({ data: 'nope', width: 7, layers: 99, tau: NaN, speed: -4, seed: 'x', zoom: 1e9 });
+    const big = u.state(); u.set({ layers: 0 }); const one = u.state(); u.set({ layers: 6, width: 3 }); u.train('junk'); u.train(-1);
+    return { bad, big, one, st: u.train(300) };
+  });
+  expect(r.bad).toEqual([null, null, null]);
+  expect(r.big.layers).toBe(6);
+  expect(r.big.width).toBe(3);
+  expect(r.big.data).toBe('rings');
+  expect(r.big.zoom).toBe(4);
+  expect(r.one.layers).toBe(1);
+  expect([r.st.loss, r.st.acc, ...r.st.dets].every(Number.isFinite)).toBe(true);
+  await page.click('#bp-mode [data-m=mar]');
+  await expect(page.locator('#bp-c-mar')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.backprop.state().mode)).toBe('mar');
 });
