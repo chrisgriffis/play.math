@@ -2586,7 +2586,10 @@ function skCells3(g,P,W,H,sm,mini,main){const sc=skScene(SK.ct),fr3=(u,v)=>{u=Ma
   /* the cell edges */
   g.lineCap='round';for(const ln of sc.lines){g.strokeStyle=`rgba(225,255,246,${(.42*ln.al).toFixed(3)})`;g.lineWidth=1.1;g.beginPath();for(let s=0;s<=8;s++){const f=s/8,q=map(ln.e[0][0]+(ln.e[1][0]-ln.e[0][0])*f,ln.e[0][1]+(ln.e[1][1]-ln.e[0][1])*f);s?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke()}g.lineCap='butt';
   /* the rim glows at the end */
-  if(sc.fin>0){const pul=reduce?1:.8+.2*Math.sin(SK.t*3);g.save();g.shadowColor='#ffe58a';g.shadowBlur=22*sc.fin*pul;g.strokeStyle=`rgba(255,232,140,${(.85*sc.fin).toFixed(3)})`;g.lineWidth=sm?4:5;g.lineJoin='round';g.beginPath();for(let k=0;k<=120;k++){const q=P(skR(1,k*TWOPI/120));k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke();g.restore()}
+  /* (the half of C behind the cap is dimmed, as the arrows there are) */
+  if(sc.fin>0){const pul=reduce?1:.8+.2*Math.sin(SK.t*3),q=[],fa=[];for(let k=0;k<=120;k++){q.push(P(skR(1,k*TWOPI/120)));fa.push(fr3(.99,(k+.5)*TWOPI/120))}
+    g.save();g.shadowColor='#ffe58a';g.lineWidth=sm?4:5;g.lineJoin=g.lineCap='round';
+    for(let k=0;k<120;){const f=fa[k];let e=k;while(e<120&&fa[e]===f)e++;g.shadowBlur=22*sc.fin*pul*f;g.strokeStyle=`rgba(255,232,140,${(.85*sc.fin*(f<1?.35:1)).toFixed(3)})`;g.beginPath();g.moveTo(q[k][0],q[k][1]);for(let i=k+1;i<=e;i++)g.lineTo(q[i][0],q[i][1]);g.stroke();k=e}g.restore()}
   const{items,labs}=skCLay(sc,map,off,4,fr3);skCPaint(g,items,mini?1.3:sm?1.8:2.3,mini?4:sm?6.5:8);
   skCBursts(g,sc,map,sm?11:15,sm?12:14,main&&!mini);
   if(!main||mini)return;skCLabels(g,labs,sm?11:13);skCHud(g,SK3,sc,sm,false);
@@ -2598,7 +2601,10 @@ function skCellsUV(g,G,st,main){const sc=skScene(SK.ct),map=(u,v)=>skUVp(G,u,v),
   if(sc.fin>0){g.save();g.shadowColor='#ffe58a';g.shadowBlur=18*sc.fin;g.strokeStyle=`rgba(255,232,140,${(.9*sc.fin).toFixed(3)})`;g.lineWidth=5;g.beginPath();g.moveTo(G.l+G.w,G.t+G.h);g.lineTo(G.l+G.w,G.t);g.stroke();g.restore()}
   const{items,labs}=skCLay(sc,map,off,1,null);skCPaint(g,items,main?(G.sm?1.6:2):1.1,main?(G.sm?5.5:7):3.5);
   skCBursts(g,sc,map,main?12:6,G.sm?12:14,main);
-  if(main){skCLabels(g,labs,G.sm?11:13);skCHud(g,st,sc,G.sm,true)}}
+  if(main){skCLabels(g,labs,G.sm?11:13);skCHud(g,st,sc,G.sm,true);
+    if(sc.fin>0){const parts=[['∮',0],['C',1],[' F · dr ',0],[`= ${skNum(SK.res.circ)}`,3]],fs=G.sm?15:18,tw=skTxtW(g,parts,fs),x=G.l+G.w-tw/2-26,y=G.t+G.h*.45;
+      g.globalAlpha=sc.fin;g.fillStyle='rgba(8,10,14,.8)';g.strokeStyle='rgba(255,232,140,.55)';g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(x-tw/2-10,y-fs-4,tw+20,fs+14,8):g.rect(x-tw/2-10,y-fs-4,tw+20,fs+14);g.fill();g.stroke();
+      g.save();g.shadowColor='#ffe58a';g.shadowBlur=10;g.fillStyle='#ffe9a0';skTxt(g,x,y+2,parts,fs,'center');g.restore();g.globalAlpha=1}}}
 /* the field arrows: a lattice in the box, denser with the slider, capped so phones stay smooth */
 const SKFCAP=(matchMedia('(pointer: coarse)').matches||Math.min(innerWidth,screen.width||innerWidth)<700)?400:720;
 function skFA(d){d=Math.max(1,Math.min(10,Math.round(fin(+d)?+d:6)));let n=d<9?d+3:d===9?13:15;const nz=d<4?2:d<8?3:4;while(n>3&&n*n*nz>SKFCAP)n--;return{d,n,nz,N:n*n*nz}}
@@ -2691,7 +2697,7 @@ function skDrawUV(){const st=SKU;if(!st.w||!SK.res||!SK.tile)return;const g=st.c
   g.save();g.fillStyle=PINK;g.shadowColor=PINK;g.shadowBlur=12;g.beginPath();g.arc(a[0],a[1],G.sm?5:6,0,7);g.fill();g.restore();g.strokeStyle='#fff';g.lineWidth=1.4;g.beginPath();g.arc(a[0],a[1],G.sm?5:6,0,7);g.stroke();}
   g.fillStyle='rgba(255,255,255,.75)';g.font=`italic ${fs}px ${SER}`;g.textAlign='center';g.fillText('0',G.l,G.t+G.h+fs+3);g.fillText('1',G.l+G.w,G.t+G.h+fs+3);g.fillText('u',G.l+G.w/2,G.t+G.h+fs+5);
   g.textAlign='right';g.fillText('0',G.l-5,G.t+G.h+4);g.fillText('2π',G.l-5,G.t+8);g.fillText('v',G.l-6,G.t+G.h/2+4);
-  if(!G.sm){g.textAlign='left';g.fillStyle='rgba(255,255,255,.9)';g.fillText('C',G.l+G.w+5,G.t+G.h*.3);g.save();g.translate(G.l+12,G.t+G.h/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle='rgba(255,255,255,.5)';g.fillText('u = 0 is the apex',0,0);g.restore();
+  if(!G.sm){g.textAlign='left';g.fillStyle='rgba(255,255,255,.9)';g.fillText('C',G.l+G.w+5,G.t+G.h*.3);if(!SK.cells){g.save();g.translate(G.l+12,G.t+G.h/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle='rgba(255,255,255,.5)';g.fillText('u = 0 is the apex',0,0);g.restore()}
     g.textAlign='center';g.fillStyle='rgba(255,255,255,.5)';if(!SK.cells)g.fillText(r.zero?'∇ × F = 0 everywhere: nothing to add up':'v = 0 and v = 2π are glued together',G.l+G.w/2,G.t-9)}}
 let SKCRL='';
 function skCRead(){const el=$('#sk-cread');if(!SK.cells){SKCRL='';return}const c=skCellState(),r=SK.res,n=c.pairsLeft;
