@@ -2364,3 +2364,20 @@ test('thumbnail URLs carry a fresh content stamp (run scripts/stamp-thumbs.py af
     expect(v, name + ' stamp').toBe(h);
   }
 });
+
+test('a deep link opens at the top with the header and tabs visible', async ({ page }) => {
+  for (const tab of ['zeta', 'pendulum', 'stokes']) {
+    await page.goto('/index.html#' + tab);
+    await page.waitForLoadState('load');
+    await expect.poll(() => page.evaluate(() => scrollY), { timeout: 4000 }).toBe(0);
+    await expect(page.locator('header')).toBeInViewport();
+  }
+});
+
+test('favicon: static icons resolve and the tab icon animates', async ({ page, request }) => {
+  for (const f of ['/favicon.ico', '/favicon-32.png', '/apple-touch-icon.png']) expect((await request.get(f)).status(), f).toBe(200);
+  await page.goto('/index.html');
+  const h0 = await page.locator('#favicon').getAttribute('href');
+  await expect.poll(() => page.locator('#favicon').getAttribute('href'), { timeout: 5000 }).not.toBe(h0);
+  expect(await page.locator('#favicon').getAttribute('href')).toMatch(/^data:image\/png;base64,/);
+});

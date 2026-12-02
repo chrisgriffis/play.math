@@ -6,7 +6,8 @@
       "/*.json",
       "/*.png",
       "/patterns/*",
-      "/thumbs/*"
+      "/thumbs/*",
+      "/*.ico"
     ]
   },
   "routes": [
@@ -42,6 +43,7 @@
   "mimeTypes": {
     ".json": "application/json",
     ".mc": "text/plain",
-    ".txt": "text/plain"
+    ".txt": "text/plain",
+    ".ico": "image/x-icon"
   }
 }

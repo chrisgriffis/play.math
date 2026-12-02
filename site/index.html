@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Math Explorer</title>
 <link rel="artifact-thumbnail" href="og.jpg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" id="favicon">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="Eighteen interactive math playgrounds: quaternions, the Riemann zeta function, the Hodge conjecture, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, the Game of Life, the inscribed rectangle problem, sandpiles, Stokes' theorem, map coloring, duality, spinning bodies, and backpropagation.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Math Explorer">
@@ -3819,7 +3822,8 @@ function bpPotholes(n,rain){n=+n;if(!fin(n))return false;bpSetNP(n);const p=bpP(
 $('#bp-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bpInit();bpPreset(b.dataset.p);bpRain(sBPn.v)});
 $('#bp-rain').onclick=()=>{bpInit();bpRain(sBPn.v)};
 $('#bp-rand').onclick=()=>{bpInit();bpRandom();bpRain(sBPn.v)};
-$('#bp-flat').onclick=()=>{const t=(BP.fT!==null?BP.fT:BP.f>=.5?1:0)>=.5?0:1;if(reduce){BP.f=t;BP.fT=null;sBPf.set(t,true)}else BP.fT=t;bpFlatBtn();BP.dirty=true};
+/* the fold is the content the user asked for, so it animates even under reduced motion (just quicker) */
+$('#bp-flat').onclick=()=>{const t=(BP.fT!==null?BP.fT:BP.f>=.5?1:0)>=.5?0:1;BP.fT=t;bpFlatBtn();BP.dirty=true};
 $('#bp-pause').onclick=e=>{BP.run=!BP.run;e.currentTarget.textContent=BP.run?'Pause':'Play';BP.dirty=true};
 $('#bp-clear').onclick=()=>{BP.M=[];BP.sel=-1;BP.steps=0;BP.acc=0;BP.divN=0;BP.msg='';BP.dirty=true};
 $('#bp-view').onclick=()=>{Object.assign(BP,{yaw:-.55,pitch:.68,zoom:1});BP.dirty=true};
@@ -3846,7 +3850,7 @@ loop(t=>{const dt=Math.min(.05,Math.max(0,(t-BP.last)/1000));BP.last=t;if(!BP.in
   if(BP.mode==='net'){const ch=ntFrame(dt)||BP.dirty;BP.dirty=false;if(ch){ntDraw(BPC);ntDrawPlane(BPI)}if(ch&&t-BP.readT>150){BP.readT=t;ntRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;ntRead()}return}
   if(BP.mode==='unt'){const ch=utFrame(dt)||BP.dirty;BP.dirty=false;if(ch){utDraw();utDrawCurves(BPI)}if(ch&&t-BP.readT>150){BP.readT=t;utRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;utRead()}return}
   let ch=BP.dirty;BP.dirty=false;BP.t+=dt;
-  if(BP.fT!==null){const d=BP.fT-BP.f,s=dt*.85;if(Math.abs(d)<=s){BP.f=BP.fT;BP.fT=null;bpFlatBtn()}else BP.f+=Math.sign(d)*s;sBPf.set(+BP.f.toFixed(2),true);ch=true}
+  if(BP.fT!==null){const d=BP.fT-BP.f,s=Math.min(.1,dt)*(reduce?1.7:.85);if(Math.abs(d)<=s){BP.f=BP.fT;BP.fT=null;bpFlatBtn()}else BP.f+=Math.sign(d)*s;sBPf.set(+BP.f.toFixed(2),true);ch=true}
   if(BP.run&&BP.M.some(m=>m.st==='roll')){BP.acc+=dt*bpRate();const n=Math.floor(BP.acc),t1=performance.now();BP.acc-=n;for(let i=0;i<n;i++){bpStepAll();if(performance.now()-t1>10){BP.acc=0;break}}ch=true}
   for(const m of BP.M)if(m.st==='div'&&m.fade>0){m.fade=Math.max(0,m.fade-dt/1.6);ch=true}
   if(ch){bpDraw();bpDrawInset()}else if(BP.pre==='nn'&&!reduce)bpDrawInset();
@@ -4191,6 +4195,21 @@ function credFoot(h){const f=$('#homage'),p=$('#homage-p');if(!f)return;const k=
   const c=CRED[k];f.hidden=false;
   p.innerHTML=c.essay?`This exhibit is an independent homage to ${c.name}’s essay ${credA(c.yt,c.ytL)} (${credA(c.sup,c.supL)}). Not affiliated with or endorsed by ${c.name}.`
     :`This exhibit is an independent homage to ${credA(c.yt,c.name)}${c.by?' ('+c.by+')':''}. Not affiliated with or endorsed by ${c.name}. Support their work: ${credA(c.sup,c.supL)}.`}
+/* ================= FAVICON: three orbit rings tumbling in the browser tab ================= */
+/* three tilted orbit rings tumbling, 3b1b colors on near-black; t in seconds */
+function mxFavDraw(g,S,t){const c=S/2,R=S*.36;g.clearRect(0,0,S,S);
+  g.fillStyle='#0b0d12';g.beginPath();const r=S*.22;g.moveTo(r,0);g.arcTo(S,0,S,S,r);g.arcTo(S,S,0,S,r);g.arcTo(0,S,0,0,r);g.arcTo(0,0,S,0,r);g.fill();
+  const rings=[['#58c4dd',0,0],['#f4d345',2.09,.9],['#ff79c6',4.19,1.7]],yaw=t*.9,pitch=.55+.25*Math.sin(t*.5);
+  const P=(x,y,z)=>{const cy=Math.cos(yaw),sy=Math.sin(yaw),x1=x*cy-z*sy,z1=x*sy+z*cy,cp=Math.cos(pitch),sp=Math.sin(pitch),y1=y*cp-z1*sp,z2=y*sp+z1*cp;return[c+R*x1,c+R*y1,z2]};
+  const segs=[];for(const[col,a,b]of rings){const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);let prev=null;
+    for(let k=0;k<=96;k++){const u=k/96*Math.PI*2,x=Math.cos(u),y=Math.sin(u)*cb,z=Math.sin(u)*sb,X=x*ca-z*sa,Z=x*sa+z*ca,p=P(X,y,Z);if(prev)segs.push([prev,p,col]);prev=p}}
+  segs.sort((A,B)=>(A[0][2]+A[1][2])-(B[0][2]+B[1][2]));g.lineCap='round';
+  const mix=(h,k)=>{const n=parseInt(h.slice(1),16),f=v=>Math.round(v*k+11*(1-k));return`rgb(${f(n>>16&255)},${f(n>>8&255)},${f(n&255)})`};
+  for(const[a,b,col]of segs){const d=(a[2]+b[2])/2,k=.38+.62*(d+1)/2;g.strokeStyle=mix(col,k);g.lineWidth=Math.max(1.6,S*(.05+.03*(d+1)/2));g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+  g.globalAlpha=1;g.fillStyle='#fff';g.beginPath();g.arc(c,c,S*.06,0,7);g.fill()}
+{const L=document.getElementById('favicon');let fc=null,t0=performance.now(),last=0;
+  function favTick(now){if(document.hidden||!L)return;if(now-last>90){last=now;fc=fc||Object.assign(document.createElement('canvas'),{width:32,height:32});mxFavDraw(fc.getContext('2d'),32,1.3+(now-t0)/1000);try{L.href=fc.toDataURL('image/png')}catch(e){}}requestAnimationFrame(favTick)}
+  if(L&&!reduce){requestAnimationFrame(favTick);document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(favTick)})}}
 /* keep the active tab visible in the scrolling tab row, and fade whichever edge has more tabs past it */
 function navEdges(){const n=document.querySelector('header nav');if(!n)return;n.classList.toggle('fl',n.scrollLeft>2);n.classList.toggle('fr',n.scrollLeft+n.clientWidth<n.scrollWidth-2)}
 function navShow(h){const n=document.querySelector('header nav'),a=document.getElementById('tab-'+h);if(!n)return;
@@ -4198,6 +4217,8 @@ function navShow(h){const n=document.querySelector('header nav'),a=document.getE
   navEdges();setTimeout(navEdges,400)}
 document.querySelector('header nav').addEventListener('scroll',navEdges,{passive:true});addEventListener('resize',navEdges);
 addEventListener('hashchange',route);route();
+/* a deep link (#zeta) makes the browser jump to the section after load, past route()'s scrollTo calls; undo that so the header shows */
+addEventListener('load',()=>{if(location.hash.length>1){scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}});
 }
 </script>
 </body>
