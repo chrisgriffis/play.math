@@ -2,7 +2,7 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'newton', 'quaternions', 'life', 'collatz', 'times', 'rectangle', 'sandpile', 'stokes', 'coloring', 'duality'];
+const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'newton', 'quaternions', 'life', 'collatz', 'times', 'rectangle', 'sandpile', 'stokes', 'coloring', 'duality', 'spin'];
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
@@ -169,7 +169,7 @@ test('quaternions: pass S3 sweeps w and can be stopped', async ({ page }) => {
 test('background running is a per-sim option, not a global header toggle', async ({ page }) => {
   await go(page, 'pendulum');
   await expect(page.locator('header .bgopt')).toHaveCount(0);
-  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge', 'rectangle', 'sandpile', 'stokes', 'coloring', 'duality']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
+  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge', 'rectangle', 'sandpile', 'stokes', 'coloring', 'duality', 'spin']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
   await page.check('#bg-pendulum');
   await page.goto('/index.html#times');
   await go(page, 'pendulum');
@@ -345,7 +345,7 @@ test('order: tiles, tab row and gallery share the curated order', async ({ page 
   expect(await page.locator('header nav a').evaluateAll(a => a.map(e => e.getAttribute('href')).filter(h => h !== '#home'))).toEqual(want);
   expect(await page.locator('#gallery a').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
   await expect(page.locator('.tile[href="#zeta"] img')).toHaveAttribute('src', 'thumbs/zeta.jpg');
-  await expect(page.locator('#home .lede')).toContainText('Sixteen playgrounds');
+  await expect(page.locator('#home .lede')).toContainText('Seventeen playgrounds');
 });
 
 test('hodge: tau = i lights (1, 0, 1) with rho 4; a generic tau gives rho 3', async ({ page }) => {
@@ -398,7 +398,7 @@ test('plaque credits: 3Blue1Brown, Mathologer and Numberphile on the right tabs,
     const got = await page.locator(`#${tab} .plq .credit a`).evaluateAll(a => a.map(e => e.getAttribute('href')));
     expect(got, tab).toEqual(hrefs);
   }
-  for (const tab of ['padic', 'collatz', 'polynomials', 'pendulum', 'life', 'hodge', 'coloring'])
+  for (const tab of ['padic', 'collatz', 'polynomials', 'pendulum', 'life', 'hodge', 'coloring', 'spin'])
     await expect(page.locator(`#${tab} .plq .credit`), tab).toHaveCount(0);
 });
 
@@ -914,6 +914,143 @@ test('duality: one, two, duplicate and collinear seeds, and degenerate poles, st
   await page.evaluate(d => eval(d).setP([0, 0]), D);
   await expect(page.locator('#du-read')).toContainText('line at infinity');
   const png = await page.locator('#duality .fig').screenshot();
+  expect(png.length).toBeGreaterThan(6000);
+});
+
+/* ---------- spinning bodies ---------- */
+const sbState = page => page.evaluate(() => window.mathExplorer.spin.state());
+const sbRun = (page, fn, arg) => page.evaluate(fn, arg);
+
+test('spin: only the middle axis flips, and RK4 keeps energy and |L|', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'spin');
+  await expect(page.locator('#sb-read')).toContainText('flips so far');
+  const { rank } = await sbState(page);
+  const flips = [];
+  for (let r = 0; r < 3; r++) {
+    await page.click(`#sb-axis [data-a="${rank[r]}"]`);
+    const st = await sbRun(page, () => { const S = window.mathExplorer.spin; S.pause(); S.restart(); for (let i = 0; i < 20; i++) S.advance(1); return S.state().racket; });
+    expect(st.axis).toBe(rank[r]);
+    expect(st.drift, 'energy and |L| conserved').toBeLessThan(1e-9);
+    flips.push(st.flips);
+  }
+  expect(flips[0], 'smallest axis is stable').toBe(0);
+  expect(flips[1], 'middle axis flips again and again').toBeGreaterThanOrEqual(3);
+  expect(flips[2], 'largest axis is stable').toBe(0);
+  await expect(page.locator('#sb-read')).toContainText('largest I');
+});
+
+test("spin: Euler's disk obeys the rolling law and speeds up as a power of t0 - t", async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'spin');
+  await page.click('#sb-view [data-v=disk]');
+  for (const [law, slope] of [['roll', -1 / 3], ['air', -1 / 6]]) {
+    await page.click(`#sb-law [data-l=${law}]`);
+    const r = await sbRun(page, () => {
+      const S = window.mathExplorer.spin; S.pause(); S.restart();
+      const d0 = S.state().disk, out = { d0 };
+      const at = left => { const d = S.state().disk; S.advance(d.tsing - left - d.t); return S.state().disk; };
+      out.a = at(1); out.b = at(Math.max(0.02, (d0.tsing - d0.tend) * 3));
+      out.c = (S.advance(120), S.state().disk);
+      return out;
+    });
+    for (const d of [r.d0, r.a, r.b]) expect(d.omega ** 2 * Math.sin(d.alpha) / (4 * 9.81 / 0.04)).toBeCloseTo(1, 9);
+    expect(r.a.alpha).toBeLessThan(r.d0.alpha);
+    expect(r.b.omega).toBeGreaterThan(r.a.omega);
+    const fit = Math.log(r.b.omega / r.a.omega) / Math.log((r.b.tsing - r.b.t) / (r.a.tsing - r.a.t));
+    expect(Math.abs(fit - slope), `${law}: measured slope ${fit}`).toBeLessThan(0.03);
+    expect(r.c.settled).toBe(true);
+    expect(r.c.t).toBeLessThan(r.c.tsing);
+  }
+  await expect(page.locator('#sb-read')).toContainText('Settled');
+});
+
+test('spin: the top nutates between its turning circles in the pattern its launch predicts', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'spin');
+  await page.click('#sb-view [data-v=top]');
+  for (const [p, kind] of [['-1', 'loops'], ['0', 'cusps'], ['0.4', 'waves'], ['1', 'steady']]) {
+    await page.click(`#sb-tpre [data-p="${p}"]`);
+    const r = await sbRun(page, () => {
+      const S = window.mathExplorer.spin; S.pause(); let lo = 9, hi = -9;
+      for (let i = 0; i < 300; i++) { S.advance(0.01); const t = S.state().top; lo = Math.min(lo, t.theta); hi = Math.max(hi, t.theta); }
+      return { lo, hi, top: S.state().top };
+    });
+    expect(r.top.kind).toBe(kind);
+    expect(r.top.fell).toBe(false);
+    expect(r.lo).toBeGreaterThan(r.top.bounds[0] - 1e-3);
+    expect(r.hi).toBeLessThan(r.top.bounds[1] + 1e-3);
+    if (kind === 'steady') { expect(r.hi - r.lo).toBeLessThan(1e-3); expect(r.top.phi / r.top.t / r.top.slow).toBeCloseTo(1, 3); }
+    else expect(r.hi - r.lo, 'it really bobs through its range').toBeGreaterThan(0.9 * (r.top.bounds[1] - r.top.bounds[0]));
+    await expect(page.locator('#sb-read')).toContainText('pattern: ' + kind);
+  }
+});
+
+test('spin: views switch, the sims run on their own, drag orbits and swap works', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'spin');
+  for (const v of ['racket', 'disk', 'top']) {
+    await page.click(`#sb-view [data-v=${v}]`);
+    await expect(page.locator(`#sb-c-${v}`)).toBeVisible();
+    const key = v === 'racket' ? 'racket' : v === 'disk' ? 'disk' : 'top';
+    await expect.poll(async () => (await sbState(page))[key].t, { timeout: 20_000 }).toBeGreaterThan(0.05);
+  }
+  await page.click('#sb-pause');
+  await expect(page.locator('#sb-pause')).toHaveText('Play');
+  const c0 = (await sbState(page)).cam;
+  await page.locator('#sb-main').scrollIntoViewIfNeeded();
+  const box = await page.locator('#sb-main').boundingBox();
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.4);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5, { steps: 2 });
+  await page.mouse.up();
+  expect((await sbState(page)).cam.yaw).not.toBeCloseTo(c0.yaw, 3);
+  await expect(page.locator('#spin .pane.full canvas')).toHaveId('sb-main');
+  await page.click('#spin .swap');
+  await expect(page.locator('#spin .pane.full canvas')).toHaveId('sb-inset');
+});
+
+/* ---------- sad paths ---------- */
+test('spin: no spin, no gravity, extreme settings and junk input stay finite', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'spin');
+  const api = await sbRun(page, () => { const S = window.mathExplorer.spin; return [S.advance(NaN), S.advance(-1), S.advance(1e9), S.view('nope')]; });
+  expect(api).toEqual([false, false, false, false]);
+  await page.click('#sb-pause');
+  await setRange(page, 'sb-eps', -4); await setRange(page, 'sb-rate', 2);
+  await sbRun(page, () => window.mathExplorer.spin.advance(30));
+  await setRange(page, 'sb-eps', -0.7); await setRange(page, 'sb-rate', 0.2);
+  await sbRun(page, () => window.mathExplorer.spin.advance(30));
+  expect((await sbState(page)).racket.drift).toBeLessThan(1e-8);
+  await page.click('#sb-view [data-v=disk]');
+  await page.click('#sb-pause');
+  await setRange(page, 'sb-tilt', 3); await setRange(page, 'sb-diss', 0.6);
+  await sbRun(page, () => window.mathExplorer.spin.advance(200));
+  expect((await sbState(page)).disk.settled).toBe(true);
+  await setRange(page, 'sb-tilt', 40); await setRange(page, 'sb-diss', -0.6);
+  await sbRun(page, () => window.mathExplorer.spin.advance(5));
+  await page.click('#sb-view [data-v=top]');
+  await page.click('#sb-pause');
+  await setRange(page, 'sb-w3', 0);
+  await expect(page.locator('#sb-read')).toContainText('No steady precession');
+  await sbRun(page, () => window.mathExplorer.spin.advance(5));
+  expect((await sbState(page)).top.fell).toBe(true);
+  await expect(page.locator('#sb-read')).toContainText('It fell over');
+  await setRange(page, 'sb-w3', 20); await setRange(page, 'sb-g', 0);
+  await expect(page.locator('#sb-read')).toContainText('No gravity');
+  await sbRun(page, () => window.mathExplorer.spin.advance(5));
+  await setRange(page, 'sb-g', 25); await setRange(page, 'sb-th0', 80); await setRange(page, 'sb-pre', -1.5);
+  await sbRun(page, () => window.mathExplorer.spin.advance(5));
+  await setRange(page, 'sb-th0', 3); await setRange(page, 'sb-pre', 2);
+  await sbRun(page, () => window.mathExplorer.spin.advance(5));
+  const t = (await sbState(page)).top;
+  expect(Number.isFinite(t.theta) && Number.isFinite(t.phi)).toBe(true);
+  const png = await page.locator('#spin .fig').first().screenshot();
   expect(png.length).toBeGreaterThan(6000);
 });
 
