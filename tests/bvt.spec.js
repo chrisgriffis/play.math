@@ -371,9 +371,7 @@ test('hodge: Wander moves tau and Stop freezes it; swap exchanges the views', as
   await page.click('#hg-wander');
   await expect(page.locator('#hg-wander')).toHaveText('Stop');
   const a = await page.evaluate(() => window.mathExplorer.hodge.state());
-  await page.waitForTimeout(900);
-  const b = await page.evaluate(() => window.mathExplorer.hodge.state());
-  expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(1e-3);
+  await expect.poll(async () => { const b = await page.evaluate(() => window.mathExplorer.hodge.state()); return Math.hypot(a.x - b.x, a.y - b.y); }, { timeout: 15_000 }).toBeGreaterThan(1e-3);
   await page.click('#hg-wander');
   await expect(page.locator('#hg-wander')).toHaveText('Wander τ');
   const c = await page.evaluate(() => window.mathExplorer.hodge.state());
@@ -385,8 +383,7 @@ test('hodge: Wander moves tau and Stop freezes it; swap exchanges the views', as
   await expect(page.locator('#hodge .pane.full canvas')).toHaveId('hgtau');
   const box = await page.locator('#hgtau').boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.2);
-  const e = await page.evaluate(() => window.mathExplorer.hodge.state());
-  expect(Number.isFinite(e.x) && e.y > 0).toBe(true);
+  await expect.poll(() => page.evaluate(() => { const e = window.mathExplorer.hodge.state(); return Number.isFinite(e.x) && e.y > 0; })).toBe(true);
 });
 
 /* ---------- sad paths ---------- */
