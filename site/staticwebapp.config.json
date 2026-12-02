@@ -6,10 +6,18 @@
       "/*.json",
       "/*.png",
       "/patterns/*",
-      "/thumbs/*"
+      "/thumbs/*",
+      "/*.ico",
+      "/icons/*"
     ]
   },
   "routes": [
+    {
+      "route": "/icons/*",
+      "headers": {
+        "cache-control": "public, max-age=604800"
+      }
+    },
     {
       "route": "/thumbs/*",
       "headers": {
@@ -42,6 +50,7 @@
   "mimeTypes": {
     ".json": "application/json",
     ".mc": "text/plain",
-    ".txt": "text/plain"
+    ".txt": "text/plain",
+    ".ico": "image/x-icon"
   }
 }
