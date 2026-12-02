@@ -7,7 +7,7 @@ Live target: https://play.math.chrisgriffis.co
 
 ## Playgrounds
 
-Landing page: thirteen square tiles with live-captured thumbnails (site/thumbs/), one per playground.
+Landing page: fourteen square tiles with live-captured thumbnails (site/thumbs/), one per playground.
 
 - Quaternions: rotate / multiply / slice scenes. Drag the cube (trackball), drag q anywhere
   on the projected 3-sphere, drag the dashed circle to spin. Slice shows S3 passing through
@@ -46,6 +46,12 @@ Landing page: thirteen square tiles with live-captured thumbnails (site/thumbs/)
   sweeps after a least-action pre-firing from a discrete Poisson solve), random / all-3s / self
   addition, the identity e = (6 - (6)deg)deg with an "e + pile = pile" check (Dhar's burning test for
   recurrence), 2^k grains on the centre, and rain mode with a log-log avalanche-size inset.
+- Stokes' theorem: a potato-shell cap S over a blobby floor domain D, boundary C with moving
+  right-hand-rule arrows, drag-orbit and pinch zoom. Fields: rotation (-y, x, 0), a whirlpool
+  with varying curl, and a gradient. Both sides (line integral of F.dr around C and the flux of
+  curl F through S) are integrated numerically and agree; bulge and lean the cap and the flux stays
+  put. A draggable tangent tile shows r_u, r_v and n = r_u x r_v; "Watch the cells cancel"
+  animates interior edges cancelling. Inset: the flat (u, v) domain coloured by (curl F).n.
 
 On desktop a slim strip of tile thumbnails down the left edge switches playgrounds.
 
