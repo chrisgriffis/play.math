@@ -169,6 +169,7 @@ footer.homage a:hover{color:var(--blue)}
 .cl-pal{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.cl-pal button{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;border:2px solid #0b0c0e;box-shadow:0 0 10px rgba(0,0,0,.5)}.cl-pal button.on{outline:3px solid #fff;outline-offset:2px}.cl-pal button.er{background:repeating-linear-gradient(45deg,#2a2e36 0 6px,#16181d 6px 12px);font-size:12px;color:var(--dim)}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:#3a1d22;color:#ffd9dd;border:1px solid #fc6255;border-radius:10px;padding:10px 14px;max-width:min(560px,92vw);font-size:14px}
 .note{font-size:13px;color:var(--dim);margin:12px 0 0}
+#sk-scrub>button{min-width:62px;padding-left:10px;padding-right:10px}
 #backprop .pane.full .cap.bot{right:31%}@media(max-width:600px){#bp-cap{display:none}}
 #bp-pre button{padding:8px 6px}
 :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
@@ -595,7 +596,7 @@ footer.homage a:hover{color:var(--blue)}
     <div class="pane full"><canvas id="sk3d"></canvas><div class="cap bot" id="sk-cap">drag to orbit · drag the pink dot or the white knob</div></div>
     <div class="pane mini"><canvas id="skuv"></canvas><div class="cap">the flat (u, v) domain</div></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
-  </div></div>
+  </div><div class="scrub" id="sk-scrub" hidden><button id="sk-cplay">Pause</button><button id="sk-cstep" aria-label="Play to the next merge">Step</button><div id="sk-scrub-sl"></div></div></div>
   <aside class="ctl">
     <h2>Stokes' theorem</h2>
     <p>The flow around the rim C equals the total spin of the flow through any cap S that has C as its edge. Reshape the cap and watch the right-hand side refuse to move. Drag the figure to orbit it, drag the pink dot to move the tile, and drag the white knob to lean the cap.</p>
@@ -603,6 +604,7 @@ footer.homage a:hover{color:var(--blue)}
     <div id="sk-slid"></div>
     <div class="btns"><button class="pri" id="sk-cells">Watch the cells cancel</button><button id="sk-morph">Morph the cap</button><button id="sk-arrows">Field arrows: on</button><button id="sk-reset">Reset cap</button><button id="sk-view">Reset view</button></div>
     <label class="bgopt"><input type="checkbox" data-bg="stokes" id="bg-stokes"> Keep running when I leave this tab</label>
+    <div class="read" id="sk-cread" hidden></div>
     <div class="read" id="sk-read"></div>
     <p class="note">Both sides are computed numerically: the rim integral with 720 steps, the surface integral with Gauss–Legendre in u and 160 steps in v, curl by finite differences. The inset colors the flat (u, v) domain by (∇ × F) · n: yellow spins one way, blue the other. Its total is the flux.</p>
   </aside>
@@ -612,7 +614,8 @@ footer.homage a:hover{color:var(--blue)}
 <h3>The theorem</h3>
 <p>∮<sub>C</sub> F · dr = ∬<sub>S</sub> (∇ × F) · dS. On the left, walk once around the rim C and add up how much the flow pushes you along. On the right, add up the spin through every little tile of S. They always agree, for any surface whose edge is C, provided you walk C the way the fingers of your right hand curl when your thumb points along n. That is what the moving arrows on the rim show.</p>
 <h3>Why the inside edges cancel</h3>
-<p>Chop S into little cells. Around one tiny cell, the circulation is about (spin through it) × (its area): that is what curl means. Now add up every cell's circulation. Each inside edge belongs to two neighboring cells, which walk it in opposite directions, so their contributions cancel exactly. Only the outside edge, C, is walked once. Press "Watch the cells cancel".</p>
+<p>Chop S into little cells and walk around each one the right-hand way, counterclockwise as seen from the tip of n. Around one tiny cell, the circulation is about (spin through it) × (its area): that is what curl means. Now add up every cell's circulation. Each inside edge belongs to two neighboring cells, which walk it in opposite directions: if one cell's arrow there picks up +a, its neighbor's picks up −a, and the pair adds to exactly 0. So four small cells together circulate exactly as much as the one big cell they make, and you can keep merging. Two last pieces vanish on their own: the seam where v = 0 meets v = 2π is walked both ways too, and the apex edge has no length. What survives is the rim C, walked once.</p>
+<p>Press "Watch the cells cancel". It starts from the finest grid, 8 × 16 = 128 cells, with an arrow on every edge of every cell: orange where the walk goes with F, violet where it goes against it. Each inside edge carries one of each, side by side. They flash white and vanish together as the cells merge, level by level, until only the glowing rim is left, and its total is ∮<sub>C</sub> F · dr. Drag the slider under the figure to scrub back and forth.</p>
 <h3>Tiles and normals</h3>
 <p>To add things up over a curved surface, describe it with two numbers, r(u, v). Nudging u by du moves you along r<sub>u</sub> du; nudging v moves you along r<sub>v</sub> dv. Those two arrows span a flat tile with area |r<sub>u</sub> × r<sub>v</sub>| du dv, and n = r<sub>u</sub> × r<sub>v</sub> sticks straight out of it. So dS = n du dv, and the surface integral becomes an ordinary double integral over the flat rectangle in the inset. Shrink the mesh and the flat tile hugs the curved patch more and more closely.</p>
 <h3>Same edge, any cap</h3>
@@ -2442,8 +2445,8 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{sandpile:{state:()=>{
   return{n:S.n,grains:spCount(S.a,S.n),lost:S.lost,added:S.added,topples:S.top,stable:!S.box&&!S.task,busy:!!S.task,recurrent:S.rec,isZero:S.isE,avalanches:S.avN,zoom:S.view.z}},
   grid:()=>SP.a?Array.from(spGrid()):null,zero:()=>{const e=SP.ident.get(SP.n);return e?Array.from(e):null}}});
 /* ================= STOKES' THEOREM ================= */
-const SKC=[2.1,2.2],SKT=[1.75,2.35,1.6],SKZ0=1.35,SKCU=4,SKCV=8,SKHU=24,SKHV=72,TWOPI=2*Math.PI;
-const SK={field:'rot',bulge:1,size:1,wob:.35,ax:.22,ay:-.14,u:.55,v:.35,nu:8,yaw:-1.8,pitch:.4,zoom:1,arrows:true,cells:false,ct:0,morph:false,mt:0,t:0,last:0,res:null,tile:null,shapes:0,fmin:0,fmax:0,key:''};
+const SKC=[2.1,2.2],SKT=[1.75,2.35,1.6],SKZ0=1.35,SKHU=24,SKHV=72,TWOPI=2*Math.PI;
+const SK={field:'rot',bulge:1,size:1,wob:.35,ax:.22,ay:-.14,u:.55,v:.35,nu:8,yaw:-1.8,pitch:.4,zoom:1,arrows:true,dens:6,fa:null,cells:false,ct:0,cplay:false,cstop:null,ci:null,morph:false,mt:0,t:0,last:0,res:null,tile:null,shapes:0,fmin:0,fmax:0,key:''};
 const SKF={rot:{lab:'F = (−y, x, 0)',ref:2.6,F:p=>[-p[1],p[0],0]},
   whirl:{lab:'F = (1 + z/2) e<sup>−ρ²</sup> (−(y − y₀), x − x₀, 0), a whirlpool centered over D',ref:.45,F:p=>{const X=p[0]-SKC[0],Y=p[1]-SKC[1],g=Math.exp(-(X*X+Y*Y))*(1+p[2]/2);return[-g*Y,g*X,0]}},
   grad:{lab:'F = ∇φ with φ = xyz/2 + sin x cos y',ref:2,F:p=>{const x=p[0],y=p[1],z=p[2];return[y*z/2+Math.cos(x)*Math.cos(y),x*z/2-Math.sin(x)*Math.sin(y),x*y/2]}}};
@@ -2463,16 +2466,14 @@ const SKGL=(n=>{const x=[],w=[];for(let i=1;i<=n;i++){let z=Math.cos(Math.PI*(i-
 function skCompute(){const F=SKF[SK.field].F,NV=160,dv=TWOPI/NV;let flux=0;
   for(let i=0;i<SKGL.x.length;i++){const u=SKGL.x[i];let s=0;for(let j=0;j<NV;j++){const v=j*dv;s+=skDot(skCurl(F,skR(u,v)),skX(skDu(u,v),skDv(u,v)))}flux+=SKGL.w[i]*s*dv}
   const NC=720,dc=TWOPI/NC;let circ=0,area=0;for(let j=0;j<NC;j++){const v=j*dc,r=skRho(v);circ+=skDot(F(skR(1,v)),skDv(1,v));area+=r*r/2}circ*=dc;area*=dc;
-  const heat=new Float32Array(SKHU*SKHV),cell=new Float64Array(SKCU*SKCV),da=TWOPI/(SKHU*SKHV);let hmax=0,cmax=0;
-  for(let i=0;i<SKHU;i++)for(let j=0;j<SKHV;j++){const u=(i+.5)/SKHU,v=(j+.5)*TWOPI/SKHV,p=skR(u,v),c=skCurl(F,p),d=skDot(c,skX(skDu(u,v),skDv(u,v)));heat[j*SKHU+i]=d;hmax=Math.max(hmax,Math.abs(d));cmax=Math.max(cmax,Math.hypot(c[0],c[1],c[2]));
-    cell[Math.floor(j*SKCV/SKHV)*SKCU+Math.floor(i*SKCU/SKHU)]+=d*da}
-  const zero=cmax<1e-6;let fm=0;for(const c of cell)fm=Math.max(fm,Math.abs(c));
-  return{flux,circ,area,heat,hmax,zero,cell,fm}}
+  const heat=new Float32Array(SKHU*SKHV);let hmax=0,cmax=0;
+  for(let i=0;i<SKHU;i++)for(let j=0;j<SKHV;j++){const u=(i+.5)/SKHU,v=(j+.5)*TWOPI/SKHV,p=skR(u,v),c=skCurl(F,p),d=skDot(c,skX(skDu(u,v),skDv(u,v)));heat[j*SKHU+i]=d;hmax=Math.max(hmax,Math.abs(d));cmax=Math.max(cmax,Math.hypot(c[0],c[1],c[2]))}
+  return{flux,circ,area,heat,hmax,zero:cmax<1e-6}}
 function skTileCalc(){const NU=SK.nu,du=1/NU,dv=TWOPI/(3*NU),u=Math.max(.02,Math.min(1-du,fin(SK.u)?SK.u:.5)),v=(((fin(SK.v)?SK.v:0)%TWOPI)+TWOPI)%TWOPI;SK.u=u;SK.v=v;
   const p=skR(u,v),ru=skDu(u,v),rv=skDv(u,v),n=skX(ru,rv),a=ru.map(x=>x*du),b=rv.map(x=>x*dv),A=Math.hypot(...skX(a,b)),N=Math.hypot(...n)*du*dv;
   let Pa=0;const m=6;for(let i=0;i<m;i++)for(let j=0;j<m;j++){const uu=u+(i+.5)*du/m,vv=v+(j+.5)*dv/m;Pa+=Math.hypot(...skX(skDu(uu,vv),skDv(uu,vv)))}
   SK.tile={u,v,p,ru,rv,n,du,dv,A,N,P:Pa*du*dv/(m*m)}}
-function skUpdate(){const key=SK.field+'|'+SK.size+'|'+SK.wob;SK.res=skCompute();const f=SK.res.flux;
+function skUpdate(){const key=SK.field+'|'+SK.size+'|'+SK.wob;SK.res=skCompute();SK.ci=null;const f=SK.res.flux;
   if(key!==SK.key){SK.key=key;SK.shapes=0;SK.fmin=SK.fmax=f}else{SK.shapes++;SK.fmin=Math.min(SK.fmin,f);SK.fmax=Math.max(SK.fmax,f)}
   skTileCalc();skRead();reqSK()}
 function skNum(x){const a=Math.abs(x);if(a<1e-12)return'0';if(a<1e-3){const e=Math.floor(Math.log10(a));return(x<0?'−':'')+(a/Math.pow(10,e)).toFixed(2)+' × 10'+sup(e)}return(x<0?'−':'')+a.toFixed(5)}
@@ -2488,16 +2489,131 @@ function skArrow(g,A,B,col,w,hd){const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx
   g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0]-h*.7*Math.cos(an),B[1]-h*.7*Math.sin(an));g.stroke();g.beginPath();g.moveTo(B[0],B[1]);g.lineTo(B[0]-h*Math.cos(an-.42),B[1]-h*Math.sin(an-.42));g.lineTo(B[0]-h*Math.cos(an+.42),B[1]-h*Math.sin(an+.42));g.closePath();g.fill()}
 function skHead(g,X,Y,an,h,col){g.fillStyle=col;g.beginPath();g.moveTo(X+h*Math.cos(an),Y+h*Math.sin(an));g.lineTo(X-h*.7*Math.cos(an-.55),Y-h*.7*Math.sin(an-.55));g.lineTo(X-h*.7*Math.cos(an+.55),Y-h*.7*Math.sin(an+.55));g.closePath();g.fill()}
 const skEase=x=>x<0?0:x>1?1:x*x*(3-2*x);
-function skCellState(){const ph=(SK.ct%11)/11,gap=.2*(1-skEase((ph-.3)/.24)),inner=1-skEase((ph-.47)/.15),outer=.6+.4*skEase((ph-.5)/.2);
-  return{gap,inner,outer,msg:ph<.3?'each little cell circulates on its own':ph<.62?'inside edges are walked both ways, so they cancel':'only the rim C is left: its circulation is the sum of every cell'}}
-/* cell loops in (u, v): edges walked counterclockwise in the (u, v) rectangle, which is the right-hand direction on S */
-function skCellEdges(){const r=SK.res;if(!r)return[];const cs=skCellState(),out=[];
-  for(let i=0;i<SKCU;i++)for(let j=0;j<SKCV;j++){const f=r.zero?0:r.cell[j*SKCU+i],m=r.fm>0&&!r.zero?Math.abs(f)/r.fm:0,u0=i/SKCU,u1=(i+1)/SKCU,v0=j*TWOPI/SKCV,v1=(j+1)*TWOPI/SKCV,uc=(u0+u1)/2,vc=(v0+v1)/2,k=cs.gap*2;
-    const a=[u0+(uc-u0)*k,v0+(vc-v0)*k],b=[u1-(u1-uc)*k,v0+(vc-v0)*k],c=[u1-(u1-uc)*k,v1-(v1-vc)*k],d=[u0+(uc-u0)*k,v1-(v1-vc)*k];
-    const E=[[a,b,0],[b,c,i===SKCU-1?1:0],[c,d,0]];if(i>0)E.push([d,a,0]);
-    for(const[p,q,bd]of E){const al=bd?cs.outer:cs.inner;if(al<.01)continue;out.push({p:f<0?q:p,q:f<0?p:q,bd,al:al*(.35+.65*m),m,sgn:Math.sign(f)})}}
-  return out}
-function skCellCol(e,a){return e.bd&&skCellState().inner<.5?`rgba(255,255,255,${a})`:e.sgn<0?`rgba(88,196,221,${a})`:`rgba(244,211,69,${a})`}
+/* ---- cells cancelling: an 8 × 16 grid of cells in (u, v), merged 2 × 2 (then 1 × 2) until one cell is left ---- */
+const SKFU=8,SKFV=16,SKLV=[[8,16],[4,8],[2,4],[1,2],[1,1]],SKCPL='#ff9d4d',SKCMI='#b99cff',SKCRIM='#fff3c8';
+const SKG6={x:[.033765242898424,.169395306766868,.380690406958402,.619309593041598,.830604693233132,.966234757101576],w:[.085662246189585,.180380786524069,.233956967286346,.233956967286346,.180380786524069,.085662246189585]};
+/* the timeline: hold at a level, a wave of cancelling pairs, a short merge; at the end the rim alone */
+const SKCT=(()=>{const H=[1.8,1.1,1.1,1.1],W=[3.4,3,4,2.8],D=[.8,.9,1,1.2],R=.6;let t=0;const seg=[],keys=[];
+  for(let l=0;l<4;l++){keys.push(t);seg.push({k:'hold',l,t0:t,t1:t+=H[l]});seg.push({k:'wave',l,t0:t,t1:t+=W[l],d:D[l],W:W[l]});seg.push({k:'merge',l,t0:t,t1:t+=R})}
+  keys.push(t);seg.push({k:'final',l:4,t0:t,t1:t+=3.2});keys.push(t);return{seg,keys,T:t}})();
+/* every cell walks its four edges counterclockwise in (u, v): the right-hand way on S. The apex edge u = 0 has no length; the 1 × 1 cell's seam pair is already gone */
+const SKLS=SKLV.map(([NU,NV],l)=>{const A=[],byKey=new Map(),last=l===SKLV.length-1;
+  const add=o=>{o.n=A.length;A.push(o);if(!byKey.has(o.key))byKey.set(o.key,[]);byKey.get(o.key).push(o.n)};
+  for(let I=0;I<NU;I++)for(let J=0;J<NV;J++){const u0=I/NU,u1=(I+1)/NU,v0=J*TWOPI/NV,v1=(J+1)*TWOPI/NV,kv=Math.max(1,8/NV);
+    if(!last)add({key:'u'+J+'_'+I,t:'u',line:J,seg:I,sg:1,a:[u0,v0],b:[u1,v0],off:[0,1],k:1,bd:0});
+    add({key:'v'+(I+1)+'_'+J,t:'v',line:I+1,seg:J,sg:1,a:[u1,v0],b:[u1,v1],off:[-1,0],k:kv,bd:I+1===NU?1:0});
+    if(!last)add({key:'u'+((J+1)%NV)+'_'+I,t:'u',line:(J+1)%NV,seg:I,sg:-1,a:[u1,v1],b:[u0,v1],off:[0,-1],k:1,bd:0});
+    if(I>0)add({key:'v'+I+'_'+J,t:'v',line:I,seg:J,sg:-1,a:[u0,v1],b:[u0,v0],off:[1,0],k:kv,bd:0})}
+  const P=[],nx=SKLV[l+1];for(const[key,ix]of byKey)if(ix.length===2){const a=A[ix[0]],U=a.t==='u',seam=U&&a.line===0;
+    P.push({key,ix,seam,uc:U?(a.a[0]+a.b[0])/2:a.a[0],vc:U?a.a[1]:(a.a[1]+a.b[1])/2,e:[a.a,a.b],dies:!!nx&&(U?(a.line%2===1||(l===SKLV.length-2&&seam)):(nx[0]<NU&&a.line%2===1))})}
+  const dy=P.filter(p=>p.dies);let G;
+  if(dy.length>16){const ks=[...new Set(dy.map(p=>Math.round(p.uc*1e4)))].sort((x,y)=>x-y);for(const p of dy)p.g=ks.indexOf(Math.round(p.uc*1e4));G=ks.length}
+  else{dy.sort((p,q)=>(p.seam-q.seam)||(p.uc-q.uc)||(p.vc-q.vc));dy.forEach((p,i)=>p.g=i);G=dy.length}
+  const ws=SKCT.seg.find(x=>x.k==='wave'&&x.l===l);for(const p of dy)p.s=ws?(ws.W-ws.d)*p.g/Math.max(1,G-1):0;
+  const pairOf=new Int32Array(A.length).fill(-1);P.forEach((p,k)=>{for(const n of p.ix)pairOf[n]=k});
+  return{l,NU,NV,A,P,pairOf,nDie:dy.length,few:dy.length<=16}});
+/* F · dr along every edge of the finest grid (6-point Gauss–Legendre per edge); coarser edges are sums of these */
+function skCI(){if(SK.ci)return SK.ci;const F=SKF[SK.field].F,Iu=[],Iv=[];
+  for(let j=0;j<SKFV;j++){const v=j*TWOPI/SKFV,row=new Float64Array(SKFU);for(let i=0;i<SKFU;i++){let s=0;for(let k=0;k<6;k++){const u=(i+SKG6.x[k])/SKFU;s+=SKG6.w[k]*skDot(F(skR(u,v)),skDu(u,v))}row[i]=s/SKFU}Iu.push(row)}
+  for(let i=0;i<=SKFU;i++){const u=i/SKFU,row=new Float64Array(SKFV);if(i>0)for(let j=0;j<SKFV;j++){let s=0;for(let k=0;k<6;k++){const v=(j+SKG6.x[k])*TWOPI/SKFV;s+=SKG6.w[k]*skDot(F(skR(u,v)),skDv(u,v))}row[j]=s*TWOPI/SKFV}Iv.push(row)}
+  return SK.ci={Iu,Iv,lv:[]}}
+function skLvals(l){const ci=skCI();if(ci.lv[l])return ci.lv[l];const L=SKLS[l],su=SKFU/L.NU,sv=SKFV/L.NV,val=new Float64Array(L.A.length);let mx=0;
+  for(const a of L.A){let s=0;if(a.t==='u'){const r=ci.Iu[a.line*sv];for(let i=a.seg*su;i<(a.seg+1)*su;i++)s+=r[i]}else{const r=ci.Iv[a.line*su];for(let j=a.seg*sv;j<(a.seg+1)*sv;j++)s+=r[j]}
+    s=fin(s)?s:0;val[a.n]=a.sg*s;mx=Math.max(mx,Math.abs(s))}
+  let inside=0,plus=0,rim=0,cells=0;for(const a of L.A){const x=val[a.n];cells+=x;if(a.bd)rim+=x;else if(L.pairOf[a.n]>=0){inside+=x;if(x>0)plus+=x}}
+  return ci.lv[l]={val,mx,inside,plus,rim,cells,eps:1e-9*Math.max(1e-6,mx)}}
+function skCSeg(t){t=Math.max(0,Math.min(SKCT.T,fin(t)?t:0));let sg=SKCT.seg[SKCT.seg.length-1];for(const x of SKCT.seg)if(t<x.t1){sg=x;break}return{sg,tau:t-sg.t0,t}}
+const skLvName=l=>l>=4?'the rim C':SKLV[l][0]+' × '+SKLV[l][1];
+/* what is on view at time t: arrows with alpha, white flash and side offset; the edge lines; the sparks of cancelling pairs */
+function skScene(t){const{sg,tau}=skCSeg(t),cur=sg.k==='merge'?sg.l+1:sg.l,o={sg,tau,cur,arr:[],lines:[],burst:[],fin:sg.k==='final'?skEase(tau/.9):0,left:0,inside:0,plus:0,flash:null};
+  const layer=(l,al0,mode,count)=>{const L=SKLS[l],V=skLvals(l);
+    for(const a of L.A){const pk=L.pairOf[a.n],p=pk>=0?L.P[pk]:null;let al=al0,fl=0,of=1,lab=false;
+      if(p&&p.dies&&mode!=='hold'){if(mode==='out')continue;const q=(tau-p.s)/sg.d;if(q>=1)continue;
+        if(q>0){fl=q<.6?Math.sin(Math.PI*q/.6):0;of=1-skEase((q-.15)/.5);al*=1-skEase((q-.4)/.6);lab=L.few&&q<.85;
+          if(q>.42){const r=skEase((q-.42)/.58);o.burst.push({u:(a.a[0]+a.b[0])/2,v:(a.a[1]+a.b[1])/2,r,al:1-r,z:L.few})}
+          if(!o.flash||q<o.flash.q)o.flash={q,seam:p.seam}}}
+      const x=V.val[a.n];o.arr.push({a,x,al,fl,of,lab,NU:L.NU,NV:L.NV,col:a.bd?SKCRIM:x>V.eps?SKCPL:x<-V.eps?SKCMI:'#c8ccd4'});
+      if(count&&p&&al>=.5){o.left+=.5;o.inside+=x;if(x>0)o.plus+=x}}
+    for(const p of L.P){if(p.dies&&mode==='out')continue;let al=al0;if(p.dies&&mode==='wave'){const q=(tau-p.s)/sg.d;al*=1-skEase((q-.3)/.6)}if(al>.01)o.lines.push({e:p.e,al})}};
+  if(sg.k==='hold'||sg.k==='final')layer(sg.l,1,'hold',true);
+  else if(sg.k==='wave')layer(sg.l,1,'wave',true);
+  else{const e=skEase(tau/(sg.t1-sg.t0));layer(sg.l,1-e,'out',false);layer(sg.l+1,e,'hold',false);const L=SKLS[sg.l+1],V=skLvals(sg.l+1);o.left=L.P.length;o.inside=V.inside;o.plus=V.plus}
+  o.left=Math.round(o.left);const V=skLvals(Math.min(4,cur));o.rim=V.rim;o.cells=o.inside+V.rim;return o}
+function skCellState(){const r=SK.res,o=skScene(SK.ct),L=SKLS[Math.min(4,o.cur)];
+  return{on:SK.cells,playing:SK.cplay,t:SK.ct,T:SKCT.T,keys:SKCT.keys.slice(),phase:o.sg.k,level:o.cur,NU:L.NU,NV:L.NV,cells:L.NU*L.NV,pairs:L.P.length,pairsLeft:o.left,
+    arrows:o.arr.reduce((n,x)=>n+(x.al>.01?x.a.k:0),0),inside:o.inside,insidePlus:o.plus,rim:o.rim,cellSum:o.cells,circ:r.circ,flux:r.flux,label:o.sg.k==='final'?'the rim C':skLvName(o.cur)}}
+function skLevels(){return SKLS.map((L,l)=>{const V=skLvals(l);return{NU:L.NU,NV:L.NV,cells:L.NU*L.NV,pairs:L.P.length,cancels:L.nDie,inside:V.inside,insidePlus:V.plus,rim:V.rim,cellSum:V.cells,circ:SK.res.circ,flux:SK.res.flux}})}
+/* drawing: arrows batched by color and alpha, each with a dark underlay; flashing ones alone, with a white glow */
+function skMix(c,f){const n=parseInt(c.slice(1),16),m=x=>Math.round(x+(255-x)*Math.max(0,Math.min(1,f)));return`rgb(${m(n>>16&255)},${m(n>>8&255)},${m(n&255)})`}
+function skCPath(g,L,w,h,col){const geo=[];for(const p of L){const n=p.length;let len=0;for(let i=1;i<n;i++)len+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(!(len>1.2))continue;const A=p[n-2],B=p[n-1];geo.push({p,hh:Math.min(h,len*.55),an:Math.atan2(B[1]-A[1],B[0]-A[0])})}
+  for(const pass of[0,1]){g.strokeStyle=g.fillStyle=pass?col:'rgba(3,6,10,.62)';g.lineWidth=pass?w:w+2.2;g.beginPath();
+    for(const o of geo){const p=o.p,n=p.length,B=p[n-1];g.moveTo(p[0][0],p[0][1]);for(let i=1;i<n-1;i++)g.lineTo(p[i][0],p[i][1]);g.lineTo(B[0]-o.hh*.55*Math.cos(o.an),B[1]-o.hh*.55*Math.sin(o.an))}g.stroke();
+    g.beginPath();for(const o of geo){const B=o.p[o.p.length-1],hh=o.hh+(pass?0:1.6),c=Math.cos(o.an),s=Math.sin(o.an),X=B[0]+(pass?0:c*1.1),Y=B[1]+(pass?0:s*1.1);g.moveTo(X,Y);g.lineTo(X-hh*Math.cos(o.an-.46),Y-hh*Math.sin(o.an-.46));g.lineTo(X-hh*Math.cos(o.an+.46),Y-hh*Math.sin(o.an+.46));g.closePath()}g.fill()}}
+function skCPaint(g,items,w,h){const bk=new Map(),solo=[];
+  for(const it of items){if(!(it.al>.01))continue;if(it.fl>.03){solo.push(it);continue}const al=Math.round(it.al*20)/20,k=it.col+'|'+al;let b=bk.get(k);if(!b)bk.set(k,b={col:it.col,al,l:[]});b.l.push(it.pts)}
+  g.lineCap='round';g.lineJoin='round';for(const b of bk.values()){g.globalAlpha=b.al;skCPath(g,b.l,w,h,b.col)}
+  /* the white pulse: a soft halo of wide translucent strokes (cheaper than shadowBlur on software canvases) */
+  for(const it of solo){const p=it.pts;g.strokeStyle='#fff';for(const[k,a]of[[7,.16],[3.5,.3]]){g.globalAlpha=it.al*a*it.fl;g.lineWidth=w+k*2*it.fl;g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.stroke()}
+    g.globalAlpha=it.al;skCPath(g,[p],w+1.4*it.fl,h+2*it.fl,skMix(it.col,.85*it.fl))}
+  g.globalAlpha=1;g.lineCap='butt';g.lineJoin='miter'}
+/* lay the scene onto a view: map (u, v) to the viewer; du, dv(L) give the side offset of a level's arrows in (u, v) */
+function skCLay(sc,map,off,ns,front){const items=[],labs=[];
+  for(const r of sc.arr){if(!(r.al>.01))continue;const a=r.a,[du,dv]=off(r.NU,r.NV),ou=a.off[0]*du*r.of,ov=a.off[1]*dv*r.of;
+    for(let q=0;q<a.k;q++){const pts=[];for(let s=0;s<=ns;s++){const f=(q+.2+.6*s/ns)/a.k;pts.push(map(a.a[0]+(a.b[0]-a.a[0])*f+ou,a.a[1]+(a.b[1]-a.a[1])*f+ov))}
+      const fr=front?front(a.a[0]+(a.b[0]-a.a[0])*(q+.5)/a.k+ou,a.a[1]+(a.b[1]-a.a[1])*(q+.5)/a.k+ov):1;items.push({pts,col:r.col,al:r.al*fr,fl:r.fl})}
+    if(r.lab){const mu=(a.a[0]+a.b[0])/2,mv=(a.a[1]+a.b[1])/2,m0=map(mu,mv),m1=map(mu+a.off[0]*du,mv+a.off[1]*dv);labs.push({x:m0[0],y:m0[1],dx:m1[0]-m0[0],dy:m1[1]-m0[1],t:(r.x<0?'−':'+')+Math.abs(r.x).toFixed(Math.abs(r.x)<.1?4:3),col:r.col,al:r.al})}}
+  return{items,labs}}
+/* each number sits just outside its own arrow, on its own cell's side of the edge */
+function skCLabels(g,labs,fs){g.font=`600 ${fs}px ${SER}`;g.textAlign='center';for(const l of labs){const d=Math.hypot(l.dx,l.dy)||1,ex=l.dx/d,ey=l.dy/d,w=g.measureText(l.t).width,k=d+4+Math.abs(ex)*(w/2+4)+Math.abs(ey)*(fs*.6+3),x=l.x+ex*k,y=l.y+ey*k+fs*.35;
+  g.globalAlpha=Math.min(1,l.al*1.4);g.lineWidth=3.5;g.strokeStyle='rgba(3,6,10,.88)';g.strokeText(l.t,x,y);g.fillStyle=l.col;g.fillText(l.t,x,y)}g.globalAlpha=1}
+function skCBursts(g,sc,map,R,fs,main){for(const b of sc.burst){const q=map(b.u,b.v);g.strokeStyle=`rgba(255,255,255,${(.85*b.al).toFixed(3)})`;g.lineWidth=1.5;g.beginPath();g.arc(q[0],q[1],2+R*b.r,0,7);g.stroke();
+  if(main&&b.z){g.globalAlpha=Math.min(1,2.2*b.al);g.font=`600 ${fs}px ${SER}`;g.textAlign='center';g.lineWidth=3.5;g.strokeStyle='rgba(3,6,10,.88)';g.strokeText('0',q[0],q[1]+fs*.35);g.fillStyle='#fff';g.fillText('0',q[0],q[1]+fs*.35);g.globalAlpha=1}}}
+function skCMsg(sc){const k=sc.sg.k,L=SKLS[sc.sg.l];if(k==='final')return'only the rim C is left: it carries the whole sum';
+  if(k==='hold')return sc.sg.l?`${L.NU*L.NV} bigger cell${L.NU*L.NV===1?'':'s'}, each still circulating`:'each little cell circulates around its own edge';
+  if(k==='merge')return SKLV[sc.sg.l+1][0]<L.NU?'four cells merge into one':'two cells merge into one';
+  return sc.flash&&sc.flash.seam?'the seam: v = 0 and v = 2π are one curve, walked both ways':'each inside edge is walked both ways: + and − cancel'}
+/* the badge and the message, on whichever view is the big one */
+function skCHud(g,st,sc,sm,uv){const W=st.w,H=st.h,fs=sm?13:16,L=SKLS[Math.min(4,sc.cur)],bt=sc.sg.k==='final'?'only C is left':`${L.NU} × ${L.NV} = ${L.NU*L.NV} cell${L.NU*L.NV===1?'':'s'}`;
+  g.font=`600 ${fs}px ${SER}`;const bw=g.measureText(bt).width+18,bx=W-bw-8,by=uv?2:(sm?10:14);
+  g.fillStyle='rgba(8,10,14,.8)';g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(bx,by,bw,fs+12,7):g.rect(bx,by,bw,fs+12);g.fill();g.stroke();
+  g.fillStyle=sc.sg.k==='final'?SKCRIM:'#e8f6f2';g.textAlign='center';g.fillText(bt,bx+bw/2,by+fs+3);
+  /* the message sits in the clear band left of the inset, wrapped to fit */
+  const cr=st.cv.getBoundingClientRect(),mp=st.cv.closest('.stage').querySelector(':scope>.pane.mini'),mr=mp?mp.getBoundingClientRect():null,yb=H-(uv?(sm?40:50):(sm?40:46));
+  const right=mr&&mr.width>0&&mr.top-cr.top<yb+6?Math.max(W*.45,mr.left-cr.left-8):W-8,cx=(8+right)/2,mw=right-16,mf=fs+1;
+  g.font=`italic ${mf}px ${SER}`;const words=skCMsg(sc).split(' '),lines=[''];for(const w of words){const tr=lines[lines.length-1]?lines[lines.length-1]+' '+w:w;if(g.measureText(tr).width>mw&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=tr}
+  const lw=Math.max(...lines.map(x=>g.measureText(x).width)),lh=mf+4,top=yb-(lines.length-1)*lh-mf;g.fillStyle='rgba(6,8,12,.72)';g.beginPath();g.roundRect?g.roundRect(cx-lw/2-10,top-5,lw+20,lines.length*lh+8,8):g.rect(cx-lw/2-10,top-5,lw+20,lines.length*lh+8);g.fill();
+  g.fillStyle='rgba(255,246,208,.96)';lines.forEach((ln,i)=>g.fillText(ln,cx,yb-(lines.length-1-i)*lh))}
+function skCells3(g,P,W,H,sm,mini,main){const sc=skScene(SK.ct),fr3=(u,v)=>{u=Math.max(0,Math.min(1,u));const o0=P(skR(u,v)),o1=P(skR(Math.min(1,u+.01),v)),o2=P(skR(u,v+.01));return((o1[0]-o0[0])*(o2[1]-o0[1])-(o1[1]-o0[1])*(o2[0]-o0[0]))<0?1:.2};
+  const map=(u,v)=>P(skR(Math.max(0,Math.min(1,u)),v)),off=(NU,NV)=>[Math.min(.22/NU,.045),Math.min(.22*TWOPI/NV,.11)];
+  /* the cell edges */
+  g.lineCap='round';for(const ln of sc.lines){g.strokeStyle=`rgba(225,255,246,${(.42*ln.al).toFixed(3)})`;g.lineWidth=1.1;g.beginPath();for(let s=0;s<=8;s++){const f=s/8,q=map(ln.e[0][0]+(ln.e[1][0]-ln.e[0][0])*f,ln.e[0][1]+(ln.e[1][1]-ln.e[0][1])*f);s?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke()}g.lineCap='butt';
+  /* the rim glows at the end */
+  /* (the half of C behind the cap is dimmed, as the arrows there are) */
+  if(sc.fin>0){const pul=reduce?1:.8+.2*Math.sin(SK.t*3),q=[],fa=[];for(let k=0;k<=120;k++){q.push(P(skR(1,k*TWOPI/120)));fa.push(fr3(.99,(k+.5)*TWOPI/120))}
+    g.save();g.shadowColor='#ffe58a';g.lineWidth=sm?4:5;g.lineJoin=g.lineCap='round';
+    for(let k=0;k<120;){const f=fa[k];let e=k;while(e<120&&fa[e]===f)e++;g.shadowBlur=22*sc.fin*pul*f;g.strokeStyle=`rgba(255,232,140,${(.85*sc.fin*(f<1?.35:1)).toFixed(3)})`;g.beginPath();g.moveTo(q[k][0],q[k][1]);for(let i=k+1;i<=e;i++)g.lineTo(q[i][0],q[i][1]);g.stroke();k=e}g.restore()}
+  const{items,labs}=skCLay(sc,map,off,4,fr3);skCPaint(g,items,mini?1.3:sm?1.8:2.3,mini?4:sm?6.5:8);
+  skCBursts(g,sc,map,sm?11:15,sm?12:14,main&&!mini);
+  if(!main||mini)return;skCLabels(g,labs,sm?11:13);skCHud(g,SK3,sc,sm,false);
+  if(sc.fin>0){const c1=P(skR(1,4.55)),parts=[['∮',0],['C',1],[' F · dr ',0],[`= ${skNum(SK.res.circ)}`,3]],fs=sm?15:18,tw=skTxtW(g,parts,fs),x=Math.max(8+tw/2,Math.min(W-8-tw/2,c1[0])),y=Math.min(H-(sm?62:72),c1[1]+(sm?34:42));
+    g.globalAlpha=sc.fin;g.fillStyle='rgba(8,10,14,.8)';g.strokeStyle='rgba(255,232,140,.55)';g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(x-tw/2-10,y-fs-4,tw+20,fs+14,8):g.rect(x-tw/2-10,y-fs-4,tw+20,fs+14);g.fill();g.stroke();
+    g.save();g.shadowColor='#ffe58a';g.shadowBlur=10;g.fillStyle='#ffe9a0';skTxt(g,x,y+2,parts,fs,'center');g.restore();g.globalAlpha=1}}
+function skCellsUV(g,G,st,main){const sc=skScene(SK.ct),map=(u,v)=>skUVp(G,u,v),px=main?6:3.2,off=(NU,NV)=>[Math.min(px,.2*G.w/NU)/G.w,Math.min(px,.2*G.h/NV)/G.h*TWOPI];
+  for(const ln of sc.lines){const A=map(ln.e[0][0],ln.e[0][1]),B=map(ln.e[1][0],ln.e[1][1]);g.strokeStyle=`rgba(225,255,246,${(.4*ln.al).toFixed(3)})`;g.lineWidth=1;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
+  if(sc.fin>0){g.save();g.shadowColor='#ffe58a';g.shadowBlur=18*sc.fin;g.strokeStyle=`rgba(255,232,140,${(.9*sc.fin).toFixed(3)})`;g.lineWidth=5;g.beginPath();g.moveTo(G.l+G.w,G.t+G.h);g.lineTo(G.l+G.w,G.t);g.stroke();g.restore()}
+  const{items,labs}=skCLay(sc,map,off,1,null);skCPaint(g,items,main?(G.sm?1.6:2):1.1,main?(G.sm?5.5:7):3.5);
+  skCBursts(g,sc,map,main?12:6,G.sm?12:14,main);
+  if(main){skCLabels(g,labs,G.sm?11:13);skCHud(g,st,sc,G.sm,true);
+    if(sc.fin>0){const parts=[['∮',0],['C',1],[' F · dr ',0],[`= ${skNum(SK.res.circ)}`,3]],fs=G.sm?15:18,tw=skTxtW(g,parts,fs),x=G.l+G.w-tw/2-26,y=G.t+G.h*.45;
+      g.globalAlpha=sc.fin;g.fillStyle='rgba(8,10,14,.8)';g.strokeStyle='rgba(255,232,140,.55)';g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(x-tw/2-10,y-fs-4,tw+20,fs+14,8):g.rect(x-tw/2-10,y-fs-4,tw+20,fs+14);g.fill();g.stroke();
+      g.save();g.shadowColor='#ffe58a';g.shadowBlur=10;g.fillStyle='#ffe9a0';skTxt(g,x,y+2,parts,fs,'center');g.restore();g.globalAlpha=1}}}
+/* the field arrows: a lattice in the box, denser with the slider, capped so phones stay smooth */
+const SKFCAP=(matchMedia('(pointer: coarse)').matches||Math.min(innerWidth,screen.width||innerWidth)<700)?400:720;
+function skFA(d){d=Math.max(1,Math.min(10,Math.round(fin(+d)?+d:6)));let n=d<9?d+3:d===9?13:15;const nz=d<4?2:d<8?3:4;while(n>3&&n*n*nz>SKFCAP)n--;return{d,n,nz,N:n*n*nz}}
+function skFArrows(){const fa=skFA(SK.dens),key=SK.field+'|'+fa.n+'|'+fa.nz;if(SK.fa&&SK.fa.key===key)return SK.fa;const fd=SKF[SK.field],s=3.8/(fa.n-1),pts=[];
+  for(let a=0;a<fa.n;a++)for(let b=0;b<fa.n;b++)for(let c=0;c<fa.nz;c++){const p=[.3+a*s,.3+b*s,.6+c*2.6/(fa.nz-1)],F=fd.F(p),m=Math.hypot(...F);if(!(m>1e-9))continue;
+    const len=s*(.16+.6*Math.tanh(m/fd.ref));pts.push({p,q:[p[0]+F[0]/m*len,p[1]+F[1]/m*len,p[2]+F[2]/m*len]})}
+  return SK.fa={key,pts,s,N:fa.N}}
 /* ---- the 3D view ---- */
 function skDraw3(){const st=SK3;if(!st.w||!SK.res||!SK.tile)return;const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<460,mini=W<300,P=skProj(st),fs=sm?14:18;
   g.globalAlpha=1;g.globalCompositeOperation='source-over';g.setLineDash([]);g.textBaseline='alphabetic';
@@ -2517,7 +2633,7 @@ function skDraw3(){const st=SK3;if(!st.w||!SK.res||!SK.tile)return;const g=st.ct
   for(let i=0;i<FU;i++)for(let j=0;j<FV;j++){const a=G[i][j],b=G[i+1][j],c=G[i+1][j+1],d=G[i][j+1],uc=(i+.5)/FU,vc=(j+.5)*TWOPI/FV;
     let n=skX(skDu(uc,vc),skDv(uc,vc));const nl=Math.hypot(...n);if(nl<1e-12)n=[0,0,1];else n=n.map(x=>x/nl);const fc=skDot(n,tc),front=fc>=0;if(!front)n=n.map(x=>-x);
     const dif=Math.max(0,skDot(n,Lv)),spc=Math.pow(Math.max(0,skDot(n,Hv)),10)*.5,k=.22+.78*dif,col=front?`rgba(${Math.min(255,28+84*k+150*spc)|0},${Math.min(255,70+160*k+110*spc)|0},${Math.min(255,66+136*k+110*spc)|0},.94)`:`rgba(${30+50*k|0},${48+78*k|0},${78+92*k|0},.92)`;
-    const eu=i%ku===0&&i>0,ev=j%kv===0;
+    const eu=!SK.cells&&i%ku===0&&i>0,ev=!SK.cells&&j%kv===0;
     items.push({d:(a[2]+b[2]+c[2]+d[2])/4,f(){g.fillStyle=col;g.strokeStyle=col;g.lineWidth=.7;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.closePath();g.fill();g.stroke();
       if(eu||ev){g.strokeStyle=front?'rgba(225,255,245,.4)':'rgba(170,210,235,.18)';g.lineWidth=.9;g.beginPath();if(eu){g.moveTo(a[0],a[1]);g.lineTo(d[0],d[1])}if(ev){g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke()}}})}
   /* axes, in the depth sort so the cap can hide them */
@@ -2530,21 +2646,17 @@ function skDraw3(){const st=SK3;if(!st.w||!SK.res||!SK.tile)return;const g=st.ct
   const NCs=120,cp=[];for(let k=0;k<=NCs;k++)cp.push(P(skR(1,k*TWOPI/NCs)));
   for(let k=0;k<NCs;k++){const A=cp[k],B=cp[k+1],Z=cp[Math.min(NCs,k+2)];items.push({d:(A[2]+B[2])/2-.3,f(){g.lineCap='round';g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=8;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();g.strokeStyle='#fff';g.lineWidth=2.6;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.lineTo(Z[0],Z[1]);g.stroke();g.lineCap='butt'}})}
   
-  const ph=reduce?0:SK.t*.06,rimH=[];for(let k=0;k<5;k++){const v=((ph+k/5)%1)*TWOPI,A=P(skR(1,v)),B=P(skR(1,v+.02)),an=Math.atan2(B[1]-A[1],B[0]-A[0]);items.push({d:A[2]-.3,f(){skHead(g,A[0],A[1],an,sm?10:13,'#fff')}})
+  const ph=reduce?0:SK.t*.06;if(!SK.cells)for(let k=0;k<5;k++){const v=((ph+k/5)%1)*TWOPI,A=P(skR(1,v)),B=P(skR(1,v+.02)),an=Math.atan2(B[1]-A[1],B[0]-A[0]);items.push({d:A[2]-.3,f(){skHead(g,A[0],A[1],an,sm?10:13,'#fff')}})
     const bA=P([SKC[0]+skRho(v)*Math.cos(v),SKC[1]+skRho(v)*Math.sin(v),0]),bB=P([SKC[0]+skRho(v+.02)*Math.cos(v+.02),SKC[1]+skRho(v+.02)*Math.sin(v+.02),0]);items.push({d:bA[2],f(){skHead(g,bA[0],bA[1],Math.atan2(bB[1]-bA[1],bB[0]-bA[0]),sm?7:9,C.blue)}})}
   /* the vector field */
-  if(SK.arrows){const fd=SKF[SK.field];for(let a=0;a<5;a++)for(let b=0;b<5;b++)for(let c=0;c<2;c++){const p=[.3+a*.95,.3+b*.95,.75+c*1.9],F=fd.F(p),m=Math.hypot(...F);if(!(m>1e-9))continue;
-      const len=.55*Math.tanh(m/fd.ref)+.08,q=[p[0]+F[0]/m*len,p[1]+F[1]/m*len,p[2]+F[2]/m*len],A=P(p),B=P(q),al=Math.max(.3,Math.min(1,.75-A[2]*.08));
-      items.push({d:(A[2]+B[2])/2,f(){g.globalAlpha=al;skArrow(g,A,B,C.yellow,1.6,sm?6:8);g.globalAlpha=1}})}}
+  if(SK.arrows){const fa=skFArrows(),pr=fa.pts.map(o=>[P(o.p),P(o.q)]);let d0=Infinity,d1=-Infinity;for(const[A]of pr){d0=Math.min(d0,A[2]);d1=Math.max(d1,A[2])}
+    const dk=SK.cells?.32:1,sp=Math.max(.55,Math.min(1,fa.s/.95)),lw=1.6*sp,hd=(sm?6:8)*Math.max(.7,sp);
+    for(const[A,B]of pr){const dn=(A[2]-d0)/Math.max(1e-6,d1-d0),al=(.95-.72*dn)*dk,w=lw*(1-.35*dn);items.push({d:(A[2]+B[2])/2,f(){g.globalAlpha=al;skArrow(g,A,B,C.yellow,w,hd*(1-.25*dn));g.globalAlpha=1}})}}
   items.sort((p,q)=>q.d-p.d);for(const it of items)it.f();
   /* circulation cells */
-  if(SK.cells){const E=skCellEdges(),q=reduce?.5:(SK.ct*.45)%1;g.lineCap='round';for(const e of E){const pts=[];for(let s=0;s<=8;s++){const u=e.p[0]+(e.q[0]-e.p[0])*s/8,v=e.p[1]+(e.q[1]-e.p[1])*s/8;pts.push(P(skR(Math.max(0,u),v)))}
-      const mu=(e.p[0]+e.q[0])/2,mv=(e.p[1]+e.q[1])/2,o0=P(skR(mu,mv)),o1=P(skR(mu+.01,mv)),o2=P(skR(mu,mv+.01)),front=((o1[0]-o0[0])*(o2[1]-o0[1])-(o1[1]-o0[1])*(o2[0]-o0[0]))<0,a=e.al*(front?1:.3);
-      g.strokeStyle=skCellCol(e,a);g.lineWidth=e.bd?3:2.2;g.beginPath();pts.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
-      if(e.sgn&&e.m>.04){const s=q*8,k=Math.min(7,Math.floor(s)),A=pts[k],B=pts[k+1],t=s-k;skHead(g,A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,Math.atan2(B[1]-A[1],B[0]-A[0]),sm?6:8,skCellCol(e,a))}}g.lineCap='butt';
-    if(!mini){const cs=skCellState();g.font=`italic ${fs}px ${SER}`;g.textAlign='center';g.fillStyle='rgba(255,246,208,.92)';g.fillText(cs.msg,W/2,H-(sm?34:40))}}
+  if(SK.cells)skCells3(g,P,W,H,sm,mini,!!st.cv.closest('.pane.full'));
   /* the tangent tile, r_u, r_v and the normal n */
-  const t=SK.tile,p0=t.p,ad=(p,v,k)=>[p[0]+v[0]*k,p[1]+v[1]*k,p[2]+v[2]*k],pu=ad(p0,t.ru,t.du),pv=ad(p0,t.rv,t.dv),puv=ad(pu,t.rv,t.dv);
+  if(!SK.cells){const t=SK.tile,p0=t.p,ad=(p,v,k)=>[p[0]+v[0]*k,p[1]+v[1]*k,p[2]+v[2]*k],pu=ad(p0,t.ru,t.du),pv=ad(p0,t.rv,t.dv),puv=ad(pu,t.rv,t.dv);
   {const ed=[];for(let s=0;s<=6;s++)ed.push(skR(t.u+t.du*s/6,t.v));for(let s=1;s<=6;s++)ed.push(skR(t.u+t.du,t.v+t.dv*s/6));for(let s=5;s>=0;s--)ed.push(skR(t.u+t.du*s/6,t.v+t.dv));for(let s=5;s>0;s--)ed.push(skR(t.u,t.v+t.dv*s/6));
     g.setLineDash([3,3]);g.strokeStyle='rgba(160,255,225,.95)';g.lineWidth=1.3;g.beginPath();ed.forEach((w,k)=>{const q=P(w);k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.stroke();g.setLineDash([])}
   const Q0=P(p0),Qu=P(pu),Qv=P(pv),Quv=P(puv);g.fillStyle='rgba(255,255,255,.3)';g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=1.4;g.beginPath();g.moveTo(Q0[0],Q0[1]);g.lineTo(Qu[0],Qu[1]);g.lineTo(Quv[0],Quv[1]);g.lineTo(Qv[0],Qv[1]);g.closePath();g.fill();g.stroke();
@@ -2553,7 +2665,7 @@ function skDraw3(){const st=SK3;if(!st.w||!SK.res||!SK.tile)return;const g=st.ct
   const Qc=P(cen),Qn=Ln?P(ad(cen,t.n,Ln/nl)):Qc;g.save();g.shadowColor=PINK;g.shadowBlur=10;skArrow(g,Qc,Qn,PINK,2.8,sm?10:13);g.restore();
   g.fillStyle=C.green;skTxt(g,Au[0]+6,Au[1]-4,[['r',0],['u',1]],fs);g.fillStyle=C.red;skTxt(g,Av[0]+6,Av[1]-4,[['r',0],['v',1]],fs);
   g.fillStyle=PINK;{const up=Qn[1]<=Qc[1],lx=Math.max(70,Math.min(W-70,Qn[0]));g.save();g.shadowColor='#000';g.shadowBlur=6;skTxt(g,lx,Qn[1]+(up?-12:fs+8),[['n = r',0],['u',1],[' × r',0],['v',1]],fs,'center');g.restore()}
-  g.save();g.fillStyle=PINK;g.shadowColor=PINK;g.shadowBlur=14;g.beginPath();g.arc(Q0[0],Q0[1],sm?5.5:6.5,0,7);g.fill();g.restore();g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(Q0[0],Q0[1],sm?5.5:6.5,0,7);g.stroke();
+  g.save();g.fillStyle=PINK;g.shadowColor=PINK;g.shadowBlur=14;g.beginPath();g.arc(Q0[0],Q0[1],sm?5.5:6.5,0,7);g.fill();g.restore();g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(Q0[0],Q0[1],sm?5.5:6.5,0,7);g.stroke()}
   /* the apex knob that leans the cap */
   const K=P(skR(0,0));g.fillStyle='rgba(8,10,14,.8)';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(K[0],K[1],sm?7:8,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(K[0],K[1],2.4,0,7);g.fill();
   /* labels */
@@ -2574,40 +2686,55 @@ let SKHC=null;
 function skDrawUV(){const st=SKU;if(!st.w||!SK.res||!SK.tile)return;const g=st.ctx,G=skUVg(st),r=SK.res,fs=G.sm?11:13;g.globalAlpha=1;g.setLineDash([]);g.fillStyle='#06070a';g.fillRect(0,0,st.w,st.h);
   if(!SKHC){SKHC=document.createElement('canvas');SKHC.width=SKHU;SKHC.height=SKHV}const hc=SKHC.getContext('2d'),img=hc.createImageData(SKHU,SKHV),sc=r.zero||!(r.hmax>0)?0:1/r.hmax;
   for(let j=0;j<SKHV;j++)for(let i=0;i<SKHU;i++){const d=r.heat[j*SKHU+i]*sc,a=Math.pow(Math.min(1,Math.abs(d)),.7)*.85,c=d>=0?[244,211,69]:[88,196,221],o=4*((SKHV-1-j)*SKHU+i);img.data[o]=14+(c[0]-14)*a;img.data[o+1]=16+(c[1]-16)*a;img.data[o+2]=20+(c[2]-20)*a;img.data[o+3]=255}
-  hc.putImageData(img,0,0);g.imageSmoothingEnabled=true;g.drawImage(SKHC,G.l,G.t,G.w,G.h);
-  const NU=SK.nu,NV=3*NU;g.strokeStyle='rgba(160,240,220,.22)';g.lineWidth=1;g.beginPath();for(let i=1;i<NU;i++){const x=Math.round(G.l+i*G.w/NU)+.5;g.moveTo(x,G.t);g.lineTo(x,G.t+G.h)}for(let j=1;j<NV;j++){const y=Math.round(G.t+j*G.h/NV)+.5;g.moveTo(G.l,y);g.lineTo(G.l+G.w,y)}g.stroke();
+  hc.putImageData(img,0,0);g.imageSmoothingEnabled=true;g.drawImage(SKHC,G.l,G.t,G.w,G.h);if(SK.cells){g.fillStyle='rgba(6,7,10,.5)';g.fillRect(G.l,G.t,G.w,G.h)}
+  const NU=SK.cells?0:SK.nu,NV=3*NU;g.strokeStyle='rgba(160,240,220,.22)';g.lineWidth=1;g.beginPath();for(let i=1;i<NU;i++){const x=Math.round(G.l+i*G.w/NU)+.5;g.moveTo(x,G.t);g.lineTo(x,G.t+G.h)}for(let j=1;j<NV;j++){const y=Math.round(G.t+j*G.h/NV)+.5;g.moveTo(G.l,y);g.lineTo(G.l+G.w,y)}g.stroke();
   g.setLineDash([3,4]);g.strokeStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(G.l,G.t);g.lineTo(G.l,G.t+G.h);g.stroke();g.setLineDash([]);
   g.strokeStyle='rgba(255,255,255,.4)';g.beginPath();g.moveTo(G.l,G.t);g.lineTo(G.l+G.w,G.t);g.moveTo(G.l,G.t+G.h);g.lineTo(G.l+G.w,G.t+G.h);g.stroke();
   for(const y of[G.t,G.t+G.h])for(const fx of[.42,.5])skHead(g,G.l+G.w*fx,y,0,G.sm?6:8,'rgba(255,255,255,.55)');
   g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=7;g.beginPath();g.moveTo(G.l+G.w,G.t+G.h);g.lineTo(G.l+G.w,G.t);g.stroke();g.strokeStyle='#fff';g.lineWidth=2.4;g.stroke();
-  const ph=reduce?0:SK.t*.06;for(let k=0;k<5;k++){const v=((ph+k/5)%1)*TWOPI,q=skUVp(G,1,v);skHead(g,q[0],q[1],-Math.PI/2,G.sm?7:9,'#fff')}
-  if(SK.cells){const E=skCellEdges(),qq=reduce?.5:(SK.ct*.45)%1;g.lineCap='round';for(const e of E){const A=skUVp(G,e.p[0],e.p[1]),B=skUVp(G,e.q[0],e.q[1]),col=skCellCol(e,e.al);g.strokeStyle=col;g.lineWidth=e.bd?3:2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
-      if(e.sgn&&e.m>.04)skHead(g,A[0]+(B[0]-A[0])*qq,A[1]+(B[1]-A[1])*qq,Math.atan2(B[1]-A[1],B[0]-A[0]),G.sm?5:7,col)}g.lineCap='butt'}
+  const main=!!st.cv.closest('.pane.full');if(SK.cells)skCellsUV(g,G,st,main);else{const ph=reduce?0:SK.t*.06;for(let k=0;k<5;k++){const v=((ph+k/5)%1)*TWOPI,q=skUVp(G,1,v);skHead(g,q[0],q[1],-Math.PI/2,G.sm?7:9,'#fff')}
   const t=SK.tile,a=skUVp(G,t.u,t.v),b=skUVp(G,t.u+t.du,t.v+t.dv);g.fillStyle='rgba(255,255,255,.32)';g.strokeStyle='#fff';g.lineWidth=1.5;
   for(const off of[0,-TWOPI]){const y0=skUVp(G,0,t.v+off)[1],y1=skUVp(G,0,t.v+t.dv+off)[1],ya=Math.max(G.t,Math.min(y0,y1)),yb=Math.min(G.t+G.h,Math.max(y0,y1));if(yb>ya){g.fillRect(a[0],ya,b[0]-a[0],yb-ya);g.strokeRect(a[0],ya,b[0]-a[0],yb-ya)}}
   g.fillStyle=C.green;skArrow(g,a,[a[0]+Math.max(22,b[0]-a[0])*1.5,a[1]],C.green,2,7);skArrow(g,a,[a[0],a[1]-Math.max(22,a[1]-b[1])*1.5],C.red,2,7);
-  g.save();g.fillStyle=PINK;g.shadowColor=PINK;g.shadowBlur=12;g.beginPath();g.arc(a[0],a[1],G.sm?5:6,0,7);g.fill();g.restore();g.strokeStyle='#fff';g.lineWidth=1.4;g.beginPath();g.arc(a[0],a[1],G.sm?5:6,0,7);g.stroke();
+  g.save();g.fillStyle=PINK;g.shadowColor=PINK;g.shadowBlur=12;g.beginPath();g.arc(a[0],a[1],G.sm?5:6,0,7);g.fill();g.restore();g.strokeStyle='#fff';g.lineWidth=1.4;g.beginPath();g.arc(a[0],a[1],G.sm?5:6,0,7);g.stroke();}
   g.fillStyle='rgba(255,255,255,.75)';g.font=`italic ${fs}px ${SER}`;g.textAlign='center';g.fillText('0',G.l,G.t+G.h+fs+3);g.fillText('1',G.l+G.w,G.t+G.h+fs+3);g.fillText('u',G.l+G.w/2,G.t+G.h+fs+5);
   g.textAlign='right';g.fillText('0',G.l-5,G.t+G.h+4);g.fillText('2π',G.l-5,G.t+8);g.fillText('v',G.l-6,G.t+G.h/2+4);
-  if(!G.sm){g.textAlign='left';g.fillStyle='rgba(255,255,255,.9)';g.fillText('C',G.l+G.w+5,G.t+G.h*.3);g.save();g.translate(G.l+12,G.t+G.h/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle='rgba(255,255,255,.5)';g.fillText('u = 0 is the apex',0,0);g.restore();
-    g.textAlign='center';g.fillStyle='rgba(255,255,255,.5)';g.fillText(r.zero?'∇ × F = 0 everywhere: nothing to add up':'v = 0 and v = 2π are glued together',G.l+G.w/2,G.t-9)}}
-function skDrawAll(){skDraw3();skDrawUV()}
+  if(!G.sm){g.textAlign='left';g.fillStyle='rgba(255,255,255,.9)';g.fillText('C',G.l+G.w+5,G.t+G.h*.3);if(!SK.cells){g.save();g.translate(G.l+12,G.t+G.h/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle='rgba(255,255,255,.5)';g.fillText('u = 0 is the apex',0,0);g.restore()}
+    g.textAlign='center';g.fillStyle='rgba(255,255,255,.5)';if(!SK.cells)g.fillText(r.zero?'∇ × F = 0 everywhere: nothing to add up':'v = 0 and v = 2π are glued together',G.l+G.w/2,G.t-9)}}
+let SKCRL='';
+function skCRead(){const el=$('#sk-cread');if(!SK.cells){SKCRL='';return}const c=skCellState(),r=SK.res,n=c.pairsLeft;
+  const h=`<b>${c.phase==='final'?'Only the rim C is left':`${c.label} = ${c.cells} cell${c.cells===1?'':'s'}`}</b> · ${n} inside edge pair${n===1?'':'s'} still standing<br>Inside edges: <span style="color:${SKCPL}">+${skNum(c.insidePlus)}</span> <span style="color:${SKCMI}">−${skNum(c.insidePlus)}</span> = <b>${skNum(c.inside)}</b><br>Rim edges: <b style="color:${C.yellow}">${skNum(c.rim)}</b>, and ∮<sub>C</sub> F · dr = ${skNum(r.circ)}<br>Flux ∬<sub>S</sub> (∇ × F) · dS = <b style="color:${C.teal}">${skNum(r.flux)}</b><br><small>Every cell is walked the right-hand way. Orange arrows walk with F and add; violet ones walk against it and subtract. Each inside edge carries one of each, the same size, so the inside total is always 0 and all the cells together add up to the rim: ${skNum(c.cellSum)}.</small>`;
+  if(h!==SKCRL){SKCRL=h;el.innerHTML=h}}
+function skDrawAll(){skDraw3();skDrawUV();if(SK.cells){skCRead();const f=SK.ct/SKCT.T;if(Math.abs(SKSCR.v-f)>4e-4)SKSCR.set(f,true)}}
 const reqSK=raf(skDrawAll);
 const SK3=canv('#sk3d',()=>reqSK()),SKU=canv('#skuv',()=>reqSK());
 const sSkB=slider($('#sk-slid'),{id:'sk-bulge',label:'Bulge of the cap S',min:-.8,max:2.6,step:.01,value:1,fmt:v=>v.toFixed(2),on:v=>{SK.bulge=v;skStopMorph();skUpdate()}});
 const sSkS=slider($('#sk-slid'),{id:'sk-size',label:'Size of D (moves C)',min:.05,max:1.3,step:.01,value:1,fmt:v=>v.toFixed(2),on:v=>{SK.size=v;skUpdate()}});
 const sSkW=slider($('#sk-slid'),{id:'sk-wob',label:'Wave in the rim C',min:0,max:.8,step:.01,value:.35,fmt:v=>v.toFixed(2),on:v=>{SK.wob=v;skUpdate()}});
 const sSkM=slider($('#sk-slid'),{id:'sk-mesh',label:'Mesh: cells across u',min:3,max:16,step:1,value:8,fmt:v=>v+' × '+3*v,on:v=>{SK.nu=v;skTileCalc();skRead();reqSK()}});
+const sSkD=slider($('#sk-slid'),{id:'sk-dens',label:'Field arrows: sparse to dense',min:1,max:10,step:1,value:6,fmt:v=>skFA(v).N+' arrows',on:v=>{SK.dens=skFA(v).d;reqSK()}});
+/* watching the cells cancel: play, pause, step to the next level, scrub */
+function skCPlay(on){SK.cplay=!!on;if(!on)SK.cstop=null;$('#sk-cplay').textContent=SK.cplay?'Pause':'Play';if(SK.cplay)SK.last=performance.now();reqSK()}
+function skCells(on){SK.cells=!!on;SK.ct=0;SK.cstop=null;$('#sk-cells').textContent=SK.cells?'Hide the cells':'Watch the cells cancel';$('#sk-scrub').hidden=!SK.cells;$('#sk-cread').hidden=!SK.cells;skCPlay(SK.cells&&!reduce);SKSCR.set(0,true);skCRead();reqSK()}
+function skCToggle(){if(!SK.cells)return;if(!SK.cplay&&SK.ct>=SKCT.T-1e-6)SK.ct=0;skCPlay(!SK.cplay)}
+function skCStep(){if(!SK.cells)return;if(SK.cplay&&SK.cstop!==null){SK.ct=SK.cstop;skCPlay(false);return}const nx=SKCT.keys.find(k=>k>SK.ct+1e-6);
+  if(nx===undefined){SK.ct=0;skCPlay(false);return}SK.cstop=nx;SK.cplay=true;$('#sk-cplay').textContent='Pause';SK.last=performance.now();reqSK()}
+const SKSCR=slider($('#sk-scrub-sl'),{id:'sk-scrub-r',label:'Cells',min:0,max:1,step:.001,value:0,fmt:v=>{const x=skCSeg(v*SKCT.T).sg;return x.k==='final'?'only C':skLvName(x.k==='merge'?x.l+1:x.l)},on:v=>{if(!SK.cells)return;if(SK.cplay)skCPlay(false);SK.ct=v*SKCT.T;skCRead();reqSK()}});
+SKSCR.el.addEventListener('pointerdown',()=>{if(SK.cplay)skCPlay(false)});
+$('#sk-cplay').onclick=skCToggle;$('#sk-cstep').onclick=skCStep;
+function skCellsApi(o){o=o||{};if(o.on!==undefined&&!!o.on!==SK.cells)skCells(!!o.on);if(!SK.cells)return skCellState();
+  if(o.t!==undefined||o.frac!==undefined){const t=o.t!==undefined?+o.t:+o.frac*SKCT.T;if(SK.cplay)skCPlay(false);SK.ct=fin(t)?Math.max(0,Math.min(SKCT.T,t)):0}
+  if(o.play!==undefined&&!!o.play!==SK.cplay)skCToggle();if(o.step)skCStep();skCRead();reqSK();return skCellState()}
 function skField(f){if(!SKF[f])return;SK.field=f;for(const b of $('#sk-field').children)b.classList.toggle('on',b.dataset.f===f);skUpdate()}
 function skStopMorph(){if(SK.morph){SK.morph=false;$('#sk-morph').textContent='Morph the cap'}}
 function skSetAx(x,y){if(!fin(x)||!fin(y))return;const m=Math.hypot(x,y),k=m>.6?.6/m:1;SK.ax=x*k;SK.ay=y*k}
 function skSet(o){o=o||{};const num=(k,lo,hi)=>{if(o[k]===undefined)return;const v=+o[k];if(fin(v))SK[k]=Math.max(lo,Math.min(hi,v))};
-  if(o.field)skField(o.field);num('bulge',-.8,2.6);num('size',.02,1.3);num('wob',0,.8);num('u',0,1);num('pitch',-.3,1.45);num('zoom',.45,3.5);if(o.yaw!==undefined&&fin(+o.yaw))SK.yaw=+o.yaw;if(o.v!==undefined&&fin(+o.v))SK.v=+o.v;if(o.nu!==undefined&&fin(+o.nu))SK.nu=Math.max(3,Math.min(16,Math.round(+o.nu)));
+  if(o.field)skField(o.field);num('bulge',-.8,2.6);num('size',.02,1.3);num('wob',0,.8);num('u',0,1);num('pitch',-.3,1.45);num('zoom',.45,3.5);if(o.density!==undefined&&fin(+o.density))SK.dens=skFA(+o.density).d;if(o.yaw!==undefined&&fin(+o.yaw))SK.yaw=+o.yaw;if(o.v!==undefined&&fin(+o.v))SK.v=+o.v;if(o.nu!==undefined&&fin(+o.nu))SK.nu=Math.max(3,Math.min(16,Math.round(+o.nu)));
   if(o.ax!==undefined||o.ay!==undefined)skSetAx(o.ax!==undefined?+o.ax:SK.ax,o.ay!==undefined?+o.ay:SK.ay);
-  sSkB.set(SK.bulge,true);sSkS.set(SK.size,true);sSkW.set(SK.wob,true);sSkM.set(SK.nu,true);skUpdate();return skState()}
-function skState(){const r=SK.res,t=SK.tile;return{field:SK.field,bulge:SK.bulge,size:SK.size,wob:SK.wob,ax:SK.ax,ay:SK.ay,u:t.u,v:t.v,circ:r.circ,flux:r.flux,area:r.area,tileA:t.A,tileN:t.N,patch:t.P,shapes:SK.shapes,cells:SK.cells,morph:SK.morph}}
+  sSkB.set(SK.bulge,true);sSkS.set(SK.size,true);sSkW.set(SK.wob,true);sSkM.set(SK.nu,true);sSkD.set(SK.dens,true);skUpdate();return skState()}
+function skState(){const r=SK.res,t=SK.tile;return{field:SK.field,bulge:SK.bulge,size:SK.size,wob:SK.wob,ax:SK.ax,ay:SK.ay,u:t.u,v:t.v,circ:r.circ,flux:r.flux,area:r.area,tileA:t.A,tileN:t.N,patch:t.P,shapes:SK.shapes,cells:SK.cells,morph:SK.morph,density:SK.dens,fieldArrows:SK.arrows?skFArrows().pts.length:0,fieldGrid:skFA(SK.dens).N,fieldCap:SKFCAP}}
 $('#sk-field').addEventListener('click',e=>{const b=e.target.closest('button');if(b)skField(b.dataset.f)});
-$('#sk-cells').onclick=e=>{SK.cells=!SK.cells;SK.ct=0;e.currentTarget.textContent=SK.cells?'Hide the cells':'Watch the cells cancel';reqSK()};
+$('#sk-cells').onclick=()=>skCells(!SK.cells);
 $('#sk-morph').onclick=e=>{if(SK.morph){skStopMorph();return}SK.morph=true;SK.mt=Math.asin(Math.max(-1,Math.min(1,(SK.bulge-.9)/1.4)))/.8;e.currentTarget.textContent='Stop morphing'};
 $('#sk-arrows').onclick=e=>{SK.arrows=!SK.arrows;e.currentTarget.textContent='Field arrows: '+(SK.arrows?'on':'off');reqSK()};
 $('#sk-reset').onclick=()=>{skStopMorph();skSet({bulge:1,ax:.22,ay:-.14})};
@@ -2630,11 +2757,11 @@ function skPick(st,p){const P=skProj(st);let best=null,bd=Infinity;for(let i=0;i
   cv.addEventListener('wheel',e=>{e.preventDefault();SK.zoom=Math.max(.45,Math.min(3.5,SK.zoom*Math.pow(.999,e.deltaY)));reqSK()},{passive:false})}
 {const cv=SKU.cv;let dn=false;const at=e=>{const rc=cv.getBoundingClientRect(),G=skUVg({w:rc.width,h:rc.height}),p=pos(SKU,e);SK.u=Math.max(0,Math.min(1,(p[0]-G.l)/G.w));SK.v=Math.max(0,Math.min(TWOPI*.9999,(G.t+G.h-p[1])/G.h*TWOPI));skTileCalc();skRead();reqSK()};
   cv.addEventListener('pointerdown',e=>{dn=true;cv.setPointerCapture(e.pointerId);at(e)});cv.addEventListener('pointermove',e=>{if(dn)at(e)});const up=()=>dn=false;cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
-loop(t=>{const dt=Math.min(.05,Math.max(0,(t-SK.last)/1000));SK.last=t;if(!active('stokes'))return;SK.t+=dt;if(SK.cells)SK.ct+=dt;
+loop(t=>{const dt=Math.min(.05,Math.max(0,(t-SK.last)/1000));SK.last=t;if(!active('stokes'))return;SK.t+=dt;if(SK.cells&&SK.cplay){SK.ct+=dt;const stop=SK.cstop!==null?SK.cstop:SKCT.T;if(SK.ct>=stop){SK.ct=stop;skCPlay(false)}}
   if(SK.morph){SK.mt+=dt;SK.bulge=Math.max(-.8,Math.min(2.6,.9+1.4*Math.sin(.8*SK.mt)));skSetAx(.38*Math.cos(.5*SK.mt),.38*Math.sin(.5*SK.mt));sSkB.set(SK.bulge,true);skUpdate()}
-  if(!reduce||SK.morph)skDrawAll()});
+  if(!reduce||SK.morph||(SK.cells&&SK.cplay))skDrawAll()});
 skUpdate();
-window.mathExplorer=Object.assign(window.mathExplorer||{},{stokes:{set:skSet,state:skState}});
+window.mathExplorer=Object.assign(window.mathExplorer||{},{stokes:{set:skSet,state:skState,cells:skCellsApi,cellState:skCellState,levels:skLevels}});
 
 /* ================= MAP COLORING (four colors, Kempe chains, torus, grid graph) ================= */
 function clRng(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
