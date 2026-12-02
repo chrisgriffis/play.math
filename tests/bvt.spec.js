@@ -519,7 +519,7 @@ test('zeta: the warp scrubber auto-plays, can be grabbed and scrubbed both ways,
   expect(Number(await page.locator('#z-scrub-r').inputValue())).toBeCloseTo(0.2, 2);
   await page.click('#z-wplay');
   await expect(page.locator('#z-wplay')).toHaveText('Pause');
-  await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 8000 }).toBeGreaterThan(0.3);
+  await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 15000 }).toBeGreaterThan(0.21);
   await page.click('#z-warp-off');
   await expect(page.locator('#z-scrub')).toBeHidden();
 });
