@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Math Explorer</title>
 <link rel="artifact-thumbnail" href="og.jpg">
-<meta name="description" content="Sixteen interactive math playgrounds: quaternions, the Riemann zeta function, the Hodge conjecture, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, the Game of Life, the inscribed rectangle problem, sandpiles, Stokes' theorem, map colouring, and duality.">
+<meta name="description" content="Seventeen interactive math playgrounds: quaternions, the Riemann zeta function, the Hodge conjecture, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, the Game of Life, the inscribed rectangle problem, sandpiles, Stokes' theorem, map colouring, duality, and spinning bodies.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Math Explorer">
-<meta property="og:description" content="Sixteen interactive math playgrounds you can drag, zoom and break.">
+<meta property="og:description" content="Seventeen interactive math playgrounds you can drag, zoom and break.">
 <meta property="og:url" content="https://play.math.chrisgriffis.co/">
 <meta property="og:image" content="https://play.math.chrisgriffis.co/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -153,7 +153,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 @media(max-width:600px){#sk-cap{display:none}}
 @media(max-width:600px){#hodge .figs>.fig.wide,#hodge .figs>.fig.strip{width:100%}#hodge .figs>.fig.strip{height:172px}}
 .stage .pane.mini .cap .cf,.stage .pane.full .cap .cm{display:none}
-@media(max-width:600px){#rectangle .pane.full .cap.bot{right:38%;font-size:14px}}
+@media(max-width:600px){#rectangle .pane.full .cap.bot,#spin .pane.full .cap.bot{right:38%;font-size:14px}}
 #rectangle button:disabled{opacity:.45;cursor:not-allowed}
 #sandpile .stage .pane.mini{width:min(24%,240px)}
 @media(max-width:600px){#sandpile .fig.wide{aspect-ratio:1/1.36}#sandpile .stage .pane.mini{width:35%}}
@@ -185,12 +185,13 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <a href="#stokes" id="tab-stokes">Stokes' theorem</a>
     <a href="#coloring" id="tab-coloring">Map colouring</a>
     <a href="#duality" id="tab-duality">Duality</a>
+    <a href="#spin" id="tab-spin">Spinning bodies</a>
   </nav>
 </header>
 <div id="toast" role="status" hidden></div>
 <nav id="gallery" aria-label="Playgrounds"></nav>
 <main>
-<section id="home"><p class="lede">Sixteen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Map colouring</h2><p>Four colours for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a><a class="tile" href="#duality"><img src="thumbs/duality.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Duality</h2><p>Voronoi cells and Delaunay triangles, a globe and its shadow, points and lines: one picture, read two ways.</p></div></a></div></section>
+<section id="home"><p class="lede">Seventeen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Map colouring</h2><p>Four colours for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a><a class="tile" href="#duality"><img src="thumbs/duality.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Duality</h2><p>Voronoi cells and Delaunay triangles, a globe and its shadow, points and lines: one picture, read two ways.</p></div></a><a class="tile" href="#spin"><img src="thumbs/spin.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Spinning bodies</h2><p>A T-handle that flips forever, a coin that whirs to infinity, a top that will not fall.</p></div></a></div></section>
 
 
 <section id="quaternions">
@@ -701,6 +702,52 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <h3>The Legendre transform</h3>
 <p>A convex curve is also the family of its tangent lines. Record each tangent by its slope p and how far down it crosses the y-axis, f*(p), and you get a new convex curve in the (slope, intercept) plane: f*(p) = p x − f(x) at the point where f′(x) = p. Do it again and f comes back. Physics runs on this: the Lagrangian L(q, q̇) and the Hamiltonian H(q, p) = p q̇ − L are Legendre transforms of each other in the velocity, trading velocity for momentum. Thermodynamics uses the same trick to swap energy for free energy, and temperature for entropy.</p><div><a href="https://en.wikipedia.org/wiki/Voronoi_diagram" target="_blank" rel="noopener">Voronoi diagram &rarr;</a><a href="https://en.wikipedia.org/wiki/Delaunay_triangulation" target="_blank" rel="noopener">Delaunay triangulation &rarr;</a><a href="https://en.wikipedia.org/wiki/Stereographic_projection" target="_blank" rel="noopener">Stereographic projection &rarr;</a><a href="https://www.ams.org/publicoutreach/feature-column/fc-2014-02" target="_blank" rel="noopener">AMS: stereographic projection &rarr;</a><a href="https://en.wikipedia.org/wiki/Pole_and_polar" target="_blank" rel="noopener">Pole and polar &rarr;</a><a href="https://en.wikipedia.org/wiki/Legendre_transformation" target="_blank" rel="noopener">Legendre transformation &rarr;</a></div></aside>
 </section>
+<section id="spin">
+  <div class="figs"><div class="fig wide stage">
+    <div class="pane full"><canvas id="sb-main"></canvas><div class="cap bot"><span class="cf" id="sb-capf"></span><span class="cm" id="sb-capm"></span></div></div>
+    <div class="pane mini"><canvas id="sb-inset"></canvas><div class="cap"><span class="cf" id="sb-icapf"></span><span class="cm" id="sb-icapm"></span></div></div>
+    <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
+  </div></div>
+  <aside class="ctl">
+    <h2>Spinning bodies</h2>
+    <div class="seg" id="sb-view"><button data-v="racket" class="on">Tennis racket</button><button data-v="disk">Euler's disk</button><button data-v="top">Spinning top</button></div>
+    <p id="sb-help"></p>
+    <div id="sb-c-racket">
+      <h3>Spin it about</h3>
+      <div class="seg" id="sb-axis"></div>
+      <div id="sb-rsl"></div>
+      <label class="bgopt"><input type="checkbox" id="sb-lw" checked> Show L (fixed) and ω (wandering)</label>
+    </div>
+    <div id="sb-c-disk" hidden>
+      <h3>What drains the energy</h3>
+      <div class="seg" id="sb-law"><button data-l="roll" class="on">Rolling friction</button><button data-l="air">Air (Moffatt)</button></div>
+      <div id="sb-dsl"></div>
+    </div>
+    <div id="sb-c-top" hidden>
+      <h3>Nudge it so the tip draws</h3>
+      <div class="btns" id="sb-tpre"><button data-p="-1">Loops</button><button data-p="0">Cusps</button><button data-p="0.4">Waves</button><button data-p="1">Steady</button></div>
+      <div id="sb-tsl"></div>
+    </div>
+    <div id="sb-sl"></div>
+    <div class="btns"><button class="pri" id="sb-go">Spin it again</button><button id="sb-pause">Pause</button><button id="sb-reset">Reset view</button></div>
+    <label class="bgopt"><input type="checkbox" data-bg="spin" id="bg-spin"> Keep running when I leave this tab</label>
+    <div class="read" id="sb-read"></div>
+  </aside>
+  <aside class="plq" aria-label="About spinning bodies"><h2>Spinning bodies</h2><div class="by">Three spinning things that refuse to do what you expect</div>
+<h3>Principal axes</h3>
+<p>Every rigid object, however lumpy, has three special perpendicular axes, its principal axes. It is easiest to spin about one of them, hardest about another, and the third sits in between. The difficulty is the moment of inertia: I₁ &lt; I₂ &lt; I₃. Spin the object exactly about any of the three and it keeps spinning that way forever.</p>
+<h3>The middle axis is a trap</h3>
+<p>Exactly is the catch. Spun about the smallest or the largest axis, a small wobble just circles around and stays small. Spun about the middle axis, the wobble grows exponentially, the object flips end over end, spins upside down for a while, then flips back, again and again. Euler's equations, I₁ω̇₁ = (I₂ − I₃)ω₂ω₃ and its two cousins, show why. Near axis 2 the wobble obeys ẍ = λ²x with λ² = ω²(I₂ − I₁)(I₃ − I₂)/(I₁I₃), which is positive, so x grows like e<sup>λt</sup>. That is a saddle. Near axes 1 and 3 the same sum comes out negative, and the wobble just oscillates.</p>
+<p>The inset shows why from a different angle. With no torque, the angular momentum L is fixed in space, so in the object's own frame its tip stays on a sphere. Energy is fixed too, which keeps the tip on an ellipsoid. The tip runs along the curves where the two surfaces meet (polhodes). Around axes 1 and 3 those curves are small closed loops. Axis 2 sits where two great circles cross (pink), and a tip started near it is carried far away before it comes back.</p>
+<h3>Dzhanibekov's nut</h3>
+<p>Louis Poinsot described the effect in 1834. In 1985, on the Salyut 7 rescue mission, the cosmonaut Vladimir Dzhanibekov showed it in orbit with a spinning T-handle nut that flipped back and forth in weightlessness, and the effect now carries his name too. The T-handle here is built from three boxes; its stem axis is the middle one.</p>
+<h3>Euler's disk</h3>
+<p>A heavy coin spun on a table rolls on its rim while its tilt α slowly drops. Rolling steadily, the wobble rate obeys Ω² sin α = 4g/a, where a is the radius. As α shrinks toward 0, Ω grows without bound, so the whirring rises in pitch, and it would become infinite at a finite time t₀. That is a finite-time singularity. Meanwhile the face of the coin hardly turns at all: it creeps round at Ω(1 − cos α). The toy Euler's Disk was invented by Joseph Bendik between 1987 and 1990.</p>
+<p>What drains the energy E = (3/2)Mga sin α? Keith Moffatt proposed in 2000 that it was the viscous air squeezed under the disk, which gives Ω ∝ (t₀ − t)<sup>−1/6</sup>. Later that year van den Engh, Nelson and Roach spun disks in a vacuum and found they behaved much the same, and later work points to rolling and slipping friction at the contact, with air mattering only in the last moments. Rolling friction gives Ω ∝ (t₀ − t)<sup>−1/3</sup>. The inset plots log Ω against log(t₀ − t), so a power law shows up as a straight line; compare the slopes.</p>
+<p><em>The model here is reduced, and says so.</em> The disk is kept in steady rolling with its centre fixed, and its tilt drains according to the chosen law. The true motion has extra fast wobbles that this leaves out. The strength slider is a free knob: both laws are scaled to finish in about the same time so their shapes can be compared.</p>
+<h3>Why a top doesn't fall</h3>
+<p>Gravity pulls a tilted top's centre of mass down, a torque that would topple it. But a fast spin gives the top a large angular momentum L along its axis, and a torque changes L in the direction of the torque, which is sideways. So the axis swings round instead of falling: that is precession, at about Ω ≈ Mgl / (I₃ω₃), slower the faster it spins. On top of that the axis bobs up and down (nutation), and the tip draws waves, loops, or cusps depending on how it was launched. Let go of a tilted top with no sideways push and you get cusps: the tip stops dead once per bob.</p><div><a href="https://en.wikipedia.org/wiki/Tennis_racket_theorem" target="_blank" rel="noopener">Tennis racket theorem &rarr;</a><a href="https://en.wikipedia.org/wiki/Euler%27s_Disk" target="_blank" rel="noopener">Euler's Disk &rarr;</a><a href="https://www.nature.com/articles/35009017" target="_blank" rel="noopener">Moffatt (2000), Nature &rarr;</a><a href="https://en.wikipedia.org/wiki/Precession" target="_blank" rel="noopener">Precession &rarr;</a></div></aside>
+</section>
 </main>
 
 <script>
@@ -732,7 +779,7 @@ addEventListener('error',e=>report(e.error||e.message));addEventListener('unhand
 function loop(fn){const f=t=>{try{fn(t)}catch(e){report(e)}requestAnimationFrame(f)};requestAnimationFrame(f)}
 const fin=v=>Number.isFinite(v);
 const sup=n=>String(n).replace(/[0-9-]/g,d=>d==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
-const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic','zeta','hodge','rectangle','sandpile','stokes','coloring','duality'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
+const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic','zeta','hodge','rectangle','sandpile','stokes','coloring','duality','spin'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
 function active(id){return !!BGS[id]||(!document.hidden&&document.getElementById(id).classList.contains('on'))}
 function pos(st,e){const r=st.cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 
@@ -3027,11 +3074,229 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{duality:{view:v=>{duS
   pascal:a=>{const R=duPascal(Array.isArray(a)&&a.length===6&&a.every(fin)?a:DU.ang);return{collinear:R.collinear,concurrent:R.concurrent,B:duE(R.B),pole:R.pole}},
   legendre:x=>duLegendre(x),setX:x=>{if(fin(x))DU.x0=Math.max(-8,Math.min(8,x));duReq();return DU.x0}}});
 
+/* ================= SPINNING BODIES ================= */
+const SBG0=9.81;
+const SB={view:'racket',run:true,yaw:-.75,pitch:.3,zoom:1,iyaw:-.55,ipitch:.42,last:0,rt:0,lw:true,ts:{racket:1,disk:1,top:.35}};
+/* --- the T-handle: three boxes; principal axes are the body x, y, z axes by symmetry --- */
+const SBBOX=[{c:[0,0,0],h:[1,.1,.1],m:1,col:'#58c4dd'},{c:[0,.52,0],h:[.085,.42,.085],m:.45,col:'#f4d345'},{c:[0,1.01,0],h:[.13,.07,.13],m:.1,col:'#ff79c6'}];
+const SBI=(()=>{let M=0,cy=0;for(const b of SBBOX){M+=b.m;cy+=b.m*b.c[1]}cy/=M;for(const b of SBBOX)b.c=[b.c[0],b.c[1]-cy,b.c[2]];
+  const I=[0,0,0];for(const b of SBBOX){const[hx,hy,hz]=b.h,[x,y,z]=b.c;I[0]+=b.m*(hy*hy+hz*hz)/3+b.m*(y*y+z*z);I[1]+=b.m*(hx*hx+hz*hz)/3+b.m*(x*x+z*z);I[2]+=b.m*(hx*hx+hy*hy)/3+b.m*(x*x+y*y)}return I})();
+const SBRANK=[0,1,2].sort((a,b)=>SBI[a]-SBI[b]);/* body axes from smallest to largest I */
+const SBAXN=['crossbar','stem','across both'],SBAXC=[C.blue,C.yellow,PINK];
+const SBR={k:0,w:[0,0,0],q:[1,0,0,0],t:0,axis:SBRANK[1],rate:1,eps:.01,flips:0,sgn:1,tf:0,halfP:null,trail:[],hist:[],E0:1,L0:1};
+const sbV=(a,k)=>a.map(v=>v*k),sbAdd=(a,b)=>a.map((v,i)=>v+b[i]),sbDot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sbLen=a=>Math.hypot(a[0],a[1],a[2]);
+const sbCr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function sbRK4(f,s,h){const a=(x,k,c)=>x.map((v,i)=>v+c*k[i]),k1=f(s),k2=f(a(s,k1,h/2)),k3=f(a(s,k2,h/2)),k4=f(a(s,k3,h));return s.map((v,i)=>v+h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]))}
+function sbRDer(s){const I=SBI,dq=qmul([s[3],s[4],s[5],s[6]],[0,s[0],s[1],s[2]]);
+  return[(I[1]-I[2])*s[1]*s[2]/I[0],(I[2]-I[0])*s[2]*s[0]/I[1],(I[0]-I[1])*s[0]*s[1]/I[2],dq[0]/2,dq[1]/2,dq[2]/2,dq[3]/2]}
+const sbE=w=>.5*(SBI[0]*w[0]*w[0]+SBI[1]*w[1]*w[1]+SBI[2]*w[2]*w[2]),sbL=w=>Math.hypot(SBI[0]*w[0],SBI[1]*w[1],SBI[2]*w[2]);
+function sbRReset(){const R=SBR,W=2*Math.PI*R.rate,k=R.axis;R.w=[0,1,2].map(i=>i===k?W:R.eps*W);
+  const h=Math.PI/4;R.q=k===0?[Math.cos(-h),0,Math.sin(-h),0]:k===1?[Math.cos(h),Math.sin(h),0,0]:[1,0,0,0];
+  R.t=0;R.flips=0;R.sgn=Math.sign(R.w[k])||1;R.tf=0;R.halfP=null;R.trail=[];R.hist=[];R.E0=sbE(R.w);R.L0=sbL(R.w)}
+function sbRStep(T){const R=SBR,h=1/1000;let n=Math.ceil(T/h-1e-9);const hh=n?T/n:0;
+  for(;n>0;n--){const s=sbRK4(sbRDer,[...R.w,...R.q],hh),ql=Math.hypot(s[3],s[4],s[5],s[6])||1;R.w=[s[0],s[1],s[2]];R.q=[s[3]/ql,s[4]/ql,s[5]/ql,s[6]/ql];R.t+=hh;
+    const sg=Math.sign(R.w[R.axis]);if(sg&&sg!==R.sgn){R.sgn=sg;R.flips++;if(R.flips>1)R.halfP=R.t-R.tf;R.tf=R.t}
+    if(++R.k%12===0){R.trail.push(qrot(R.q,sbAdd(SBBOX[2].c,[0,.07,0])));if(R.trail.length>220)R.trail.shift()}}
+  const L=R.w.map((v,i)=>v*SBI[i]),l=sbLen(L)||1;R.hist.push(L.map(v=>v/l));if(R.hist.length>360)R.hist.shift()}
+/* polhodes on the unit momentum sphere (body frame): dL/dt = L x (L/I) */
+const SBPOL=(()=>{const I=SBI,a=SBRANK,f=L=>{const w=[L[0]/I[0],L[1]/I[1],L[2]/I[2]];return sbCr(L,w)},out=[];
+  const i1=a[0],i2=a[1],i3=a[2],cb=Math.sqrt((1/I[i2]-1/I[i3])/(1/I[i1]-1/I[i3])),bs=Math.acos(Math.min(1,cb));
+  const betas=[.25,.5,.72,.88].map(u=>bs*u).concat([.14,.32,.55,.78].map(u=>bs+(Math.PI/2-bs)*u));
+  for(const b of betas)for(const sg of[1,-1]){const L=[0,0,0];L[i1]=sg*Math.cos(b);L[i3]=Math.sin(b);let s=L.slice();const pts=[s.slice()];let away=false;
+    for(let k=0;k<20000;k++){s=sbRK4(f,s,.004);const l=sbLen(s);s=sbV(s,1/l);if(k%3===0)pts.push(s.slice());const d=sbLen(sbAdd(s,sbV(L,-1)));if(d>.25)away=true;if(away&&d<.02)break}
+    pts.push(L.slice());out.push({pts,col:b<bs?SBAXC[i1]:SBAXC[i3]})}
+  const k=Math.sqrt((1/I[i2]-1/I[i3])/(1/I[i1]-1/I[i2]));for(const sg of[1,-1]){const u=[0,0,0];u[i1]=sg*k;u[i3]=1;const ul=sbLen(u),uu=sbV(u,1/ul),e=[0,0,0];e[i2]=1;
+    const pts=[];for(let j=0;j<=160;j++){const g=2*Math.PI*j/160;pts.push(sbAdd(sbV(e,Math.cos(g)),sbV(uu,Math.sin(g))))}out.push({pts,col:PINK,sep:true})}
+  return out})();
+/* --- Euler's disk: quasi-steady rolling with the centre fixed; tilt drains by the chosen law --- */
+const SBDA=.04,SBDMIN=.25*Math.PI/180;
+const SBD={law:'roll',a0:20,k:1,t:0,al:0,phi:0,psi:0,tend:0,tsing:0,settled:false,hist:[],trail:[]};
+const sbDOm=al=>Math.sqrt(4*SBG0/(SBDA*Math.sin(Math.max(al,1e-9))));
+function sbDRate(al){return SBD.law==='roll'?-(2/3)*4.7e-4*SBD.k*sbDOm(al):-1.0e-3*SBD.k/(al*al*Math.cos(al))}
+function sbDH(al,rem){return Math.min(rem,.002,.04*al/Math.abs(sbDRate(al)))}
+function sbDAdv(al,h){const m=al+sbDRate(al)*h/2;return al+sbDRate(Math.max(m,1e-9))*h}
+function sbDReset(){const D=SBD;D.al=D.a0*Math.PI/180;D.t=0;D.phi=0;D.psi=0;D.settled=false;D.hist=[];D.trail=[];
+  let a=D.al,t=0,te=0,g=0;while(a>1e-6&&g<200000){const h=sbDH(a,1);a=sbDAdv(a,h);t+=h;g++;if(!te&&a<=SBDMIN)te=t}D.tend=te||t;D.tsing=t}
+function sbDStep(T){const D=SBD;if(D.settled)return;let rem=T;
+  while(rem>1e-12){const h=sbDH(D.al,rem),Om=sbDOm(D.al);D.phi+=Om*h;D.psi-=Om*Math.cos(D.al)*h;D.al=sbDAdv(D.al,h);D.t+=h;rem-=h;if(D.al<=SBDMIN){D.al=SBDMIN;D.settled=true;break}}
+  const x=D.tsing-D.t,f=sbDOm(D.al)/(2*Math.PI);if(x>0){const l=Math.log10(x),last=D.hist[D.hist.length-1];if(!last||Math.abs(last[0]-l)>.006)D.hist.push([l,Math.log10(f)])}
+  }
+/* --- heavy symmetric top (per unit mass); Euler angles theta (tilt), phi (precession), psi (spin) --- */
+const SBTI1=3.5e-3,SBTI3=2.5e-3,SBTL=.05;
+const SBT={w3:8,th0:45,pre:-1,g:SBG0,th:0,thd:0,phi:0,psi:0,t:0,W3:0,pphi:0,trail:[],fell:false,b:[0,0],kind:'',ph0:0,slow:0};
+function sbTSlow(th,W3,g){const I3w=SBTI3*W3,D=I3w*I3w-4*SBTI1*g*SBTL*Math.cos(th);if(g<1e-9)return 0;if(W3<=0||D<0)return null;return 2*g*SBTL/(I3w+Math.sqrt(D))}
+function sbTDer(s){const st=Math.max(1e-4,Math.sin(s[0])),ct=Math.cos(s[0]),I3w=SBTI3*SBT.W3,ph=(SBT.pphi-I3w*ct)/(SBTI1*st*st);
+  return[s[1],(SBTI1*ph*ph*st*ct-I3w*ph*st+SBT.g*SBTL*st)/SBTI1,ph,SBT.W3-ph*ct]}
+function sbTV(th){const st=Math.max(1e-6,Math.sin(th));return(SBT.pphi-SBTI3*SBT.W3*Math.cos(th))**2/(2*SBTI1*st*st)+SBT.g*SBTL*Math.cos(th)}
+function sbTReset(){const T=SBT;T.W3=2*Math.PI*T.w3;T.th=T.th0*Math.PI/180;T.thd=0;T.phi=0;T.psi=0;T.t=0;T.trail=[];T.fell=false;
+  const sl=sbTSlow(T.th,T.W3,T.g);T.slow=sl;T.ph0=T.pre*(sl===null||sl===0?1:sl);T.pphi=SBTI1*T.ph0*Math.sin(T.th)**2+SBTI3*T.W3*Math.cos(T.th);
+  /* the other turning point: walk from theta0 into the allowed side until V climbs back to E */
+  const E=sbTV(T.th),d=1e-4;let b=T.th;const dir=sbTV(T.th+d)<E?1:sbTV(T.th-d)<E?-1:0;
+  if(dir){let a=T.th+dir*d,st=.002;while(a>1e-3&&a<Math.PI-1e-3&&sbTV(a)<E)a+=dir*st;let lo=a-dir*st,hi=a;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(sbTV(m)<E)lo=m;else hi=m}b=Math.max(1e-3,Math.min(Math.PI-1e-3,(lo+hi)/2))}
+  T.b=[Math.min(T.th,b),Math.max(T.th,b)];const st=Math.max(1e-6,Math.sin(b)),phb=(T.pphi-SBTI3*T.W3*Math.cos(b))/(SBTI1*st*st);
+  T.kind=T.b[1]>1.62?'falls':Math.abs(b-T.th)<2e-3?'steady':T.pre===0?'cusps':Math.sign(phb)===Math.sign(T.ph0)?'waves':'loops'}
+function sbTStep(Tm){const T=SBT;if(T.fell)return;const h=1/2000;let n=Math.ceil(Tm/h-1e-9);const hh=n?Tm/n:0;
+  for(let k=0;n>0;n--,k++){const s=sbRK4(sbTDer,[T.th,T.thd,T.phi,T.psi],hh);[T.th,T.thd,T.phi,T.psi]=s;T.t+=hh;
+    if(!fin(T.th)||T.th>1.62||T.th<0){T.th=Math.max(0,Math.min(1.62,fin(T.th)?T.th:1.62));T.fell=true;break}
+    if(k%6===0){T.trail.push([T.th,T.phi]);if(T.trail.length>1600)T.trail.shift()}}}
+/* --- drawing helpers --- */
+function sbP(st,cam,p){const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),x=p[0]-cam.c[0],y=p[1]-cam.c[1],z=p[2]-cam.c[2];
+  const x1=x*cy-y*sy,y1=x*sy+y*cy,y2=y1*cp-z*sp,z2=y1*sp+z*cp,f=cam.D/(cam.D+Math.max(-cam.D*.8,y2));return[st.w*(cam.ox||.5)+cam.S*f*x1,st.h*(cam.oy||.5)-cam.S*f*z2,y2,f]}
+const sbRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function sbShade(hex,k,a){const c=sbRGB(hex);return`rgba(${c.map(v=>Math.min(255,Math.round(v*k))).join(',')},${a===undefined?1:a})`}
+const SBLT=(()=>{const v=[-.35,-.55,.76],l=Math.hypot(...v);return v.map(q=>q/l)})();
+function sbPoly(g,pts,fill,stroke,lw){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||1;g.stroke()}}
+const sbArea=q=>{let a=0;for(let i=0;i<q.length;i++){const p=q[i],r=q[(i+1)%q.length];a+=p[0]*r[1]-r[0]*p[1]}return a/2};
+function sbArrow(g,A,B,col,lab,w,sm){const an=Math.atan2(B[1]-A[1],B[0]-A[0]),L=sm?8:11;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w||2.2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0]-L*.6*Math.cos(an),B[1]-L*.6*Math.sin(an));g.stroke();
+  g.beginPath();g.moveTo(B[0],B[1]);g.lineTo(B[0]-L*Math.cos(an-.42),B[1]-L*Math.sin(an-.42));g.lineTo(B[0]-L*Math.cos(an+.42),B[1]-L*Math.sin(an+.42));g.closePath();g.fill();
+  if(lab){g.font=`italic ${sm?14:17}px ${SER}`;g.textAlign='center';g.textBaseline='middle';g.fillText(lab,B[0]+(sm?12:16)*Math.cos(an),B[1]+(sm?12:16)*Math.sin(an))}}
+function sbGlow(g,X,Y,r,rgb,a){const gr=g.createRadialGradient(X,Y,0,X,Y,r);gr.addColorStop(0,`rgba(255,255,255,${a})`);gr.addColorStop(.25,`rgba(${rgb},${.85*a})`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;g.beginPath();g.arc(X,Y,r,0,7);g.fill()}
+const SBSTARS=(()=>{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,o=[];for(let i=0;i<170;i++)o.push([r(),r(),r()*r()*1.4+.3,.25+.6*r()]);return o})();
+function sbBg(g,W,H,space){const bg=g.createRadialGradient(W/2,H*.42,0,W/2,H*.42,Math.max(W,H)*.75);bg.addColorStop(0,space?'#0d1322':'#111723');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  if(space)for(const[x,y,r,a]of SBSTARS){g.fillStyle=`rgba(220,235,255,${a*.7})`;g.beginPath();g.arc(x*W,y*H,r,0,7);g.fill()}}
+function sbCam(st,o){const m=Math.min(st.w,st.h),n=st.w<600;return{yaw:SB.yaw,pitch:SB.pitch,D:o.D||9,c:o.c||[0,0,0],S:m/(o.span*(n?1.18:1))*SB.zoom,oy:(o.oy||.5)-(n?.05:0),ox:n?.44:.5}}
+function sbFloor(g,P,R,n){g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;g.beginPath();for(let k=-n;k<=n;k++){const u=k*R/n;for(const[a,b]of[[[u,-R,0],[u,R,0]],[[-R,u,0],[R,u,0]]]){const A=P(a),B=P(b);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}}g.stroke()}
+/* a flat disc of radius r, thickness th, centre c, normal n, in-plane basis e1/e2, spun by angle sp: drawn as a convex solid */
+function sbDisc(g,P,c,n,e1,e2,r,th,sp,cols,N){const top=[],bot=[];for(let i=0;i<N;i++){const a=2*Math.PI*i/N,v=sbAdd(sbV(e1,r*Math.cos(a)),sbV(e2,r*Math.sin(a)));top.push(sbAdd(sbAdd(c,v),sbV(n,th/2)));bot.push(sbAdd(sbAdd(c,v),sbV(n,-th/2)))}
+  const T=top.map(P),B=bot.map(P),sh=v=>.38+.62*Math.max(0,sbDot(v,SBLT));
+  for(let i=0;i<N;i++){const j=(i+1)%N,q=[T[i],T[j],B[j],B[i]];if(sbArea(q)<=0)continue;const a=2*Math.PI*(i+.5)/N,rn=sbAdd(sbV(e1,Math.cos(a)),sbV(e2,Math.sin(a)));const f=sbShade(cols.rim,sh(rn)+.15);sbPoly(g,q,f,f,.6)}
+  for(const[S,side]of[[T,1],[B,-1]]){if(sbArea(S)*side>=0)continue;const k=sh(sbV(n,side)),ctr=P(sbAdd(c,sbV(n,side*th/2))),ns=cols.n;
+    for(let s=0;s<ns;s++){const i0=Math.round(s*N/ns),i1=Math.round((s+1)*N/ns),w=[ctr];for(let i=i0;i<=i1;i++){const a=2*Math.PI*i/N+sp,v=sbAdd(sbV(e1,r*Math.cos(a)),sbV(e2,r*Math.sin(a)));w.push(P(sbAdd(sbAdd(c,v),sbV(n,side*th/2))))}
+      const col=s===0?cols.mark:s%2?cols.a:cols.b,f=sbShade(col,k);sbPoly(g,w,f,f,.6)}
+    g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.beginPath();S.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke()}}
+/* --- racket view --- */
+function sbDrawRacket(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<360,R=SBR,cam=sbCam(st,{span:3.3,D:9}),P=p=>sbP(st,cam,p);sbBg(g,W,H,true);
+  if(R.trail.length>1){g.lineCap='round';for(let k=1;k<R.trail.length;k++){const A=P(R.trail[k-1]),B=P(R.trail[k]);g.strokeStyle=`rgba(255,121,198,${(.55*k/R.trail.length).toFixed(3)})`;g.lineWidth=2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}}
+  const faces=[];for(const b of SBBOX){const cs=[];for(const sx of[-1,1])for(const sy of[-1,1])for(const sz of[-1,1])cs.push(qrot(R.q,[b.c[0]+sx*b.h[0],b.c[1]+sy*b.h[1],b.c[2]+sz*b.h[2]]));
+    const S=cs.map(P),F=[[0,1,3,2,[-1,0,0]],[4,6,7,5,[1,0,0]],[0,4,5,1,[0,-1,0]],[2,3,7,6,[0,1,0]],[0,2,6,4,[0,0,-1]],[1,5,7,3,[0,0,1]]];
+    for(const f of F){const q=[S[f[0]],S[f[1]],S[f[2]],S[f[3]]];if(sbArea(q)>=0)continue;const n=qrot(R.q,f[4]);faces.push({q,z:(q[0][2]+q[1][2]+q[2][2]+q[3][2])/4,col:sbShade(b.col,.32+.75*Math.max(0,sbDot(n,SBLT)))})}}
+  faces.sort((a,b)=>b.z-a.z);for(const f of faces)sbPoly(g,f.q,f.col,f.col,.8);
+  if(SB.lw){const L=qrot(R.q,R.w.map((v,i)=>v*SBI[i])),Ln=sbLen(L)||1,O=P([0,0,0]);sbArrow(g,O,P(sbV(L,1.35/Ln)),C.yellow,'L',2.6,sm);
+    const w=qrot(R.q,R.w),wn=2*Math.PI*R.rate||1;sbArrow(g,O,P(sbV(w,1.05/Math.max(wn,sbLen(w)))),'#ff9aa8','ω',2,sm)}
+  g.font=`${sm?11:13}px Inter,sans-serif`;g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=C.dim;g.fillText(`t = ${R.t.toFixed(1)} s · flips: ${R.flips}`,12,sm?18:22)}
+function sbDrawPolhode(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<300,r=Math.min(W,H)*.36,cx=W/2,cy=H/2+(sm?6:10),cyw=Math.cos(SB.iyaw),syw=Math.sin(SB.iyaw),cp=Math.cos(SB.ipitch),sp=Math.sin(SB.ipitch);
+  /* body axes drawn as x right-ish, z up */
+  const P=v=>{const x1=v[0]*cyw-v[1]*syw,y1=v[0]*syw+v[1]*cyw,y2=y1*cp-v[2]*sp,z2=y1*sp+v[2]*cp;return[cx+r*x1,cy-r*z2,y2]};
+  g.fillStyle='#06070a';g.fillRect(0,0,W,H);const sg=g.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);sg.addColorStop(0,'rgba(88,196,221,.16)');sg.addColorStop(1,'rgba(88,196,221,.03)');g.fillStyle=sg;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();
+  g.strokeStyle='rgba(140,220,245,.35)';g.lineWidth=1;g.stroke();
+  for(const pass of[0,1])for(const o of SBPOL){const S=o.pts.map(P);g.strokeStyle=o.col;g.lineWidth=o.sep?1.6:1.2;g.globalAlpha=pass?(o.sep?.95:.8):.18;if(o.sep)g.setLineDash([5,4]);g.beginPath();let on=false;
+    for(const p of S){const front=p[2]<0;if(front===!!pass){on?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);on=true}else on=false}g.stroke();g.setLineDash([])}
+  g.globalAlpha=1;g.font=`italic ${sm?11:14}px ${SER}`;g.textAlign='center';g.textBaseline='middle';
+  SBRANK.forEach((ax,rk)=>{for(const s of[1,-1]){const v=[0,0,0];v[ax]=s;const p=P(v);g.fillStyle=SBAXC[ax];g.globalAlpha=p[2]<0?1:.35;g.beginPath();g.arc(p[0],p[1],sm?2.5:3.5,0,7);g.fill();if(s>0){const q=P(sbV(v,1.17));g.fillText(String(rk+1),q[0],q[1])}}});g.globalAlpha=1;
+  const hs=SBR.hist;if(hs.length>1){g.lineWidth=2;for(let k=1;k<hs.length;k++){const A=P(hs[k-1]),B=P(hs[k]);g.strokeStyle=`rgba(255,255,255,${(.8*k/hs.length*(B[2]<0?1:.4)).toFixed(3)})`;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
+    const Q=P(hs[hs.length-1]);g.save();g.globalCompositeOperation='lighter';sbGlow(g,Q[0],Q[1],sm?9:13,'244,211,69',1);g.restore()}}
+/* --- disk view --- */
+function sbDrawDisk(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<360,D=SBD,cam=sbCam(st,{span:3.9,D:7,c:[0,0,.15],oy:.55}),P=p=>sbP(st,cam,p);sbBg(g,W,H,false);
+  sbFloor(g,P,2,8);const al=D.al,h=[Math.cos(D.phi),Math.sin(D.phi),0],c=sbAdd(sbV(h,Math.cos(al)),[0,0,-Math.sin(al)]),e=[-Math.sin(D.phi),Math.cos(D.phi),0],n=sbAdd(sbV(h,Math.sin(al)),[0,0,Math.cos(al)]),ctr=[0,0,Math.sin(al)];
+  {const sh=[];for(let i=0;i<40;i++){const a=2*Math.PI*i/40;sh.push(P([.95*Math.cos(a)*(.5+.5*Math.cos(al))+.02,.95*Math.sin(a),0]))}sbPoly(g,sh,'rgba(0,0,0,.35)')}
+  {g.strokeStyle='rgba(92,208,179,.55)';g.lineWidth=1.6;g.setLineDash([5,5]);g.beginPath();for(let j=0;j<=72;j++){const t=2*Math.PI*j/72,q=P([Math.cos(al)*Math.cos(t),Math.cos(al)*Math.sin(t),0]);j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke();g.setLineDash([])}
+  sbDisc(g,P,ctr,n,c,e,1,.07,-D.psi,{rim:'#c9a227',a:'#e8c54a',b:'#d4ae2f',mark:'#ff79c6',n:16},72);
+  const cp=P(sbAdd(ctr,c));g.save();g.globalCompositeOperation='lighter';sbGlow(g,cp[0],cp[1],sm?10:14,'92,208,179',.9);g.restore();
+  g.font=`${sm?11:13}px Inter,sans-serif`;g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=C.dim;g.fillText(`t = ${D.t.toFixed(2)} s · tilt ${(al*180/Math.PI).toFixed(2)}° · wobble ${(sbDOm(al)/2/Math.PI).toFixed(1)} Hz`,12,sm?18:22)}
+function sbDrawDiskPlot(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<300,D=SBD,pl=sm?30:44,pr=10,pt=sm?26:30,pb=sm?24:34;g.fillStyle='#06070a';g.fillRect(0,0,W,H);
+  const x0=Math.log10(Math.max(D.tsing,1.2))+.05,x1=Math.log10(Math.max(1e-6,D.tsing-D.tend))-.1,fmax=sbDOm(SBDMIN)/2/Math.PI,fmin=sbDOm(D.a0*Math.PI/180)/2/Math.PI,y0=Math.log10(fmin)-.08,y1=Math.log10(fmax)+.1;
+  const X=l=>pl+(l-x0)/(x1-x0)*(W-pl-pr),Y=l=>H-pb-(l-y0)/(y1-y0)*(H-pb-pt);
+  g.strokeStyle='rgba(255,255,255,.08)';g.fillStyle=C.dim;g.lineWidth=1;g.font=`${sm?9:11}px Inter,sans-serif`;g.textAlign='center';
+  const tk=(lo,hi,fn)=>{for(let k=Math.floor(lo)-1;k<=Math.ceil(hi);k++)for(const m of[1,2,5]){const l=k+Math.log10(m);if(l>=lo&&l<=hi)fn(l,+(m*10**k).toPrecision(2),m===1)}};
+  tk(x1,x0,(l,v,maj)=>{const x=X(l);g.strokeStyle=`rgba(255,255,255,${maj?.1:.05})`;g.beginPath();g.moveTo(x,pt);g.lineTo(x,H-pb);g.stroke();if(maj||!sm)g.fillText(String(v),x,H-pb+(sm?11:14))})
+  g.textAlign='right';tk(y0,y1,(l,v,maj)=>{const y=Y(l);g.strokeStyle=`rgba(255,255,255,${maj?.1:.05})`;g.beginPath();g.moveTo(pl,y);g.lineTo(W-pr,y);g.stroke();g.fillText(String(v),pl-4,y+3)})
+  g.textAlign='center';g.font=`italic ${sm?10:12}px ${SER}`;g.fillText('t₀ − t (s), time runs right',pl+(W-pl-pr)/2,H-(sm?3:6));g.save();g.translate(sm?9:12,pt+(H-pt-pb)/2);g.rotate(-Math.PI/2);g.fillText('wobble (Hz)',0,0);g.restore();
+  /* the asymptotic power law, anchored at the end */
+  const ex=D.law==='roll'?-1/3:-1/6,xe=Math.log10(Math.max(1e-6,D.tsing-D.tend)),ye=Math.log10(fmax);g.strokeStyle='rgba(244,211,69,.55)';g.setLineDash([5,4]);g.lineWidth=1.4;g.beginPath();g.moveTo(X(x0),Y(ye+ex*(x0-xe)));g.lineTo(X(xe),Y(ye));g.stroke();g.setLineDash([]);
+  g.fillStyle=C.yellow;g.textAlign='left';g.font=`italic ${sm?11:13}px ${SER}`;g.fillText(`slope ${D.law==='roll'?'−1/3':'−1/6'}`,X(x0)+6,Math.max(pt+10,Y(ye+ex*(x0-xe))-8));
+  const hs=D.hist;if(hs.length>1){g.strokeStyle=C.teal;g.lineWidth=2;g.beginPath();hs.forEach((p,i)=>{const x=X(p[0]),y=Y(p[1]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();const q=hs[hs.length-1];g.save();g.globalCompositeOperation='lighter';sbGlow(g,X(q[0]),Y(q[1]),sm?7:10,'92,208,179',1);g.restore()}}
+/* --- top view --- */
+const SBTR=1.55;
+function sbAxis(th,ph){return[Math.sin(th)*Math.cos(ph),Math.sin(th)*Math.sin(ph),Math.cos(th)]}
+function sbDrawTop(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<360,T=SBT,cam=sbCam(st,{span:4.1,D:8,c:[0,0,.75],oy:.52}),P=p=>sbP(st,cam,p);sbBg(g,W,H,false);sbFloor(g,P,2.2,8);
+  /* faint sphere of tip positions */
+  g.strokeStyle='rgba(140,220,245,.08)';g.lineWidth=1;for(let k=1;k<6;k++){const t=k*Math.PI/12;g.beginPath();for(let j=0;j<=48;j++){const q=P(sbV(sbAxis(t,2*Math.PI*j/48),SBTR));j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke()}
+  for(const b of T.b){g.strokeStyle='rgba(244,211,69,.22)';g.setLineDash([4,4]);g.beginPath();for(let j=0;j<=64;j++){const q=P(sbV(sbAxis(b,2*Math.PI*j/64),SBTR));j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke();g.setLineDash([])}
+  const tr=T.trail;if(tr.length>1){g.lineWidth=2;g.lineJoin='round';const nb=8;for(let b=0;b<nb;b++){const i0=Math.floor(b*(tr.length-1)/nb),i1=Math.floor((b+1)*(tr.length-1)/nb);g.strokeStyle=`rgba(244,211,69,${(.15+.8*(b+1)/nb).toFixed(3)})`;g.beginPath();for(let i=i0;i<=i1;i++){const q=P(sbV(sbAxis(tr[i][0],tr[i][1]),SBTR));i===i0?g.moveTo(q[0],q[1]):g.lineTo(q[0],q[1])}g.stroke()}}
+  const a=sbAxis(T.th,T.phi),e1=[-Math.sin(T.phi),Math.cos(T.phi),0],e2=sbCr(a,e1),hc=1.0,O=P([0,0,0]),Hc=P(sbV(a,hc)),Tp=P(sbV(a,SBTR));
+  /* pedestal */
+  {const pts=[];for(let i=0;i<24;i++){const t=2*Math.PI*i/24;pts.push(P([.16*Math.cos(t),.16*Math.sin(t),0]))}sbPoly(g,pts,'rgba(255,255,255,.1)','rgba(255,255,255,.25)')}
+  const camDir=(()=>{const cp=Math.cos(SB.pitch);return[-cp*Math.sin(SB.yaw),-cp*Math.cos(SB.yaw),Math.sin(SB.pitch)]})(),topFront=sbDot(a,camDir)>0;
+  const axle=(A,B)=>{g.strokeStyle='#e8e6e1';g.lineWidth=sm?3:4;g.lineCap='round';g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()};
+  if(topFront)axle(O,Hc);else axle(Hc,Tp);
+  sbDisc(g,P,sbV(a,hc),a,e1,e2,.62,.16,T.psi,{rim:'#3f8394',a:'#58c4dd',b:'#2f9bb5',mark:'#f4d345',n:12},60);
+  if(topFront)axle(Hc,Tp);else axle(O,Hc);
+  g.save();g.globalCompositeOperation='lighter';sbGlow(g,Tp[0],Tp[1],sm?9:13,'244,211,69',1);g.restore();
+  if(T.W3>0){const L=sbV(a,.9);sbArrow(g,Tp,P(sbAdd(sbV(a,SBTR),L)),PINK,'L',2.2,sm)}
+  g.font=`${sm?11:13}px Inter,sans-serif`;g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=T.fell?'#ff9aa8':C.dim;g.fillText(T.fell?'it fell over':`t = ${T.t.toFixed(1)} s · tilt ${(T.th*180/Math.PI).toFixed(1)}°`,12,sm?18:22)}
+function sbDrawTopPlot(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<300,T=SBT,cx=W/2,cy=H/2+(sm?6:8),R=Math.min(W,H)*.43/Math.max(.2,Math.sin(Math.min(Math.PI/2,T.b[1]+.12)));g.fillStyle='#06070a';g.fillRect(0,0,W,H);
+  const P=(th,ph)=>[cx+R*Math.sin(th)*Math.cos(ph),cy-R*Math.sin(th)*Math.sin(ph)];
+  g.strokeStyle='rgba(255,255,255,.1)';g.lineWidth=1;for(let k=1;k<=9;k++){const r=R*Math.sin(k*Math.PI/18);if(r>Math.hypot(W,H))break;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke()}
+  g.beginPath();g.moveTo(cx-W,cy);g.lineTo(cx+W,cy);g.moveTo(cx,cy-H);g.lineTo(cx,cy+H);g.stroke();
+  g.strokeStyle='rgba(244,211,69,.4)';g.setLineDash([4,4]);for(const b of T.b){g.beginPath();g.arc(cx,cy,R*Math.sin(Math.min(b,Math.PI/2)),0,7);g.stroke()}g.setLineDash([]);
+  const tr=T.trail;if(tr.length>1){g.strokeStyle=C.yellow;g.lineWidth=1.6;g.lineJoin='round';g.beginPath();tr.forEach((p,i)=>{const q=P(p[0],p[1]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke()}
+  const q=P(T.th,T.phi);g.save();g.globalCompositeOperation='lighter';sbGlow(g,q[0],q[1],sm?8:11,'244,211,69',1);g.restore();
+  g.fillStyle=C.dim;g.font=`italic ${sm?11:13}px ${SER}`;g.textAlign='left';g.fillText(T.kind==='falls'?'too slow: it falls':T.kind,10,H-10)}
+/* --- read-outs, captions, loop --- */
+const sbF=(v,d)=>(v<0?'−':'')+Math.abs(v).toFixed(d);
+const SBCAP={racket:['a T-handle spinning in free fall; drag to orbit','T-handle','angular momentum in the body frame: polhodes','polhodes'],disk:["a rolling coin, its tilt draining away; drag to orbit",'the coin','wobble rate against time left, log–log','log–log'],top:['a heavy top: the tip draws its path; drag to orbit','the top','the tip seen from above','from above']};
+const SBHELP={racket:'Pick an axis and spin. The middle axis turns a tiny wobble into an end-over-end flip, over and over. The other two stay put.',disk:'A coin rolling on its rim. As it tips flatter the wobble gets faster and faster, heading for infinity at a finite time.',top:'A spinning top leans but does not fall: the axis swings round instead (precession) and bobs (nutation). The launch decides the pattern.'};
+function sbRead(){let h='';const v=SB.view;
+  if(v==='racket'){const R=SBR,E=Math.abs(sbE(R.w)/R.E0-1),L=Math.abs(sbL(R.w)/R.L0-1),rk=SBRANK.indexOf(R.axis),dr=Math.max(E,L);
+    h=`spinning about the ${SBAXN[R.axis]} (axis ${rk+1}: ${['smallest','middle','largest'][rk]} I)<br>ω = (${R.w.map(x=>sbF(x,2)).join(', ')}) rad/s, body frame<br>flips so far: ${R.flips}${R.halfP?`, about ${R.halfP.toFixed(2)} s apart`:''}<br><small>I = (${SBI.map(x=>x.toFixed(3)).join(', ')}). Energy and |L| are conserved to ${dr<1e-14?'the last digit':dr.toExponential(1).replace('-','−')} by the RK4 integrator.</small>`}
+  else if(v==='disk'){const D=SBD,f=sbDOm(D.al)/2/Math.PI,face=sbDOm(D.al)*(1-Math.cos(D.al))/2/Math.PI;
+    h=`tilt α = ${(D.al*180/Math.PI).toFixed(2)}°, wobble Ω/2π = ${f.toFixed(1)} Hz<br>the face turns at only ${face.toFixed(3)} rev/s<br>${D.settled?`<b style="color:${C.yellow}">Settled</b> at t = ${D.t.toFixed(2)} s; the wobble had reached ${f.toFixed(0)} Hz.`:`t = ${D.t.toFixed(2)} s; it settles at about ${D.tend.toFixed(2)} s, and Ω would blow up at t₀ = ${D.tsing.toFixed(2)} s`}<br><small>${D.law==='roll'?'Rolling friction: Ω ∝ (t₀ − t)<sup>−1/3</sup>':'Air under the disk (Moffatt): Ω ∝ (t₀ − t)<sup>−1/6</sup>'}</small>`}
+  else{const T=SBT,d=x=>(x*180/Math.PI).toFixed(1)+'°';
+    h=`spin ${T.w3.toFixed(1)} rev/s, tilt now ${d(T.th)}<br>the tilt swings between ${d(T.b[0])} and ${d(Math.min(T.b[1],1.62))}<br>${T.fell?'<b style="color:#ff9aa8">It fell over.</b> Too little spin to hold it up.':T.kind==='falls'?'This launch tips past horizontal: watch it fall.':`pattern: <b>${T.kind}</b>`}<br><small>${T.slow===null?'No steady precession exists at this spin: the top is too slow to be gyroscopic.':T.slow===0?'No gravity: the axis just coasts round a cone.':`steady precession would be ${T.slow.toFixed(2)} rad/s (about Mgl / I₃ω₃ = ${(T.g*SBTL/(SBTI3*T.W3)).toFixed(2)})`}</small>`}
+  $('#sb-read').innerHTML=h}
+function sbDrawAll(){const st=SBM,si=SBN;if(st.w){const g=st.ctx;g.setLineDash([]);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(SB.view==='racket')sbDrawRacket(st);else if(SB.view==='disk')sbDrawDisk(st);else sbDrawTop(st)}
+  if(si.w){const g=si.ctx;g.setLineDash([]);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(SB.view==='racket')sbDrawPolhode(si);else if(SB.view==='disk')sbDrawDiskPlot(si);else sbDrawTopPlot(si)}}
+const reqSB=raf(()=>{sbDrawAll();sbRead()});
+const SBM=canv('#sb-main',()=>reqSB()),SBN=canv('#sb-inset',()=>reqSB());
+function sbRestart(){if(SB.view==='racket')sbRReset();else if(SB.view==='disk')sbDReset();else sbTReset();reqSB()}
+function sbAdvance(T){if(!(T>0))return;if(SB.view==='racket')sbRStep(T);else if(SB.view==='disk')sbDStep(T);else sbTStep(T)}
+const sTS=slider($('#sb-sl'),{id:'sb-ts',label:'Time scale (slow motion)',min:.05,max:1,step:.01,value:1,fmt:v=>v.toFixed(2)+'×',on:v=>{SB.ts[SB.view]=v}});
+const sRr=slider($('#sb-rsl'),{id:'sb-rate',label:'Spin rate',min:.2,max:2,step:.01,value:SBR.rate,fmt:v=>v.toFixed(2)+' rev/s',on:v=>{SBR.rate=v;sbRReset();reqSB()}});
+const sRe=slider($('#sb-rsl'),{id:'sb-eps',label:'Starting wobble',min:-4,max:-.7,step:.01,value:-2,fmt:v=>(10**v<.01?(10**v).toExponential(1).replace('-','−'):(10**v).toFixed(3)),on:v=>{SBR.eps=10**v;sbRReset();reqSB()}});
+const sDa=slider($('#sb-dsl'),{id:'sb-tilt',label:'Starting tilt α',min:3,max:40,step:.5,value:20,fmt:v=>v+'°',on:v=>{SBD.a0=v;sbDReset();reqSB()}});
+const sDk=slider($('#sb-dsl'),{id:'sb-diss',label:'Dissipation strength',min:-.6,max:.6,step:.01,value:0,fmt:v=>(10**v).toFixed(2)+'×',on:v=>{SBD.k=10**v;sbDReset();reqSB()}});
+const sTw=slider($('#sb-tsl'),{id:'sb-w3',label:'Spin ω₃',min:0,max:20,step:.1,value:SBT.w3,fmt:v=>v.toFixed(1)+' rev/s',on:v=>{SBT.w3=v;sbTReset();sbTZones();reqSB()}});
+const sTt=slider($('#sb-tsl'),{id:'sb-th0',label:'Starting tilt θ₀',min:3,max:80,step:.5,value:SBT.th0,fmt:v=>v+'°',on:v=>{SBT.th0=v;sbTReset();sbTZones();reqSB()}});
+const sTp=slider($('#sb-tsl'),{id:'sb-pre',label:'Starting sideways push (× steady precession)',min:-1.5,max:2,step:.05,value:SBT.pre,fmt:v=>sbF(v,2),on:v=>{SBT.pre=v;sbTReset();reqSB()}});
+const sTg=slider($('#sb-tsl'),{id:'sb-g',label:'Gravity g',min:0,max:25,step:.01,value:SBG0,fmt:v=>v.toFixed(2)+' m/s²',on:v=>{SBT.g=v;sbTReset();sbTZones();reqSB()}});
+function sbTZones(){zones(sTw,v=>sbTSlow(SBT.th0*Math.PI/180,2*Math.PI*v,SBT.g)===null,120)}
+function sbAxisBtns(){$('#sb-axis').innerHTML=SBRANK.map((ax,rk)=>`<button data-a="${ax}" class="${ax===SBR.axis?'on':''}">${['Smallest','Middle','Largest'][rk]} I<br><small>${SBAXN[ax]}</small></button>`).join('')}
+function sbSetView(v){SB.view=v;for(const b of $('#sb-view').children)b.classList.toggle('on',b.dataset.v===v);for(const k of['racket','disk','top'])$('#sb-c-'+k).hidden=k!==v;
+  sTS.set(SB.ts[v],true);$('#sb-help').textContent=SBHELP[v];const c=SBCAP[v];$('#sb-capf').textContent=c[0];$('#sb-capm').textContent=c[1];$('#sb-icapf').textContent=c[2];$('#sb-icapm').textContent=c[3];
+  Object.assign(SB,v==='racket'?{yaw:-.75,pitch:.3}:v==='disk'?{yaw:-.6,pitch:.42}:{yaw:-.6,pitch:.28});SB.zoom=1;sbRestart();SB.run=true;$('#sb-pause').textContent='Pause'}
+$('#sb-view').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sbSetView(b.dataset.v)});
+$('#sb-axis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SBR.axis=+b.dataset.a;sbAxisBtns();sbRReset();SB.run=true;$('#sb-pause').textContent='Pause';reqSB()});
+$('#sb-law').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SBD.law=b.dataset.l;for(const x of $('#sb-law').children)x.classList.toggle('on',x===b);sbDReset();reqSB()});
+$('#sb-tpre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SBT.pre=+b.dataset.p;sTp.set(SBT.pre,true);sbTReset();SB.run=true;$('#sb-pause').textContent='Pause';reqSB()});
+$('#sb-lw').addEventListener('change',e=>{SB.lw=e.target.checked;reqSB()});
+$('#sb-go').onclick=()=>{sbRestart();SB.run=true;$('#sb-pause').textContent='Pause'};
+$('#sb-pause').onclick=e=>{SB.run=!SB.run;e.currentTarget.textContent=SB.run?'Pause':'Play'};
+$('#sb-reset').onclick=()=>{Object.assign(SB,{zoom:1,iyaw:-.55,ipitch:.42});Object.assign(SB,SB.view==='racket'?{yaw:-.75,pitch:.3}:SB.view==='disk'?{yaw:-.6,pitch:.42}:{yaw:-.6,pitch:.28});reqSB()};
+function sbOrbit(st,inset){const cv=st.cv,pts=new Map();let last=null,pinch=null;
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,pos(st,e));if(pts.size===2&&!inset){const[a,b]=[...pts.values()];pinch={d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),z:SB.zoom};last=null}else last=pos(st,e)});
+  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pos(st,e);pts.set(e.pointerId,p);
+    if(pinch&&pts.size===2){const[a,b]=[...pts.values()];SB.zoom=Math.max(.4,Math.min(3,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));reqSB();return}
+    if(!last)return;const dx=(p[0]-last[0])*.01,dy=(p[1]-last[1])*.01;last=p;if(inset){if(SB.view!=='racket')return;SB.iyaw+=dx;SB.ipitch=Math.max(-1.5,Math.min(1.5,SB.ipitch+dy))}else{SB.yaw+=dx;SB.pitch=Math.max(-.2,Math.min(1.5,SB.pitch+dy))}reqSB()});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)last=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  if(!inset)cv.addEventListener('wheel',e=>{e.preventDefault();SB.zoom=Math.max(.4,Math.min(3,SB.zoom*Math.pow(.999,e.deltaY)));reqSB()},{passive:false})}
+sbOrbit(SBM,false);sbOrbit(SBN,true);
+loop(t=>{const dt=Math.min(.05,Math.max(0,(t-SB.last)/1000));SB.last=t;if(!active('spin'))return;
+  if(SB.run){sbAdvance(dt*SB.ts[SB.view]);SB.rt+=dt;sbDrawAll();if(SB.rt>.12){SB.rt=0;sbRead()}}});
+sbAxisBtns();sbRReset();sbDReset();sbTReset();sbTZones();sbSetView('racket');
+window.mathExplorer=Object.assign(window.mathExplorer||{},{spin:{
+  view:v=>{if(!['racket','disk','top'].includes(v))return false;sbSetView(v);return true},
+  pause:()=>{SB.run=false;$('#sb-pause').textContent='Play';return true},
+  advance:T=>{if(!fin(T)||T<0||T>600)return false;sbAdvance(T);reqSB();return true},
+  restart:()=>{sbRestart();return true},
+  state:()=>{const R=SBR,D=SBD,T=SBT;return{view:SB.view,running:SB.run,cam:{yaw:SB.yaw,pitch:SB.pitch,zoom:SB.zoom},inertia:SBI.slice(),rank:SBRANK.slice(),
+    racket:{t:R.t,axis:R.axis,w:R.w.slice(),flips:R.flips,halfP:R.halfP,drift:Math.max(Math.abs(sbE(R.w)/R.E0-1),Math.abs(sbL(R.w)/R.L0-1)),q:R.q.slice()},
+    disk:{t:D.t,alpha:D.al,omega:sbDOm(D.al),tend:D.tend,tsing:D.tsing,settled:D.settled,law:D.law,hist:D.hist.length},
+    top:{t:T.t,theta:T.th,phi:T.phi,bounds:T.b.slice(),kind:T.kind,fell:T.fell,slow:T.slow,w3:T.w3}}}}});
 /* ================= GALLERY (persistent tile strip) ================= */
 {const gal=$('#gallery');document.querySelectorAll('#home .tile').forEach(t=>{const a=document.createElement('a');a.href=t.getAttribute('href');a.dataset.tab=a.href.split('#')[1];const im=document.createElement('img');im.src=t.querySelector('img').getAttribute('src');im.alt='';im.loading='lazy';const sp=document.createElement('span');sp.textContent=t.querySelector('h2').textContent;a.append(im,sp);gal.appendChild(a)});
   const hdr=()=>document.documentElement.style.setProperty('--hdr',(document.querySelector('header').offsetHeight+8)+'px');hdr();addEventListener('resize',hdr)}
 /* ================= ROUTING ================= */
-const TABS=['home','hodge','padic','mandelbrot','polynomials','zeta','pendulum','newton','quaternions','life','collatz','times','rectangle','sandpile','stokes','coloring','duality'];
+const TABS=['home','hodge','padic','mandelbrot','polynomials','zeta','pendulum','newton','quaternions','life','collatz','times','rectangle','sandpile','stokes','coloring','duality','spin'];
 try{history.scrollRestoration='manual'}catch(e){}
 function route(){let h=location.hash.slice(1);if(!TABS.includes(h))h='home';for(const t of TABS){$('#'+t).classList.toggle('on',t===h);const tb=$('#tab-'+t);if(tb)tb.classList.toggle('on',t===h)}scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0));setTimeout(()=>scrollTo(0,0),60);document.body.dataset.tab=h;document.querySelectorAll('#gallery a').forEach(a=>a.classList.toggle('on',a.dataset.tab===h));
   if(h==='collatz'&&!Z.inited){Z.inited=true;requestAnimationFrame(()=>zcompute())}}

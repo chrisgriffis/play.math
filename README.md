@@ -7,7 +7,7 @@ Live target: https://play.math.chrisgriffis.co
 
 ## Playgrounds
 
-Landing page: sixteen square tiles with live-captured thumbnails (site/thumbs/), one per playground.
+Landing page: seventeen square tiles with live-captured thumbnails (site/thumbs/), one per playground.
 
 - Quaternions: rotate / multiply / slice scenes. Drag the cube (trackball), drag q anywhere
   on the projected 3-sphere, drag the dashed circle to spin. Slice shows S3 passing through
@@ -64,6 +64,13 @@ Landing page: sixteen square tiles with live-captured thumbnails (site/thumbs/),
   or slide the ball and the shadows move by the Moebius map shown in the readout. Point <-> line:
   pole and polar for a circle, Pascal's line and Brianchon's point (animated), and the Legendre
   transform with the dual curve in the (slope, intercept) plane.
+- Spinning bodies: three views. Tennis racket theorem: a T-handle (three boxes, principal moments
+  computed) integrated with Euler's equations + orientation quaternion (RK4); the middle axis flips,
+  the other two stay; inset shows polhodes on the angular-momentum sphere with the separatrix.
+  Euler's disk: a reduced quasi-steady rolling model (Omega^2 sin(alpha) = 4g/a) whose tilt drains by
+  rolling friction (Omega ~ (t0 - t)^(-1/3)) or Moffatt's air law (^(-1/6)); log-log inset.
+  Heavy symmetric top: Lagrange top in Euler angles; the tip traces waves, loops or cusps between
+  the computed turning circles; the spin slider greys out speeds with no steady precession.
 
 On desktop a slim strip of tile thumbnails down the left edge switches playgrounds.
 
