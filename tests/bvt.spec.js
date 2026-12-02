@@ -1374,3 +1374,13 @@ test('the tab row keeps the active tab in view', async ({ page }) => {
     await expect.poll(async () => page.evaluate(t => { const n = document.querySelector('header nav').getBoundingClientRect(), a = document.getElementById('tab-' + t).getBoundingClientRect(); return a.left >= n.left - 1 && a.right <= n.right + 1 }, tab), { timeout: 5000 }).toBe(true);
   }
 });
+
+test('homage footer: not-affiliated disclaimer and Patreon links on every page', async ({ page }) => {
+  for (const tab of ['home', 'zeta', 'times']) {
+    await page.goto('/index.html' + (tab === 'home' ? '' : '#' + tab));
+    const f = page.locator('footer.homage');
+    await expect(f).toBeVisible();
+    await expect(f).toContainText('Not affiliated with or endorsed by');
+    for (const h of ['https://www.patreon.com/3blue1brown', 'https://www.patreon.com/numberphile', 'https://www.patreon.com/mathologer']) await expect(f.locator(`a[href="${h}"]`)).toHaveCount(1);
+  }
+});
