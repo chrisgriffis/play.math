@@ -97,10 +97,12 @@ test('polynomials: a loop around a branch point reports a permutation', async ({
   await expect(page.locator('#lread')).toContainText('σ =', { timeout: 15_000 });
 });
 
-test('mandelbrot: switching to the Julia screen', async ({ page }) => {
+test('mandelbrot: opens on the Julia viewer (c is live) and switches to the Mandelbrot viewer', async ({ page }) => {
   await go(page, 'mandelbrot');
-  await page.click('#mmode [data-m="1"]');
   await expect(page.locator('#mcap')).toContainText('Julia');
+  await expect(page.locator('#mmode [data-m="1"]')).toHaveClass(/on/);
+  await page.click('#mmode [data-m="0"]');
+  await expect(page.locator('#mcap')).toContainText('Mandelbrot set');
 });
 
 test('pendulum: time advances while visible', async ({ page }) => {
@@ -145,7 +147,7 @@ test('insets: swap exchanges the main view and the inset', async ({ page }) => {
 
 test('mandelbrot: drift never targets the screen variable', async ({ page }) => {
   await go(page, 'mandelbrot');
-  await expect(page.locator('#mdrift')).toHaveText('Drift z₀');
+  await expect(page.locator('#mdrift')).toHaveText('Drift c');
   await page.click('#mdrift');
   await expect(page.locator('#mdrift')).toContainText('Stop drifting');
   await page.click('#mdrift');
@@ -664,4 +666,16 @@ test('zeta: the warp scrubber auto-plays, can be grabbed and scrubbed both ways,
   await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 20000 }).toBeGreaterThan(0.21);
   await page.click('#z-warp-off');
   await expect(page.locator('#z-scrub')).toBeHidden();
+});
+
+test('double-tap on a viewer zooms in one step (touch)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'touch gesture');
+  await go(page, 'mandelbrot');
+  const box = await page.locator('#mov').boundingBox();
+  const x = box.x + box.width * 0.7, y = box.y + box.height * 0.35;
+  const s0 = await page.locator('#mread').textContent();
+  await page.touchscreen.tap(x, y);
+  await page.waitForTimeout(60);
+  await page.touchscreen.tap(x, y);
+  await expect(page.locator('#mread')).not.toHaveText(s0);
 });

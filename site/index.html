@@ -301,17 +301,17 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <p>Each point z is coloured by the direction of f(z) − c: red is one way, cyan the opposite. Every root is a point where all colours meet.</p><div><a href="https://en.wikipedia.org/wiki/Monodromy" target="_blank" rel="noopener">Monodromy on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Riemann_surface" target="_blank" rel="noopener">Riemann surfaces &rarr;</a><a href="https://en.wikipedia.org/wiki/Abel%E2%80%93Ruffini_theorem" target="_blank" rel="noopener">Abel–Ruffini theorem &rarr;</a></div></aside>
 </section>
 <section id="mandelbrot">
-  <div class="figs"><div class="fig wide"><canvas id="mgl"></canvas><canvas id="mov"></canvas><div class="cap" id="mcap">viewer = c: the Mandelbrot set</div></div></div>
+  <div class="figs"><div class="fig wide"><canvas id="mgl"></canvas><canvas id="mov"></canvas><div class="cap" id="mcap">viewer = z₀: the Julia set for this c</div></div></div>
   <aside class="ctl">
     <h2>Mandelbrot &amp; Julia</h2>
     <p>Iterate z ↦ zⁿ + c starting from z₀. Pick which of c, z₀ or n the viewer sweeps over, then drag the other two in their planes. Drag to pan; scroll or pinch to zoom.</p>
-    <div class="seg" id="mmode"><button data-m="0" class="on">viewer = c</button><button data-m="1">viewer = z₀</button><button data-m="2">viewer = n</button></div>
+    <div class="seg" id="mmode"><button data-m="0">viewer = c</button><button data-m="1" class="on">viewer = z₀</button><button data-m="2">viewer = n</button></div>
     <div class="pick" id="pk-c"><canvas></canvas></div>
     <div class="pick" id="pk-z"><canvas></canvas></div>
     <div class="pick" id="pk-n"><canvas></canvas></div>
     <div id="mslid"></div>
     <div class="seg" id="mpal"><button data-p="2" class="on">Rainbow</button><button data-p="0">Blue-gold</button><button data-p="1">Ember</button></div>
-    <div class="btns"><button id="mdrift" class="pri">Drift z₀</button><button id="mreset">Reset view</button><button id="mgrid">Lattice: off</button></div>
+    <div class="btns"><button id="mdrift" class="pri">Drift c</button><button id="mreset">Reset view</button><button id="mgrid">Lattice: off</button></div>
     <label class="bgopt"><input type="checkbox" data-bg="mandelbrot" id="bg-mandelbrot"> Keep running when I leave this tab</label>
     <div class="read" id="mread"></div>
   </aside>
@@ -546,6 +546,14 @@ function slider(parent,o){const d=document.createElement('div');d.className='row
   const show=()=>out.textContent=fmt(+inp.value);inp.addEventListener('input',()=>{show();o.on&&o.on(+inp.value)});show();
   return{get v(){return +inp.value},set(v,silent){inp.value=v;show();if(!silent&&o.on)o.on(+inp.value)},el:inp,show}}
 function raf(fn){let p=false;return()=>{if(p)return;p=true;requestAnimationFrame(()=>{p=false;try{fn()}catch(e){report(e)}})}}
+/* double-tap (touch) on any viewer canvas zooms in one step there: every zoomable view already handles wheel */
+{let t0=null,dn=null;
+  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!e.isPrimary||e.target.tagName!=='CANVAS'||!e.target.closest('.fig')){dn=null;return}dn={x:e.clientX,y:e.clientY,t:performance.now(),el:e.target}},true);
+  document.addEventListener('pointerup',e=>{if(!dn||e.pointerType!=='touch'||!e.isPrimary)return;const now=performance.now(),tap=now-dn.t<280&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<12,el=dn.el;dn=null;
+    if(!tap){t0=null;return}
+    if(t0&&t0.el===el&&now-t0.t<350&&Math.hypot(e.clientX-t0.x,e.clientY-t0.y)<36){t0=null;el.dispatchEvent(new WheelEvent('wheel',{deltaY:-430,deltaMode:0,clientX:e.clientX,clientY:e.clientY,bubbles:true,cancelable:true}));return}
+    t0={x:e.clientX,y:e.clientY,t:now,el}},true);
+  document.addEventListener('pointercancel',()=>{dn=null},true)}
 function report(e){console.error(e);const t=document.getElementById('toast');if(!t)return;t.textContent='Something went wrong in this view: '+(e&&e.message||e)+'. Try Reset.';t.hidden=false;clearTimeout(report.t);report.t=setTimeout(()=>t.hidden=true,6000)}
 addEventListener('error',e=>report(e.error||e.message));addEventListener('unhandledrejection',e=>report(e.reason));
 function loop(fn){const f=t=>{try{fn(t)}catch(e){report(e)}requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -1049,7 +1057,7 @@ function escFrac(q,c,d){let esc=0;const N=120;for(let n=1;n<=N;n++){let x=n;cons
 function zzones(){zones(sq,v=>escFrac(v,Z.c,Z.d)>.5);zones(sc,v=>escFrac(Z.q,v,Z.d)>.5);zones(sd,v=>escFrac(Z.q,Z.c,v)>.5)}
 
 /* ================= MANDELBROT / JULIA ================= */
-const MB={mode:0,iter:300,pal:2,grid:false,last:'z',drift:null,V:cview(-.6,0,1.3),
+const MB={mode:1,iter:300,pal:2,grid:false,last:'c',drift:null,V:cview(0,0,1.5),
   P:{c:{lab:'c',v:[-.7269,.1889],V:cview(-.4,0,1.4),col:C.yellow},z:{lab:'z₀ (initial value)',v:[0,0],V:cview(0,0,1.4),col:C.teal},n:{lab:'n (exponent)',v:[2,0],V:cview(2.4,0,2.6),col:PINK}}};
 const MKEYS=['c','z','n'],MDEF=[cview(-.6,0,1.3),cview(0,0,1.5),cview(2.5,0,3)];
 const FS_M=`#version 300 es
