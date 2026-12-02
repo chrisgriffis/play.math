@@ -7,11 +7,19 @@ Live target: https://play.math.chrisgriffis.co
 
 ## Playgrounds
 
-Landing page: ten square tiles with live-captured thumbnails (site/thumbs/), one per playground.
+Landing page: eleven square tiles with live-captured thumbnails (site/thumbs/), one per playground.
 
 - Quaternions: rotate / multiply / slice scenes. Drag the cube (trackball), drag q anywhere
   on the projected 3-sphere, drag the dashed circle to spin. Slice shows S3 passing through
   3-space with a Flatland inset.
+- Riemann zeta: domain-coloured zeta(s) (WebGL2) with the critical strip and line, trivial
+  and nontrivial zeros marked; inset traces zeta(1/2 + it) with jumps to the first 10 zeros.
+- Hodge conjecture: the toy case X = E x E, E = C/(Z + Z tau). The varying classes form Z^3;
+  (a, b, c) is a Hodge class iff a tau^2 + b tau + c = 0 (complex multiplication). 3D view of
+  the lattice, the plane spanned by Re v and Im v (v = (tau^2, tau, 1)) and its normal line, which
+  lights up a lattice point at CM points (Picard number 3 -> 4). Inset: tau picker on the upper
+  half-plane with the fundamental domain and CM points (magnet snap); strip: the period lattice
+  Lambda and alpha*Lambda for alpha = a tau. Wander animates tau through CM points.
 - p-adic numbers: balls, squares and tree views of Z_p. Smooth zoom with exact BigInt
   re-rooting to 64 digits. Trace x and y, see |x - y|_p, animate sequences.
 - Generalized Collatz: T(n) = n/d if d | n else q*n + c. Seaweed tree per cycle, cycle census,
@@ -27,8 +35,6 @@ Landing page: ten square tiles with live-captured thumbnails (site/thumbs/), one
   Lisp in Life (Hikaru Ikuta, MIT), vendored in site/patterns/ with credits and licenses.
   A second "Fast engine (HashLife)" runs an infinite plane, skipping 2^j generations per
   frame, with pan/zoom and RLE (B3/S23) import.
-- Riemann zeta: domain-coloured zeta(s) (WebGL2) with the critical strip and line, trivial
-  and nontrivial zeros marked; inset traces zeta(1/2 + it) with jumps to the first 10 zeros.
 
 On desktop a slim strip of tile thumbnails down the left edge switches playgrounds.
 

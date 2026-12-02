@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Math Explorer</title>
 <link rel="artifact-thumbnail" href="og.jpg">
-<meta name="description" content="Ten interactive math playgrounds: quaternions, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, the Game of Life and the Riemann zeta function.">
+<meta name="description" content="Eleven interactive math playgrounds: quaternions, the Riemann zeta function, the Hodge conjecture, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, and the Game of Life.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Math Explorer">
-<meta property="og:description" content="Ten interactive math playgrounds you can drag, zoom and break.">
+<meta property="og:description" content="Eleven interactive math playgrounds you can drag, zoom and break.">
 <meta property="og:url" content="https://play.math.chrisgriffis.co/">
 <meta property="og:image" content="https://play.math.chrisgriffis.co/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -142,6 +142,9 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 }
 #gol-mega{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#gol-mega button{white-space:normal;line-height:1.25;padding:8px 10px}
 .stage.warping .pane.mini,.stage.warping .swap{display:none}
+#hodge .figs>.fig.wide,#hodge .figs>.fig.strip{width:min(100%,max(320px,calc((100vh - 330px)*4/3)))}
+#hodge .figs>.fig.strip{aspect-ratio:auto;height:190px}
+@media(max-width:600px){#hodge .figs>.fig.wide,#hodge .figs>.fig.strip{width:100%}#hodge .figs>.fig.strip{height:172px}}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:#3a1d22;color:#ffd9dd;border:1px solid #fc6255;border-radius:10px;padding:10px 14px;max-width:min(560px,92vw);font-size:14px}
 .note{font-size:13px;color:var(--dim);margin:12px 0 0}
 :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
@@ -152,6 +155,8 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
   <h1><a href="#home">Math <i>Explorer</i></a></h1>
   <nav>
     <a href="#quaternions" id="tab-quaternions">Quaternions</a>
+    <a href="#zeta" id="tab-zeta">Riemann zeta</a>
+    <a href="#hodge" id="tab-hodge">Hodge conjecture</a>
     <a href="#padic" id="tab-padic">p-adic numbers</a>
     <a href="#collatz" id="tab-collatz">Collatz family</a>
     <a href="#polynomials" id="tab-polynomials">Polynomial roots</a>
@@ -160,13 +165,12 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <a href="#newton" id="tab-newton">Newton fractal</a>
     <a href="#times" id="tab-times">Times tables</a>
     <a href="#life" id="tab-life">Game of Life</a>
-    <a href="#zeta" id="tab-zeta">Riemann zeta</a>
   </nav>
 </header>
 <div id="toast" role="status" hidden></div>
 <nav id="gallery" aria-label="Playgrounds"></nav>
 <main>
-<section id="home"><p class="lede">Ten playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a></div></section>
+<section id="home"><p class="lede">Eleven playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a></div></section>
 
 
 <section id="quaternions">
@@ -453,6 +457,35 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <h3>The Riemann hypothesis</h3>
 <p>Every nontrivial zero ever computed, more than ten trillion of them, sits exactly on the line Re s = ½. Nobody can prove they all do. That is the Riemann hypothesis, one of the Clay Millennium Prize problems, worth a million dollars. Its truth would pin down how evenly the primes are spread. In the inset, ζ(½ + it) is traced as t grows: each time the curve passes through the origin, you are standing on a zero.</p><div><a href="https://en.wikipedia.org/wiki/Riemann_zeta_function" target="_blank" rel="noopener">Riemann zeta function &rarr;</a><a href="https://en.wikipedia.org/wiki/Riemann_hypothesis" target="_blank" rel="noopener">Riemann hypothesis &rarr;</a></div></aside>
 </section>
+<section id="hodge">
+  <div class="figs"><div class="fig wide stage">
+    <div class="pane full"><canvas id="hg3d"></canvas><div class="cap bot" id="hg-cap">ℤ³, Π<sub>τ</sub> and its normal; drag to orbit</div></div>
+    <div class="pane mini"><canvas id="hgtau"></canvas><div class="cap">drag τ</div></div>
+    <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
+  </div><div class="fig strip"><canvas id="hgstrip"></canvas></div></div>
+  <aside class="ctl">
+    <h2>Hodge conjecture</h2>
+    <p>A toy you can hold: X = E × E, where E = ℂ/(ℤ + ℤτ) is an elliptic curve. The classes that can change type form a lattice ℤ³. The class (a, b, c) becomes a Hodge class exactly when aτ² + bτ + c = 0. In the picture that means the lattice point lands on the normal line of the plane Π<sub>τ</sub> spanned by Re v and Im v, where v = (τ², τ, 1).</p>
+    <div class="btns"><button class="pri" id="hg-wander">Wander τ</button><button id="hg-reset">Reset view</button></div>
+    <h3>Jump to τ =</h3>
+    <div class="btns" id="hg-jump"><button data-j="i">i</button><button data-j="w">ω = (−1 + √−3)/2</button><button data-j="s2">√−2</button><button data-j="s7">(1 + √−7)/2</button><button data-j="gen">a generic τ</button></div>
+    <label class="bgopt"><input type="checkbox" data-bg="hodge" id="bg-hodge"> Keep running when I leave this tab</label>
+    <div class="read" id="hg-read"></div>
+    <p class="note">The 3D picture is schematic: it uses an ordinary dot product, while the true pairing is the cup product with the 2-form dz₁ ∧ dz₂. The condition aτ² + bτ + c = 0 is exact. On this surface the conjecture is a theorem; the open cases start in complex dimension 4.</p>
+  </aside>
+  <aside class="plq" aria-label="About the Hodge conjecture"><h2>The Hodge conjecture</h2><div class="by">When is a shadow in topology cast by an actual shape?</div>
+<h3>Two ways to look at one space</h3>
+<p>Take a smooth shape cut out by polynomial equations (a projective variety). Topology sees its holes: the cohomology, a lattice of whole-number "hole classes". Complex analysis sees something finer. It sorts the same classes by type (p, q), according to how many dz's and how many dz̄'s it takes to write them. That sorting is the Hodge decomposition: Hᵏ splits into pieces H<sup>p,q</sup> with p + q = k.</p>
+<h3>Shadows of subvarieties</h3>
+<p>Any subvariety Z of complex dimension p inside X (a curve, a surface, …) casts a shadow, its class [Z]. Those shadows are always rational and always of type (p, p). The conjecture says the converse: every rational class of type (p, p) is a rational combination of shadows of actual subvarieties. A bit of topology plus one analytic condition would be enough to guarantee real geometry.</p>
+<h3>The toy on this page</h3>
+<p>X = E × E, with E = ℂ/(ℤ + ℤτ). Here the conjecture is a theorem: Lefschetz's (1,1) theorem (1924) says every rational (1,1) class on a surface comes from curves. Three curve classes are always there: E × 0, 0 × E and the diagonal, so the Picard number ρ (the count of independent curve classes) is at least 3.</p>
+<p>The classes that can change type make a lattice ℤ³. Pairing the class (a, b, c) with the 2-form dz₁ ∧ dz₂ gives aτ² + bτ + c, and the class is of type (1,1) exactly when that number is 0. For almost every τ no lattice point qualifies, and ρ = 3. When τ solves aτ² + bτ + c = 0 with b² − 4ac &lt; 0, E has complex multiplication (CM): α = aτ maps the lattice ℤ + ℤτ into itself, so the graph of z ↦ αz closes up into a curve in E × E. That curve is the new class, and ρ jumps to 4. The strip under the figure shows the lattice landing on itself, or missing.</p>
+<h3>Small print</h3>
+<p>The perpendicular picture is drawn with an ordinary dot product; the real pairing is the cup product, which gives the same equation here. CM points are dense in the upper half-plane, so the jumps happen on a countable dense set of τ. The viewer recognises CM points with coefficients up to 12, and draws the ones up to 4 as dots.</p>
+<h3>What is known</h3>
+<p>True in dimension ≤ 3 (Lefschetz (1,1) plus hard Lefschetz). Open from complex dimension 4 up. The integral version is false: Atiyah and Hirzebruch found torsion counterexamples (1962), and Kollár found non-torsion ones (1992), so rational coefficients matter. The analogue for compact Kähler manifolds that are not projective is false (Voisin, 2002), so algebraic geometry matters too. Cattani, Deligne and Kaplan (1995) proved the locus where a class becomes Hodge is algebraic, exactly as the conjecture predicts; here that locus is the CM points. It is one of the seven Clay Millennium Prize problems.</p><div><a href="https://en.wikipedia.org/wiki/Hodge_conjecture" target="_blank" rel="noopener">Hodge conjecture &rarr;</a><a href="https://www.claymath.org/millennium/hodge-conjecture/" target="_blank" rel="noopener">Clay Mathematics Institute &rarr;</a></div></aside>
+</section>
 </main>
 
 <script>
@@ -476,7 +509,7 @@ addEventListener('error',e=>report(e.error||e.message));addEventListener('unhand
 function loop(fn){const f=t=>{try{fn(t)}catch(e){report(e)}requestAnimationFrame(f)};requestAnimationFrame(f)}
 const fin=v=>Number.isFinite(v);
 const sup=n=>String(n).replace(/[0-9-]/g,d=>d==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
-const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic','zeta'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
+const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic','zeta','hodge'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
 function active(id){return !!BGS[id]||(!document.hidden&&document.getElementById(id).classList.contains('on'))}
 function pos(st,e){const r=st.cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 
@@ -1474,11 +1507,151 @@ $('#z-reset').onclick=()=>{Object.assign(ZEt.V,cview(.5,16,12.5));reqZ()};
 loop(t=>{if(ZEt.play&&active('zeta')){const dt=Math.min(.05,Math.max(0,(t-ZEt.last)/1000));let nt=ZEt.s[1]+dt*ZEt.T/25;if(nt>ZEt.T)nt=0;setT(nt)}ZEt.last=t});
 guardGL(ZEg,ZEo,()=>{ZPROG=glProg(ZEg.gl,FS_Z)},'Riemann zeta');
 
+/* ================= HODGE CONJECTURE (toy: X = E x E) ================= */
+const HG={x:0,y:1,yaw:-.62,pitch:.3,zoom:1,spin:!reduce,drag:false,wander:false,wi:0,wph:'move',wt:0,wf:null,tw:null,last:0,t:0,hit:null,hitT:0,near:null,nd:0,dirty:true};
+const hgGcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const r=a%b;a=b;b=r}return a};
+const HGCM=[];for(let a=1;a<=12;a++)for(let b=-12;b<=12;b++)for(let c=1;c<=12;c++){const D=b*b-4*a*c;if(D>=0||hgGcd(hgGcd(a,b),c)!==1)continue;HGCM.push({a,b,c,x:-b/(2*a),y:Math.sqrt(-D)/(2*a),h:Math.max(a,Math.abs(b),c)})}
+const hgCM=(a,b,c)=>HGCM.find(p=>p.a===a&&p.b===b&&p.c===c);
+const HGJ={i:hgCM(1,0,1),w:hgCM(1,1,1),s2:hgCM(1,0,2),s7:hgCM(1,-1,2),gen:{x:.2718,y:1.3183}};
+const HGW=[[1,0,1],[2,-2,1],[1,-1,1],[1,-1,2],[1,0,2],[1,0,3],[1,1,2],[1,1,1],[2,2,1]].map(t=>hgCM(...t));
+const hgMinus=v=>v<0?'−'+(-v):String(v);
+const hgTri=p=>`(${p.a}, ${hgMinus(p.b)}, ${p.c})`;
+function hgPoly(p){let s=(p.a===1?'':p.a)+'τ²';if(p.b)s+=(p.b<0?' − ':' + ')+(Math.abs(p.b)===1?'':Math.abs(p.b))+'τ';return s+' + '+p.c+' = 0'}
+const hgAlpha=p=>p.a===1?'τ':p.a+'τ';
+const hgEase=u=>u<.5?2*u*u:1-2*(1-u)*(1-u);
+const hgR=h=>[0,6.5,4.6,3.4,2.4][h]||0;
+function hgSet(x,y){if(!fin(x)||!fin(y))return false;HG.x=Math.max(-3,Math.min(3,x));HG.y=Math.max(.02,Math.min(4,y));hgUpdate();return true}
+function hgUpdate(){let best=null,bd=Infinity,sb=null,sd=Infinity;for(const p of HGCM){const d=Math.hypot(p.x-HG.x,p.y-HG.y);if(d<bd){bd=d;best=p}if(p.h<=4&&d<sd){sd=d;sb=p}}
+  const hit=bd<1e-9*Math.max(1,Math.hypot(HG.x,HG.y))?best:null;HG.near=hit||sb;HG.nd=hit?0:sd;if(hit&&HG.hit!==hit)HG.hitT=HG.t;HG.hit=hit;HG.dirty=true;reqHG()}
+function hgNormal(){const x=HG.x,y=HG.y,n=[1,-2*x,x*x+y*y],l=Math.hypot(...n);return n.map(v=>v/l)}
+function hgBasis(n){const r=[HG.x*HG.x-HG.y*HG.y,HG.x,1],l=Math.hypot(...r),e1=r.map(v=>v/l);return[e1,[n[1]*e1[2]-n[2]*e1[1],n[2]*e1[0]-n[0]*e1[2],n[0]*e1[1]-n[1]*e1[0]]]}
+function hgP(st,S,p){const cy=Math.cos(HG.yaw),sy=Math.sin(HG.yaw),cp=Math.cos(HG.pitch),sq=Math.sin(HG.pitch);
+  const x1=p[0]*cy-p[1]*sy,y1=p[0]*sy+p[1]*cy,z1=p[2],y2=y1*cp-z1*sq,z2=y1*sq+z1*cp,f=16/(16+y2);return[st.w/2+S*f*x1,st.h/2-S*f*z2,y2,f]}
+const hgCam=()=>{const cp=Math.cos(HG.pitch);return[-cp*Math.sin(HG.yaw),-cp*Math.cos(HG.yaw),Math.sin(HG.pitch)]};
+const HGSPR=[];for(let i=0;i<24;i++){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),t=i/23,hue=48+t*157,l=68-16*t;
+  const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,`hsla(${hue},100%,96%,1)`);gr.addColorStop(.13,`hsla(${hue},95%,${l}%,.95)`);gr.addColorStop(.36,`hsla(${hue},90%,${l-8}%,.26)`);gr.addColorStop(1,`hsla(${hue},90%,${l-12}%,0)`);g.fillStyle=gr;g.fillRect(0,0,64,64);HGSPR.push(c)}
+function hgBloom(g,X,Y,f,age,big){const pul=(age%1.6)/1.6,fl=Math.exp(-age*2.2),R=(big?44:28)*f*(1+1.3*fl);g.save();g.globalCompositeOperation='lighter';
+  const gr=g.createRadialGradient(X,Y,0,X,Y,R);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.14,'rgba(255,244,190,.95)');gr.addColorStop(.4,'rgba(244,211,69,.42)');gr.addColorStop(.75,'rgba(255,121,198,.15)');gr.addColorStop(1,'rgba(255,121,198,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(X,Y,R,0,7);g.fill();
+  for(const o of[0,.5]){const u=(pul+o)%1;g.strokeStyle=`rgba(255,121,198,${(.75*(1-u)).toFixed(3)})`;g.lineWidth=2*(1-u)+.5;g.beginPath();g.arc(X,Y,6+R*1.25*u,0,7);g.stroke()}
+  const L=R*1.6*(.85+.15*Math.sin(age*4));for(const[dx,dy]of[[1,0],[0,1]]){const lg=g.createLinearGradient(X-dx*L,Y-dy*L,X+dx*L,Y+dy*L);lg.addColorStop(0,'rgba(255,245,200,0)');lg.addColorStop(.5,'rgba(255,245,200,.7)');lg.addColorStop(1,'rgba(255,245,200,0)');
+    g.strokeStyle=lg;g.lineWidth=1.3;g.beginPath();g.moveTo(X-dx*L,Y-dy*L);g.lineTo(X+dx*L,Y+dy*L);g.stroke()}g.restore()}
+function hgLabel(g,st,X,Y,txt,fs){g.save();g.font=`600 ${fs}px ${SER}`;const w=g.measureText(txt).width+16;let lx=X+18,ly=Y-26;if(lx+w>st.w-6)lx=X-18-w;if(ly-fs<6)ly=Y+30+fs;lx=Math.max(6,lx);
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.beginPath();g.moveTo(X,Y);g.lineTo(lx+(lx>X?0:w),ly-fs*.35);g.stroke();
+  g.fillStyle='rgba(10,12,16,.78)';g.strokeStyle='rgba(244,211,69,.7)';g.beginPath();g.roundRect?g.roundRect(lx,ly-fs-4,w,fs+12,7):g.rect(lx,ly-fs-4,w,fs+12);g.fill();g.stroke();
+  g.fillStyle='#fff6d0';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(txt,lx+8,ly+2);g.restore()}
+function hgDraw3(){const st=HG3;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<360;g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  const bg=g.createRadialGradient(W/2,H*.46,0,W/2,H*.46,Math.max(W,H)*.75);bg.addColorStop(0,'#111723');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const S=Math.min(W,H)/10.6*HG.zoom,P=p=>hgP(st,S,p),n=hgNormal(),[e1,e2]=hgBasis(n),cam=hgCam(),sc=Math.sign(cam[0]*n[0]+cam[1]*n[1]+cam[2]*n[2])||1,hit=HG.hit;
+  /* cube and axes */
+  g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.07)';g.beginPath();for(const i of[0,1,2])for(const s1 of[-3,3])for(const s2 of[-3,3]){const a=[0,0,0],b=[0,0,0];a[i]=-3;b[i]=3;a[(i+1)%3]=b[(i+1)%3]=s1;a[(i+2)%3]=b[(i+2)%3]=s2;const A=P(a),B=P(b);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke();
+  g.strokeStyle='rgba(255,255,255,.16)';g.font=`italic ${sm?11:14}px ${SER}`;g.fillStyle='rgba(255,255,255,.45)';g.textAlign='center';g.textBaseline='middle';
+  ['a','b','c'].forEach((l,i)=>{const a=[0,0,0],b=[0,0,0];a[i]=-3.4;b[i]=3.4;const A=P(a),B=P(b);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();b[i]=3.8;const T=P(b);g.fillText(l,T[0],T[1])});
+  /* lattice points */
+  const pts=[];let miss=null;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)for(let c=-3;c<=3;c++){if(!a&&!b&&!c)continue;const s=a*n[0]+b*n[1]+c*n[2],d=Math.hypot(a-s*n[0],b-s*n[1],c-s*n[2]);
+    const on=hit&&d<1e-6;const pr=P([a,b,c]);const q={d,on,behind:Math.abs(s)>1e-9&&Math.sign(s)!==sc,pr};pts.push(q);if(!on&&(!miss||d<miss.d))miss=q}
+  pts.sort((u,v)=>v.pr[2]-u.pr[2]);
+  const dot=q=>{if(q.on)return;const[X,Y,z,f]=q.pr,near=Math.exp(-q.d*q.d/.3),r=(sm?2.6:3.6)*f*(1+1.5*near),al=Math.max(.14,Math.min(1,.6-z*.09))*(q.behind?.5:1);
+    g.globalAlpha=al;g.drawImage(HGSPR[Math.min(23,Math.round(q.d/2.8*23))],X-3*r,Y-3*r,6*r,6*r)};
+  g.globalCompositeOperation='lighter';for(const q of pts)if(q.behind)dot(q);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  /* the plane Pi_tau */
+  const R=4.3,rim=[];for(let k=0;k<=72;k++){const t=k/72*2*Math.PI,c=Math.cos(t)*R,s=Math.sin(t)*R;rim.push(P([c*e1[0]+s*e2[0],c*e1[1]+s*e2[1],c*e1[2]+s*e2[2]]))}
+  const O=P([0,0,0]);let ext=0;for(const p of rim)ext=Math.max(ext,Math.hypot(p[0]-O[0],p[1]-O[1]));
+  g.beginPath();rim.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();const pg=g.createRadialGradient(O[0],O[1],0,O[0],O[1],ext+1);
+  pg.addColorStop(0,'rgba(120,215,245,.2)');pg.addColorStop(.7,'rgba(88,196,221,.1)');pg.addColorStop(1,'rgba(88,196,221,.04)');g.fillStyle=pg;g.fill();
+  g.save();g.shadowColor='rgba(88,196,221,.9)';g.shadowBlur=14;g.strokeStyle='rgba(140,225,255,.6)';g.lineWidth=1.4;g.stroke();g.restore();
+  g.save();g.clip();g.strokeStyle='rgba(150,225,255,.1)';g.lineWidth=1;g.beginPath();for(let k=-4;k<=4;k++)for(const[u,v]of[[e1,e2],[e2,e1]]){const A=P([u[0]*-R+v[0]*k,u[1]*-R+v[1]*k,u[2]*-R+v[2]*k]),B=P([u[0]*R+v[0]*k,u[1]*R+v[1]*k,u[2]*R+v[2]*k]);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke();g.restore();
+  const iv=[2*HG.x,1,0],il=Math.hypot(...iv);
+  for(const[u,lab,col]of[[e1,'Re v',C.teal],[iv.map(v=>v/il),'Im v',C.blue]]){const A=O,B=P(u.map(v=>v*2.5));g.strokeStyle=col;g.fillStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
+    const an=Math.atan2(B[1]-A[1],B[0]-A[0]);g.beginPath();g.moveTo(B[0],B[1]);g.lineTo(B[0]-9*Math.cos(an-.4),B[1]-9*Math.sin(an-.4));g.lineTo(B[0]-9*Math.cos(an+.4),B[1]-9*Math.sin(an+.4));g.fill();
+    g.font=`italic ${sm?12:15}px ${SER}`;g.textAlign='center';g.textBaseline='middle';g.fillText(lab,B[0]+16*Math.cos(an),B[1]+16*Math.sin(an))}
+  {let lp=rim[9];g.font=`italic ${sm?14:18}px ${SER}`;g.fillStyle='rgba(150,225,255,.85)';g.textAlign='left';g.fillText('Π',lp[0]+6,lp[1]);g.font=`italic ${sm?10:13}px ${SER}`;g.fillText('τ',lp[0]+6+(sm?11:14),lp[1]+5)}
+  /* normal line, with light running along it */
+  g.globalCompositeOperation='lighter';const Ln=5.6,A=P(n.map(v=>-v*Ln)),B=P(n.map(v=>v*Ln)),lg=g.createLinearGradient(A[0],A[1],B[0],B[1]),ia=hit?1:.75;
+  lg.addColorStop(0,'rgba(244,211,69,0)');lg.addColorStop(.18,`rgba(244,211,69,${ia})`);lg.addColorStop(.82,`rgba(244,211,69,${ia})`);lg.addColorStop(1,'rgba(244,211,69,0)');
+  g.strokeStyle=lg;for(const[w,a]of[[9,.12],[4,.25],[1.6,1]]){g.globalAlpha=a;g.lineWidth=w*(hit?1.3:1);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
+  for(let j=0;j<6;j++){const u=(HG.t*.35+j/6)%1,s=(j%2?-1:1)*u*Ln,Q=P(n.map(v=>v*s)),r=(hit?5:3.5)*Q[3];g.globalAlpha=.8*Math.sin(Math.PI*u);g.drawImage(HGSPR[0],Q[0]-3*r,Q[1]-3*r,6*r,6*r)}
+  g.globalAlpha=1;{const T=P(n.map(v=>v*(Ln+.35)));g.fillStyle=C.yellow;g.font=`italic ${sm?12:15}px ${SER}`;g.textAlign='center';g.fillText('n',T[0],T[1])}
+  for(const q of pts)if(!q.behind)dot(q);g.globalAlpha=1;
+  g.fillStyle='#fff';g.beginPath();g.arc(O[0],O[1],2.2,0,7);g.fill();
+  if(miss&&!hit&&miss.d<.6){const[X,Y]=miss.pr;g.strokeStyle='rgba(244,211,69,.5)';g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.arc(X,Y,10,0,7);g.stroke();g.setLineDash([])}
+  /* bloom on every multiple of the new class */
+  if(hit){const age=HG.t-HG.hitT;let first=null;for(let k=-6;k<=6;k++){if(!k)continue;const p=[k*hit.a,k*hit.b,k*hit.c];if(Math.max(...p.map(Math.abs))>3&&Math.abs(k)>1)continue;const Q=P(p);hgBloom(g,Q[0],Q[1],Q[3]*(sm?.7:1),age,k===1);if(k===1)first=Q}
+    g.globalCompositeOperation='source-over';if(first)hgLabel(g,st,first[0],first[1],'Hodge class '+hgTri(hit),sm?13:17)}
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;g.textBaseline='alphabetic';
+  g.font=`${sm?11:13}px Inter,sans-serif`;g.textAlign='left';g.fillStyle=hit?C.yellow:C.dim;g.fillText(hit?`ρ = 4: a curve appears`:'ρ = 3',12,sm?18:22)}
+function hgPickV(st){return cview(0,1.08,Math.max(1.22,1.32*st.h/Math.max(1,st.w)))}
+function hgDrawTau(){const st=HGT;if(!st.w)return;const g=st.ctx,V=hgPickV(st),P=z=>c2p(V,st,z),k=st.h/(2*V.s),sm=st.w<360;g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  g.fillStyle='#06070a';g.fillRect(0,0,st.w,st.h);lattice(g,st,V,{grid:'rgba(255,255,255,.07)',axis:'rgba(255,255,255,.38)',fs:sm?10:12,n:sm?4:6});
+  const O=P([0,0]);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,O[1],st.w,st.h-O[1]);
+  g.strokeStyle='rgba(88,196,221,.2)';g.lineWidth=1;for(let m=-4;m<=4;m++){const c=P([m,0]);g.beginPath();g.arc(c[0],c[1],k,Math.PI,2*Math.PI);g.stroke()}
+  g.beginPath();for(let m=-4;m<=3;m++){const x=P([m+.5,0])[0];g.moveTo(x,0);g.lineTo(x,O[1])}g.stroke();
+  const xl=P([-.5,0])[0],xr=P([.5,0])[0],cn=P([-.5,Math.sqrt(3)/2]);g.beginPath();g.moveTo(xl,-4);g.lineTo(cn[0],cn[1]);g.arc(O[0],O[1],k,-2*Math.PI/3,-Math.PI/3);g.lineTo(xr,-4);g.closePath();
+  const fg=g.createLinearGradient(0,0,0,O[1]);fg.addColorStop(0,'rgba(88,196,221,.02)');fg.addColorStop(1,'rgba(88,196,221,.17)');g.fillStyle=fg;g.fill();g.strokeStyle='rgba(88,196,221,.85)';g.lineWidth=1.5;g.stroke();
+  if(!sm){g.fillStyle='rgba(88,196,221,.75)';g.font=`italic 12px ${SER}`;g.textAlign='center';g.fillText('fundamental domain',O[0],P([0,1.98])[1])}
+  g.globalCompositeOperation='lighter';for(const q of HGCM){if(q.h>4)continue;const Q=P([q.x,q.y]);if(Q[0]<-12||Q[0]>st.w+12||Q[1]<-12||Q[1]>st.h+12)continue;const r=hgR(q.h)*(sm?.75:1);
+    g.globalAlpha=[0,1,.85,.7,.55][q.h];g.drawImage(HGSPR[0],Q[0]-2.6*r,Q[1]-2.6*r,5.2*r,5.2*r);g.fillStyle='#fff3c4';g.beginPath();g.arc(Q[0],Q[1],r*.5,0,7);g.fill()}
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  const T=P([HG.x,HG.y]);if(HG.hit){const u=((HG.t-HG.hitT)%1.6)/1.6;g.strokeStyle=`rgba(255,255,255,${(.8*(1-u)).toFixed(3)})`;g.lineWidth=1.5;g.beginPath();g.arc(T[0],T[1],7+22*u,0,7);g.stroke()}
+  g.save();g.fillStyle=PINK;g.shadowColor=PINK;g.shadowBlur=16;g.beginPath();g.arc(T[0],T[1],sm?5:6.5,0,7);g.fill();g.restore();
+  g.fillStyle=PINK;g.font=`italic ${sm?15:18}px ${SER}`;g.textAlign='left';g.fillText('τ',T[0]+9,T[1]-9)}
+function hgLatNear(z,t){const n0=Math.round(z[1]/t[1]);let best=null,bd=Infinity;for(let n=n0-1;n<=n0+1;n++){const m0=Math.round(z[0]-n*t[0]);for(let m=m0-1;m<=m0+1;m++){const p=[m+n*t[0],n*t[1]],d=Math.hypot(p[0]-z[0],p[1]-z[1]);if(d<bd){bd=d;best=p}}}return[best,bd]}
+function hgDrawStrip(){const st=HGS;if(!st.w||!HG.near)return;const g=st.ctx,W=st.w,H=st.h,sm=W<520,t=[HG.x,HG.y],p=HG.hit||HG.near,al=[p.a*t[0],p.a*t[1]],at=[al[0]*t[0]-al[1]*t[1],al[0]*t[1]+al[1]*t[0]],[lp,gap]=hgLatNear(at,t),hit=!!HG.hit;
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#07080b';g.fillRect(0,0,W,H);
+  const pad=sm?44:34,xs=[0,1,t[0],al[0],at[0],lp[0],1+t[0]],ys=[0,t[1],al[1],at[1],lp[1]];let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,k=Math.min((W*(sm?.94:.62)-2*pad)/Math.max(.5,x1-x0),(H-2*pad-(sm?26:0))/Math.max(.5,y1-y0));
+  const ox=sm?W/2:W*.66,oy=H/2+(sm?-10:0),P=z=>[ox+(z[0]-cx)*k,oy-(z[1]-cy)*k];
+  const inv=(X,Y)=>[(X-ox)/k+cx,-(Y-oy)/k+cy],ca=inv(0,0),cb=inv(W,H),nA=Math.max(-60,Math.floor(cb[1]/t[1])-1),nB=Math.min(60,Math.ceil(ca[1]/t[1])+1);
+  {const a=P([0,0]),b=P([1,0]),c=P([1+t[0],t[1]]),d=P(t);g.fillStyle='rgba(88,196,221,.1)';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.closePath();g.fill()}
+  g.fillStyle='rgba(88,196,221,.85)';let cnt=0;for(let n=nA;n<=nB&&cnt<4000;n++){const mA=Math.floor(ca[0]-n*t[0])-1,mB=Math.ceil(cb[0]-n*t[0])+1;if(mB-mA>200)continue;for(let m=mA;m<=mB;m++){const q=P([m+n*t[0],n*t[1]]);if(q[0]<-4||q[0]>W+4||q[1]<-4||q[1]>H+4)continue;cnt++;g.beginPath();g.arc(q[0],q[1],2.2,0,7);g.fill()}}
+  /* the image alpha*Lambda, as rings */
+  for(let n=-6;n<=6;n++)for(let m=-6;m<=6;m++){const z=[m*al[0]+n*at[0],m*al[1]+n*at[1]],q=P(z);if(q[0]<-6||q[0]>W+6||q[1]<-6||q[1]>H+6)continue;const on=hgLatNear(z,t)[1]<1e-6;
+    if(on){g.save();g.globalCompositeOperation='lighter';g.drawImage(HGSPR[0],q[0]-12,q[1]-12,24,24);g.restore()}g.strokeStyle=on?C.yellow:'rgba(255,121,198,.75)';g.lineWidth=1.4;g.beginPath();g.arc(q[0],q[1],5,0,7);g.stroke()}
+  const arrow=(z,col,lab,w)=>{const A=P([0,0]),B=P(z),an=Math.atan2(B[1]-A[1],B[0]-A[0]);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w||1.8;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
+    g.beginPath();g.moveTo(B[0],B[1]);g.lineTo(B[0]-8*Math.cos(an-.4),B[1]-8*Math.sin(an-.4));g.lineTo(B[0]-8*Math.cos(an+.4),B[1]-8*Math.sin(an+.4));g.fill();
+    g.font=`italic ${sm?13:15}px ${SER}`;g.textAlign='left';g.fillText(lab,B[0]+6,B[1]-7)};
+  arrow([1,0],C.blue,'1');arrow(t,C.blue,'τ');arrow(al,PINK,'α = '+hgAlpha(p),2.2);arrow(at,hit?C.yellow:PINK,'ατ',2.2);
+  if(!hit&&gap>1e-9){const a=P(at),b=P(lp);g.strokeStyle=C.red;g.setLineDash([4,3]);g.lineWidth=1.5;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([])}
+  const msg=hit?['αΛ lands on Λ: the graph of z ↦ αz closes up','into a curve, the algebraic cycle']:[`ατ misses Λ by ${gap<1e-3?gap.toExponential(1):gap.toFixed(3)}: the graph of z ↦ αz`,'never closes up, so no new class'];
+  {const bw=Math.min(W,sm?W:W*.42),gb=g.createLinearGradient(0,0,bw,0);gb.addColorStop(0,'rgba(7,8,11,.88)');gb.addColorStop(.8,'rgba(7,8,11,.7)');gb.addColorStop(1,'rgba(7,8,11,0)');g.fillStyle=gb;g.fillRect(0,0,bw,sm?30:38);g.fillRect(0,H-(sm?46:58),bw,sm?46:58)}
+  g.save();g.shadowColor='#000';g.shadowBlur=6;g.textAlign='left';g.font=`italic ${sm?13:16}px ${SER}`;g.fillStyle=C.ink;g.fillText('Λ = ℤ + ℤτ (dots) and αΛ (rings)',12,sm?20:26);
+  g.font=`${sm?12:13.5}px Inter,sans-serif`;g.fillStyle=hit?C.yellow:'#ff9aa8';g.fillText(msg[0],12,H-(sm?27:34));g.fillText(msg[1],12,H-(sm?11:15));g.restore()}
+const hgC=(x,y)=>`${x<0?'−':''}${Math.abs(x).toFixed(4)} ${y<0?'−':'+'} ${Math.abs(y).toFixed(4)}i`;
+function hgRead(){const p=HG.near;if(!p)return;const d=HG.nd<1e-9?'0':HG.nd<1e-3?HG.nd.toExponential(2):HG.nd.toFixed(4);
+  let h=`τ = ${hgC(HG.x,HG.y)}<br>nearest CM point: τ₀ = ${hgC(p.x,p.y)}, a root of ${hgPoly(p)}, so (a, b, c) = ${hgTri(p)}<br><small>|τ − τ₀| = ${d}</small><br><b>ρ(E × E) = ${HG.hit?4:3}</b><br>`;
+  h+=HG.hit?`Lit up: Hodge class ${hgTri(p)}, the graph of z ↦ αz with α = ${hgAlpha(p)}`:'<small>Nothing lit up: no lattice point sits on the normal line, only E × 0, 0 × E and the diagonal.</small>';
+  $('#hg-read').innerHTML=h}
+function hgDrawAll(){hgDraw3();hgDrawTau();hgDrawStrip();if(HG.dirty){hgRead();HG.dirty=false}}
+const reqHG=raf(hgDrawAll);
+const HG3=canv('#hg3d',()=>reqHG()),HGT=canv('#hgtau',()=>reqHG()),HGS=canv('#hgstrip',()=>reqHG());
+function hgStopAuto(){HG.tw=null;if(HG.wander){HG.wander=false;$('#hg-wander').textContent='Wander τ'}}
+function hgGoto(x,y){hgStopAuto();if(reduce){hgSet(x,y);return}HG.tw={x0:HG.x,y0:HG.y,x1:x,y1:y,t0:HG.t}}
+function hgPickAt(p){const st=HGT,V=hgPickV(st);let best=null,bs=1;for(const q of HGCM){if(q.h>4)continue;const Q=c2p(V,st,[q.x,q.y]),d=Math.hypot(Q[0]-p[0],Q[1]-p[1])/(9+2.4*hgR(q.h));if(d<bs){bs=d;best=q}}
+  if(best)hgSet(best.x,best.y);else{const z=p2c(V,st,p[0],p[1]);hgSet(z[0],z[1])}}
+{const cv=HGT.cv;let dn=false;cv.addEventListener('pointerdown',e=>{dn=true;cv.setPointerCapture(e.pointerId);hgStopAuto();hgPickAt(pos(HGT,e))});cv.addEventListener('pointermove',e=>{if(dn)hgPickAt(pos(HGT,e))});
+  const up=()=>dn=false;cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+{const cv=HG3.cv;let last=null;cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);last=pos(HG3,e);HG.drag=true;HG.spin=false});
+  cv.addEventListener('pointermove',e=>{if(!last)return;const p=pos(HG3,e);HG.yaw+=(p[0]-last[0])*.01;HG.pitch=Math.max(-1.45,Math.min(1.45,HG.pitch+(p[1]-last[1])*.01));last=p;reqHG()});
+  const up=()=>{last=null;HG.drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();HG.zoom=Math.max(.6,Math.min(2.2,HG.zoom*Math.pow(.999,e.deltaY)));reqHG()},{passive:false})}
+$('#hg-jump').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=HGJ[b.dataset.j];if(q)hgGoto(q.x,q.y)});
+$('#hg-reset').onclick=()=>{Object.assign(HG,{yaw:-.62,pitch:.3,zoom:1,spin:!reduce});reqHG()};
+$('#hg-wander').onclick=e=>{if(HG.wander){hgStopAuto();return}HG.tw=null;HG.wander=true;e.currentTarget.textContent='Stop';
+  let bi=0,bd=Infinity;HGW.forEach((q,i)=>{const d=Math.hypot(q.x-HG.x,q.y-HG.y);if(d<bd){bd=d;bi=i}});HG.wi=(bi+1)%HGW.length;HG.wph='move';HG.wt=0;HG.wf=[HG.x,HG.y]};
+loop(t=>{const dt=Math.min(.05,Math.max(0,(t-HG.last)/1000));HG.last=t;if(!active('hodge'))return;HG.t+=dt;let any=HG.dirty||!!HG.hit;
+  if(HG.tw){const w=HG.tw,u=Math.min(1,(HG.t-w.t0)/.7),e=hgEase(u);if(u>=1){HG.tw=null;hgSet(w.x1,w.y1)}else hgSet(w.x0+(w.x1-w.x0)*e,w.y0+(w.y1-w.y0)*e);any=true}
+  if(HG.wander){HG.wt+=dt;const q=HGW[HG.wi];if(HG.wph==='move'){const u=Math.min(1,HG.wt/2.3),e=hgEase(u);if(u>=1){hgSet(q.x,q.y);HG.wph='hold';HG.wt=0}else hgSet(HG.wf[0]+(q.x-HG.wf[0])*e,HG.wf[1]+(q.y-HG.wf[1])*e+.22*Math.sin(Math.PI*e))}
+    else if(HG.wt>1.8){HG.wf=[HG.x,HG.y];HG.wi=(HG.wi+1)%HGW.length;HG.wph='move';HG.wt=0}any=true}
+  if(HG.spin&&!HG.drag){HG.yaw+=dt*.1;any=true}
+  if(any)hgDrawAll()});
+hgSet(HGJ.s7.x,HGJ.s7.y);
+window.mathExplorer=Object.assign(window.mathExplorer||{},{hodge:{set:(x,y)=>{hgStopAuto();return hgSet(x,y)},state:()=>({x:HG.x,y:HG.y,rho:HG.hit?4:3,cls:HG.hit?[HG.hit.a,HG.hit.b,HG.hit.c]:null,wander:HG.wander})}});
+
 /* ================= GALLERY (persistent tile strip) ================= */
 {const gal=$('#gallery');document.querySelectorAll('#home .tile').forEach(t=>{const a=document.createElement('a');a.href=t.getAttribute('href');a.dataset.tab=a.href.split('#')[1];const im=document.createElement('img');im.src=t.querySelector('img').getAttribute('src');im.alt='';im.loading='lazy';const sp=document.createElement('span');sp.textContent=t.querySelector('h2').textContent;a.append(im,sp);gal.appendChild(a)});
   const hdr=()=>document.documentElement.style.setProperty('--hdr',(document.querySelector('header').offsetHeight+8)+'px');hdr();addEventListener('resize',hdr)}
 /* ================= ROUTING ================= */
-const TABS=['home','quaternions','padic','collatz','polynomials','mandelbrot','pendulum','newton','times','life','zeta'];
+const TABS=['home','quaternions','zeta','hodge','padic','collatz','polynomials','mandelbrot','pendulum','newton','times','life'];
 try{history.scrollRestoration='manual'}catch(e){}
 function route(){let h=location.hash.slice(1);if(!TABS.includes(h))h='home';for(const t of TABS){$('#'+t).classList.toggle('on',t===h);const tb=$('#tab-'+t);if(tb)tb.classList.toggle('on',t===h)}scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0));setTimeout(()=>scrollTo(0,0),60);document.body.dataset.tab=h;document.querySelectorAll('#gallery a').forEach(a=>a.classList.toggle('on',a.dataset.tab===h));
   if(h==='collatz'&&!Z.inited){Z.inited=true;requestAnimationFrame(()=>zcompute())}}

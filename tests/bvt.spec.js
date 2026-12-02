@@ -2,7 +2,7 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['quaternions', 'padic', 'collatz', 'polynomials', 'mandelbrot', 'pendulum', 'newton', 'times', 'life', 'zeta'];
+const TABS = ['quaternions', 'zeta', 'hodge', 'padic', 'collatz', 'polynomials', 'mandelbrot', 'pendulum', 'newton', 'times', 'life'];
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
@@ -30,16 +30,16 @@ async function setRange(page, id, v) {
 
 /* ---------- happy paths ---------- */
 
-test('landing page shows nine tiles with loaded thumbnails and links work', async ({ page }) => {
+test('landing page shows every tile with loaded thumbnails and links work', async ({ page }) => {
   await page.goto('/index.html');
   await expect(page.locator('#home')).toHaveClass(/on/);
   const tiles = page.locator('.tile');
-  await expect(tiles).toHaveCount(10);
+  await expect(tiles).toHaveCount(11);
   await page.waitForFunction(() => [...document.querySelectorAll('.tile img')].every(i => i.complete && i.naturalWidth > 0), null, { timeout: 15_000 }).catch(() => {});
   for (const img of await page.locator('.tile img').all()) await img.scrollIntoViewIfNeeded();
   const ok = await page.evaluate(() => [...document.querySelectorAll('.tile img')].every(i => i.naturalWidth > 0));
   expect(ok, 'every thumbnail loads').toBe(true);
-  await tiles.nth(6).click();
+  await tiles.nth(8).click();
   await expect(page.locator('#newton')).toHaveClass(/on/);
 });
 
@@ -167,7 +167,7 @@ test('quaternions: pass S3 sweeps w and can be stopped', async ({ page }) => {
 test('background running is a per-sim option, not a global header toggle', async ({ page }) => {
   await go(page, 'pendulum');
   await expect(page.locator('header .bgopt')).toHaveCount(0);
-  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
+  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
   await page.check('#bg-pendulum');
   await page.goto('/index.html#times');
   await go(page, 'pendulum');
@@ -207,7 +207,7 @@ test('gallery: strip on playgrounds (desktop), hidden on landing and phones', as
   const gal = page.locator('#gallery');
   if (info.project.name === 'phone') { await expect(gal).toBeHidden(); return; }
   await expect(gal).toBeVisible();
-  await expect(gal.locator('a')).toHaveCount(10);
+  await expect(gal.locator('a')).toHaveCount(11);
   await expect(gal.locator('a.on')).toHaveAttribute('href', '#newton');
   await gal.locator('a[href="#zeta"]').click();
   await expect(page.locator('#zeta')).toHaveClass(/on/);
@@ -324,7 +324,7 @@ test('zeta: series mode reaches the analytic continuation stage', async ({ page 
 
 test('no caret exponents in visible text anywhere', async ({ page }) => {
   await page.goto('/index.html');
-  const tabs = ['home', 'quaternions', 'padic', 'collatz', 'polynomials', 'mandelbrot', 'pendulum', 'newton', 'times', 'life', 'zeta'];
+  const tabs = ['home', 'quaternions', 'zeta', 'hodge', 'padic', 'collatz', 'polynomials', 'mandelbrot', 'pendulum', 'newton', 'times', 'life'];
   const bad = [];
   for (const t of tabs) {
     await page.evaluate(x => { location.hash = x }, t);
@@ -333,6 +333,57 @@ test('no caret exponents in visible text anywhere', async ({ page }) => {
     if (txt.includes('^')) bad.push(t + ': ' + txt.split('\n').filter(l => l.includes('^')).join(' | '));
   }
   expect(bad).toEqual([]);
+});
+
+
+test('order: zeta is second and Hodge third in tiles, tab row and gallery', async ({ page }, info) => {
+  await page.goto('/index.html');
+  const want = ['#quaternions', '#zeta', '#hodge', '#padic'];
+  expect(await page.locator('.tile').evaluateAll(a => a.slice(0, 4).map(e => e.getAttribute('href')))).toEqual(want);
+  expect(await page.locator('header nav a').evaluateAll(a => a.slice(0, 4).map(e => e.getAttribute('href')))).toEqual(want);
+  expect(await page.locator('#gallery a').evaluateAll(a => a.slice(0, 4).map(e => e.getAttribute('href')))).toEqual(want);
+  await expect(page.locator('.tile[href="#zeta"] img')).toHaveAttribute('src', 'thumbs/zeta.jpg');
+  await expect(page.locator('#home .lede')).toContainText('Eleven playgrounds');
+});
+
+test('hodge: tau = i lights (1, 0, 1) with rho 4; a generic tau gives rho 3', async ({ page }) => {
+  await go(page, 'hodge');
+  const read = page.locator('#hg-read');
+  await page.click('#hg-jump [data-j="i"]');
+  await expect(read).toContainText('ρ(E × E) = 4');
+  await expect(read).toContainText('Hodge class (1, 0, 1)');
+  for (const [j, cls] of [['w', '(1, 1, 1)'], ['s2', '(1, 0, 2)'], ['s7', '(1, −1, 2)']]) {
+    await page.click(`#hg-jump [data-j="${j}"]`);
+    await expect(read).toContainText('Hodge class ' + cls);
+  }
+  await page.click('#hg-jump [data-j="gen"]');
+  await expect(read).toContainText('ρ(E × E) = 3');
+  await expect(read).toContainText('Nothing lit up');
+  const st = await page.evaluate(() => window.mathExplorer.hodge.state());
+  expect(st.rho).toBe(3);
+  expect(st.cls).toBeNull();
+  const png = await page.locator('#hodge .fig.strip').screenshot();
+  expect(png.length, 'period-lattice strip is not blank').toBeGreaterThan(4000);
+});
+
+test('hodge: Wander moves tau and Stop freezes it; swap exchanges the views', async ({ page }) => {
+  await go(page, 'hodge');
+  await page.click('#hg-wander');
+  await expect(page.locator('#hg-wander')).toHaveText('Stop');
+  const a = await page.evaluate(() => window.mathExplorer.hodge.state());
+  await expect.poll(async () => { const b = await page.evaluate(() => window.mathExplorer.hodge.state()); return Math.hypot(a.x - b.x, a.y - b.y); }, { timeout: 15_000 }).toBeGreaterThan(1e-3);
+  await page.click('#hg-wander');
+  await expect(page.locator('#hg-wander')).toHaveText('Wander τ');
+  const c = await page.evaluate(() => window.mathExplorer.hodge.state());
+  await page.waitForTimeout(500);
+  const d = await page.evaluate(() => window.mathExplorer.hodge.state());
+  expect([d.x, d.y]).toEqual([c.x, c.y]);
+  await expect(page.locator('#hodge .pane.full canvas')).toHaveId('hg3d');
+  await page.click('#hodge .swap');
+  await expect(page.locator('#hodge .pane.full canvas')).toHaveId('hgtau');
+  const box = await page.locator('#hgtau').boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.2);
+  await expect.poll(() => page.evaluate(() => { const e = window.mathExplorer.hodge.state(); return Number.isFinite(e.x) && e.y > 0; })).toBe(true);
 });
 
 /* ---------- sad paths ---------- */
@@ -356,6 +407,29 @@ test('zeta and HashLife: bad inputs are reported, not thrown', async ({ page }) 
   await expect(page.locator('#gol-read')).toContainText('population 0');
 });
 
+
+test('hodge: tau on the real axis, huge or non-finite stays clamped and finite', async ({ page }) => {
+  await go(page, 'hodge');
+  const r = await page.evaluate(() => {
+    const h = window.mathExplorer.hodge, out = [];
+    out.push(h.set(0.3, 0), h.state());
+    out.push(h.set(1e308, -1e308), h.state());
+    out.push(h.set(-1e300, 1e300), h.state());
+    out.push(h.set(NaN, 1), h.set(1, Infinity), h.state());
+    return out;
+  });
+  for (const s of r.filter(v => typeof v === 'object')) {
+    expect(Number.isFinite(s.x) && Number.isFinite(s.y)).toBe(true);
+    expect(s.y).toBeGreaterThan(0);
+  }
+  expect(r[6]).toBe(false);
+  expect(r[7]).toBe(false);
+  const box = await page.locator('#hgtau').boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height - 3);
+  await page.waitForTimeout(300);
+  const png = await page.locator('#hodge .fig').first().screenshot();
+  expect(png.length).toBeGreaterThan(6000);
+});
 
 test('unknown route falls back to the landing page', async ({ page }) => {
   await page.goto('/index.html#no-such-tab');
