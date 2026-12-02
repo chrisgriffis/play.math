@@ -7,7 +7,7 @@ Live target: https://play.math.chrisgriffis.co
 
 ## Playgrounds
 
-Landing page: fifteen square tiles with live-captured thumbnails (site/thumbs/), one per playground.
+Landing page: sixteen square tiles with live-captured thumbnails (site/thumbs/), one per playground.
 
 - Quaternions: rotate / multiply / slice scenes. Drag the cube (trackball), drag q anywhere
   on the projected 3-sphere, drag the dashed circle to spin. Slice shows S3 passing through
@@ -58,6 +58,12 @@ Landing page: fifteen square tiles with live-captured thumbnails (site/thumbs/),
   seven-country torus map, which is K7). Paint mode with red conflict borders and a colour count;
   dual graph overlay; inset chord diagram of borders grouped by colour. Grid graph view: BFS and
   Dijkstra (terrain costs) floods, random spanning tree maze, and Solve.
+- Duality: three views. Voronoi <-> Delaunay: drag, plant and remove seeds; cells by half-plane
+  clipping, triangles by Bowyer-Watson; tap for a triangle's empty circle and its Voronoi corner;
+  inset lifts the seeds onto z = x^2 + y^2. Globe <-> plane: stereographic projection, roll, lift
+  or slide the ball and the shadows move by the Moebius map shown in the readout. Point <-> line:
+  pole and polar for a circle, Pascal's line and Brianchon's point (animated), and the Legendre
+  transform with the dual curve in the (slope, intercept) plane.
 
 On desktop a slim strip of tile thumbnails down the left edge switches playgrounds.
 

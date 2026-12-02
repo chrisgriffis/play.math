@@ -2,7 +2,7 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'newton', 'quaternions', 'life', 'collatz', 'times', 'rectangle', 'sandpile', 'stokes', 'coloring'];
+const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'newton', 'quaternions', 'life', 'collatz', 'times', 'rectangle', 'sandpile', 'stokes', 'coloring', 'duality'];
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
@@ -169,7 +169,7 @@ test('quaternions: pass S3 sweeps w and can be stopped', async ({ page }) => {
 test('background running is a per-sim option, not a global header toggle', async ({ page }) => {
   await go(page, 'pendulum');
   await expect(page.locator('header .bgopt')).toHaveCount(0);
-  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge', 'rectangle', 'sandpile', 'stokes', 'coloring']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
+  for (const k of ['pendulum', 'life', 'times', 'mandelbrot', 'padic', 'zeta', 'hodge', 'rectangle', 'sandpile', 'stokes', 'coloring', 'duality']) await expect(page.locator('#bg-' + k)).toHaveCount(1);
   await page.check('#bg-pendulum');
   await page.goto('/index.html#times');
   await go(page, 'pendulum');
@@ -345,7 +345,7 @@ test('order: tiles, tab row and gallery share the curated order', async ({ page 
   expect(await page.locator('header nav a').evaluateAll(a => a.map(e => e.getAttribute('href')).filter(h => h !== '#home'))).toEqual(want);
   expect(await page.locator('#gallery a').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
   await expect(page.locator('.tile[href="#zeta"] img')).toHaveAttribute('src', 'thumbs/zeta.jpg');
-  await expect(page.locator('#home .lede')).toContainText('Fifteen playgrounds');
+  await expect(page.locator('#home .lede')).toContainText('Sixteen playgrounds');
 });
 
 test('hodge: tau = i lights (1, 0, 1) with rho 4; a generic tau gives rho 3', async ({ page }) => {
@@ -777,7 +777,146 @@ test('coloring: grid BFS reaches every square, a maze is a spanning tree, and So
   await expect(page.locator('#cl-mapctl')).toBeVisible();
 });
 
+test('duality: Delaunay circles are empty and match the Voronoi neighbours for random seeds', async ({ page }) => {
+  await go(page, 'duality');
+  await expect(page.locator('#du-read')).toContainText('Voronoi cell');
+  const r = await page.evaluate(() => {
+    const D = window.mathExplorer.duality, out = [];
+    let s = 12345; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (let trial = 0; trial < 12; trial++) {
+      const P = []; const n = 5 + trial * 6; for (let i = 0; i < n; i++) P.push([R() * 2 - 1, R() * 2 - 1]);
+      const g = D.delaunay(P); let worst = -Infinity;
+      for (const t of g.tris) g.points.forEach((p, i) => { if (!t.v.includes(i)) worst = Math.max(worst, (t.r2 - ((p[0] - t.x) ** 2 + (p[1] - t.y) ** 2)) / t.r2); });
+      const de = new Set(); for (const t of g.tris) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const i = t.v[a], j = t.v[b]; de.add(Math.min(i, j) + ',' + Math.max(i, j)); }
+      const ve = new Set(g.vedges.map(([i, j]) => i + ',' + j));
+      const same = de.size === ve.size && [...de].every(k => ve.has(k));
+      out.push({ n, tris: g.tris.length, worst, same, euler: g.tris.length });
+    }
+    return out;
+  });
+  for (const x of r) {
+    expect(x.tris).toBeGreaterThan(0);
+    expect(x.worst, 'no seed strictly inside any circumcircle').toBeLessThan(1e-9);
+    expect(x.same, 'Delaunay edges are exactly the Voronoi neighbour pairs').toBe(true);
+  }
+  await page.evaluate(() => window.mathExplorer.duality.seeds([[0.5, 0.5], [-0.5, -0.5], [0.5, -0.5], [-0.4, 0.3], [0.1, 0.6]]));
+  await page.click('#du-tap [data-t=circle]');
+  const box = await page.locator('#du-a').boundingBox();
+  await page.locator('#du-a').click({ position: { x: box.width * 0.5, y: box.height * 0.5 } });
+  await expect(page.locator('#du-read')).toContainText('0 other seeds inside');
+  await page.click('#du-tap [data-t=add]');
+  const n0 = await page.evaluate(() => window.mathExplorer.duality.state().n);
+  await page.locator('#du-a').click({ position: { x: box.width * 0.13, y: box.height * 0.2 } });
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.duality.state().n)).toBe(n0 + 1);
+  await page.click('#du-drift');
+  await expect(page.locator('#du-drift')).toHaveText('Stop drifting');
+  await page.click('#du-drift');
+});
+
+test('duality: stereographic round trip is the identity and the Möbius formula matches the moved ball', async ({ page }) => {
+  await go(page, 'duality');
+  await page.click('#du-view [data-v=globe]');
+  await expect(page.locator('#du-read')).toContainText('w = (az + b) / (cz + d)');
+  const r = await page.evaluate(() => {
+    const D = window.mathExplorer.duality, out = { trip: 0, sphere: 0, mob: 0 };
+    let s = 777; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (let i = 0; i < 200; i++) {
+      const z = [(R() - .5) * 20, (R() - .5) * 20], S = D.stereo(z[0], z[1]), b = D.unstereo(...S);
+      out.trip = Math.max(out.trip, Math.hypot(b[0] - z[0], b[1] - z[1]) / (1 + Math.hypot(...z)));
+      out.sphere = Math.max(out.sphere, Math.abs(Math.hypot(...S) - 1));
+    }
+    for (let k = 0; k < 8; k++) {
+      D.sphere({ q: [R() - .5, R() - .5, R() - .5, R() - .5], h: R() * 1.5 - .5, sx: R() * 2 - 1, sy: R() * 2 - 1 });
+      for (let i = 0; i < 25; i++) { const z = [(R() - .5) * 6, (R() - .5) * 6], a = D.mobius(z), b = D.project(z); if (a && b) out.mob = Math.max(out.mob, Math.hypot(a[0] - b[0], a[1] - b[1]) / (1 + Math.hypot(...a))); }
+    }
+    return out;
+  });
+  expect(r.trip).toBeLessThan(1e-12);
+  expect(r.sphere).toBeLessThan(1e-12);
+  expect(r.mob).toBeLessThan(1e-9);
+  await page.click('#du-spin');
+  await expect(page.locator('#du-spin')).toHaveText('Stop');
+  const q0 = await page.evaluate(() => window.mathExplorer.duality.sphere({}).q);
+  await expect.poll(async () => { const q = await page.evaluate(() => window.mathExplorer.duality.sphere({}).q); return Math.hypot(...q.map((v, i) => v - q0[i])); }, { timeout: 10_000 }).toBeGreaterThan(1e-3);
+  await page.click('#du-spin');
+  await page.click('#du-flip');
+  await expect(page.locator('#duality .pane.full canvas')).toHaveId('du-a');
+  await page.click('#duality .swap');
+  await expect(page.locator('#duality .pane.full canvas')).toHaveId('du-b');
+});
+
+test('duality: pole and polar are an involution; Pascal, Brianchon and Legendre hold', async ({ page }) => {
+  await go(page, 'duality');
+  await page.click('#du-view [data-v=polar]');
+  await expect(page.locator('#du-read')).toContainText('polar of P');
+  const r = await page.evaluate(() => {
+    const D = window.mathExplorer.duality; let s = 99; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    let inv = 0, inc = 0, pas = 0, bri = 0, bp = 0, leg = 0, back = 0;
+    for (let i = 0; i < 200; i++) {
+      const P = [(R() - .5) * 8, (R() - .5) * 8], Q = D.pole(D.polar(P)); inv = Math.max(inv, Math.hypot(Q[0] - P[0], Q[1] - P[1]));
+      const A = [(R() - .5) * 6, (R() - .5) * 6], L = D.polar(P); if (Math.abs(L[0] * A[0] + L[1] * A[1] + L[2]) < 1e-9) continue;
+      const B = [A[0] + .3, A[1]], LA = D.polar(A); inc = Math.max(inc, Math.abs((L[0] * A[0] + L[1] * A[1] + L[2]) - (LA[0] * P[0] + LA[1] * P[1] + LA[2])));
+    }
+    for (let i = 0; i < 60; i++) {
+      const a = [0, 1, 2, 3, 4, 5].map(() => R() * 6.283), x = D.pascal(a); pas = Math.max(pas, x.collinear); bri = Math.max(bri, x.concurrent);
+      if (x.B && x.pole && Math.hypot(...x.B) < 50) bp = Math.max(bp, Math.hypot(x.B[0] - x.pole[0], x.B[1] - x.pole[1]) / (1 + Math.hypot(...x.B)));
+    }
+    D.sub('leg');
+    for (let i = 0; i < 40; i++) { const x = (R() - .5) * 4, L = D.legendre(x); leg = Math.max(leg, Math.abs(L.fss - L.f)); back = Math.max(back, Math.abs(L.xback - x)); }
+    return { inv, inc, pas, bri, bp, leg, back };
+  });
+  expect(r.inv).toBeLessThan(1e-12);
+  expect(r.inc, 'A on the polar of P iff P on the polar of A').toBeLessThan(1e-12);
+  expect(r.pas).toBeLessThan(1e-9);
+  expect(r.bri).toBeLessThan(1e-9);
+  expect(r.bp, 'Brianchon point is the pole of the Pascal line').toBeLessThan(1e-7);
+  expect(r.leg, 'f** = f').toBeLessThan(1e-6);
+  expect(r.back).toBeLessThan(1e-5);
+  await expect(page.locator('#du-read')).toContainText('f*(p)');
+  await page.click('#du-sub [data-s=pascal]');
+  await expect(page.locator('#duality .pane.mini')).toBeHidden();
+  await expect(page.locator('#du-read')).toContainText('Brianchon');
+  await page.click('#du-pplay');
+  await expect(page.locator('#du-pplay')).toHaveText('Play');
+  const png = await page.locator('#duality .fig').screenshot();
+  expect(png.length).toBeGreaterThan(6000);
+});
+
 /* ---------- sad paths ---------- */
+test('duality: one, two, duplicate and collinear seeds, and degenerate poles, stay finite', async ({ page }) => {
+  await go(page, 'duality');
+  const D = 'window.mathExplorer.duality';
+  for (const P of [[], [[0, 0]], [[0, 0], [0.5, 0.2]], [[0.1, 0.1], [0.1, 0.1], [0.1, 0.1]], [[-0.8, -0.4], [-0.4, -0.2], [0, 0], [0.4, 0.2], [0.8, 0.4]], [[0, 0], [NaN, 1], [Infinity, 2], [0, 0], [0.3, 0.3], [0.3, 0.3]]]) {
+    const s = await page.evaluate(([d, P]) => { const D = eval(d); D.seeds(P); return D.state(); }, [D, P]);
+    expect(Number.isFinite(s.n) && Number.isFinite(s.tris) && Number.isFinite(s.edges)).toBe(true);
+    await expect(page.locator('#du-read')).toContainText('seed');
+  }
+  const line = await page.evaluate(d => { const D = eval(d); D.seeds([[-0.8, -0.4], [-0.4, -0.2], [0, 0], [0.4, 0.2], [0.8, 0.4]]); return D.state(); }, D);
+  expect(line.tris).toBe(0);
+  expect(line.edges).toBe(4);
+  const dup = await page.evaluate(d => { const D = eval(d); return D.seeds([[0, 0], [0, 0], [0.2, 0.1], [NaN, 0]]); }, D);
+  expect(dup).toEqual({ n: 2, dup: 2 });
+  for (const b of ['#du-grid', '#du-line', '#du-clear', '#du-rand']) await page.click(b);
+  const box = await page.locator('#du-a').boundingBox();
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await page.mouse.down(); await page.mouse.move(box.x + box.width * 2, box.y - 50, { steps: 4 }); await page.mouse.up();
+  await page.click('#du-view [data-v=globe]');
+  const g = await page.evaluate(d => { const D = eval(d); const o = []; o.push(D.sphere({ q: [0, 0, 0, 0], h: NaN, probe: [1e9, -1e9] })); o.push(D.sphere({ h: 99, sx: -99, sy: 99 })); o.push(D.mobius([0, 0]), D.project([1e300, 0]), D.unstereo(0, 0, 1), D.stereo(NaN, 1)); return o; }, D);
+  expect(g[0].q.every(Number.isFinite)).toBe(true);
+  expect(g[1].h).toBeLessThanOrEqual(1.5);
+  await page.click('#du-view [data-v=polar]');
+  const p = await page.evaluate(d => { const D = eval(d); return [D.setP([0, 0]), D.pole([1, 1, 0]), D.setP([NaN, 3]), D.setP([1, 0]), D.pascal([0, 0, 0, 0, 0, 0]), D.legendre(NaN), D.setX(1e9)]; }, D);
+  expect(p[1]).toBeNull();
+  expect(p[3]).toEqual([1, 0]);
+  expect(p[5]).toBeNull();
+  await page.click('#du-sub [data-s=leg]');
+  await page.click('#du-sub [data-s=pp]');
+  await page.evaluate(d => eval(d).setP([0, 0]), D);
+  await expect(page.locator('#du-read')).toContainText('line at infinity');
+  const png = await page.locator('#duality .fig').screenshot();
+  expect(png.length).toBeGreaterThan(6000);
+});
+
 test('rectangle: tiny, self-crossing and junk loops are rejected; degenerate pairs stay finite', async ({ page }) => {
   test.setTimeout(150000);
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no auto-spin: each synthetic mouse step waits a frame on slow CI
@@ -1079,4 +1218,15 @@ test('coloring: a quick double tap paints, and nothing zooms (touch)', async ({ 
   expect(st.colors[i]).toBe(3);
   expect(st.used).toBe(1);
   expect(await clApi(page, 'm.screen(arg)', i), 'the map did not move or zoom').toEqual(q);
+});
+
+test('duality: a quick double tap plants a seed and pulls it out again, instead of zooming (touch)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'touch gesture');
+  await go(page, 'duality');
+  await page.evaluate(() => window.mathExplorer.duality.seeds([[0.5, 0.5], [-0.5, -0.5], [0.5, -0.5]]));
+  const box = await page.locator('#du-a').boundingBox();
+  await page.touchscreen.tap(box.x + box.width * 0.3, box.y + box.height * 0.3);
+  await page.touchscreen.tap(box.x + box.width * 0.3, box.y + box.height * 0.3);
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.duality.state().n)).toBe(3);
+  expect(await page.evaluate(() => window.mathExplorer.duality.state().zoom)).toBeCloseTo(1.08, 9);
 });

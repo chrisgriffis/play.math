@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Math Explorer</title>
 <link rel="artifact-thumbnail" href="og.jpg">
-<meta name="description" content="Fifteen interactive math playgrounds: quaternions, the Riemann zeta function, the Hodge conjecture, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, the Game of Life, the inscribed rectangle problem, sandpiles, Stokes' theorem, and map colouring.">
+<meta name="description" content="Sixteen interactive math playgrounds: quaternions, the Riemann zeta function, the Hodge conjecture, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, the Game of Life, the inscribed rectangle problem, sandpiles, Stokes' theorem, map colouring, and duality.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Math Explorer">
-<meta property="og:description" content="Fifteen interactive math playgrounds you can drag, zoom and break.">
+<meta property="og:description" content="Sixteen interactive math playgrounds you can drag, zoom and break.">
 <meta property="og:url" content="https://play.math.chrisgriffis.co/">
 <meta property="og:image" content="https://play.math.chrisgriffis.co/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -148,6 +148,8 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 .scrub{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;margin-top:10px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:#0d0f12}.scrub>button{flex:none;min-width:84px}.scrub>div{flex:1;min-width:0}.scrub .row{margin:0}
 #hodge .figs>.fig.wide,#hodge .figs>.fig.strip{width:min(100%,max(320px,calc((100vh - 330px)*4/3)))}
 #hodge .figs>.fig.strip{aspect-ratio:auto;height:190px}
+.stage.solo .pane.mini,.stage.solo .swap{display:none}
+@media(max-width:600px){#du-capa{display:none}}
 @media(max-width:600px){#sk-cap{display:none}}
 @media(max-width:600px){#hodge .figs>.fig.wide,#hodge .figs>.fig.strip{width:100%}#hodge .figs>.fig.strip{height:172px}}
 .stage .pane.mini .cap .cf,.stage .pane.full .cap .cm{display:none}
@@ -182,12 +184,13 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <a href="#sandpile" id="tab-sandpile">Sandpiles</a>
     <a href="#stokes" id="tab-stokes">Stokes' theorem</a>
     <a href="#coloring" id="tab-coloring">Map colouring</a>
+    <a href="#duality" id="tab-duality">Duality</a>
   </nav>
 </header>
 <div id="toast" role="status" hidden></div>
 <nav id="gallery" aria-label="Playgrounds"></nav>
 <main>
-<section id="home"><p class="lede">Fifteen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Map colouring</h2><p>Four colours for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a></div></section>
+<section id="home"><p class="lede">Sixteen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Map colouring</h2><p>Four colours for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a><a class="tile" href="#duality"><img src="thumbs/duality.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Duality</h2><p>Voronoi cells and Delaunay triangles, a globe and its shadow, points and lines: one picture, read two ways.</p></div></a></div></section>
 
 
 <section id="quaternions">
@@ -655,6 +658,49 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <h3>The grid graph</h3>
 <p>A grid is a graph too: squares are dots and neighbours are joined. Breadth-first search floods outward one step at a time, so the colour bands are rings of equal distance. Dijkstra's algorithm (1959) handles costs: it always settles the cheapest unsettled square next, so its wave slows down crossing hills. “Make a maze” carves a random spanning tree, which joins every square with no loops. That leaves exactly one route between any two squares, and the flood shows it.</p><div><a href="https://en.wikipedia.org/wiki/Four_color_theorem" target="_blank" rel="noopener">Four colour theorem &rarr;</a><a href="https://mathshistory.st-andrews.ac.uk/HistTopics/The_four_colour_theorem/" target="_blank" rel="noopener">History (MacTutor) &rarr;</a><a href="https://en.wikipedia.org/wiki/Heawood_conjecture" target="_blank" rel="noopener">Heawood conjecture &rarr;</a></div></aside>
 </section>
+<section id="duality">
+  <div class="figs"><div class="fig wide stage" id="du-stage">
+    <div class="pane full"><canvas id="du-a"></canvas><div class="cap bot" id="du-capa"></div></div>
+    <div class="pane mini"><canvas id="du-b"></canvas><div class="cap" id="du-capb"></div></div>
+    <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
+  </div></div>
+  <aside class="ctl">
+    <h2>Duality</h2>
+    <p>Three ways to turn one picture into another, where every piece of the first becomes a different kind of piece of the second, and doing it twice brings you back.</p>
+    <div class="seg" id="du-view"><button data-v="vor" class="on">Voronoi ↔ Delaunay</button><button data-v="globe">Globe ↔ plane</button><button data-v="polar">Point ↔ line</button></div>
+    <p id="du-help"></p>
+    <div id="du-c-vor">
+      <div class="seg" id="du-tap"><button data-t="add" class="on">Tap adds seeds</button><button data-t="circle">Tap shows empty circle</button></div>
+      <div class="btns" id="du-layers"><button data-l="cells" class="pri">Voronoi cells: on</button><button data-l="del" class="pri">Delaunay: on</button><button data-l="circ">All circles: off</button></div>
+      <div class="btns"><button id="du-drift">Drift</button><button id="du-rand">New seeds</button><button id="du-grid">Grid (cocircular)</button><button id="du-line">All in a line</button><button id="du-clear">Clear</button></div>
+    </div>
+    <div id="du-c-globe" hidden>
+      <div id="du-gslid"></div>
+      <div class="btns"><button class="pri" id="du-spin">Tumble</button><button id="du-flip">Swap 0 and ∞</button><button id="du-greset">Reset sphere</button></div>
+    </div>
+    <div id="du-c-polar" hidden>
+      <div class="seg" id="du-sub"><button data-s="pp" class="on">Pole and polar</button><button data-s="pascal">Pascal ↔ Brianchon</button><button data-s="leg">Legendre</button></div>
+      <div class="btns" id="du-pbtns"><button class="pri" id="du-pplay">Pause</button><button id="du-preset">Reset</button></div>
+      <div id="du-lslid"></div>
+    </div>
+    <label class="bgopt"><input type="checkbox" data-bg="duality" id="bg-duality"> Keep running when I leave this tab</label>
+    <div class="read" id="du-read"></div>
+  </aside>
+  <aside class="plq" aria-label="About duality"><h2>Duality</h2><div class="by">Swap the roles of two kinds of thing, and every true statement turns into another one</div>
+<h3>What "dual" means</h3>
+<p>A duality is a dictionary between two worlds, where nouns of one kind become nouns of another kind: points become lines, regions become corners, a curve becomes the family of its tangent lines. Translate a theorem word by word and out comes a second theorem, often one nobody had noticed. Translate twice and you are back where you started.</p>
+<h3>Voronoi ↔ Delaunay</h3>
+<p>Give every seed the region of the plane that is closer to it than to any other seed: that is the Voronoi diagram, the map of "who is nearest". Now join two seeds whenever their regions share a border: that is the Delaunay triangulation. Regions become dots, shared borders become edges, and each corner where three regions meet becomes a triangle. That corner is the centre of a circle through the three seeds with no seed inside, the empty circle. Lift every seed onto the bowl z = x² + y² (the inset) and the Delaunay triangles are exactly the bottom faces of the shape the lifted points wrap.</p>
+<p>The diagrams turn up everywhere: nearest-hospital maps, cell phone coverage, the patterns on giraffes and dragonfly wings, and the meshes engineers use to simulate airflow, which prefer Delaunay triangles because they avoid long thin slivers. In the 1855 edition of his cholera study, John Snow's map of the 1854 London outbreak added a line marking the households closer, by walking, to the Broad Street water pump than to any other pump. Dirichlet used the cells in 1850, Voronoy studied them in 1908, and Delaunay (Delone) published his empty-circle triangulation in 1934.</p>
+<h3>The globe and the plane</h3>
+<p>Put a ball on the plane and shine a light from its north pole N. Every point of the ball except N casts a shadow on the plane, and N itself goes to the point at infinity. That is stereographic projection. It keeps angles (it is conformal), so tiny shapes keep their shape. It also turns circles into circles, counting straight lines as circles through infinity: a circle on the ball through N becomes a straight line. Ptolemy described it, the Greeks of his era knew it keeps circles, and the proof that it keeps angles came much later from Thomas Harriot.</p>
+<p>Now roll the ball, or lift it, or slide it, and project again. The plane moves by a Möbius transformation w = (az + b)/(cz + d). Lines bend into circles and back, and the picture on the plane is always angle-true. Every Möbius transformation is some motion of the ball.</p>
+<h3>Points ↔ lines</h3>
+<p>Pick a circle. Each point P has a polar line, and each line has a pole: inside the circle the polar lies outside, and a point outside has as its polar the line through the two places where its tangents touch. If P lies on the polar of Q, then Q lies on the polar of P. So points along a line turn into lines through a single point, and the pole of P's polar is P again.</p>
+<p>Pascal found, as a teenager in 1639, that if you pick six points on a circle and extend opposite sides of the hexagon they make, the three crossing points lie on one line. Translate that with poles and polars and you get Brianchon's theorem: draw six tangent lines, and the three long diagonals of the hexagon they make meet at one point. Brianchon noticed it as a student at the École Polytechnique, about 167 years after Pascal. The Brianchon point is the pole of the Pascal line.</p>
+<h3>The Legendre transform</h3>
+<p>A convex curve is also the family of its tangent lines. Record each tangent by its slope p and how far down it crosses the y-axis, f*(p), and you get a new convex curve in the (slope, intercept) plane: f*(p) = p x − f(x) at the point where f′(x) = p. Do it again and f comes back. Physics runs on this: the Lagrangian L(q, q̇) and the Hamiltonian H(q, p) = p q̇ − L are Legendre transforms of each other in the velocity, trading velocity for momentum. Thermodynamics uses the same trick to swap energy for free energy, and temperature for entropy.</p><div><a href="https://en.wikipedia.org/wiki/Voronoi_diagram" target="_blank" rel="noopener">Voronoi diagram &rarr;</a><a href="https://en.wikipedia.org/wiki/Delaunay_triangulation" target="_blank" rel="noopener">Delaunay triangulation &rarr;</a><a href="https://en.wikipedia.org/wiki/Stereographic_projection" target="_blank" rel="noopener">Stereographic projection &rarr;</a><a href="https://www.ams.org/publicoutreach/feature-column/fc-2014-02" target="_blank" rel="noopener">AMS: stereographic projection &rarr;</a><a href="https://en.wikipedia.org/wiki/Pole_and_polar" target="_blank" rel="noopener">Pole and polar &rarr;</a><a href="https://en.wikipedia.org/wiki/Legendre_transformation" target="_blank" rel="noopener">Legendre transformation &rarr;</a></div></aside>
+</section>
 </main>
 
 <script>
@@ -686,7 +732,7 @@ addEventListener('error',e=>report(e.error||e.message));addEventListener('unhand
 function loop(fn){const f=t=>{try{fn(t)}catch(e){report(e)}requestAnimationFrame(f)};requestAnimationFrame(f)}
 const fin=v=>Number.isFinite(v);
 const sup=n=>String(n).replace(/[0-9-]/g,d=>d==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
-const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic','zeta','hodge','rectangle','sandpile','stokes','coloring'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
+const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic','zeta','hodge','rectangle','sandpile','stokes','coloring','duality'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
 function active(id){return !!BGS[id]||(!document.hidden&&document.getElementById(id).classList.contains('on'))}
 function pos(st,e){const r=st.cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 
@@ -2730,12 +2776,262 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{coloring:{
   setSeeds:(pts,torus)=>clSetSeeds(pts,torus),newMap:(n,seed,torus)=>{clStop();if(torus!==undefined)clSurface(!!torus,true);return clNewMap(n,seed)},
   solve:a=>{const r=clAlgo(a,false);return r?CL.col.slice():null},paint:(i,c)=>{clStop();return clPaint(i,c)},screen:(i,capital)=>{const X=CL.X,V=CL.vor;if(!X||!V||!V.cells[i])return null;let[x,y]=capital?clDomain()[i]:V.cells[i].c;if(CL.torus){x=clMod(x);y=clMod(y)}const r=CLC.cv.getBoundingClientRect();return[r.left+X.ox+x*X.s,r.top+X.oy+y*X.s]},k7:()=>{clK7();return CL.seeds.length},
   grid:()=>{const F=GR.flood;return{C:GR.C,R:GR.R,passages:GR.npass,mazed:GR.mazed,carving:!!GR.carve,reached:F?F.reached:0,max:F?F.max:0,kind:F?F.kind:null,path:GR.path?GR.path.slice():null,src:GR.src,dst:GR.dst}}}});
+/* ================= DUALITY ================= */
+const DU={view:'vor',sub:'pp',seeds:[],vel:[],geo:null,tp:[.12,.08],sel:-1,tap:'add',cells:true,del:true,allc:false,drift:false,V:cview(0,0,1.08),dup:0,ly:.62,lp:.6,
+  q:[1,0,0,0],h:0,sx:0,sy:0,gyaw:.6,gpitch:.38,gz:1,spin:false,probe:[.9,.55],PV:cview(0,0,3.4),
+  P:[1.55,.72],LA:[-1.7,-1.1],LB:[1.3,-1.75],PLV:cview(0,0,2.7),ang:[2.1,1,4.68,0,5.51,3.76],hp:0,play:true,
+  la:1,lc:.25,xm:.25,ym:.2,x0:1.05,LV:cview(.35,1.25,2.5),t:0,last:0};
+const DUH=['#58c4dd','#f4d345','#fc6255','#5cd0b3','#b189c6','#ff8a3d','#83c167','#ff79c6'];
+/* ---- Voronoi / Delaunay ---- */
+function duClean(P){const pts=[];let dup=0;for(const p of P||[]){if(!p||!fin(+p[0])||!fin(+p[1])){dup++;continue}const x=+p[0],y=+p[1];if(pts.some(q=>Math.abs(q[0]-x)<1e-9&&Math.abs(q[1]-y)<1e-9)){dup++;continue}pts.push([x,y])}return{pts,dup}}
+function duClip(poly,a,b,c,lab){const out=[];for(let k=0;k<poly.length;k++){const A=poly[k],B=poly[(k+1)%poly.length],sA=a*A[0]+b*A[1]-c,sB=a*B[0]+b*B[1]-c,inA=sA<=0,inB=sB<=0;
+  if(inA)out.push(A);if(inA!==inB){const t=sA/(sA-sB);out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,inA?lab:A[2]])}}return out}
+function duVoronoi(P){const n=P.length,B=1e3,cells=[],adj=new Map();
+  for(let i=0;i<n;i++){let poly=[[-B,-B,-1],[B,-B,-1],[B,B,-1],[-B,B,-1]];
+    for(let j=0;j<n&&poly.length;j++){if(j===i)continue;const a=P[j][0]-P[i][0],b=P[j][1]-P[i][1];poly=duClip(poly,a,b,(a*(P[j][0]+P[i][0])+b*(P[j][1]+P[i][1]))/2,j)}
+    cells.push(poly);for(let k=0;k<poly.length;k++){const A=poly[k],C=poly[(k+1)%poly.length];if(A[2]>=0&&Math.hypot(C[0]-A[0],C[1]-A[1])>1e-9){const j=A[2],key=i<j?i+','+j:j+','+i;adj.set(key,[Math.min(i,j),Math.max(i,j)])}}}
+  return{cells,edges:[...adj.values()]}}
+function duTri(V,a,b,c){const A=V[a],B=V[b],C=V[c],d=2*(A[0]*(B[1]-C[1])+B[0]*(C[1]-A[1])+C[0]*(A[1]-B[1]));if(!(Math.abs(d)>1e-14))return null;
+  const a2=A[0]*A[0]+A[1]*A[1],b2=B[0]*B[0]+B[1]*B[1],c2=C[0]*C[0]+C[1]*C[1],x=(a2*(B[1]-C[1])+b2*(C[1]-A[1])+c2*(A[1]-B[1]))/d,y=(a2*(C[0]-B[0])+b2*(A[0]-C[0])+c2*(B[0]-A[0]))/d;
+  return{a,b,c,x,y,r2:(A[0]-x)**2+(A[1]-y)**2}}
+function duDelaunay(P){const n=P.length;if(n<3)return[];let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const p of P){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+  const d=Math.max(x1-x0,y1-y0,1e-6)*1e3,mx=(x0+x1)/2,my=(y0+y1)/2,V=P.concat([[mx-d,my-d],[mx+d,my-d],[mx,my+d]]);let T=[duTri(V,n,n+1,n+2)];
+  for(let i=0;i<n;i++){const p=V[i],bad=[],keep=[];for(const t of T)((p[0]-t.x)**2+(p[1]-t.y)**2<t.r2*(1-1e-12)?bad:keep).push(t);
+    const ec=new Map(),E=t=>[[t.a,t.b],[t.b,t.c],[t.c,t.a]];for(const t of bad)for(const[a,b]of E(t)){const k=a<b?a+','+b:b+','+a;ec.set(k,(ec.get(k)||0)+1)}
+    T=keep;for(const t of bad)for(const[a,b]of E(t)){const k=a<b?a+','+b:b+','+a;if(ec.get(k)===1){const nt=duTri(V,a,b,i);if(nt)T.push(nt)}}}
+  return T.filter(t=>t.a<n&&t.b<n&&t.c<n)}
+function duGeo(){const{pts,dup}=duClean(DU.seeds);DU.seeds=pts;DU.dup+=dup;while(DU.vel.length<pts.length)DU.vel.push([0,0]);DU.vel.length=pts.length;DU.inited=true;const v=duVoronoi(pts);DU.geo={cells:v.cells,edges:v.edges,tris:duDelaunay(pts)};duPickTri()}
+function duPickTri(){const G=DU.geo,p=DU.tp;if(!G)return;let best=-1,bd=Infinity;G.tris.forEach((t,k)=>{const P=DU.seeds,A=P[t.a],B=P[t.b],C=P[t.c],s=(q,r,u)=>(r[0]-q[0])*(u[1]-q[1])-(r[1]-q[1])*(u[0]-q[0]),d1=s(A,B,p),d2=s(B,C,p),d3=s(C,A,p);
+    const inside=(d1>=0&&d2>=0&&d3>=0)||(d1<=0&&d2<=0&&d3<=0),d=inside?-1:Math.hypot(t.x-p[0],t.y-p[1]);if(d<bd){bd=d;best=k}});G.sel=best}
+function duRand(n,seed){const R=rng(seed||(Math.random()*1e9|0)),w=DU.ly*.9;const out=[];for(let i=0;i<n;i++)out.push([(R()*2-1)*w,(R()*2-1)*.92]);return out}
+function duSeeds(P){DU.seeds=(P||[]).map(p=>[+(p&&p[0]),+(p&&p[1])]);DU.dup=0;DU.vel=[];duGeo();duReq()}
+/* ---- stereographic projection and Möbius ---- */
+const duSt=p=>{const d=1-p[2];return Math.abs(d)<1e-15?[Infinity,Infinity]:[p[0]/d,p[1]/d]};
+const duISt=z=>{if(!fin(z[0])||!fin(z[1]))return[0,0,1];const r=z[0]*z[0]+z[1]*z[1],d=1+r;return[2*z[0]/d,2*z[1]/d,(r-1)/d]};
+function duRot(v){const q=DU.q,r=duQmul(duQmul(q,[0,v[0],v[1],v[2]]),[q[0],-q[1],-q[2],-q[3]]);return[r[1],r[2],r[3]]}
+const duV3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function duSci(v){v=Math.abs(v);if(!(v>0))return'0';const e=Math.floor(Math.log10(v));return(v/Math.pow(10,e)).toFixed(1)+' × 10'+sup(e)}
+function duWorld(B){const r=duRot(B);return[r[0]+DU.sx,r[1]+DU.sy,r[2]+DU.h]}
+function duShadow(W){const Nz=DU.h+1,den=Nz-W[2];if(!(Math.abs(den)>1e-12))return null;const t=Nz/den;return[DU.sx+(W[0]-DU.sx)*t,DU.sy+(W[1]-DU.sy)*t]}
+function duMap(z){const W=duWorld(duISt(z));return duShadow(W)}
+const duC={m:(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],d:(a,b)=>{const q=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/q,(a[1]*b[0]-a[0]*b[1])/q]},j:a=>[a[0],-a[1]],p:(a,b)=>[a[0]+b[0],a[1]+b[1]]};
+function duMob(){const q=DU.q,al=[q[0],q[3]],be=[-q[2],q[1]],k=DU.h+1,s=[DU.sx,DU.sy];const sb=duC.m(s,duC.j(be));return{a:[k*al[0]-sb[0],k*al[1]-sb[1]],b:duC.p([k*be[0],k*be[1]],duC.m(s,duC.j(al))),c:[-be[0],be[1]],d:duC.j(al)}}
+function duMobAt(z){const M=duMob(),den=duC.p(duC.m(M.c,z),M.d);if(!(Math.hypot(...den)>1e-14))return null;return duC.d(duC.p(duC.m(M.a,z),M.b),den)}
+function duQmul(a,b){return[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]]}
+function duTurn(ax,ang){const n=Math.hypot(...ax);if(!(n>1e-12)||!fin(ang))return;const s=Math.sin(ang/2)/n,dq=[Math.cos(ang/2),ax[0]*s,ax[1]*s,ax[2]*s];let q=duQmul(dq,DU.q);const m=Math.hypot(...q)||1;DU.q=q.map(x=>x/m)}
+/* the curves painted on the ball: lines x = k, y = k and circles |z| = r, in the ball's own frame */
+const DUCURVES=(()=>{const L=[],th=k=>Math.tan(-Math.PI/2+Math.PI*k/200);
+  for(const[k,col]of[[-1.5,'#3d8fd1'],[-.5,'#58c4dd'],[.5,'#8fe0f0'],[1.5,'#c4f1fa']]){const p=[[0,0,1]];for(let i=1;i<200;i++)p.push(duISt([k,th(i)]));p.push([0,0,1]);L.push({p,col,kind:'x'})}
+  for(const[k,col]of[[-1.5,'#e0a81c'],[-.5,'#f4d345'],[.5,'#f9e489'],[1.5,'#fff2c0']]){const p=[[0,0,1]];for(let i=1;i<200;i++)p.push(duISt([th(i),k]));p.push([0,0,1]);L.push({p,col,kind:'y'})}
+  for(const[r,col]of[[.5,'#ff79c6'],[1,'#fc6255'],[2,'#b189c6']]){const p=[];for(let i=0;i<=160;i++){const a=TAU*i/160;p.push(duISt([r*Math.cos(a),r*Math.sin(a)]))}L.push({p,col,kind:'r'})}return L})();
+/* ---- poles, polars, Pascal and Brianchon (homogeneous coordinates, unit circle) ---- */
+const duX=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const duPolar=P=>[P[0],P[1],-1];            /* the line P0 x + P1 y = 1, as (a, b, c) with a x + b y + c = 0 */
+const duPole=L=>Math.abs(L[2])>1e-12?[-L[0]/L[2],-L[1]/L[2]]:null;
+const duH=p=>[p[0],p[1],1],duE=h=>Math.abs(h[2])>1e-12*Math.max(1,Math.abs(h[0]),Math.abs(h[1]))?[h[0]/h[2],h[1]/h[2]]:null;
+function duPascal(ang){const A=ang.map(t=>[Math.cos(t),Math.sin(t),1]),T=ang.map(t=>[Math.cos(t),Math.sin(t),-1]),side=i=>duX(A[i%6],A[(i+1)%6]);
+  const X=duX(side(0),side(3)),Y=duX(side(1),side(4)),Z=duX(side(2),side(5));let line=duX(X,Y);if(Math.hypot(...line)<1e-12)line=duX(X,Z);
+  const V=[0,1,2,3,4,5].map(i=>duX(T[i],T[(i+1)%6])),D=[0,1,2].map(i=>duX(V[i],V[i+3])),Bh=duX(D[0],D[1]);
+  const nz=v=>{const m=Math.hypot(...v)||1;return v.map(x=>x/m)},det=(a,b,c)=>{a=nz(a);b=nz(b);c=nz(c);return a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0])};
+  return{A,T,X,Y,Z,line,V,D,B:Bh,collinear:Math.abs(det(X,Y,Z)),concurrent:Math.abs(det(D[0],D[1],D[2])),pole:duPole(line)}}
+/* ---- Legendre ---- */
+function duLb(){return-(DU.la*DU.xm+DU.lc*DU.xm**3)}
+function duLd(){const b=duLb();return DU.ym-(DU.la*DU.xm**2/2+DU.lc*DU.xm**4/4+b*DU.xm)}
+const duLf=x=>DU.la*x*x/2+DU.lc*x**4/4+duLb()*x+duLd(),duLf1=x=>DU.la*x+DU.lc*x**3+duLb();
+function duLinv(p){if(!fin(p))return NaN;let lo=-50,hi=50;for(let i=0;i<120;i++){const m=(lo+hi)/2;if(duLf1(m)<p)lo=m;else hi=m}return(lo+hi)/2}
+const duLstar=p=>{const x=duLinv(p);return p*x-duLf(x)};
+function duLegendre(x){if(!fin(x))return null;const p=duLf1(x),fs=duLstar(p),h=1e-4,xb=(duLstar(p+h)-duLstar(p-h))/(2*h);return{x,p,f:duLf(x),fstar:fs,fss:p*xb-fs,xback:xb}}
+/* ---- drawing ---- */
+function duBG(g,st){const bg=g.createRadialGradient(st.w*.5,st.h*.45,0,st.w*.5,st.h*.45,Math.max(st.w,st.h)*.75);bg.addColorStop(0,'#10151e');bg.addColorStop(1,'#040506');g.fillStyle=bg;g.fillRect(0,0,st.w,st.h)}
+function duDot(g,X,Y,r,fill,ring){g.fillStyle=fill;g.beginPath();g.arc(X,Y,r,0,7);g.fill();if(ring){g.strokeStyle=ring;g.lineWidth=1.6;g.stroke()}}
+function duLab(g,X,Y,txt,col,fs,al){g.save();g.font=`italic ${fs}px ${SER}`;g.textAlign=al||'left';g.fillStyle=col;g.shadowColor='#000';g.shadowBlur=5;g.fillText(txt,X,Y);g.restore()}
+function duVorView(st){const V=DU.V;V.s=Math.max(.3,V.s);const a=p2c(V,st,0,0),b=p2c(V,st,st.w,st.h);return[a[0],b[1],b[0],a[1]]}
+function duDrawVor(st){const g=st.ctx,V=DU.V,sm=st.w<420,C2=z=>c2p(V,st,z);duBG(g,st);const[x0,y0,x1,y1]=duVorView(st);DU.ly=(x1-x0)/2;if(!DU.inited){DU.inited=true;DU.seeds=duRand(15,7);duGeo();duRead()}const G=DU.geo,P=DU.seeds;if(!G)return;
+  const hue=i=>(i*137.508+200)%360;
+  if(DU.cells)G.cells.forEach((c,i)=>{let poly=c;for(const[a,b,cc]of[[1,0,x1],[-1,0,-x0],[0,1,y1],[0,-1,-y0]])poly=duClip(poly,a,b,cc,-1);if(poly.length<3)return;
+    const S=C2(P[i]),R=Math.max(40,st.h*.35),gr=g.createRadialGradient(S[0],S[1],0,S[0],S[1],R);gr.addColorStop(0,`hsla(${hue(i)},92%,64%,.72)`);gr.addColorStop(1,`hsla(${hue(i)},80%,28%,.5)`);
+    g.fillStyle=gr;g.beginPath();poly.forEach((q,k)=>{const Q=C2(q);k?g.lineTo(Q[0],Q[1]):g.moveTo(Q[0],Q[1])});g.closePath();g.fill();g.strokeStyle=i===DU.sel?'#fff':'rgba(235,240,255,.6)';g.lineWidth=i===DU.sel?2.6:1.2;g.stroke()});
+  if(DU.allc){g.strokeStyle='rgba(255,121,198,.22)';g.lineWidth=1;for(const t of G.tris){const c=C2([t.x,t.y]),r=Math.sqrt(t.r2)*st.h/(2*V.s);g.beginPath();g.arc(c[0],c[1],r,0,7);g.stroke()}}
+  if(DU.del){for(const[i,j]of G.edges){const A=C2(P[i]),B=C2(P[j]),hi=i===DU.sel||j===DU.sel;g.strokeStyle=hi?'#fff6c8':'rgba(244,211,69,.88)';g.lineWidth=hi?2.8:1.7;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}}
+  const t=G.tris[G.sel];
+  if(t){const tr=[t.a,t.b,t.c],c=C2([t.x,t.y]),r=Math.sqrt(t.r2)*st.h/(2*V.s);g.fillStyle='rgba(255,121,198,.16)';g.beginPath();tr.forEach((i,k)=>{const Q=C2(P[i]);k?g.lineTo(Q[0],Q[1]):g.moveTo(Q[0],Q[1])});g.closePath();g.fill();
+    g.save();g.shadowColor=PINK;g.shadowBlur=12;g.strokeStyle=PINK;g.lineWidth=2.2;g.setLineDash([7,5]);g.beginPath();g.arc(c[0],c[1],r,0,7);g.stroke();g.restore();g.setLineDash([]);
+    const pc=[C.teal,C.orange,'#9fd8ff'];[[t.a,t.b],[t.b,t.c],[t.c,t.a]].forEach(([i,j],k)=>{const A=C2(P[i]),B=C2(P[j]);g.strokeStyle=pc[k];g.lineWidth=3.2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
+      const cell=G.cells[i];for(let m=0;m<cell.length;m++)if(cell[m][2]===j){const Q=cell[m],R2=cell[(m+1)%cell.length],U=C2(Q),W=C2(R2);g.setLineDash([2,4]);g.lineWidth=3;g.beginPath();g.moveTo(U[0],U[1]);g.lineTo(W[0],W[1]);g.stroke();g.setLineDash([])}});
+    duDot(g,c[0],c[1],sm?4.5:5.5,'#0b0c0e','#fff');if(!sm){const rt=c[0]>st.w*.55;duLab(g,c[0]+(rt?-9:9),c[1]-8,'Voronoi corner = centre of the empty circle','#ffd6ee',13,rt?'right':'left')}}
+  P.forEach((p,i)=>{const S=C2(p);duDot(g,S[0],S[1],i===DU.sel?(sm?6:7):(sm?4.2:5),'#fff',`hsl(${hue(i)},80%,45%)`)});
+  if(P.length<1){g.fillStyle=C.dim;g.font=`italic ${sm?15:18}px ${SER}`;g.textAlign='center';g.fillText('No seeds: tap to plant some',st.w/2,st.h/2)}}
+function duP3(st,S,yaw,pitch,p,oy){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),x1=p[0]*cy-p[1]*sy,y1=p[0]*sy+p[1]*cy,y2=y1*cp-p[2]*sp,z2=y1*sp+p[2]*cp;return[st.w/2+S*x1,st.h*(oy||.5)-S*z2,y2]}
+function duDrawLift(st){const g=st.ctx,G=DU.geo,P=DU.seeds,sm=st.w<360,zs=.7,S=Math.min(st.w,st.h)*.34,cx=DU.V.cx,cy=DU.V.cy,L=p=>duP3(st,S,DU.lp+.0,DU.lpt||.5,[p[0]-cx,p[1]-cy,(p[0]*p[0]+p[1]*p[1])*zs-.5],.6);duBG(g,st);if(!G)return;
+  g.lineWidth=1;g.strokeStyle='rgba(150,220,240,.13)';for(let r=.25;r<=1.51;r+=.25){g.beginPath();for(let k=0;k<=64;k++){const a=TAU*k/64,Q=L([r*Math.cos(a),r*Math.sin(a)]);k?g.lineTo(Q[0],Q[1]):g.moveTo(Q[0],Q[1])}g.stroke()}
+  for(let k=0;k<12;k++){const a=TAU*k/12;g.beginPath();for(let r=0;r<=1.51;r+=.1){const Q=L([r*Math.cos(a),r*Math.sin(a)]);r?g.lineTo(Q[0],Q[1]):g.moveTo(Q[0],Q[1])}g.stroke()}
+  const fl=p=>duP3(st,S,DU.lp,DU.lpt||.5,[p[0]-cx,p[1]-cy,-.85],.6);g.strokeStyle='rgba(244,211,69,.25)';for(const[i,j]of G.edges){const A=fl(P[i]),B=fl(P[j]);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
+  const faces=G.tris.map((t,k)=>{const Q=[t.a,t.b,t.c].map(i=>L(P[i]));return{Q,k,d:(Q[0][2]+Q[1][2]+Q[2][2])/3}}).sort((a,b)=>b.d-a.d);
+  for(const f of faces){const sel=f.k===G.sel;g.fillStyle=sel?'rgba(255,121,198,.45)':'rgba(92,208,179,.2)';g.strokeStyle=sel?PINK:'rgba(244,211,69,.8)';g.lineWidth=sel?2:1.1;g.beginPath();f.Q.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill();g.stroke()}
+  const t=G.tris[G.sel];if(t){const r=Math.sqrt(t.r2);g.strokeStyle=PINK;g.lineWidth=1.6;g.setLineDash([5,4]);g.beginPath();for(let k=0;k<=80;k++){const a=TAU*k/80,Q=L([t.x+r*Math.cos(a),t.y+r*Math.sin(a)]);k?g.lineTo(Q[0],Q[1]):g.moveTo(Q[0],Q[1])}g.stroke();g.setLineDash([])}
+  P.forEach((p,i)=>{const Q=L(p),F=fl(p);g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1;g.beginPath();g.moveTo(F[0],F[1]);g.lineTo(Q[0],Q[1]);g.stroke();duDot(g,F[0],F[1],1.6,'rgba(255,255,255,.5)');duDot(g,Q[0],Q[1],sm?2.8:3.6,'#fff',`hsl(${(i*137.508+200)%360},80%,50%)`)})}
+/* globe: the ball, its painted curves, their shadows on the plane */
+function duGP(st){const S=Math.min(st.w,st.h)/6.2*DU.gz;return p=>duP3(st,S,DU.gyaw,DU.gpitch,p,.56)}
+function duShadowPath(c){const out=[];let seg=[];for(const B of c.p){const w=duShadow(duWorld(B));if(!w||!fin(w[0])||Math.hypot(w[0],w[1])>60){if(seg.length>1)out.push(seg);seg=[];continue}const pr=seg[seg.length-1];if(pr&&Math.hypot(w[0]-pr[0],w[1]-pr[1])>8){if(seg.length>1)out.push(seg);seg=[]}seg.push(w)}if(seg.length>1)out.push(seg);return out}
+function duDrawGlobe(st){const g=st.ctx,sm=st.w<420,mini=st.w<300,P=duGP(st),fs=sm?13:16;duBG(g,st);
+  const E=2.6,pl=[[-E,-E,0],[E,-E,0],[E,E,0],[-E,E,0]].map(P);g.fillStyle='rgba(88,196,221,.07)';g.strokeStyle='rgba(88,196,221,.4)';g.lineWidth=1;g.beginPath();pl.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill();g.stroke();
+  g.save();g.clip();g.strokeStyle='rgba(255,255,255,.06)';g.beginPath();for(let k=-5;k<=5;k++){let A=P([k*.5,-E,0]),B=P([k*.5,E,0]);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);A=P([-E,k*.5,0]);B=P([E,k*.5,0]);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke();
+  g.lineWidth=sm?1.6:2;for(const c of DUCURVES){g.strokeStyle=c.col;g.globalAlpha=.75;for(const s of duShadowPath(c)){g.beginPath();s.forEach((w,k)=>{const Q=P([w[0],w[1],0]);k?g.lineTo(Q[0],Q[1]):g.moveTo(Q[0],Q[1])});g.stroke()}}g.globalAlpha=1;g.restore();
+  const Cs=[DU.sx,DU.sy,DU.h],Cp=P(Cs),R=Math.min(st.w,st.h)/6.2*DU.gz,cam=[-Math.sin(DU.gyaw)*Math.cos(DU.gpitch),-Math.cos(DU.gyaw)*Math.cos(DU.gpitch),Math.sin(DU.gpitch)];
+  const segs=[];for(const c of DUCURVES){for(let k=0;k<c.p.length-1;k++){const a=duRot(c.p[k]),b=duRot(c.p[k+1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];segs.push({A:P([a[0]+Cs[0],a[1]+Cs[1],a[2]+Cs[2]]),B:P([b[0]+Cs[0],b[1]+Cs[1],b[2]+Cs[2]]),front:duV3(m,cam)>=0,col:c.col})}}
+  g.lineCap='round';for(const s of segs)if(!s.front){g.strokeStyle=s.col;g.globalAlpha=.22;g.lineWidth=1.3;g.beginPath();g.moveTo(s.A[0],s.A[1]);g.lineTo(s.B[0],s.B[1]);g.stroke()}g.globalAlpha=1;
+  const bg=g.createRadialGradient(Cp[0]-R*.35,Cp[1]-R*.4,R*.05,Cp[0],Cp[1],R);bg.addColorStop(0,'rgba(200,235,255,.34)');bg.addColorStop(.6,'rgba(70,120,160,.22)');bg.addColorStop(1,'rgba(20,40,60,.4)');g.fillStyle=bg;g.beginPath();g.arc(Cp[0],Cp[1],R,0,7);g.fill();g.strokeStyle='rgba(200,235,255,.35)';g.lineWidth=1;g.stroke();
+  for(const s of segs)if(s.front){g.strokeStyle=s.col;g.lineWidth=sm?2:2.6;g.beginPath();g.moveTo(s.A[0],s.A[1]);g.lineTo(s.B[0],s.B[1]);g.stroke()}g.lineCap='butt';
+  /* the light at the top, and the ray through the probe */
+  const N=[DU.sx,DU.sy,DU.h+1],Np=P(N),pr=DU.probe,W=[pr[0],pr[1],0],v=[W[0]-N[0],W[1]-N[1],W[2]-N[2]],vv=duV3(v,v),t=vv>0?-2*duV3([N[0]-Cs[0],N[1]-Cs[1],N[2]-Cs[2]],v)/vv:0,Sp=[N[0]+v[0]*t,N[1]+v[1]*t,N[2]+v[2]*t];
+  const Wp=P(W),Spp=P(Sp);g.setLineDash([5,4]);g.strokeStyle='rgba(255,246,200,.85)';g.lineWidth=1.4;g.beginPath();g.moveTo(Np[0],Np[1]);g.lineTo(Wp[0],Wp[1]);g.stroke();g.setLineDash([]);
+  g.save();g.shadowColor='#fff8d0';g.shadowBlur=18;duDot(g,Np[0],Np[1],sm?5:6,'#fff8d0');g.restore();duLab(g,Np[0]+9,Np[1]-8,'N',C.ink,fs+2);
+  duDot(g,Spp[0],Spp[1],4,PINK,'#fff');duDot(g,Wp[0],Wp[1],5,PINK,'#fff');if(!mini)duLab(g,Wp[0]+9,Wp[1]+16,'z',PINK,fs+2)}
+function duDrawPlane(st){const g=st.ctx,V=DU.PV,sm=st.w<360,C2=z=>c2p(V,st,z);g.fillStyle='#06070a';g.fillRect(0,0,st.w,st.h);lattice(g,st,V,{grid:'rgba(255,255,255,.06)',axis:'rgba(255,255,255,.3)',fs:sm?10:12,n:sm?4:6});
+  g.lineWidth=sm?1.8:2.4;g.lineCap='round';for(const c of DUCURVES){g.strokeStyle=c.col;for(const s of duShadowPath(c)){g.beginPath();s.forEach((w,k)=>{const Q=C2(w);k?g.lineTo(Q[0],Q[1]):g.moveTo(Q[0],Q[1])});g.stroke()}}g.lineCap='butt';
+  const z0=duMap([0,0]),zi=duShadow(duWorld([0,0,1]));if(z0){const Q=C2(z0);duDot(g,Q[0],Q[1],3.5,'#fff');duLab(g,Q[0]+6,Q[1]-6,'0 ↦',C.ink,sm?11:13)}if(zi){const Q=C2(zi);duDot(g,Q[0],Q[1],3.5,'#fff');duLab(g,Q[0]+6,Q[1]-6,'∞ ↦',C.ink,sm?11:13)}
+  const Q=C2(DU.probe);g.save();g.shadowColor=PINK;g.shadowBlur=12;duDot(g,Q[0],Q[1],sm?5:6.5,PINK,'#fff');g.restore();duLab(g,Q[0]+9,Q[1]-9,'z',PINK,sm?14:17)}
+/* point <-> line */
+function duLineSeg(g,st,V,L,col,w,dash){const a=L[0],b=L[1],c=L[2];if(!(Math.hypot(a,b)>1e-12))return;const[x0,y0]=p2c(V,st,0,st.h),[x1,y1]=p2c(V,st,st.w,0),pts=[];
+  if(Math.abs(b)>1e-12)for(const x of[x0,x1])pts.push([x,-(a*x+c)/b]);if(Math.abs(a)>1e-12)for(const y of[y0,y1])pts.push([-(b*y+c)/a,y]);const ins=pts.filter(p=>fin(p[0])&&fin(p[1])&&p[0]>=x0-1e-9&&p[0]<=x1+1e-9&&p[1]>=y0-1e-9&&p[1]<=y1+1e-9);
+  if(ins.length<2)return;const A=c2p(V,st,ins[0]),B=c2p(V,st,ins[ins.length-1]);g.strokeStyle=col;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();g.setLineDash([])}
+function duCircle(g,st,V,col){const O=c2p(V,st,[0,0]),r=st.h/(2*V.s);g.save();g.shadowColor=col;g.shadowBlur=10;g.strokeStyle=col;g.lineWidth=2.2;g.beginPath();g.arc(O[0],O[1],r,0,7);g.stroke();g.restore();g.fillStyle='rgba(88,196,221,.05)';g.fill()}
+function duDrawPP(st){const g=st.ctx,V=DU.PLV,sm=st.w<420,C2=z=>c2p(V,st,z),fs=sm?14:17;duBG(g,st);lattice(g,st,V,{grid:'rgba(255,255,255,.045)',axis:'rgba(255,255,255,.18)',labels:false});duCircle(g,st,V,C.blue);
+  const A=DU.LA,B=DU.LB,L=duX(duH(A),duH(B)),Q=duPole(L),K=9;
+  for(let k=0;k<K;k++){const u=-.6+1.2*k/(K-1)*1.8,p=[A[0]+(B[0]-A[0])*(u+.4),A[1]+(B[1]-A[1])*(u+.4)],col=`hsl(${190+k*14},80%,${58+k*2}%)`;duLineSeg(g,st,V,duPolar(p),col.replace('hsl','hsla').replace('%)','%,.5)'),1.2);const S=C2(p);duDot(g,S[0],S[1],3.2,col)}
+  duLineSeg(g,st,V,L,'#8fe0f0',2.4);for(const h of[A,B]){const S=C2(h);duDot(g,S[0],S[1],sm?7:8,'#0b0c0e','#8fe0f0')}
+  if(Q){const S=C2(Q);g.save();g.shadowColor='#8fe0f0';g.shadowBlur=14;duDot(g,S[0],S[1],6,'#8fe0f0','#fff');g.restore();duLab(g,S[0]+10,S[1]-10,'pole of the blue line',  '#bff0fa',fs-2)}
+  const P=DU.P,r2=P[0]*P[0]+P[1]*P[1],pol=duPolar(P);
+  if(r2>1+1e-9){const d=Math.sqrt(r2-1),M=[P[0]/r2,P[1]/r2],n=[-P[1]/Math.sqrt(r2),P[0]/Math.sqrt(r2)],h=d/Math.sqrt(r2);for(const s of[-1,1]){const T=[M[0]+s*h*n[0],M[1]+s*h*n[1]],a=C2(P),b=C2(T);g.strokeStyle='rgba(244,211,69,.45)';g.lineWidth=1.3;g.setLineDash([4,4]);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([]);duDot(g,b[0],b[1],3.5,C.yellow)}}
+  if(r2>1e-10)duLineSeg(g,st,V,pol,C.yellow,2.6);const S=C2(P);g.save();g.shadowColor=C.yellow;g.shadowBlur=14;duDot(g,S[0],S[1],sm?7:8,C.yellow,'#fff');g.restore();duLab(g,S[0]+11,S[1]-11,'P',C.yellow,fs+3);
+  if(r2>1e-10){const F=[P[0]/r2,P[1]/r2],T=C2(F);duLab(g,T[0]+10,T[1]+18,'polar of P',C.yellow,fs-2)}else duLab(g,st.w/2,st.h-18,'P at the centre: its polar is the line at infinity',C.yellow,fs-2,'center')}
+function duDrawPascal(st){const g=st.ctx,V=DU.PLV,sm=st.w<420,C2=z=>c2p(V,st,z),fs=sm?13:16,R=duPascal(DU.ang);duBG(g,st);lattice(g,st,V,{grid:'rgba(255,255,255,.04)',axis:'rgba(255,255,255,.14)',labels:false});duCircle(g,st,V,'rgba(255,255,255,.75)');
+  const Ap=R.A.map(duE);for(let i=0;i<6;i++){duLineSeg(g,st,V,duX(R.A[i],R.A[(i+1)%6]),'rgba(255,121,198,.32)',1.1);const a=C2(Ap[i]),b=C2(Ap[(i+1)%6]);g.strokeStyle=PINK;g.lineWidth=2.2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+  for(const L of R.T)duLineSeg(g,st,V,L,'rgba(92,208,179,.3)',1.1);const Vp=R.V.map(duE);for(let i=0;i<6;i++){const a=Vp[i],b=Vp[(i+1)%6];if(a&&b){const A=C2(a),B=C2(b);g.strokeStyle=C.teal;g.lineWidth=2.2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}}
+  for(const D of R.D)duLineSeg(g,st,V,D,'rgba(92,208,179,.75)',1.4,[6,5]);
+  duLineSeg(g,st,V,R.line,'#ffd0ec',2.6);for(const X of[R.X,R.Y,R.Z]){const e=duE(X);if(e){const S=C2(e);g.save();g.shadowColor=PINK;g.shadowBlur=10;duDot(g,S[0],S[1],5,PINK,'#fff');g.restore()}}
+  const Be=duE(R.B);if(Be){const S=C2(Be);g.save();g.shadowColor=C.teal;g.shadowBlur=16;duDot(g,S[0],S[1],6.5,C.teal,'#fff');g.restore();duLab(g,S[0]+10,S[1]+18,'Brianchon point',C.teal,fs)}
+  Ap.forEach((p,i)=>{const S=C2(p);duDot(g,S[0],S[1],sm?6:7,'#fff',PINK);duLab(g,S[0]+(p[0]>=0?9:-9),S[1]+(p[1]>=0?-9:18),String(i+1),'#fff',fs-1,p[0]>=0?'left':'right')});
+  {const L=R.line;const[x0,y0]=p2c(V,st,0,st.h),[x1]=p2c(V,st,st.w,0);if(Math.abs(L[1])>1e-9){const x=x0+(x1-x0)*.08,y=-(L[0]*x+L[2])/L[1],S=C2([x,y]);if(S[1]>20&&S[1]<st.h-10)duLab(g,S[0],S[1]-8,'Pascal line','#ffd0ec',fs)}}}
+function duLV2(st){let lo=Infinity,hi=-Infinity;for(let p=-3.2;p<=3.2;p+=.2){const v=duLstar(p);if(fin(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}const mid=fin(lo)?(lo+hi)/2:0,span=fin(lo)?Math.max(1,(hi-lo)*.62):2;return cview(0,mid,Math.max(span,3.6*st.h/Math.max(1,st.w)))}
+const DUSLOPES=[-3,-2.25,-1.5,-1,-.5,0,.5,1,1.5,2.25,3];
+function duDrawLeg(st){const g=st.ctx,V=DU.LV,sm=st.w<420,C2=z=>c2p(V,st,z),fs=sm?13:16;duBG(g,st);lattice(g,st,V,{grid:'rgba(255,255,255,.05)',axis:'rgba(255,255,255,.35)',labels:false});
+  const[x0]=p2c(V,st,0,0),[x1]=p2c(V,st,st.w,0);DUSLOPES.forEach((p,k)=>{const x=duLinv(p),col=`hsla(${200+k*13},80%,62%,.42)`;duLineSeg(g,st,V,[p,-1,duLf(x)-p*x],col,1.1)});
+  g.strokeStyle='#fff';g.lineWidth=2.6;g.beginPath();let first=true;for(let i=0;i<=240;i++){const x=x0+(x1-x0)*i/240,y=duLf(x),S=C2([x,y]);if(!fin(S[1])||S[1]<-2000){first=true;continue}first?g.moveTo(S[0],S[1]):g.lineTo(S[0],S[1]);first=false}g.stroke();
+  const L=duLegendre(DU.x0);duLineSeg(g,st,V,[L.p,-1,L.f-L.p*L.x],PINK,2.4);const I=C2([0,-L.fstar]);duDot(g,I[0],I[1],4.5,PINK,'#fff');duLab(g,I[0]+8,I[1]+16,'−f*(p)',PINK,fs);
+  const T=C2([L.x,L.f]);g.save();g.shadowColor=PINK;g.shadowBlur=12;duDot(g,T[0],T[1],sm?7:8,PINK,'#fff');g.restore();
+  const vtx=C2([DU.xm,DU.ym]),bx=DU.xm+1.2,bh=C2([bx,duLf(bx)]);duDot(g,vtx[0],vtx[1],sm?7:8,'#0b0c0e','#fff');duDot(g,bh[0],bh[1],sm?7:8,'#0b0c0e',C.blue);
+  duLab(g,T[0]+12,T[1]+4,'slope p',PINK,fs);duLab(g,st.w-12,22,'y = f(x)','#fff',fs+1,'right')}
+function duDrawLegDual(st){const g=st.ctx,V=duLV2(st),sm=st.w<360,C2=z=>c2p(V,st,z),fs=sm?11:14;g.fillStyle='#06070a';g.fillRect(0,0,st.w,st.h);lattice(g,st,V,{grid:'rgba(255,255,255,.05)',axis:'rgba(255,255,255,.3)',labels:false});
+  g.strokeStyle=C.yellow;g.lineWidth=2.2;g.beginPath();for(let i=0;i<=200;i++){const p=-4+8*i/200,S=C2([p,duLstar(p)]);i?g.lineTo(S[0],S[1]):g.moveTo(S[0],S[1])}g.stroke();
+  DUSLOPES.forEach((p,k)=>{const S=C2([p,duLstar(p)]);duDot(g,S[0],S[1],sm?3:4,`hsl(${200+k*13},80%,62%)`)});
+  const L=duLegendre(DU.x0);duLineSeg(g,st,V,[L.x,-1,L.fstar-L.x*L.p],'rgba(255,255,255,.55)',1.2,[4,4]);const S=C2([L.p,L.fstar]);g.save();g.shadowColor=PINK;g.shadowBlur=12;duDot(g,S[0],S[1],sm?5:6.5,PINK,'#fff');g.restore();
+  if(!sm){duLab(g,st.w-10,20,'y = f*(p)',C.yellow,fs,'right');duLab(g,S[0]+9,S[1]-9,'(p, f*(p))',PINK,fs)}}
+/* ---- one draw for both canvases ---- */
+const DUCAP={vor:['Voronoi cells, and their dual: the Delaunay triangulation','lifted onto z = x² + y²'],globe:['drag the ball to roll it · light from the top point N','its shadow on the plane'],
+  pp:['drag P, or the ends of the blue line',''],pascal:['drag the six points around the circle',''],leg:['drag the pink point, the white base or the blue handle','the dual curve: (slope, intercept)']};
+function duDraw(){const a=DA,b=DB;if(DU.view==='vor'){if(a.w)duDrawVor(a);if(b.w)duDrawLift(b)}else if(DU.view==='globe'){if(a.w)duDrawGlobe(a);if(b.w)duDrawPlane(b)}
+  else{if(a.w)DU.sub==='pp'?duDrawPP(a):DU.sub==='pascal'?duDrawPascal(a):duDrawLeg(a);if(b.w&&DU.sub==='leg')duDrawLegDual(b)}}
+function duRead(){let h='';const n3=v=>(v<0?'−':'')+Math.abs(v).toFixed(3),cz=z=>`${n3(z[0])} ${z[1]<0?'−':'+'} ${Math.abs(z[1]).toFixed(3)}i`;
+  if(DU.view==='vor'){const G=DU.geo,n=DU.seeds.length,t=G?G.tris.length:0,e=G?G.edges.length:0,T=G&&G.tris[G.sel];let inside=0;if(T)DU.seeds.forEach((p,i)=>{if(i!==T.a&&i!==T.b&&i!==T.c&&(p[0]-T.x)**2+(p[1]-T.y)**2<T.r2*(1-1e-9))inside++});
+    h=`${n} seed${n===1?'':'s'} ↔ ${n} Voronoi cell${n===1?'':'s'}<br>${e} shared border${e===1?'':'s'} ↔ ${e} Delaunay edge${e===1?'':'s'}<br>${t} Voronoi corner${t===1?'':'s'} ↔ ${t} Delaunay triangle${t===1?'':'s'}`;
+    h+=T?`<br><small>Selected triangle: its circle has centre (${n3(T.x)}, ${n3(T.y)}) and radius ${Math.sqrt(T.r2).toFixed(3)}, and ${inside} other seed${inside===1?'':'s'} inside it.</small>`:`<br><small>${n<3?'Triangles need at least three seeds.':'All the seeds lie on one line, so the borders are parallel and there are no corners or triangles.'}</small>`;
+    if(DU.dup)h+=`<br><small>${DU.dup} duplicate or invalid seed${DU.dup===1?' was':'s were'} merged away.</small>`}
+  else if(DU.view==='globe'){const M=duMob(),w=duMobAt(DU.probe),gw=duMap(DU.probe);h=`w = (az + b) / (cz + d)<br><small>a = ${cz(M.a)}, b = ${cz(M.b)}<br>c = ${cz(M.c)}, d = ${cz(M.d)}</small><br>z = ${cz(DU.probe)}`;
+    const back=DU.probe,ss=duISt(back),rt=duSt(ss);h+=w?`<br>w = ${cz(w)}`:'<br>w = ∞ (z lands on the light)';if(w&&gw)h+=`<br><small>Formula and the ball's shadow differ by ${duSci(Math.hypot(w[0]-gw[0],w[1]-gw[1]))}; plane → ball → plane returns z to within ${duSci(Math.hypot(rt[0]-back[0],rt[1]-back[1]))}.</small>`}
+  else if(DU.sub==='pp'){const P=DU.P,r2=P[0]*P[0]+P[1]*P[1],pl=duPolar(P),bk=duPole(pl);h=`P = (${n3(P[0])}, ${n3(P[1])}), ${r2>1+1e-9?'outside':r2<1-1e-9?'inside':'on'} the circle<br>polar of P: ${n3(P[0])} x ${P[1]<0?'−':'+'} ${Math.abs(P[1]).toFixed(3)} y = 1`;
+    if(r2<1e-12)h=`P = (0, 0), the centre of the circle<br>polar of P: the line at infinity<br><small>Its pole is the centre again, so the dictionary still runs both ways.</small>`;else h+=`<br><small>Pole of that line: (${n3(bk[0])}, ${n3(bk[1])}). Back to P.</small>`;const L=duX(duH(DU.LA),duH(DU.LB)),Q=duPole(L);h+=Q?`<br><small>The blue line's pole is (${n3(Q[0])}, ${n3(Q[1])}); the polars of the points on the line all pass through it.</small>`:'<br><small>The blue line passes through the centre, so its pole is at infinity: the polars of its points are all parallel.</small>'}
+  else if(DU.sub==='pascal'){const R=duPascal(DU.ang),B=duE(R.B),pp=R.pole;h=`Pascal: the three pink crossings are collinear<br><small>(determinant ${duSci(R.collinear)})</small><br>Brianchon: the three teal diagonals meet<br><small>(determinant ${duSci(R.concurrent)})</small>`;
+    if(B&&pp)h+=`<br><small>Brianchon point (${n3(B[0])}, ${n3(B[1])}); pole of the Pascal line (${n3(pp[0])}, ${n3(pp[1])}).</small>`;else h+='<br><small>One of the points has gone off to infinity for this hexagon.</small>'}
+  else{const L=duLegendre(DU.x0);h=`f(x) = ${DU.la.toFixed(2)} x²/2 + ${DU.lc.toFixed(2)} x⁴/4 ${duLb()<0?'−':'+'} ${Math.abs(duLb()).toFixed(2)} x ${duLd()<0?'−':'+'} ${Math.abs(duLd()).toFixed(2)}<br>at x = ${n3(L.x)}: slope p = f′(x) = ${n3(L.p)}<br>f*(p) = p x − f(x) = ${n3(L.fstar)}<br><small>Transform again: f**(x) = ${n3(L.fss)} against f(x) = ${n3(L.f)}, and the slope of f* at p is ${n3(L.xback)}, which is x again.</small>`}
+  $('#du-read').innerHTML=h}
+const DUHELP={vor:'Tap empty space to plant a seed, drag a seed to move it, tap a seed to pull it out. Switch the tap to "empty circle" to pick a Delaunay triangle: its circle passes through three seeds with none inside, and its centre is a corner of the Voronoi map.',
+  globe:'Drag the ball to roll it, and drag the plane beside it to move z. The light at the top casts every curve on the ball onto the plane: blue and yellow lines are circles through N, the pink and purple circles miss N. Roll, lift or slide the ball and the shadows move by a Möbius transformation.',
+  pp:'Drag P: its polar line follows. Drag the ends of the blue line: the polars of its points all pass through one point, the line\'s pole.',pascal:'Six points on a circle (pink hexagon) and the six tangents there (teal hexagon). The pink line is Pascal\'s line, the teal point is Brianchon\'s point, and each is the dual of the other.',
+  leg:'A convex curve is also the family of its tangent lines. Each tangent becomes one point (slope, f*) in the inset; the coloured lines and dots match up.'};
+const reqDU=raf(()=>{duDraw()});
+function duReq(){reqDU();duRead()}
+const DA=canv('#du-a',()=>reqDU()),DB=canv('#du-b',()=>reqDU());
+const sDuH=slider($('#du-gslid'),{id:'du-h',label:'Lift the ball',min:-.8,max:1.5,step:.01,value:0,fmt:v=>v.toFixed(2),on:v=>{DU.h=v;duReq()}});
+const sDuX=slider($('#du-gslid'),{id:'du-sx',label:'Slide it along x',min:-2,max:2,step:.01,value:0,fmt:v=>v.toFixed(2),on:v=>{DU.sx=v;duReq()}});
+const sDuY=slider($('#du-gslid'),{id:'du-sy',label:'Slide it along y',min:-2,max:2,step:.01,value:0,fmt:v=>v.toFixed(2),on:v=>{DU.sy=v;duReq()}});
+const sDuC=slider($('#du-lslid'),{id:'du-lc',label:'Quartic bend c',min:0,max:1.2,step:.01,value:.25,fmt:v=>v.toFixed(2),on:v=>{DU.lc=v;duReq()}});
+function duSolo(){const solo=DU.view==='polar'&&DU.sub!=='leg',st=$('#du-stage');if(solo){const pa=$('#du-a').parentElement;if(pa.classList.contains('mini'))st.querySelectorAll(':scope>.pane').forEach(p=>{p.classList.toggle('full');p.classList.toggle('mini')})}st.classList.toggle('solo',solo)}
+function duSetView(v){if(!['vor','globe','polar'].includes(v))return;DU.view=v;for(const b of $('#du-view').children)b.classList.toggle('on',b.dataset.v===v);for(const k of['vor','globe','polar'])$('#du-c-'+k).hidden=k!==v;duSub(DU.sub,true)}
+function duSub(s,quiet){if(!['pp','pascal','leg'].includes(s))return;DU.sub=s;for(const b of $('#du-sub').children)b.classList.toggle('on',b.dataset.s===s);$('#du-lslid').hidden=s!=='leg';$('#du-pbtns').hidden=s!=='pascal';
+  const k=DU.view==='polar'?s:DU.view;$('#du-help').textContent=DUHELP[k];$('#du-capa').textContent=DUCAP[k][0];$('#du-capb').textContent=DUCAP[k][1];duSolo();duReq()}
+$('#du-view').addEventListener('click',e=>{const b=e.target.closest('button');if(b)duSetView(b.dataset.v)});
+$('#du-sub').addEventListener('click',e=>{const b=e.target.closest('button');if(b)duSub(b.dataset.s)});
+$('#du-tap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DU.tap=b.dataset.t;for(const x of $('#du-tap').children)x.classList.toggle('on',x===b)});
+$('#du-layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.l,nm={cells:'Voronoi cells',del:'Delaunay',circ:'All circles'};const k=l==='circ'?'allc':l;DU[k]=!DU[k];b.textContent=nm[l]+': '+(DU[k]?'on':'off');b.classList.toggle('pri',DU[k]);reqDU()});
+$('#du-drift').onclick=e=>{DU.drift=!DU.drift;e.currentTarget.textContent=DU.drift?'Stop drifting':'Drift';if(DU.drift)DU.vel=DU.seeds.map(()=>{const a=Math.random()*TAU;return[.12*Math.cos(a),.12*Math.sin(a)]})};
+$('#du-rand').onclick=()=>duSeeds(duRand(16));
+$('#du-grid').onclick=()=>{const P=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)P.push([i*.34,j*.34]);duSeeds(P)};
+$('#du-line').onclick=()=>{const P=[];for(let i=0;i<7;i++)P.push([-.9+i*.3,-.5+i*.15]);P.push([-.3,-.2]);duSeeds(P)};
+$('#du-clear').onclick=()=>duSeeds([]);
+$('#du-spin').onclick=e=>{DU.spin=!DU.spin;e.currentTarget.textContent=DU.spin?'Stop':'Tumble'};
+$('#du-flip').onclick=()=>{duTurn([1,0,0],Math.PI);duReq()};
+$('#du-greset').onclick=()=>{DU.q=[1,0,0,0];DU.spin=false;$('#du-spin').textContent='Tumble';sDuH.set(0);sDuX.set(0);sDuY.set(0);DU.probe=[.9,.55];duReq()};
+$('#du-pplay').onclick=e=>{DU.play=!DU.play;e.currentTarget.textContent=DU.play?'Pause':'Play'};
+$('#du-preset').onclick=()=>{DU.ang=[2.1,1,4.68,0,5.51,3.76];DU.hp=0;duReq()};
+/* pointer handling: one small engine for all the flat views; synthetic wheels (the global double tap) are ignored where taps already mean something */
+function duPtr(st,o){const el=st.cv,pts=new Map();let mode=null,start=null,pin=null,moved=false;
+  el.addEventListener('wheel',e=>{e.preventDefault();if(!e.isTrusted&&!o.dbl())return;o.zoom&&o.zoom(pos(st,e),Math.pow(1.0016,e.deltaY))},{passive:false});
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const p=pos(st,e);pts.set(e.pointerId,p);
+    if(pts.size===2){const[a,b]=[...pts.values()];pin={d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),c:[(a[0]+b[0])/2,(a[1]+b[1])/2]};mode='pinch';return}
+    moved=false;start=p;mode=o.down(p,e.pointerType==='touch')||'pan'});
+  el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pos(st,e),q=pts.get(e.pointerId);pts.set(e.pointerId,p);
+    if(mode==='pinch'){if(pts.size===2){const[a,b]=[...pts.values()],d=Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]));o.zoom&&o.zoom(pin.c,pin.d/d);pin.d=d}return}
+    if(Math.hypot(p[0]-start[0],p[1]-start[1])>5)moved=true;if(!moved)return;
+    if(mode==='pan')o.pan&&o.pan(p[0]-q[0],p[1]-q[1],p);else if(mode&&mode.move)mode.move(p)});
+  const up=e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);pts.delete(e.pointerId);if(pts.size)return;
+    if(mode==='pan'&&!moved)o.tap&&o.tap(p);else if(mode&&mode.up)mode.up(moved,p);mode=null};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+const duZoomV=(st,V,lo,hi)=>(p,f)=>{const c=p2c(V,st,p[0],p[1]),ns=Math.max(lo,Math.min(hi,V.s*f)),k=ns/V.s;V.cx=c[0]+(V.cx-c[0])*k;V.cy=c[1]+(V.cy-c[1])*k;V.s=ns;duReq()};
+const duPanV=(st,V)=>(dx,dy)=>{const k=2*V.s/st.h;V.cx-=dx*k;V.cy+=dy*k;duReq()};
+const duNear=(st,V,p,q,r)=>{const S=c2p(V,st,q);return Math.hypot(S[0]-p[0],S[1]-p[1])<r};
+duPtr(DA,{dbl:()=>DU.view==='globe',
+  down(p,touch){const r=touch?26:16;
+    if(DU.view==='vor'){const V=DU.V;let hit=-1,bd=r;DU.seeds.forEach((q,i)=>{const S=c2p(V,DA,q),d=Math.hypot(S[0]-p[0],S[1]-p[1]);if(d<bd){bd=d;hit=i}});if(hit<0)return null;DU.sel=hit;
+      return{move(q){DU.seeds[hit]=p2c(V,DA,q[0],q[1]);duGeo();duReq()},up(moved){if(!moved){DU.seeds.splice(hit,1);DU.sel=-1;duGeo()}duReq()}}}
+    if(DU.view==='globe'){const P=duGP(DA),Cp=P([DU.sx,DU.sy,DU.h]),R=Math.min(DA.w,DA.h)/6.2*DU.gz;if(Math.hypot(p[0]-Cp[0],p[1]-Cp[1])>R*1.1)return null;let last=p;
+      return{move(q){const dx=q[0]-last[0],dy=q[1]-last[1];last=q;const cy=Math.cos(DU.gyaw),sy=Math.sin(DU.gyaw),cp=Math.cos(DU.gpitch),sp=Math.sin(DU.gpitch),r=[cy,-sy,0],u=[sy*sp,cy*sp,cp];
+        duTurn([u[0]*dx+r[0]*dy,u[1]*dx+r[1]*dy,u[2]*dx+r[2]*dy],Math.hypot(dx,dy)/R);DU.spin=false;$('#du-spin').textContent='Tumble';duReq()}}}
+    if(DU.sub==='pp'){const V=DU.PLV;for(const k of['P','LA','LB'])if(duNear(DA,V,p,DU[k],r))return{move(q){DU[k]=p2c(V,DA,q[0],q[1]);duReq()}};return null}
+    if(DU.sub==='pascal'){const V=DU.PLV;for(let i=0;i<6;i++){const a=DU.ang[i];if(duNear(DA,V,p,[Math.cos(a),Math.sin(a)],r)){DU.play=false;$('#du-pplay').textContent='Play';return{move(q){const w=p2c(V,DA,q[0],q[1]);if(Math.hypot(w[0],w[1])>1e-9){DU.ang[i]=Math.atan2(w[1],w[0]);duReq()}}}}}return null}
+    const V=DU.LV,L=duLegendre(DU.x0);if(duNear(DA,V,p,[L.x,L.f],r))return{move(q){const w=p2c(V,DA,q[0],q[1]);if(fin(w[0])){DU.x0=Math.max(-8,Math.min(8,w[0]));duReq()}}};
+    if(duNear(DA,V,p,[DU.xm,DU.ym],r))return{move(q){const w=p2c(V,DA,q[0],q[1]);const dx=w[0]-DU.xm;DU.xm=Math.max(-4,Math.min(4,w[0]));DU.ym=Math.max(-6,Math.min(6,w[1]));DU.x0+=dx;duReq()}};
+    const bx=DU.xm+1.2;if(duNear(DA,V,p,[bx,duLf(bx)],r))return{move(q){const w=p2c(V,DA,q[0],q[1]),u=1.2,K=((DU.xm+u)**4-DU.xm**4)/4-DU.xm**3*u,a=(w[1]-DU.ym-DU.lc*K)/(u*u/2);if(fin(a)){DU.la=Math.max(.15,Math.min(4,a));duReq()}}};return null},
+  pan(dx,dy){if(DU.view==='vor')return;if(DU.view==='globe'){DU.gyaw+=dx*.01;DU.gpitch=Math.max(-.2,Math.min(1.45,DU.gpitch+dy*.01));reqDU();return}duPanV(DA,DU.sub==='leg'?DU.LV:DU.PLV)(dx,dy)},
+  zoom(p,f){if(DU.view==='vor')return duZoomV(DA,DU.V,.35,3)(p,f);if(DU.view==='globe'){DU.gz=Math.max(.5,Math.min(3,DU.gz/f));reqDU();return}duZoomV(DA,DU.sub==='leg'?DU.LV:DU.PLV,.4,40)(p,f)},
+  tap(p){if(DU.view==='vor'){const w=p2c(DU.V,DA,p[0],p[1]);if(DU.tap==='add'&&DU.seeds.length<120){DU.seeds.push(w);DU.sel=DU.seeds.length-1}else DU.tp=w;duGeo();duReq()}else if(DU.view==='polar'&&DU.sub==='pp'){DU.P=p2c(DU.PLV,DA,p[0],p[1]);duReq()}}});
+duPtr(DB,{dbl:()=>DU.view==='globe',
+  down(p){if(DU.view==='vor'){let last=p;return{move(q){DU.lp+=(q[0]-last[0])*.01;DU.lpt=Math.max(-.3,Math.min(1.4,(DU.lpt||.5)+(q[1]-last[1])*.01));last=q;reqDU()}}}
+    if(DU.view==='globe'){const at=q=>{const w=p2c(DU.PV,DB,q[0],q[1]);if(fin(w[0])&&fin(w[1])){DU.probe=w;duReq()}};at(p);return{move:at}}
+    if(DU.sub==='leg'){const at=q=>{const V=duLV2(DB),w=p2c(V,DB,q[0],q[1]);const x=duLinv(Math.max(-30,Math.min(30,w[0])));if(fin(x)){DU.x0=x;duReq()}};at(p);return{move:at}}return null},
+  zoom(p,f){if(DU.view==='globe')duZoomV(DB,DU.PV,.3,60)(p,f)},pan(dx,dy){if(DU.view==='globe')duPanV(DB,DU.PV)(dx,dy)}});
+loop(t=>{const dt=Math.min(.05,Math.max(0,(t-DU.last)/1000));DU.last=t;if(!active('duality'))return;DU.t+=dt;
+  if(DU.view==='vor'&&DU.drift&&DU.seeds.length){const[x0,y0,x1,y1]=duVorView(DA);DU.seeds.forEach((p,i)=>{const v=DU.vel[i]||(DU.vel[i]=[0,0]);v[0]+=(Math.random()-.5)*.02;v[1]+=(Math.random()-.5)*.02;const m=Math.hypot(...v);if(m>.18){v[0]*=.18/m;v[1]*=.18/m}
+      p[0]+=v[0]*dt;p[1]+=v[1]*dt;if(p[0]<x0+.03||p[0]>x1-.03)v[0]=-v[0];if(p[1]<y0+.03||p[1]>y1-.03)v[1]=-v[1];p[0]=Math.max(x0+.02,Math.min(x1-.02,p[0]));p[1]=Math.max(y0+.02,Math.min(y1-.02,p[1]))});duGeo();duReq()}
+  else if(DU.view==='globe'&&DU.spin){duTurn([1,.35,0],dt*.7);duReq()}
+  else if(DU.view==='polar'&&DU.sub==='pascal'&&DU.play&&!reduce){const sp=[.06,-.04,.03,.05,-.035,.045];DU.ang=DU.ang.map((a,i)=>a+sp[i]*dt);duReq()}});
+duSetView('vor');
+window.mathExplorer=Object.assign(window.mathExplorer||{},{duality:{view:v=>{duSetView(v);return DU.view},sub:s=>{duSub(s);return DU.sub},seeds:P=>{duSeeds(P);return{n:DU.seeds.length,dup:DU.dup}},
+  delaunay:P=>{const{pts}=duClean(P),v=duVoronoi(pts);return{points:pts,tris:duDelaunay(pts).map(t=>({v:[t.a,t.b,t.c],x:t.x,y:t.y,r2:t.r2})),vedges:v.edges}},
+  state:()=>{const G=DU.geo;return{view:DU.view,sub:DU.sub,n:DU.seeds.length,tris:G?G.tris.length:0,edges:G?G.edges.length:0,dup:DU.dup,sel:G?G.sel:-1,P:DU.P.slice(),x0:DU.x0,probe:DU.probe.slice(),zoom:DU.V.s}},
+  stereo:(x,y)=>duISt([x,y]),unstereo:(X,Y,Z)=>duSt([X,Y,Z]),
+  sphere:o=>{o=o||{};if(Array.isArray(o.q)&&o.q.length===4&&o.q.every(fin)){const m=Math.hypot(...o.q);if(m>1e-12)DU.q=o.q.map(x=>x/m)}if(fin(o.h))sDuH.set(Math.max(-.8,Math.min(1.5,o.h)));if(fin(o.sx))sDuX.set(Math.max(-2,Math.min(2,o.sx)));if(fin(o.sy))sDuY.set(Math.max(-2,Math.min(2,o.sy)));
+    if(Array.isArray(o.probe)&&o.probe.every(fin))DU.probe=o.probe.slice(0,2);duReq();return{q:DU.q.slice(),h:DU.h,sx:DU.sx,sy:DU.sy}},
+  mobius:z=>duMobAt(z),project:z=>duMap(z),
+  polar:P=>duPolar(P),pole:L=>duPole(L),setP:P=>{if(Array.isArray(P)&&P.every(fin))DU.P=P.slice(0,2);duReq();return DU.P.slice()},
+  pascal:a=>{const R=duPascal(Array.isArray(a)&&a.length===6&&a.every(fin)?a:DU.ang);return{collinear:R.collinear,concurrent:R.concurrent,B:duE(R.B),pole:R.pole}},
+  legendre:x=>duLegendre(x),setX:x=>{if(fin(x))DU.x0=Math.max(-8,Math.min(8,x));duReq();return DU.x0}}});
 
 /* ================= GALLERY (persistent tile strip) ================= */
 {const gal=$('#gallery');document.querySelectorAll('#home .tile').forEach(t=>{const a=document.createElement('a');a.href=t.getAttribute('href');a.dataset.tab=a.href.split('#')[1];const im=document.createElement('img');im.src=t.querySelector('img').getAttribute('src');im.alt='';im.loading='lazy';const sp=document.createElement('span');sp.textContent=t.querySelector('h2').textContent;a.append(im,sp);gal.appendChild(a)});
   const hdr=()=>document.documentElement.style.setProperty('--hdr',(document.querySelector('header').offsetHeight+8)+'px');hdr();addEventListener('resize',hdr)}
 /* ================= ROUTING ================= */
-const TABS=['home','hodge','padic','mandelbrot','polynomials','zeta','pendulum','newton','quaternions','life','collatz','times','rectangle','sandpile','stokes','coloring'];
+const TABS=['home','hodge','padic','mandelbrot','polynomials','zeta','pendulum','newton','quaternions','life','collatz','times','rectangle','sandpile','stokes','coloring','duality'];
 try{history.scrollRestoration='manual'}catch(e){}
 function route(){let h=location.hash.slice(1);if(!TABS.includes(h))h='home';for(const t of TABS){$('#'+t).classList.toggle('on',t===h);const tb=$('#tab-'+t);if(tb)tb.classList.toggle('on',t===h)}scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0));setTimeout(()=>scrollTo(0,0),60);document.body.dataset.tab=h;document.querySelectorAll('#gallery a').forEach(a=>a.classList.toggle('on',a.dataset.tab===h));
   if(h==='collatz'&&!Z.inited){Z.inited=true;requestAnimationFrame(()=>zcompute())}}
