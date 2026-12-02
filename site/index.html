@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Math Explorer</title>
 <link rel="artifact-thumbnail" href="og.jpg">
-<meta name="description" content="Seventeen interactive math playgrounds: quaternions, the Riemann zeta function, the Hodge conjecture, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, the Game of Life, the inscribed rectangle problem, sandpiles, Stokes' theorem, map colouring, duality, and spinning bodies.">
+<meta name="description" content="Seventeen interactive math playgrounds: quaternions, the Riemann zeta function, the Hodge conjecture, p-adic numbers, Collatz, monodromy, Mandelbrot and Julia sets, the double pendulum, Newton's fractal, times tables, the Game of Life, the inscribed rectangle problem, sandpiles, Stokes' theorem, map coloring, duality, and spinning bodies.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Math Explorer">
 <meta property="og:description" content="Seventeen interactive math playgrounds you can drag, zoom and break.">
@@ -23,7 +23,7 @@
 VOICE: quiet, curious, chalk-on-blackboard; the math moves, the chrome stays still
 IDEA: an animated lecture blackboard - each tab is one living figure you can grab and bend
 PICTURE: large canvases drawn in 3b1b blues, yellows and teals on near-black
-COLOUR and TYPE: #0e0f12 ground, blue #58c4dd, yellow #f4d345, teal #5cd0b3, red #fc6255; STIX Two Text for math, Inter for controls
+COLOR and TYPE: #0e0f12 ground, blue #58c4dd, yellow #f4d345, teal #5cd0b3, red #fc6255; STIX Two Text for math, Inter for controls
 LAYOUT: tab row, figures left with a control rail right; stacks under 900px as figure then controls
 */
 :root{color-scheme:dark;--bg:#0e0f12;--panel:#16181d;--line:#2a2e36;--ink:#e8e6e1;--dim:#9aa0a8;--blue:#58c4dd;--yellow:#f4d345}
@@ -34,7 +34,11 @@ body{font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 header{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:12px max(3vw,14px);border-bottom:1px solid var(--line)}
 h1{font:600 28px/1.05 "STIX Two Text",Georgia,serif;margin:0}
 h1 i{color:var(--blue)}
-nav{display:flex;gap:6px;overflow-x:auto;max-width:100%}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+header nav::-webkit-scrollbar{display:none}
+header nav.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
+header nav.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}
+header nav.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 48px),transparent)}
 nav a{flex:none;color:var(--dim);text-decoration:none;padding:0 15px;border-radius:999px;border:1px solid transparent;font-weight:500;min-height:44px;display:flex;align-items:center}
 nav a.on{color:#0b0c0e;background:var(--blue)}
 nav a:not(.on):hover{border-color:var(--line);color:var(--ink)}
@@ -175,23 +179,23 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <a href="#polynomials" id="tab-polynomials">Polynomial roots</a>
     <a href="#zeta" id="tab-zeta">Riemann zeta</a>
     <a href="#pendulum" id="tab-pendulum">Double pendulum</a>
+    <a href="#coloring" id="tab-coloring">Map coloring</a>
     <a href="#newton" id="tab-newton">Newton fractal</a>
-    <a href="#quaternions" id="tab-quaternions">Quaternions</a>
-    <a href="#life" id="tab-life">Game of Life</a>
-    <a href="#collatz" id="tab-collatz">Collatz family</a>
-    <a href="#times" id="tab-times">Times tables</a>
-    <a href="#rectangle" id="tab-rectangle">Inscribed rectangle</a>
     <a href="#sandpile" id="tab-sandpile">Sandpiles</a>
     <a href="#stokes" id="tab-stokes">Stokes' theorem</a>
-    <a href="#coloring" id="tab-coloring">Map colouring</a>
-    <a href="#duality" id="tab-duality">Duality</a>
+    <a href="#rectangle" id="tab-rectangle">Inscribed rectangle</a>
+    <a href="#quaternions" id="tab-quaternions">Quaternions</a>
     <a href="#spin" id="tab-spin">Spinning bodies</a>
+    <a href="#times" id="tab-times">Times tables</a>
+    <a href="#duality" id="tab-duality">Duality</a>
+    <a href="#life" id="tab-life">Game of Life</a>
+    <a href="#collatz" id="tab-collatz">Collatz family</a>
   </nav>
 </header>
 <div id="toast" role="status" hidden></div>
 <nav id="gallery" aria-label="Playgrounds"></nav>
 <main>
-<section id="home"><p class="lede">Seventeen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Map colouring</h2><p>Four colours for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a><a class="tile" href="#duality"><img src="thumbs/duality.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Duality</h2><p>Voronoi cells and Delaunay triangles, a globe and its shadow, points and lines: one picture, read two ways.</p></div></a><a class="tile" href="#spin"><img src="thumbs/spin.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Spinning bodies</h2><p>A T-handle that flips forever, a coin that whirs to infinity, a top that will not fall.</p></div></a></div></section>
+<section id="home"><p class="lede">Seventeen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Map coloring</h2><p>Four colors for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#spin"><img src="thumbs/spin.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Spinning bodies</h2><p>A T-handle that flips forever, a coin that whirs to infinity, a top that will not fall.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#duality"><img src="thumbs/duality.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Duality</h2><p>Voronoi cells and Delaunay triangles, a globe and its shadow, points and lines: one picture, read two ways.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a></div></section>
 
 
 <section id="quaternions">
@@ -226,7 +230,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <li><b>𝕆</b><span>Octonions, with 8 numbers. <em>Cost: even (ab)c ≠ a(bc).</em> After that the ladder ends: a theorem of Hurwitz says these are the only four.</span></li>
 </ul>
 <h3>The 4D part</h3>
-<p>A quaternion has 4 coordinates. The ones of length 1 form a 3-sphere, a "sphere" one dimension up from a ball's surface, curving through 4D. You can't see it, so the right-hand figure flattens it into our space, the way a world map flattens the globe. The number 1 is the centre, ±<i>i</i>, ±<i>j</i>, ±<i>k</i> sit on the ordinary sphere, and −1 is pushed out to infinity.</p>
+<p>A quaternion has 4 coordinates. The ones of length 1 form a 3-sphere, a "sphere" one dimension up from a ball's surface, curving through 4D. You can't see it, so the right-hand figure flattens it into our space, the way a world map flattens the globe. The number 1 is the center, ±<i>i</i>, ±<i>j</i>, ±<i>k</i> sit on the ordinary sphere, and −1 is pushed out to infinity.</p>
 <p>Each point on that 3-sphere is a rotation of everyday space, but every rotation appears twice, as q and −q. Spin 360° and the cube is back, yet q is at −1. Only at 720° does q return. Hold a plate flat on your palm and turn it two full turns without dropping it: your arm untwists only on the second turn. That's the same fact.</p>
 <h3>Why anyone cares: gimbal lock</h3>
 <p>The obvious way to store an orientation is three angles: yaw, pitch, roll. It breaks. Pitch straight up and yaw and roll become the same motion, so one way to turn is lost. A spacecraft's gyroscopes can then jam. Apollo 11's guidance platform had a warning zone for exactly this, and Michael Collins joked about asking for a fourth gimbal for Christmas. Quaternions have no such blind spot, and they blend between two orientations smoothly. That's why game engines, phones, drones and spacecraft all use them.</p><div><a href="https://eater.net/quaternions" target="_blank" rel="noopener">Interactive explorable (3Blue1Brown & Ben Eater) &rarr;</a><a href="https://en.wikipedia.org/wiki/Gimbal_lock" target="_blank" rel="noopener">Gimbal lock &rarr;</a><a href="https://en.wikipedia.org/wiki/Quaternion" target="_blank" rel="noopener">Quaternions on Wikipedia &rarr;</a></div></aside>
@@ -240,8 +244,8 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <div class="seg" id="pview"><button data-v="balls" class="on">Balls</button><button data-v="tree">Hyperbolic tree</button><button data-v="squares">Squares</button></div>
     <div id="pslid"></div>
     <div class="btns" id="pzoom"><button id="pz-x" class="pri">Glide toward x</button><button id="pz-out">Zoom out</button><button id="pz-top">Back to ℤₚ</button></div>
-    <p class="note" id="pnote" style="margin:0 0 6px">Scroll, pinch or drag to move smoothly. Tap a ball to glide into it. The view re-centres on whatever ball you're inside, with exact integer arithmetic, down to 64 digits.</p>
-    <div class="seg" id="pcol"><button data-c="level" class="on">Colour by each level's digit</button><button data-c="d0">by last digit d₀</button></div>
+    <p class="note" id="pnote" style="margin:0 0 6px">Scroll, pinch or drag to move smoothly. Tap a ball to glide into it. The view re-centers on whatever ball you're inside, with exact integer arithmetic, down to 64 digits.</p>
+    <div class="seg" id="pcol"><button data-c="level" class="on">Color by each level's digit</button><button data-c="d0">by last digit d₀</button></div>
     <div class="inp"><span>x =</span><input type="text" id="px" value="-1" aria-label="x" autocomplete="off" maxlength="160"></div>
     <div class="inp"><span>y =</span><input type="text" id="py" value="1/2" aria-label="y" autocomplete="off" maxlength="160"></div>
     <p class="note" style="margin:0">Integers or fractions like −1, 1/2, 243. Yellow traces x, teal traces y, white marks the smallest piece holding both.</p>
@@ -255,7 +259,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <h3>Numbers that go on forever to the left</h3>
 <p>Decimals go on forever to the right: 3.14159… Here the digits go on forever to the <i>left</i>: …2222. Think of a car odometer: …99999 + 1 rolls every digit over to …00000. So …99999 behaves exactly like −1. In the 3-adics, −1 = …2222, the yellow x in the figure. And 1 + 2 + 4 + 8 + … genuinely adds up to −1 in the 2-adics, because the terms really do shrink.</p>
 <h3>What the picture is</h3>
-<p>Read a number's digits from the right. The last digit picks one of p big balls, the next digit picks a ball inside that one, and so on forever. Every p-adic integer is an infinite path down this nest. The Squares view slices the same nest along alternating directions, so every two digits turn a square into a p × p grid. In 3D the same rule gives p × p × p cubes inside cubes. The Hyperbolic tree view draws the bare branching inside a disk: the root at the centre, every digit one ring further out, and the p-adic integers themselves living on the boundary circle. The geometry is alien: two balls either don't touch or one sits inside the other, every point of a ball is its centre, and every triangle has two equal sides.</p>
+<p>Read a number's digits from the right. The last digit picks one of p big balls, the next digit picks a ball inside that one, and so on forever. Every p-adic integer is an infinite path down this nest. The Squares view slices the same nest along alternating directions, so every two digits turn a square into a p × p grid. In 3D the same rule gives p × p × p cubes inside cubes. The Hyperbolic tree view draws the bare branching inside a disk: the root at the center, every digit one ring further out, and the p-adic integers themselves living on the boundary circle. The geometry is alien: two balls either don't touch or one sits inside the other, every point of a ball is its center, and every triangle has two equal sides.</p>
 <h3>Why anyone cares</h3>
 <p>The ordinary reals fill the holes in the fractions using ordinary distance. The p-adics fill the same holes using prime distance, and Ostrowski proved these are the only options. Many hard equations get easy if you only ask about them "near p", and the answers for every prime can be stitched together. That local-to-global trick runs all through modern number theory, including Wiles's proof of Fermat's Last Theorem.</p><div><a href="https://en.wikipedia.org/wiki/P-adic_number" target="_blank" rel="noopener">p-adic numbers on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Ostrowski%27s_theorem" target="_blank" rel="noopener">Ostrowski's theorem &rarr;</a></div></aside>
 </section>
@@ -270,7 +274,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <p>T(n) = n / d if d divides n, otherwise q·n + c. Each orbit is drawn backwards from the cycle it falls into: turn one way on a division step, the other way on a q·n + c step. Orbits that share a tail share a branch.</p>
     <div class="btns" id="zpre"></div>
     <div id="zslid"></div>
-    <p class="note" style="margin:0 0 6px">Grey stretches on q, c and d: with the other two settings held fixed, most of the first 120 starts escape there.</p>
+    <p class="note" style="margin:0 0 6px">Gray stretches on q, c and d: with the other two settings held fixed, most of the first 120 starts escape there.</p>
     <div class="inp"><span>trace n =</span><input type="text" id="zn" value="27" inputmode="numeric" aria-label="number to trace" autocomplete="off"></div>
     <div class="btns"><button class="pri" id="zgrow">Regrow</button></div>
     <div class="read" id="zread"></div>
@@ -299,19 +303,19 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <div id="lslid"></div>
     <h3>Monodromy loops</h3>
     <div class="btns" id="lbtns"></div>
-    <div class="btns"><button id="lall">Loop around all ★</button><button id="lzero">c → 0</button><button id="lclr">Clear trails</button><button id="lrand">New roots</button><button id="ldc">Domain colour: on</button></div>
+    <div class="btns"><button id="lall">Loop around all ★</button><button id="lzero">c → 0</button><button id="lclr">Clear trails</button><button id="lrand">New roots</button><button id="ldc">Domain color: on</button></div>
     <div class="read" id="lread"></div>
-    <p class="note">The background colours f(z) − c by its argument (hue) with brightness bands for each doubling of |f(z) − c|. All hues meet at every root. Looping around all branch points is a loop around ∞, where f behaves like zⁿ, so it cycles all n roots.</p>
+    <p class="note">The background colors f(z) − c by its argument (hue) with brightness bands for each doubling of |f(z) − c|. All hues meet at every root. Looping around all branch points is a loop around ∞, where f behaves like zⁿ, so it cycles all n roots.</p>
   </aside>
   <aside class="plq" aria-label="About Roots, branch points and monodromy"><h2>Roots, branch points and monodromy</h2><div class="by">Why "the" square root doesn't really exist</div><h3>Start with √</h3>
 <p>Every nonzero number c has two square roots. Fine, so just always pick "the positive one". But in the complex plane, positive stops meaning anything. Try to choose a root continuously as c moves: walk c once around 0, and its square root only gets halfway around. You come back to where you started, but holding the other root. The two roots have swapped.</p>
-<p>So √ isn't a function on the plane. It is a function on a two-storey spiral staircase where going once around 0 takes you up a floor and twice brings you home. That staircase is a Riemann surface.</p>
+<p>So √ isn't a function on the plane. It is a function on a two-story spiral staircase where going once around 0 takes you up a floor and twice brings you home. That staircase is a Riemann surface.</p>
 <h3>General polynomials</h3>
 <p>The equation f(z) = c has n solutions, and as c moves they slide around smoothly. They only crash into each other at special values of c, the branch points ★, where f flattens out (f′ = 0). Loop c around a branch point and two roots trade places. Loop around everything and all n roots rotate one step, like the n-th roots of a number. That's monodromy: what a round trip does to the roots.</p>
 <h3>Why anyone cares</h3>
 <p>Collect every shuffle you can make with loops and you get a group: a fingerprint of how tangled the roots are. Galois showed that a formula with nested roots like √ and ∛ exists only when that tangle can be undone in simple layers. For degree 5 and up it generally can't, which is why the quadratic formula has no quintic cousin. Vladimir Arnold proved exactly this by braiding roots around branch points, which is what this playground lets you do.</p>
-<h3>Reading the colours</h3>
-<p>Each point z is coloured by the direction of f(z) − c: red is one way, cyan the opposite. Every root is a point where all colours meet.</p><div><a href="https://en.wikipedia.org/wiki/Monodromy" target="_blank" rel="noopener">Monodromy on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Riemann_surface" target="_blank" rel="noopener">Riemann surfaces &rarr;</a><a href="https://en.wikipedia.org/wiki/Abel%E2%80%93Ruffini_theorem" target="_blank" rel="noopener">Abel–Ruffini theorem &rarr;</a></div></aside>
+<h3>Reading the colors</h3>
+<p>Each point z is colored by the direction of f(z) − c: red is one way, cyan the opposite. Every root is a point where all colors meet.</p><div><a href="https://en.wikipedia.org/wiki/Monodromy" target="_blank" rel="noopener">Monodromy on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Riemann_surface" target="_blank" rel="noopener">Riemann surfaces &rarr;</a><a href="https://en.wikipedia.org/wiki/Abel%E2%80%93Ruffini_theorem" target="_blank" rel="noopener">Abel–Ruffini theorem &rarr;</a></div></aside>
 </section>
 <section id="mandelbrot">
   <div class="figs"><div class="fig wide"><canvas id="mgl"></canvas><canvas id="mov"></canvas><div class="cap" id="mcap">viewer = z₀: the Julia set for this c</div></div></div>
@@ -331,10 +335,10 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
   <aside class="plq" aria-label="About The Mandelbrot and Julia sets"><h2>The Mandelbrot and Julia sets</h2><div class="by">One line of arithmetic, infinitely deep</div><div class="credit">Inspired by <a href="https://www.youtube.com/@3blue1brown" target="_blank" rel="noopener">3Blue1Brown</a>’s holomorphic dynamics videos · <a href="https://www.patreon.com/3blue1brown" target="_blank" rel="noopener">Patreon</a></div><h3>The whole rule</h3>
 <p>Take a number z, square it, add a fixed number c. Do it again. And again. Either z stays trapped in a small region forever, or it runs away to infinity. That's all there is.</p>
 <h3>Two ways to ask the question</h3>
-<p><b>Mandelbrot set:</b> always start from z₀ = 0 and ask, for each c, "does it stay bounded?" The c's that do are coloured black. That's "viewer = c".</p>
+<p><b>Mandelbrot set:</b> always start from z₀ = 0 and ask, for each c, "does it stay bounded?" The c's that do are colored black. That's "viewer = c".</p>
 <p><b>Julia set:</b> fix c and ask the same thing for every starting point z₀. That's "viewer = z₀". Every c has its own Julia set, and the Mandelbrot set is the map of them all: when c is inside the black, its Julia set is one connected piece; when c is outside, the Julia set shatters into disconnected dust. Drag the c picker across the edge of the Mandelbrot set and watch it happen.</p>
-<h3>What the colours mean</h3>
-<p>Black points never escape. Everything else is coloured by how quickly it flew off. All the detail lives on the boundary: zoom anywhere along the edge and it keeps going, with small warped copies of the whole set turning up everywhere, never exactly the same.</p>
+<h3>What the colors mean</h3>
+<p>Black points never escape. Everything else is colored by how quickly it flew off. All the detail lives on the boundary: zoom anywhere along the edge and it keeps going, with small warped copies of the whole set turning up everywhere, never exactly the same.</p>
 <h3>The exponent</h3>
 <p>Swap z² for zⁿ and you get "multibrots" with n − 1-fold symmetry. A non-whole or complex n needs a logarithm, which has to be cut somewhere. That's the seam you'll see.</p>
 <h3>History</h3>
@@ -349,11 +353,11 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
   </div></div>
   <aside class="ctl">
     <h2>Double pendulum</h2>
-    <p>262,144 pendulums at once, one per pixel, each released from rest at its own pair of angles and coloured by where it is now. The inset shows a single one.</p>
+    <p>262,144 pendulums at once, one per pixel, each released from rest at its own pair of angles and colored by where it is now. The inset shows a single one.</p>
     <div class="btns"><button class="pri" id="dpplay">Pause</button><button id="dpreset">Restart clock</button></div>
     <label class="bgopt"><input type="checkbox" data-bg="pendulum" id="bg-pendulum"> Keep running when I leave this tab</label>
     <div id="dpslid"></div>
-    <div class="seg" id="dpcol"><button data-c="0" class="on">Colour by angles</button><button data-c="1">Count flips</button></div>
+    <div class="seg" id="dpcol"><button data-c="0" class="on">Color by angles</button><button data-c="1">Count flips</button></div>
     <div class="btns"><button id="dpzin">Zoom in</button><button id="dpzout">Zoom out</button><button id="dpback">Back</button><button id="dpzreset">Whole map</button><button id="dpbound">No-flip boundary: on</button></div>
     <p class="note" style="margin:0 0 6px">Scroll, pinch or drag the map to zoom into a region of starting angles; it re-simulates up to the current time. Tap to load one pixel's pendulum.</p>
     <div class="read" id="dpread"></div>
@@ -361,31 +365,31 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
   <aside class="plq" aria-label="About The double pendulum"><h2>The double pendulum</h2><div class="by">Completely deterministic, and still impossible to predict</div><h3>The setup</h3>
 <p>Hang a pendulum from the end of another pendulum. Two angles describe it completely, and its equations of motion are known exactly. Nothing is random. Yet change the starting angle by a hair and, a few seconds later, the motion is completely different. That sensitivity is what "chaos" means.</p>
 <h3>What the big picture is</h3>
-<p>Every pixel is its own double pendulum, released from rest. Across is the starting angle of the top arm θ₁, up is the lower arm θ₂, and the colour shows where its two angles are right now. At t = 0 it's a smooth gradient. Press play: where neighbouring pendulums move in step, the colours stay smooth. Where they diverge, the picture shreds into fine filaments. You're looking at chaos spreading across a map of all possible starts.</p>
+<p>Every pixel is its own double pendulum, released from rest. Across is the starting angle of the top arm θ₁, up is the lower arm θ₂, and the color shows where its two angles are right now. At t = 0 it's a smooth gradient. Press play: where neighboring pendulums move in step, the colors stay smooth. Where they diverge, the picture shreds into fine filaments. You're looking at chaos spreading across a map of all possible starts.</p>
 <h3>The calm middle</h3>
-<p>Low-energy starts near the centre stay orderly forever. Energy is conserved, and the lower arm can only flip over the top if the system started with enough of it. The dashed curve marks that limit for the current masses and lengths. Inside it, a flip is impossible, so those pendulums just swing.</p>
+<p>Low-energy starts near the center stay orderly forever. Energy is conserved, and the lower arm can only flip over the top if the system started with enough of it. The dashed curve marks that limit for the current masses and lengths. Inside it, a flip is impossible, so those pendulums just swing.</p>
 <h3>Count flips</h3>
-<p>This colour mode shows how many full turns each pendulum has made. Black means it has never flipped. Watch the flipped region creep inward until it hits the dashed boundary.</p><div><a href="https://en.wikipedia.org/wiki/Double_pendulum" target="_blank" rel="noopener">Double pendulum &rarr;</a><a href="https://en.wikipedia.org/wiki/Chaos_theory" target="_blank" rel="noopener">Chaos theory &rarr;</a></div></aside>
+<p>This color mode shows how many full turns each pendulum has made. Black means it has never flipped. Watch the flipped region creep inward until it hits the dashed boundary.</p><div><a href="https://en.wikipedia.org/wiki/Double_pendulum" target="_blank" rel="noopener">Double pendulum &rarr;</a><a href="https://en.wikipedia.org/wiki/Chaos_theory" target="_blank" rel="noopener">Chaos theory &rarr;</a></div></aside>
 </section>
 
 <section id="newton">
   <div class="figs"><div class="fig wide"><canvas id="ngl"></canvas><canvas id="nov"></canvas><div class="cap">drag roots ○; tap anywhere to trace Newton's steps</div></div></div>
   <aside class="ctl">
     <h2>Newton's fractal</h2>
-    <p>Every pixel is a starting guess z. Apply z ↦ z − a·f(z)/f′(z) repeatedly and colour the pixel by the root it lands on. Zero steps just colours by the nearest root.</p>
+    <p>Every pixel is a starting guess z. Apply z ↦ z − a·f(z)/f′(z) repeatedly and color the pixel by the root it lands on. Zero steps just colors by the nearest root.</p>
     <div id="nslid"></div>
-    <p class="note" style="margin:0 0 6px">Greyed stretches of a: |a − 1| ≥ 1, where the roots stop attracting and most pixels never settle.</p>
+    <p class="note" style="margin:0 0 6px">Grayed stretches of a: |a − 1| ≥ 1, where the roots stop attracting and most pixels never settle.</p>
     <div class="btns"><button class="pri" id="nanim">Animate steps</button><button id="npre1">z³ − 1</button><button id="npre2">Trap: z³ − 2z + 2</button><button id="nrand">New roots</button><button id="nreset">Reset view</button><button id="nshade">Shading: on</button></div>
     <div class="read" id="nread"></div>
   </aside>
   <aside class="plq" aria-label="About Newton's fractal"><h2>Newton's fractal</h2><div class="by">A root-finding recipe, set loose on the complex plane</div><div class="credit">Inspired by <a href="https://www.youtube.com/@3blue1brown" target="_blank" rel="noopener">3Blue1Brown</a> · <a href="https://www.patreon.com/3blue1brown" target="_blank" rel="noopener">Patreon</a></div><h3>Newton's method</h3>
 <p>To solve f(z) = 0, start with a guess. Draw the tangent line at that point, slide down it to where it hits zero, and use that as the next guess. Repeat. Near a root this homes in astonishingly fast, which is why calculators and computers use it all the time.</p>
 <h3>Now do it everywhere</h3>
-<p>Start a guess at every point of the complex plane and colour each one by the root it ends up at. Set the steps to 0 and you get the obvious answer: each point takes the colour of its nearest root, with straight borders. Add steps and the borders explode into fractal lace.</p>
+<p>Start a guess at every point of the complex plane and color each one by the root it ends up at. Set the steps to 0 and you get the obvious answer: each point takes the color of its nearest root, with straight borders. Add steps and the borders explode into fractal lace.</p>
 <h3>The strangest part</h3>
-<p>With three or more roots, every point on the edge of one colour also touches every other colour. Zoom into any border, between any two colours, and all the colours keep showing up. Tap a point near a border to see how wildly a guess there gets thrown around.</p>
+<p>With three or more roots, every point on the edge of one color also touches every other color. Zoom into any border, between any two colors, and all the colors keep showing up. Tap a point near a border to see how wildly a guess there gets thrown around.</p>
 <h3>Things to try</h3>
-<p>"Trap: z³ − 2z + 2" shows black regions where Newton never settles, bouncing forever between 0 and 1. The step size a turns this into "relaxed Newton". Outside |a − 1| &lt; 1 (the greyed slider stretches) the roots stop attracting and the method falls apart.</p>
+<p>"Trap: z³ − 2z + 2" shows black regions where Newton never settles, bouncing forever between 0 and 1. The step size a turns this into "relaxed Newton". Outside |a − 1| &lt; 1 (the grayed slider stretches) the roots stop attracting and the method falls apart.</p>
 <p>Cayley asked about the complex version in 1879. Newton himself never saw any of this: he worked with real numbers.</p><div><a href="https://3blue1brown.com/lessons/newtons-fractal" target="_blank" rel="noopener">3Blue1Brown: Newton's fractal &rarr;</a><a href="https://en.wikipedia.org/wiki/Newton_fractal" target="_blank" rel="noopener">Newton fractal &rarr;</a></div></aside>
 </section>
 
@@ -393,7 +397,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
   <div class="figs one"><div class="fig"><canvas id="tc"></canvas></div></div>
   <aside class="ctl">
     <h2>Times tables on a ring</h2>
-    <p>Place N points around a circle, labelled 0, 1, …, N − 1. Join each k to m·k, wrapping past N. Fractional m works too: the end slides between points.</p>
+    <p>Place N points around a circle, labeled 0, 1, …, N − 1. Join each k to m·k, wrapping past N. Fractional m works too: the end slides between points.</p>
     <div id="tslid"></div>
     <div class="btns"><button class="pri" id="tplay">Play m</button><button id="t2">m = 2</button><button id="t3">m = 3</button><button id="t51">m = 51, N = 200</button><button id="t99">m = 99, N = 200</button></div>
     <label class="bgopt"><input type="checkbox" data-bg="times" id="bg-times"> Keep running when I leave this tab</label>
@@ -414,7 +418,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
   <div class="figs"><div class="fig wide"><canvas id="gol-c"></canvas><div class="cap" id="gol-cap">paint cells: tap or drag</div></div></div>
   <aside class="ctl">
     <h2>Game of Life</h2>
-    <p>A live cell with 2 or 3 live neighbours survives. A dead cell with exactly 3 is born. Everything else dies. Paint a seed, then run it.</p>
+    <p>A live cell with 2 or 3 live neighbors survives. A dead cell with exactly 3 is born. Everything else dies. Paint a seed, then run it.</p>
     <div class="btns"><button class="pri" id="gol-play">Run</button><button id="gol-step">Step</button><button id="gol-clear">Clear</button><button id="gol-rand">Random</button></div>
     <label class="bgopt"><input type="checkbox" data-bg="life" id="bg-life"> Keep running when I leave this tab</label>
     <div id="gol-slid"></div>
@@ -437,10 +441,10 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
       <div class="btns"><button id="gol-rle-load">Load RLE</button></div>
     </div>
     <div class="read" id="gol-read"></div>
-    <div class="legend" aria-label="Cell colours"><span><i style="background:#f4d345"></i>born this generation</span><span><i style="background:#5cd0b3"></i>alive 1 to 3 generations</span><span><i style="background:#58c4dd"></i>alive 4 to 19</span><span><i style="background:#3b5f9e"></i>alive 20 or more (stable)</span></div>
+    <div class="legend" aria-label="Cell colors"><span><i style="background:#f4d345"></i>born this generation</span><span><i style="background:#5cd0b3"></i>alive 1 to 3 generations</span><span><i style="background:#58c4dd"></i>alive 4 to 19</span><span><i style="background:#3b5f9e"></i>alive 20 or more (stable)</span></div>
   </aside>
   <aside class="plq" aria-label="About Conway's Game of Life"><h2>Conway's Game of Life</h2><div class="by">A zero-player game that turns out to be a computer</div><h3>The rules</h3>
-<p>A grid of cells, each alive or dead. Every tick, all cells update at once. A live cell with two or three live neighbours (of its eight) survives. A dead cell with exactly three live neighbours comes alive. Every other cell dies or stays dead. You only choose the starting pattern. After that you just watch.</p>
+<p>A grid of cells, each alive or dead. Every tick, all cells update at once. A live cell with two or three live neighbors (of its eight) survives. A dead cell with exactly three live neighbors comes alive. Every other cell dies or stays dead. You only choose the starting pattern. After that you just watch.</p>
 <h3>What comes out</h3>
 <p>Some patterns die, some freeze, some blink forever. Some walk: the five-cell glider crawls diagonally across the grid. John Conway designed the rules in 1970 and offered a prize to anyone who could prove a pattern could grow forever. Bill Gosper won it with the glider gun, which spits out a new glider every 30 generations. It's stamped in when you open this tab.</p>
 <h3>Why mathematicians care</h3>
@@ -451,7 +455,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 </section>
 <section id="zeta">
   <div class="figs"><div class="fig wide stage">
-    <div class="pane full"><canvas id="zgl"></canvas><canvas id="zov"></canvas><div class="cap bot" id="z-cap">ζ(s) coloured by argument; drag or tap to move s</div></div>
+    <div class="pane full"><canvas id="zgl"></canvas><canvas id="zov"></canvas><div class="cap bot" id="z-cap">ζ(s) colored by argument; drag or tap to move s</div></div>
     <div class="pane mini"><canvas id="zcur"></canvas><div class="cap">ζ(½ + it): drag to pick t</div></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
   </div><div class="scrub" id="z-scrub" hidden><button id="z-wplay">Pause</button><div id="z-scrub-sl"></div></div></div>
@@ -460,8 +464,8 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <p>ζ(s) = 1 + 1/2ˢ + 1/3ˢ + … extended to the whole complex plane. Hue shows the direction of ζ(s), and the bands show its size doubling. All hues meet at a zero. The dashed yellow line is Re s = ½; the shaded band is the critical strip.</p>
     <div class="btns"><button class="pri" id="z-play">Play t</button><button id="z-reset">Reset view</button></div>
     <h3>Watch the plane move</h3>
-    <div class="btns" id="z-warp"><button data-w="full">Play s ↦ ζ(s)</button><button data-w="series">Play Σ n<sup>−s</sup>, then continue</button><button data-w="sq">Warm-up: s ↦ s<sup>2</sup></button><button data-w="off" id="z-warp-off" hidden>Back to colouring</button></div>
-    <p class="note" style="margin:0 0 6px">Every point s of the coloured grid slides in a straight line to ζ(s). It plays by itself; grab the Transition slider under the picture to scrub back and forth. "Then continue" first moves only Re s &gt; 1, where the sum 1 + 1/2<sup>s</sup> + 1/3<sup>s</sup> + … makes sense, then grows the analytic continuation into the rest of the plane.</p>
+    <div class="btns" id="z-warp"><button data-w="full">Play s ↦ ζ(s)</button><button data-w="series">Play Σ n<sup>−s</sup>, then continue</button><button data-w="sq">Warm-up: s ↦ s<sup>2</sup></button><button data-w="off" id="z-warp-off" hidden>Back to coloring</button></div>
+    <p class="note" style="margin:0 0 6px">Every point s of the colored grid slides in a straight line to ζ(s). It plays by itself; grab the Transition slider under the picture to scrub back and forth. "Then continue" first moves only Re s &gt; 1, where the sum 1 + 1/2<sup>s</sup> + 1/3<sup>s</sup> + … makes sense, then grows the analytic continuation into the rest of the plane.</p>
     <label class="bgopt"><input type="checkbox" data-bg="zeta" id="bg-zeta"> Keep running when I leave this tab</label>
     <div id="z-slid"></div>
     <h3>Jump to a nontrivial zero</h3>
@@ -503,9 +507,9 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <p>X = E × E, with E = ℂ/(ℤ + ℤτ). Here the conjecture is a theorem: Lefschetz's (1,1) theorem (1924) says every rational (1,1) class on a surface comes from curves. Three curve classes are always there: E × 0, 0 × E and the diagonal, so the Picard number ρ (the count of independent curve classes) is at least 3.</p>
 <p>The classes that can change type make a lattice ℤ³. Pairing the class (a, b, c) with the 2-form dz₁ ∧ dz₂ gives aτ² + bτ + c, and the class is of type (1,1) exactly when that number is 0. For almost every τ no lattice point qualifies, and ρ = 3. When τ solves aτ² + bτ + c = 0 with b² − 4ac &lt; 0, E has complex multiplication (CM): α = aτ maps the lattice ℤ + ℤτ into itself, so the graph of z ↦ αz closes up into a curve in E × E. That curve is the new class, and ρ jumps to 4. The strip under the figure shows the lattice landing on itself, or missing.</p>
 <h3>Small print</h3>
-<p>The perpendicular picture is drawn with an ordinary dot product; the real pairing is the cup product, which gives the same equation here. CM points are dense in the upper half-plane, so the jumps happen on a countable dense set of τ. The viewer recognises CM points with coefficients up to 12, and draws the ones up to 4 as dots.</p>
+<p>The perpendicular picture is drawn with an ordinary dot product; the real pairing is the cup product, which gives the same equation here. CM points are dense in the upper half-plane, so the jumps happen on a countable dense set of τ. The viewer recognizes CM points with coefficients up to 12, and draws the ones up to 4 as dots.</p>
 <h3>What is known</h3>
-<p>True in dimension ≤ 3 (Lefschetz (1,1) plus hard Lefschetz). Open from complex dimension 4 up. The integral version is false: Atiyah and Hirzebruch found torsion counterexamples (1962), and Kollár found non-torsion ones (1992), so rational coefficients matter. The analogue for compact Kähler manifolds that are not projective is false (Voisin, 2002), so algebraic geometry matters too. Cattani, Deligne and Kaplan (1995) proved the locus where a class becomes Hodge is algebraic, exactly as the conjecture predicts; here that locus is the CM points. It is one of the seven Clay Millennium Prize problems.</p><div><a href="https://en.wikipedia.org/wiki/Hodge_conjecture" target="_blank" rel="noopener">Hodge conjecture &rarr;</a><a href="https://www.claymath.org/millennium/hodge-conjecture/" target="_blank" rel="noopener">Clay Mathematics Institute &rarr;</a></div></aside>
+<p>True in dimension ≤ 3 (Lefschetz (1,1) plus hard Lefschetz). Open from complex dimension 4 up. The integral version is false: Atiyah and Hirzebruch found torsion counterexamples (1962), and Kollár found non-torsion ones (1992), so rational coefficients matter. The analog for compact Kähler manifolds that are not projective is false (Voisin, 2002), so algebraic geometry matters too. Cattani, Deligne and Kaplan (1995) proved the locus where a class becomes Hodge is algebraic, exactly as the conjecture predicts; here that locus is the CM points. It is one of the seven Clay Millennium Prize problems.</p><div><a href="https://en.wikipedia.org/wiki/Hodge_conjecture" target="_blank" rel="noopener">Hodge conjecture &rarr;</a><a href="https://www.claymath.org/millennium/hodge-conjecture/" target="_blank" rel="noopener">Clay Mathematics Institute &rarr;</a></div></aside>
 </section>
 <section id="rectangle">
   <div class="figs"><div class="fig wide stage">
@@ -549,7 +553,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
   </div></div>
   <aside class="ctl">
     <h2>Sandpiles</h2>
-    <p>Each square holds grains of sand. A square with 4 or more topples: it passes one grain to each of its four neighbours, and grains pushed over the edge are lost. Tap or drag to drop sand, pinch or scroll to zoom.</p>
+    <p>Each square holds grains of sand. A square with 4 or more topples: it passes one grain to each of its four neighbors, and grains pushed over the edge are lost. Tap or drag to drop sand, pinch or scroll to zoom.</p>
     <div class="btns"><button class="pri" id="sp-stab">Stabilize now</button><button id="sp-rain">Rain grains</button><button id="sp-clear">Clear</button></div>
     <div id="sp-slid"></div>
     <h3>Add two sandpiles</h3>
@@ -557,17 +561,17 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <h3>The zero</h3>
     <div class="btns"><button id="sp-zero">+ the zero e</button><button id="sp-find">Watch e form</button></div>
     <p class="note" style="margin:0 0 6px">e = (6 − (6)°)°. Here 6 means six grains on every square, and ° means “topple until stable”. Add e to a recurrent pile and nothing changes.</p>
-    <h3>A pile at the centre</h3>
+    <h3>A pile at the center</h3>
     <div id="sp-kslid"></div>
-    <div class="btns"><button id="sp-centre">Clear, drop 2ᵏ on the centre</button><button id="sp-view">Reset zoom</button></div>
+    <div class="btns"><button id="sp-center">Clear, drop 2ᵏ on the center</button><button id="sp-view">Reset zoom</button></div>
     <div class="seg" id="sp-pal"><button data-p="0" class="on">Chalk</button><button data-p="1">Neon</button><button data-p="2">Ember</button></div>
     <label class="bgopt"><input type="checkbox" data-bg="sandpile" id="bg-sandpile"> Keep running when I leave this tab</label>
     <div class="read" id="sp-read"></div>
-    <div class="legend" id="sp-leg" aria-label="Square colours"></div>
+    <div class="legend" id="sp-leg" aria-label="Square colors"></div>
   </aside>
   <aside class="plq" aria-label="About sandpiles"><h2>Sandpiles</h2><div class="by">Pour sand on a grid, and it starts doing arithmetic</div><div class="credit">Inspired by <a href="https://www.youtube.com/@numberphile" target="_blank" rel="noopener">Numberphile</a> (Brady Haran) · <a href="https://www.patreon.com/numberphile" target="_blank" rel="noopener">Patreon</a></div>
 <h3>One rule</h3>
-<p>Every square holds some grains. When a square has 4 or more, it topples: one grain goes to each neighbour above, below, left and right. Grains pushed over the edge fall off and are gone. One toppling can tip a neighbour over, which tips another: an avalanche. It always stops, because sand keeps leaking off the edge.</p>
+<p>Every square holds some grains. When a square has 4 or more, it topples: one grain goes to each neighbor above, below, left and right. Grains pushed over the edge fall off and are gone. One toppling can tip a neighbor over, which tips another: an avalanche. It always stops, because sand keeps leaking off the edge.</p>
 <h3>Order doesn't matter</h3>
 <p>Topple squares in any order you like: you always end with the same stable pile, and each square topples the same number of times. Deepak Dhar noticed this in 1990, and it's why the model is called <i>abelian</i>, the word mathematicians use when order doesn't matter, as in 2 + 3 = 3 + 2.</p>
 <h3>Adding sandpiles</h3>
@@ -577,7 +581,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <p>Nobody would guess that zero looks like this: flat triangles, crisp fractal borders, and the square's symmetry. Why it has these shapes is still being worked out by researchers. Change the grid size and it redraws itself. One more surprise: the number of recurrent piles equals the number of spanning trees of the grid (Kirchhoff's matrix-tree theorem).</p>
 <h3>Self-organized criticality</h3>
 <p>Per Bak, Chao Tang and Kurt Wiesenfeld invented the model in 1987, in a paper called “Self-organized criticality: an explanation of 1/f noise”. Drop single grains at random for long enough and the pile tunes itself to a knife edge. Most grains do nothing, some start small slides, and now and then one sets off an avalanche that sweeps the whole grid. There is no typical size: plotted on log–log axes (the inset), the sizes fall on a rough straight line, a power law. They offered it as a picture of how nature can make fractal shapes and flicker noise with nobody fine-tuning anything.</p>
-<h3>A pile at the centre</h3>
+<h3>A pile at the center</h3>
 <p>Drop 2ᵏ grains on a single square and let it go. Out grows a fractal with the symmetry of the square, its area growing in step with the number of grains.</p><div><a href="https://www.numberphile.com/videos/sandpiles" target="_blank" rel="noopener">Numberphile: Sandpiles &rarr;</a><a href="https://en.wikipedia.org/wiki/Abelian_sandpile_model" target="_blank" rel="noopener">Abelian sandpile model &rarr;</a><a href="https://doi.org/10.1103/PhysRevLett.59.381" target="_blank" rel="noopener">Bak, Tang and Wiesenfeld (1987) &rarr;</a></div></aside>
 </section>
 <section id="stokes">
@@ -594,7 +598,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <div class="btns"><button class="pri" id="sk-cells">Watch the cells cancel</button><button id="sk-morph">Morph the cap</button><button id="sk-arrows">Field arrows: on</button><button id="sk-reset">Reset cap</button><button id="sk-view">Reset view</button></div>
     <label class="bgopt"><input type="checkbox" data-bg="stokes" id="bg-stokes"> Keep running when I leave this tab</label>
     <div class="read" id="sk-read"></div>
-    <p class="note">Both sides are computed numerically: the rim integral with 720 steps, the surface integral with Gauss–Legendre in u and 160 steps in v, curl by finite differences. The inset colours the flat (u, v) domain by (∇ × F) · n: yellow spins one way, blue the other. Its total is the flux.</p>
+    <p class="note">Both sides are computed numerically: the rim integral with 720 steps, the surface integral with Gauss–Legendre in u and 160 steps in v, curl by finite differences. The inset colors the flat (u, v) domain by (∇ × F) · n: yellow spins one way, blue the other. Its total is the flux.</p>
   </aside>
   <aside class="plq" aria-label="About Stokes' theorem"><h2>Stokes' theorem</h2><div class="by">Add up the spin inside a surface and you get the flow around its edge</div>
 <h3>Curl is a paddle wheel</h3>
@@ -602,7 +606,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <h3>The theorem</h3>
 <p>∮<sub>C</sub> F · dr = ∬<sub>S</sub> (∇ × F) · dS. On the left, walk once around the rim C and add up how much the flow pushes you along. On the right, add up the spin through every little tile of S. They always agree, for any surface whose edge is C, provided you walk C the way the fingers of your right hand curl when your thumb points along n. That is what the moving arrows on the rim show.</p>
 <h3>Why the inside edges cancel</h3>
-<p>Chop S into little cells. Around one tiny cell, the circulation is about (spin through it) × (its area): that is what curl means. Now add up every cell's circulation. Each inside edge belongs to two neighbouring cells, which walk it in opposite directions, so their contributions cancel exactly. Only the outside edge, C, is walked once. Press "Watch the cells cancel".</p>
+<p>Chop S into little cells. Around one tiny cell, the circulation is about (spin through it) × (its area): that is what curl means. Now add up every cell's circulation. Each inside edge belongs to two neighboring cells, which walk it in opposite directions, so their contributions cancel exactly. Only the outside edge, C, is walked once. Press "Watch the cells cancel".</p>
 <h3>Tiles and normals</h3>
 <p>To add things up over a curved surface, describe it with two numbers, r(u, v). Nudging u by du moves you along r<sub>u</sub> du; nudging v moves you along r<sub>v</sub> dv. Those two arrows span a flat tile with area |r<sub>u</sub> × r<sub>v</sub>| du dv, and n = r<sub>u</sub> × r<sub>v</sub> sticks straight out of it. So dS = n du dv, and the surface integral becomes an ordinary double integral over the flat rectangle in the inset. Shrink the mesh and the flat tile hugs the curved patch more and more closely.</p>
 <h3>Same edge, any cap</h3>
@@ -619,16 +623,16 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
   </div></div>
   <aside class="ctl">
-    <h2>Map colouring</h2>
-    <p>Colour every country so that two countries sharing a border never get the same colour. On a flat map, four colours are always enough.</p>
+    <h2>Map coloring</h2>
+    <p>Color every country so that two countries sharing a border never get the same color. On a flat map, four colors are always enough.</p>
     <div class="seg" id="cl-view"><button data-v="map" class="on">Map</button><button data-v="grid">Grid graph</button></div>
     <div id="cl-mapctl">
       <div class="seg" id="cl-surf"><button data-s="plane" class="on">Flat map</button><button data-s="torus">Torus</button></div>
       <div class="seg" id="cl-mode"><button data-m="seeds" class="on">Edit countries</button><button data-m="paint">Paint</button></div>
       <div class="cl-pal" id="cl-pal" hidden></div>
       <p class="note" id="cl-help" style="margin:0 0 6px"></p>
-      <div class="btns"><button class="pri" id="cl-new">New map</button><button id="cl-clear">Clear colours</button><button id="cl-dual">Dual graph: off</button></div>
-      <h3>Colour it for me</h3>
+      <div class="btns"><button class="pri" id="cl-new">New map</button><button id="cl-clear">Clear colors</button><button id="cl-dual">Dual graph: off</button></div>
+      <h3>Color it for me</h3>
       <div class="btns" id="cl-algs"><button data-a="greedy">Greedy</button><button data-a="dsatur">DSATUR</button><button data-a="kempe">Kempe chains</button><button data-a="backtrack">Backtracking</button></div>
       <div class="btns"><button id="cl-k7">Seven countries on a torus</button></div>
       <div id="cl-slid"></div>
@@ -638,26 +642,26 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
       <div class="btns"><button id="cl-maze">Make a maze</button><button id="cl-solve">Solve</button><button id="cl-open">Open grid</button></div>
       <div class="seg" id="cl-tap"><button data-t="src" class="on">Tap sets the start</button><button data-t="dst">Tap sets the goal</button></div>
       <div id="cl-gslid"></div>
-      <p class="note" style="margin:0 0 6px">Tap a square to move the start or the goal. Each square is a vertex joined to its open neighbours. Dijkstra pays for terrain: lighter squares are hills that cost up to 9 steps to cross.</p>
+      <p class="note" style="margin:0 0 6px">Tap a square to move the start or the goal. Each square is a vertex joined to its open neighbors. Dijkstra pays for terrain: lighter squares are hills that cost up to 9 steps to cross.</p>
     </div>
     <div id="cl-spd"></div>
     <label class="bgopt"><input type="checkbox" data-bg="coloring" id="bg-coloring"> Keep running when I leave this tab</label>
     <div class="read" id="cl-read"></div>
   </aside>
-  <aside class="plq" aria-label="About map colouring"><h2>Map colouring</h2><div class="by">How many crayons does any map need?</div>
+  <aside class="plq" aria-label="About map coloring"><h2>Map coloring</h2><div class="by">How many crayons does any map need?</div>
 <h3>The question</h3>
-<p>In 1852 Francis Guthrie was colouring a map of the counties of England and noticed that four colours were enough to keep neighbours apart. Is that true for every map? Countries that meet only at a corner don't count as neighbours, and each country has to be one connected piece.</p>
+<p>In 1852 Francis Guthrie was coloring a map of the counties of England and noticed that four colors were enough to keep neighbors apart. Is that true for every map? Countries that meet only at a corner don't count as neighbors, and each country has to be one connected piece.</p>
 <h3>A proof that wasn't</h3>
-<p>In 1879 Alfred Kempe published a proof, and it was widely accepted. His tool was the Kempe chain: take two colours, say blue and yellow, and follow a blue country's blue and yellow neighbours outward. Swap blue and yellow along that whole chain and the map stays correctly coloured, but a colour may have been freed up where you need it. Tap “Kempe chains” and watch the chains flash as they swap. In 1890 Percy Heawood found a case Kempe's argument didn't handle, so the proof had a hole. Heawood rescued enough of it to prove that five colours always suffice.</p>
+<p>In 1879 Alfred Kempe published a proof, and it was widely accepted. His tool was the Kempe chain: take two colors, say blue and yellow, and follow a blue country's blue and yellow neighbors outward. Swap blue and yellow along that whole chain and the map stays correctly colored, but a color may have been freed up where you need it. Tap “Kempe chains” and watch the chains flash as they swap. In 1890 Percy Heawood found a case Kempe's argument didn't handle, so the proof had a hole. Heawood rescued enough of it to prove that five colors always suffice.</p>
 <h3>Proof by computer</h3>
 <p>Four stayed unproved until 1976, when Kenneth Appel and Wolfgang Haken showed that every map must contain one of 1,834 special patterns, each of which can be reduced to a smaller map. A computer checked the patterns, using about 1,200 hours of computer time. It was the first major theorem proved with a computer doing the checking, and many mathematicians were uneasy about it. In 1997 Robertson, Sanders, Seymour and Thomas gave a simpler computer proof with 633 patterns. In 2005 Georges Gonthier and Benjamin Werner checked a proof completely inside the Coq proof assistant.</p>
 <h3>Maps are graphs</h3>
-<p>Put a dot in every country and join two dots whenever their countries share a border (“Dual graph”). This is the dual graph: it can be drawn without crossings, and colouring the map is the same as colouring the dots so that joined dots differ. In the inset the dots sit around a circle, grouped by colour, with one chord per border. A correct colouring never has a chord inside a colour group.</p>
-<p>Greedy goes through the countries in order and gives each the first colour that's free. It often needs 5 or 6. DSATUR always does next the country whose neighbours already use the most colours. Backtracking tries colours and undoes them when it hits a dead end, so it can prove that fewer colours are impossible.</p>
+<p>Put a dot in every country and join two dots whenever their countries share a border (“Dual graph”). This is the dual graph: it can be drawn without crossings, and coloring the map is the same as coloring the dots so that joined dots differ. In the inset the dots sit around a circle, grouped by color, with one chord per border. A correct coloring never has a chord inside a color group.</p>
+<p>Greedy goes through the countries in order and gives each the first color that's free. It often needs 5 or 6. DSATUR always does next the country whose neighbors already use the most colors. Backtracking tries colors and undoes them when it hits a dead end, so it can prove that fewer colors are impossible.</p>
 <h3>Why a torus needs seven</h3>
-<p>A torus is the surface of a doughnut. Here it's drawn flat: walk off one edge and you come back on the opposite one, so the map repeats. On a flat map Euler's formula forces some country to have at most 5 neighbours. On a torus the formula changes and allows countries with 6, so 7 colours are always enough, and Heawood found that bound in 1890. “Seven countries on a torus” shows the bound is tight: every country touches all six others, so all seven need different colours. Heawood conjectured a formula for every surface. Gerhard Ringel and J. W. T. Youngs proved it in 1968 for every surface except the Klein bottle, which needs only 6.</p>
+<p>A torus is the surface of a doughnut. Here it's drawn flat: walk off one edge and you come back on the opposite one, so the map repeats. On a flat map Euler's formula forces some country to have at most 5 neighbors. On a torus the formula changes and allows countries with 6, so 7 colors are always enough, and Heawood found that bound in 1890. “Seven countries on a torus” shows the bound is tight: every country touches all six others, so all seven need different colors. Heawood conjectured a formula for every surface. Gerhard Ringel and J. W. T. Youngs proved it in 1968 for every surface except the Klein bottle, which needs only 6.</p>
 <h3>The grid graph</h3>
-<p>A grid is a graph too: squares are dots and neighbours are joined. Breadth-first search floods outward one step at a time, so the colour bands are rings of equal distance. Dijkstra's algorithm (1959) handles costs: it always settles the cheapest unsettled square next, so its wave slows down crossing hills. “Make a maze” carves a random spanning tree, which joins every square with no loops. That leaves exactly one route between any two squares, and the flood shows it.</p><div><a href="https://en.wikipedia.org/wiki/Four_color_theorem" target="_blank" rel="noopener">Four colour theorem &rarr;</a><a href="https://mathshistory.st-andrews.ac.uk/HistTopics/The_four_colour_theorem/" target="_blank" rel="noopener">History (MacTutor) &rarr;</a><a href="https://en.wikipedia.org/wiki/Heawood_conjecture" target="_blank" rel="noopener">Heawood conjecture &rarr;</a></div></aside>
+<p>A grid is a graph too: squares are dots and neighbors are joined. Breadth-first search floods outward one step at a time, so the color bands are rings of equal distance. Dijkstra's algorithm (1959) handles costs: it always settles the cheapest unsettled square next, so its wave slows down crossing hills. “Make a maze” carves a random spanning tree, which joins every square with no loops. That leaves exactly one route between any two squares, and the flood shows it.</p><div><a href="https://en.wikipedia.org/wiki/Four_color_theorem" target="_blank" rel="noopener">Four color theorem &rarr;</a><a href="https://mathshistory.st-andrews.ac.uk/HistTopics/The_four_colour_theorem/" target="_blank" rel="noopener">History (MacTutor) &rarr;</a><a href="https://en.wikipedia.org/wiki/Heawood_conjecture" target="_blank" rel="noopener">Heawood conjecture &rarr;</a></div></aside>
 </section>
 <section id="duality">
   <div class="figs"><div class="fig wide stage" id="du-stage">
@@ -691,7 +695,7 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <h3>What "dual" means</h3>
 <p>A duality is a dictionary between two worlds, where nouns of one kind become nouns of another kind: points become lines, regions become corners, a curve becomes the family of its tangent lines. Translate a theorem word by word and out comes a second theorem, often one nobody had noticed. Translate twice and you are back where you started.</p>
 <h3>Voronoi ↔ Delaunay</h3>
-<p>Give every seed the region of the plane that is closer to it than to any other seed: that is the Voronoi diagram, the map of "who is nearest". Now join two seeds whenever their regions share a border: that is the Delaunay triangulation. Regions become dots, shared borders become edges, and each corner where three regions meet becomes a triangle. That corner is the centre of a circle through the three seeds with no seed inside, the empty circle. Lift every seed onto the bowl z = x² + y² (the inset) and the Delaunay triangles are exactly the bottom faces of the shape the lifted points wrap.</p>
+<p>Give every seed the region of the plane that is closer to it than to any other seed: that is the Voronoi diagram, the map of "who is nearest". Now join two seeds whenever their regions share a border: that is the Delaunay triangulation. Regions become dots, shared borders become edges, and each corner where three regions meet becomes a triangle. That corner is the center of a circle through the three seeds with no seed inside, the empty circle. Lift every seed onto the bowl z = x² + y² (the inset) and the Delaunay triangles are exactly the bottom faces of the shape the lifted points wrap.</p>
 <p>The diagrams turn up everywhere: nearest-hospital maps, cell phone coverage, the patterns on giraffes and dragonfly wings, and the meshes engineers use to simulate airflow, which prefer Delaunay triangles because they avoid long thin slivers. In the 1855 edition of his cholera study, John Snow's map of the 1854 London outbreak added a line marking the households closer, by walking, to the Broad Street water pump than to any other pump. Dirichlet used the cells in 1850, Voronoy studied them in 1908, and Delaunay (Delone) published his empty-circle triangulation in 1934.</p>
 <h3>The globe and the plane</h3>
 <p>Put a ball on the plane and shine a light from its north pole N. Every point of the ball except N casts a shadow on the plane, and N itself goes to the point at infinity. That is stereographic projection. It keeps angles (it is conformal), so tiny shapes keep their shape. It also turns circles into circles, counting straight lines as circles through infinity: a circle on the ball through N becomes a straight line. Ptolemy described it, the Greeks of his era knew it keeps circles, and the proof that it keeps angles came much later from Thomas Harriot.</p>
@@ -744,9 +748,9 @@ textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;ba
 <h3>Euler's disk</h3>
 <p>A heavy coin spun on a table rolls on its rim while its tilt α slowly drops. Rolling steadily, the wobble rate obeys Ω² sin α = 4g/a, where a is the radius. As α shrinks toward 0, Ω grows without bound, so the whirring rises in pitch, and it would become infinite at a finite time t₀. That is a finite-time singularity. Meanwhile the face of the coin hardly turns at all: it creeps round at Ω(1 − cos α). The toy Euler's Disk was invented by Joseph Bendik between 1987 and 1990.</p>
 <p>What drains the energy E = (3/2)Mga sin α? Keith Moffatt proposed in 2000 that it was the viscous air squeezed under the disk, which gives Ω ∝ (t₀ − t)<sup>−1/6</sup>. Later that year van den Engh, Nelson and Roach spun disks in a vacuum and found they behaved much the same, and later work points to rolling and slipping friction at the contact, with air mattering only in the last moments. Rolling friction gives Ω ∝ (t₀ − t)<sup>−1/3</sup>. The inset plots log Ω against log(t₀ − t), so a power law shows up as a straight line; compare the slopes.</p>
-<p><em>The model here is reduced, and says so.</em> The disk is kept in steady rolling with its centre fixed, and its tilt drains according to the chosen law. The true motion has extra fast wobbles that this leaves out. The strength slider is a free knob: both laws are scaled to finish in about the same time so their shapes can be compared.</p>
+<p><em>The model here is reduced, and says so.</em> The disk is kept in steady rolling with its center fixed, and its tilt drains according to the chosen law. The true motion has extra fast wobbles that this leaves out. The strength slider is a free knob: both laws are scaled to finish in about the same time so their shapes can be compared.</p>
 <h3>Why a top doesn't fall</h3>
-<p>Gravity pulls a tilted top's centre of mass down, a torque that would topple it. But a fast spin gives the top a large angular momentum L along its axis, and a torque changes L in the direction of the torque, which is sideways. So the axis swings round instead of falling: that is precession, at about Ω ≈ Mgl / (I₃ω₃), slower the faster it spins. On top of that the axis bobs up and down (nutation), and the tip draws waves, loops, or cusps depending on how it was launched. Let go of a tilted top with no sideways push and you get cusps: the tip stops dead once per bob.</p><div><a href="https://en.wikipedia.org/wiki/Tennis_racket_theorem" target="_blank" rel="noopener">Tennis racket theorem &rarr;</a><a href="https://en.wikipedia.org/wiki/Euler%27s_Disk" target="_blank" rel="noopener">Euler's Disk &rarr;</a><a href="https://www.nature.com/articles/35009017" target="_blank" rel="noopener">Moffatt (2000), Nature &rarr;</a><a href="https://en.wikipedia.org/wiki/Precession" target="_blank" rel="noopener">Precession &rarr;</a></div></aside>
+<p>Gravity pulls a tilted top's center of mass down, a torque that would topple it. But a fast spin gives the top a large angular momentum L along its axis, and a torque changes L in the direction of the torque, which is sideways. So the axis swings round instead of falling: that is precession, at about Ω ≈ Mgl / (I₃ω₃), slower the faster it spins. On top of that the axis bobs up and down (nutation), and the tip draws waves, loops, or cusps depending on how it was launched. Let go of a tilted top with no sideways push and you get cusps: the tip stops dead once per bob.</p><div><a href="https://en.wikipedia.org/wiki/Tennis_racket_theorem" target="_blank" rel="noopener">Tennis racket theorem &rarr;</a><a href="https://en.wikipedia.org/wiki/Euler%27s_Disk" target="_blank" rel="noopener">Euler's Disk &rarr;</a><a href="https://www.nature.com/articles/35009017" target="_blank" rel="noopener">Moffatt (2000), Nature &rarr;</a><a href="https://en.wikipedia.org/wiki/Precession" target="_blank" rel="noopener">Precession &rarr;</a></div></aside>
 </section>
 </main>
 
@@ -881,7 +885,7 @@ function drawS3(){const st=Q2;const S=Math.min(st.w,st.h)*.2,TT=tools(st,S),{g,P
   const d=Q.scene==='rotate'?sp(q):one;if(d){TT.dot(d,PINK,6);const A=P(d);g.fillStyle=PINK;g.font=`italic 18px ${SER}`;const rt=A[0]>st.w-90;g.textAlign=rt?'right':'left';g.fillText(Q.scene==='rotate'?'q':Q.act==='conj'?'1 (fixed)':Q.act==='left'?'q·1':'1·q',A[0]+(rt?-10:10),A[1]-10)}
   else{g.fillStyle=PINK;g.font=`italic 15px ${SER}`;g.textAlign='center';g.fillText('q = −1 is at infinity',st.w/2,st.h-34)}
   readoutCanvas(g,st,q);inset(g,st,halfAngle())}
-const HELP={rotate:'Grab things: drag the cube to turn it, drag the pink q anywhere to pick any rotation (its direction is the axis, its distance the angle), drag the dashed circle to spin it, and drag empty space to orbit. Left: the rotation v ↦ q v q⁻¹ applied to a cube. Right: where q itself sits on the 3-sphere, squashed into 3D by stereographic projection, with 1 at the centre and −1 at infinity. The yellow line is the great circle through 1 and q. Left-multiplying by q slides 1 along it to q, and spins the dashed circle by the same angle θ/2 (white spokes). The inset shows the complex-number version of that angle.',
+const HELP={rotate:'Grab things: drag the cube to turn it, drag the pink q anywhere to pick any rotation (its direction is the axis, its distance the angle), drag the dashed circle to spin it, and drag empty space to orbit. Left: the rotation v ↦ q v q⁻¹ applied to a cube. Right: where q itself sits on the 3-sphere, squashed into 3D by stereographic projection, with 1 at the center and −1 at infinity. The yellow line is the great circle through 1 and q. Left-multiplying by q slides 1 along it to q, and spins the dashed circle by the same angle θ/2 (white spokes). The inset shows the complex-number version of that angle.',
  multiply:'Now every point p of the 3-sphere moves. Drag the pink point or the cube to steer q directly. Drag θ: under q·p, the yellow circle slides along itself, the dashed circle turns, and the whole mesh is dragged through the projection, labels and all. At θ = 360°, q = −1 sends everything to its antipode. Switch to q p q⁻¹: now 1 stays put and the sphere of i, j, k turns rigidly. That is the rotation on the left.',
  slice:'We can only see the 3-sphere one slice at a time. Cut it where the real part is w: the slice is an ordinary sphere of radius √(1 − w²). Sweep w and a ball appears from a point, swells, shrinks and vanishes, the way a ball passing through Flatland looks to a Flatlander (inset). Right: the same slices after projection. Starting from the point 1 they swell outward, and at w = −1 they reach infinity.'};
 function setScene(s){Q.scene=s;stopSpin();for(const b of $('#qscene').children)b.classList.toggle('on',b.dataset.s===s);$('#qhelp').textContent=HELP[s];
@@ -1005,7 +1009,7 @@ function drawNest(g){const st=PC,{R}=geomP(),p=PA.p,sq=PA.view==='squares',step=
   if(PA.ys)dot(PA.ys,C.teal,'y');
   if(PA.xs){const t=PA.xs;if(!PA.dot)PA.dot={X:t.X,Y:t.Y};const k=reduce?1:.2;PA.dot.X+=(t.X-PA.dot.X)*k;PA.dot.Y+=(t.Y-PA.dot.Y)*k;dot({X:PA.dot.X,Y:PA.dot.Y,rp:t.rp},C.yellow,'x');if(Math.hypot(t.X-PA.dot.X,t.Y-PA.dot.Y)>.5)reqP()}}
 function drawTree(g){const st=PC,p=PA.p,K=PA.k,N=p**K,small=st.w<520,cx=st.w/2,cy=st.h/2+(small?20:4),R=Math.min(st.w,st.h)*(small?.36:.43),A=.55,TH=Math.tanh(A*K);
-  /* node position: angle = centre of its block of leaves, radius grows like tanh(level) so levels crowd toward the boundary circle */
+  /* node position: angle = center of its block of leaves, radius grows like tanh(level) so levels crowd toward the boundary circle */
   const at=(L,start,width)=>{const ang=-Math.PI/2+2*Math.PI*(start+width/2)/N,r=L===0?0:Math.tanh(A*L)/TH;return[r*Math.cos(ang),r*Math.sin(ang)]};
   const S=z=>[cx+z[0]*R,cy+z[1]*R];
   /* hyperbolic geodesic (Poincare disk) from u to v: arc of the circle through u, v and the inverse of u */
@@ -1031,7 +1035,7 @@ function drawTree(g){const st=PC,p=PA.p,K=PA.k,N=p**K,small=st.w<520,cx=st.w/2,c
     for(let i=0;i<N;i++){let t=i,r=0;const ds=[];for(let L=0;L<K;L++){ds.unshift(t%p);t=Math.floor(t/p)}ds.forEach((d,L)=>{r+=d*p**L});const ang=-Math.PI/2+2*Math.PI*(i+.5)/N;g.fillText(String(r),cx+(R+14)*Math.cos(ang),cy+(R+14)*Math.sin(ang))}g.textBaseline='alphabetic'}
   for(const[pth,col,l]of[[px,C.yellow,'x'],[py,C.teal,'y']]){if(!pth)continue;const[x,y]=nodeAt(pth,K);g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=12;g.beginPath();g.arc(x,y,5,0,7);g.fill();g.restore();
     const ang=Math.atan2(y-cy,x-cx);g.fillStyle=col;g.font=`italic 18px ${SER}`;g.textAlign='center';g.textBaseline='middle';g.fillText(l,cx+(R+(arcLen>=11?32:16))*Math.cos(ang),cy+(R+(arcLen>=11?32:16))*Math.sin(ang));g.textBaseline='alphabetic'}
-  if(!small){g.fillStyle=C.dim;g.font=`italic 13px ${SER}`;g.textAlign='right';g.fillText(`root ℤₚ at the centre; each ring is one more digit; the boundary circle holds residues mod ${p}${sup(K)}`,st.w-12,st.h-10)}}
+  if(!small){g.fillStyle=C.dim;g.font=`italic 13px ${SER}`;g.textAlign='right';g.fillText(`root ℤₚ at the center; each ring is one more digit; the boundary circle holds residues mod ${p}${sup(K)}`,st.w-12,st.h-10)}}
 function pdraw(){const st=PC;if(!st.w)return;const g=st.ctx;g.fillStyle='#08090b';g.fillRect(0,0,st.w,st.h);
   if(PA.view==='tree'){drawTree(g);return}
   const anim=stepTween();drawNest(g);if(anim)reqP();
@@ -1140,7 +1144,7 @@ function zchart(){const st=ZT;if(!st.w)return;const g=st.ctx;g.clearRect(0,0,st.
   g.fillText(msg,L,22)}
 function zstats(){const N=Z.N,q=Z.q,c=Z.c,d=Z.d;let h='';
   if(d===2&&q%2&&Math.abs(c)%2)h+=`<small>Heuristic: after each q·n + c step you divide by 2 about twice on average, so log n drifts by log(q/4) per odd step. Here q ${q<4?'&lt; 4: shrinking, so orbits should fall into cycles':'&gt; 4: growing, so most orbits should escape'}.</small><br>`;
-  else h+=`<small>No clean drift heuristic for this choice. Read the behaviour off the picture and the counts.</small><br>`;
+  else h+=`<small>No clean drift heuristic for this choice. Read the behavior off the picture and the counts.</small><br>`;
   h+=Z.cycles.slice(0,8).map(G=>`<span class="sw" style="background:${G.col}"></span>{${G.elems.length>8?G.elems.slice(0,8).join(' → ')+' → …':G.elems.join(' → ')}} <small>length ${G.elems.length}, reached by ${G.count} of ${N}</small>`).join('<br>');
   if(Z.cycles.length>8)h+=`<br><small>+ ${Z.cycles.length-8} more cycles</small>`;
   if(Z.esc.length)h+=`<br><span class="sw" style="background:${C.red}"></span>${Z.esc.length} start${Z.esc.length>1?'s':''} passed 10¹⁵ or the step limit (not drawn), e.g. ${Z.esc.slice(0,6).map(e=>e[0]).join(', ')}`;
@@ -1223,7 +1227,7 @@ $('#lall').onclick=()=>{const n=PL.cv.length||1;const ctr=PL.cv.reduce((a,v)=>[a
 $('#lzero').onclick=()=>{stopLoop();PL.msg='';track([0,0],true);reqL()};
 $('#lclr').onclick=()=>{PL.trails=PL.roots.map(()=>[]);PL.ctrail=[];reqL()};
 $('#lrand').onclick=()=>initRoots(true);
-$('#ldc').onclick=e=>{PL.dcOn=!PL.dcOn;e.target.textContent='Domain colour: '+(PL.dcOn?'on':'off');PL.dirty=true;reqL()};
+$('#ldc').onclick=e=>{PL.dcOn=!PL.dcOn;e.target.textContent='Domain color: '+(PL.dcOn?'on':'off');PL.dirty=true;reqL()};
 initRoots(false);
 
 /* ================= SHARED: complex views, WebGL, slider zones ================= */
@@ -1266,13 +1270,13 @@ function glProg(gl,fs){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSour
 const GLSL_C=`vec2 cmul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
 vec2 cdiv(vec2 a,vec2 b){float d=max(dot(b,b),1e-30);return vec2(a.x*b.x+a.y*b.y,a.y*b.x-a.x*b.y)/d;}`;
 function noGL(st,msg){if(!st.w)return;const g=st.ctx;g.clearRect(0,0,st.w,st.h);g.fillStyle=C.dim;g.font=`italic 17px ${SER}`;g.textAlign='center';g.fillText(msg||'This view needs WebGL2, which this browser did not provide.',st.w/2,st.h/2)}
-/* grey out the stretches of a slider that give poor results */
+/* gray out the stretches of a slider that give poor results */
 function zones(sl,bad,samples){const el=sl.el,min=+el.min,max=+el.max,step=+el.step;let vals=[];
   if(samples){for(let i=0;i<=samples;i++)vals.push(min+(max-min)*i/samples)}else for(let v=min;v<=max+step*1e-6;v+=step)vals.push(+v.toFixed(6));
   const n=vals.length-1||1,segs=vals.map((v,i)=>{const a=Math.max(0,(i-.5)/n*100),b=Math.min(100,(i+.5)/n*100),c=bad(v)?'#25282e':'#3f8394';return`${c} ${a.toFixed(2)}% ${b.toFixed(2)}%`});
   el.style.setProperty('--trk',`linear-gradient(90deg,${segs.join(',')})`)}
 
-/* ================= COLLATZ: grey zones + empty-state ================= */
+/* ================= COLLATZ: gray zones + empty-state ================= */
 function escFrac(q,c,d){let esc=0;const N=120;for(let n=1;n<=N;n++){let x=n;const seen=new Set();let s=0,bad=false;for(;s<300;s++){if(seen.has(x))break;if(Math.abs(x)>1e12||!Number.isSafeInteger(x)){bad=true;break}seen.add(x);x=x%d===0?x/d:q*x+c}if(bad||s>=300)esc++}return esc/N}
 function zzones(){zones(sq,v=>escFrac(v,Z.c,Z.d)>.5);zones(sc,v=>escFrac(Z.q,v,Z.d)>.5);zones(sd,v=>escFrac(Z.q,Z.c,v)>.5)}
 
@@ -1321,7 +1325,7 @@ function mkPick(k,sel){const P=MB.P[k];const st=canv(sel+' canvas',()=>drawPick(
   st.cv.addEventListener('pointerdown',e=>{if(MKEYS[MB.mode]===k)return;stopDrift();dn=true;st.cv.setPointerCapture(e.pointerId);set(e)});
   st.cv.addEventListener('pointermove',e=>{if(dn)set(e)});const up=()=>dn=false;st.cv.addEventListener('pointerup',up);st.cv.addEventListener('pointercancel',up)}
 mkPick('c','#pk-c');mkPick('z','#pk-z');mkPick('n','#pk-n');
-function readM(){const nm=['c (each pixel)','z₀ (each pixel)','n (each pixel)'][MB.mode];$('#mread').innerHTML=`viewer: ${nm}<br><small>c = ${fmtC(MB.P.c.v)}<br>z₀ = ${fmtC(MB.P.z.v)}<br>n = ${fmtC(MB.P.n.v)}${MB.P.n.v[1]!==0||MB.P.n.v[0]%1?' (non-integer n uses the principal branch of log, hence the seams)':''}<br>view centre ${fmtC([MB.V.cx,MB.V.cy])}</small>`}
+function readM(){const nm=['c (each pixel)','z₀ (each pixel)','n (each pixel)'][MB.mode];$('#mread').innerHTML=`viewer: ${nm}<br><small>c = ${fmtC(MB.P.c.v)}<br>z₀ = ${fmtC(MB.P.z.v)}<br>n = ${fmtC(MB.P.n.v)}${MB.P.n.v[1]!==0||MB.P.n.v[0]%1?' (non-integer n uses the principal branch of log, hence the seams)':''}<br>view center ${fmtC([MB.V.cx,MB.V.cy])}</small>`}
 const reqM=raf(()=>{drawM();MKEYS.forEach(drawPick);readM();$('#mcap').textContent=['viewer = c: the Mandelbrot set','viewer = z₀: the Julia set for this c','viewer = n: sweeping the exponent'][MB.mode]});
 panZoom(MO,MB.V,reqM,{minS:1.5e-5,maxS:12});
 $('#mmode').addEventListener('click',e=>{const m=e.target.dataset.m;if(m==null)return;MB.mode=+m;Object.assign(MB.V,MDEF[MB.mode]);stopDrift();for(const b of $('#mmode').children)b.classList.toggle('on',b.dataset.m===m);if(MKEYS[MB.mode]===MB.last)MB.last=MKEYS[(MB.mode+1)%3];stopDrift();reqM()});
@@ -1384,9 +1388,9 @@ function dpStepGrid(k){if(DG.fail){const N=DP.N,S=DP.cpu;for(let p=0;p<N*N;p++){
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);const t=DPG.a;DPG.a=DPG.b;DPG.b=t}
   DP.t+=k*DP.dt}
 function dpStepSingle(k){for(let i=0;i<k;i++)DP.s=dpRK(DP.s,DP.dt);DP.ts+=k*DP.dt}
-function dpColour(s){if(DP.col===0){const a=[0,2.094,4.189].map(o=>.5+.5*Math.cos(s[0]+o)),b=[1.2,3.294,5.389].map(o=>.5+.5*Math.cos(s[1]+o));return a.map((x,i)=>Math.pow(Math.min(1,(x+b[i])/2*1.12),.85)*255)}
+function dpColor(s){if(DP.col===0){const a=[0,2.094,4.189].map(o=>.5+.5*Math.cos(s[0]+o)),b=[1.2,3.294,5.389].map(o=>.5+.5*Math.cos(s[1]+o));return a.map((x,i)=>Math.pow(Math.min(1,(x+b[i])/2*1.12),.85)*255)}
   const n=Math.floor((Math.abs(s[1])+Math.PI)/TAU)+Math.floor((Math.abs(s[0])+Math.PI)/TAU);return n<.5?[5,6,10]:[.55,.75,.95].map(o=>(.5+.5*Math.cos(TAU*(n*.11+o)))*255)}
-function dpShow(){if(DG.fail){const st=DO;if(!st.w||!DP.cpu)return;const N=DP.N,img=st.ctx.createImageData(N,N),S=DP.cpu;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const p=j*N+i,c=dpColour([S[4*p],S[4*p+1]]),o=4*((N-1-j)*N+i);img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255}
+function dpShow(){if(DG.fail){const st=DO;if(!st.w||!DP.cpu)return;const N=DP.N,img=st.ctx.createImageData(N,N),S=DP.cpu;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const p=j*N+i,c=dpColor([S[4*p],S[4*p+1]]),o=4*((N-1-j)*N+i);img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255}
     DP.img=img;return}
   if(!DG.w||DG.lost)return;const gl=DG.gl;gl.viewport(0,0,DG.cv.width,DG.cv.height);gl.useProgram(DPG.show.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,DPG.a.t);gl.uniform1i(DPG.show.u('uS'),0);gl.uniform1f(DPG.show.u('uN'),DP.N);gl.uniform1i(DPG.show.u('uCol'),DP.col);DPG.show.draw()}
 const wrapA=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
@@ -1518,7 +1522,7 @@ const PATS={
   'Diehard':['......O.','OO......','.O...OOO'],
   'Pulsar':['..OOO...OOO..','.............','O....O.O....O','O....O.O....O','O....O.O....O','..OOO...OOO..','.............','..OOO...OOO..','O....O.O....O','O....O.O....O','O....O.O....O','.............','..OOO...OOO..'],
   'Gosper gun':['........................O...........','......................O.O...........','............OO......OO............OO','...........O...O....OO............OO','OO........O.....O...OO..............','OO........O...O.OO....O.O...........','..........O.....O.......O...........','...........O...O....................','............OO......................']};
-const sLw=slider($('#gol-slid'),{id:'l-w',label:'Grid width (cells)',min:40,max:240,step:10,value:120,on:v=>{lResize(v)}});
+const sLw=slider($('#gol-slid'),{id:'l-w',label:'Grid width (cells)',min:40,max:240,step:10,value:60,on:v=>{lResize(v)}});
 const sLs=slider($('#gol-slid'),{id:'l-s',label:'Speed (generations per second)',min:1,max:60,step:1,value:12,on:v=>LF.speed=v});
 const sLd=slider($('#gol-slid'),{id:'l-d',label:'Random fill density',min:.02,max:.9,step:.01,value:.3,fmt:v=>Math.round(v*100)+'%'});
 const LS=canv('#gol-c',()=>{lResize(LF.W,true)});
@@ -1544,34 +1548,34 @@ $('#gol-rand').onclick=()=>{for(let i=0;i<LF.a.length;i++){LF.a[i]=Math.random()
 $('#gol-wrap').addEventListener('click',e=>{const w=e.target.dataset.w;if(w==null)return;LF.wrap=w==='1';for(const b of $('#gol-wrap').children)b.classList.toggle('on',b.dataset.w===w);reqLF()});
 Object.entries(PATS).forEach(([name,rows])=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{const h=rows.length,w=rows[0].length,x0=Math.floor((LF.W-w)/2),y0=Math.floor((LF.H-h)/2);
   rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='O'){const X=x0+x,Y=y0+y;if(X>=0&&Y>=0&&X<LF.W&&Y<LF.H){LF.a[Y*LF.W+X]=1;LF.age[Y*LF.W+X]=0}}}));reqLF()};$('#gol-pats').appendChild(b)});
-lResize(120,false);(()=>{const rows=PATS['Gosper gun'];const x0=4,y0=4;rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='O')LF.a[(y0+y)*LF.W+x0+x]=1}))})();
+lResize(60,false);(()=>{const rows=PATS['Gosper gun'];const x0=2,y0=3;rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='O')LF.a[(y0+y)*LF.W+x0+x]=1}))})();
 
 /* ================= HASHLIFE (fast engine) ================= */
 const HLCAP=(navigator.deviceMemory||4)>=8?1.5e6:6e5;
 const HL=(()=>{let map=new Map(),nid=2;const L0={k:0,pop:0,id:0},L1={k:0,pop:1,id:1},EMPTY=[L0];
   function join(a,b,c,d){const key=a.id+','+b.id+','+c.id+','+d.id;let n=map.get(key);if(n)return n;n={k:a.k+1,a,b,c,d,pop:a.pop+b.pop+c.pop+d.pop,id:nid++,r:null};map.set(key,n);return n}
   function empty(k){while(EMPTY.length<=k){const e=EMPTY[EMPTY.length-1];EMPTY.push(join(e,e,e,e))}return EMPTY[k]}
-  const centre=m=>join(m.a.d,m.b.c,m.c.b,m.d.a);
-  function life4(m){/* m is 4x4 (level 2): return the 2x2 centre one generation later */
+  const center=m=>join(m.a.d,m.b.c,m.c.b,m.d.a);
+  function life4(m){/* m is 4x4 (level 2): return the 2x2 center one generation later */
     const g=[[m.a.a,m.a.b,m.b.a,m.b.b],[m.a.c,m.a.d,m.b.c,m.b.d],[m.c.a,m.c.b,m.d.a,m.d.b],[m.c.c,m.c.d,m.d.c,m.d.d]].map(r=>r.map(x=>x.pop));
     const nx=(y,x)=>{let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)n+=g[y+dy][x+dx];const v=g[y][x];return(v&&(n===2||n===3))||(!v&&n===3)?L1:L0};
     return join(nx(1,1),nx(1,2),nx(2,1),nx(2,2))}
   function succ(m,j){if(m.pop===0)return m.a;if(m.k===2)return life4(m);j=Math.min(j,m.k-2);if(m.r&&m.r[j])return m.r[j];
     let c1=m.a,c2=join(m.a.b,m.b.a,m.a.d,m.b.c),c3=m.b,c4=join(m.a.c,m.a.d,m.c.a,m.c.b),c5=join(m.a.d,m.b.c,m.c.b,m.d.a),c6=join(m.b.c,m.b.d,m.d.a,m.d.b),c7=m.c,c8=join(m.c.b,m.d.a,m.c.d,m.d.c),c9=m.d;
-    const f=j<m.k-2?centre:x=>succ(x,j);[c1,c2,c3,c4,c5,c6,c7,c8,c9]=[c1,c2,c3,c4,c5,c6,c7,c8,c9].map(f);
+    const f=j<m.k-2?center:x=>succ(x,j);[c1,c2,c3,c4,c5,c6,c7,c8,c9]=[c1,c2,c3,c4,c5,c6,c7,c8,c9].map(f);
     const out=join(succ(join(c1,c2,c4,c5),j),succ(join(c2,c3,c5,c6),j),succ(join(c4,c5,c7,c8),j),succ(join(c5,c6,c8,c9),j));(m.r||(m.r={}))[j]=out;return out}
   function expand(r){const e=empty(r.k-1);return join(join(e,e,e,r.a),join(e,e,r.b,e),join(e,r.c,e,e),join(r.d,e,e,e))}
-  function centred(r){if(r.k<3)return false;const p=r.a.a.pop+r.a.b.pop+r.a.c.pop+r.b.a.pop+r.b.b.pop+r.b.d.pop+r.c.a.pop+r.c.c.pop+r.c.d.pop+r.d.b.pop+r.d.c.pop+r.d.d.pop;return p===0}
-  /* universe: root centred on (0,0), covering [-2^(k-1), 2^(k-1)) */
+  function centered(r){if(r.k<3)return false;const p=r.a.a.pop+r.a.b.pop+r.a.c.pop+r.b.a.pop+r.b.b.pop+r.b.d.pop+r.c.a.pop+r.c.c.pop+r.c.d.pop+r.d.b.pop+r.d.c.pop+r.d.d.pop;return p===0}
+  /* universe: root centered on (0,0), covering [-2^(k-1), 2^(k-1)) */
   const U={root:empty(3),gen:0};
   function setCell(x,y,v){let r=U.root;while(x<-(2**(r.k-1))||y<-(2**(r.k-1))||x>=2**(r.k-1)||y>=2**(r.k-1))r=expand(r);
-    function rec(n,x,y){if(n.k===0)return v?L1:L0;const h=2**(n.k-2);/* children cover quadrants of side 2^(k-1), local coords centred */
+    function rec(n,x,y){if(n.k===0)return v?L1:L0;const h=2**(n.k-2);/* children cover quadrants of side 2^(k-1), local coords centered */
       if(n.k===1){const q=(y<0?0:2)+(x<0?0:1),ch=[n.a,n.b,n.c,n.d];ch[q]=v?L1:L0;return join(...ch)}
       if(y<0){if(x<0)return join(rec(n.a,x+h,y+h),n.b,n.c,n.d);return join(n.a,rec(n.b,x-h,y+h),n.c,n.d)}
       if(x<0)return join(n.a,n.b,rec(n.c,x+h,y-h),n.d);return join(n.a,n.b,n.c,rec(n.d,x-h,y-h))}
     U.root=rec(r,x,y)}
   function clear(){U.root=empty(3);U.gen=0}
-  function step(j){let r=U.root;while(r.k<j+3||!centred(r))r=expand(r);r=expand(r);U.root=succ(r,j);U.gen+=2**j;if(map.size>HLCAP)gc()}
+  function step(j){let r=U.root;while(r.k<j+3||!centered(r))r=expand(r);r=expand(r);U.root=succ(r,j);U.gen+=2**j;if(map.size>HLCAP)gc()}
   function gc(){const old=map;map=new Map();const memo=new Map();EMPTY.length=1;
     const intern=n=>{if(n.k===0)return n;const m=memo.get(n);if(m)return m;const x=join(intern(n.a),intern(n.b),intern(n.c),intern(n.d));memo.set(n,x);return x};U.root=intern(U.root);old.clear()}
   /* bounding box of live cells, in cell coordinates */
@@ -1617,9 +1621,11 @@ function hlToGrid(){const W=LF.W,H=LF.H;LF.a.fill(0);LF.age.fill(0);const r=HL.U
     const h=s/2;rec(n.a,x,y,h);rec(n.b,x+h,y,h);rec(n.c,x,y+h,h);rec(n.d,x+h,y+h,h)})(r,-half,-half,2*half);LF.gen=0}
 function hlStamp(cells){let mx=0,my=0;for(const[x,y]of cells){mx=Math.max(mx,x);my=Math.max(my,y)}const ox=-(mx>>1),oy=-(my>>1);for(const[x,y]of cells)HL.setCell(x+ox,y+oy,1)}
 function drawHL(){const st=LS,g=st.ctx,cam=LF.cam,r=HL.U.root;g.fillStyle='#060709';g.fillRect(0,0,st.w,st.h);let budget=80000;const pad=cam.s>5?1:0;
-  (function rec(n,x,y,size){if(!n.pop||--budget<0)return;const X=st.w/2+(x-cam.x)*cam.s,Y=st.h/2+(y-cam.y)*cam.s,S=size*cam.s;if(X>st.w||Y>st.h||X+S<0||Y+S<0)return;
-    if(n.k===0||S<=2){const d=n.k===0?1:n.pop/(size*size);g.fillStyle=n.k===0?C.teal:`rgba(92,208,179,${Math.min(1,.3+.7*Math.sqrt(d))})`;const z=Math.max(S,1);g.fillRect(X+pad,Y+pad,z-2*pad,z-2*pad);return}
-    const h=size/2;rec(n.a,x,y,h);rec(n.b,x+h,y,h);rec(n.c,x,y+h,h);rec(n.d,x+h,y+h,h)})(r,-(2**(r.k-1)),-(2**(r.k-1)),2**r.k);
+  /* breadth-first, so the detail budget is spread over the whole view; whatever is still queued when it runs out is drawn as a density block */
+  const Q=[[r,-(2**(r.k-1)),-(2**(r.k-1)),2**r.k]];
+  for(let qi=0;qi<Q.length;qi++){const[n,x,y,size]=Q[qi];Q[qi]=null;if(!n.pop)continue;const X=st.w/2+(x-cam.x)*cam.s,Y=st.h/2+(y-cam.y)*cam.s,S=size*cam.s;if(X>st.w||Y>st.h||X+S<0||Y+S<0)continue;
+    if(n.k===0||S<=2||--budget<0){const d=n.k===0?1:n.pop/(size*size);g.fillStyle=n.k===0?C.teal:`rgba(92,208,179,${Math.min(1,.3+.7*Math.sqrt(d))})`;const z=Math.max(S,1);g.fillRect(X+pad,Y+pad,z-2*pad,z-2*pad);continue}
+    const h=size/2;Q.push([n.a,x,y,h],[n.b,x+h,y,h],[n.c,x,y+h,h],[n.d,x+h,y+h,h])}
   const p=r.pop;$('#gol-read').innerHTML=`generation ${HL.U.gen.toLocaleString()} · population ${p.toLocaleString()}<br><small>HashLife, infinite plane. Zoom ${cam.s>=1?cam.s.toFixed(1)+' px per cell':'1 px = '+Math.round(1/cam.s).toLocaleString()+' cells'} · ${HL.size().toLocaleString()} cached nodes.${LF.hlMsg?' '+LF.hlMsg:''}</small>`}
 function setEngine(e){if(e===LF.eng)return;if(e==='grid'&&LF.mega){HL.clear();LF.mega=false}LF.eng=e;sLw.el.parentNode.hidden=e==='hl';sLs.el.parentNode.hidden=e==='hl';for(const b of $('#gol-eng').children)b.classList.toggle('on',b.dataset.e===e);$('#gol-hl').hidden=e!=='hl';$('#gol-wrap').hidden=e==='hl';$('#gol-cap').textContent=e==='hl'?'infinite plane: drag to pan, scroll or pinch to zoom':'paint cells: tap or drag';
   if(e==='hl'){hlFromGrid();hlFit()}else hlToGrid();LF.hlMsg='';reqLF()}
@@ -1769,7 +1775,7 @@ function warpStart(mode){stopWarpAnim();if(ZEt.play){ZEt.play=false;$('#z-play')
   WP.lines=warpLines(f);if(!WP.mode)WP.saved={...ZEt.V};const stg=$('#zgl').closest('.stage'),zp=$('#zgl').closest('.pane');if(zp.classList.contains('mini'))stg.querySelectorAll(':scope>.pane').forEach(q=>{q.classList.toggle('full');q.classList.toggle('mini')});stg.classList.add('warping');
   $('#z-cap').textContent=mode==='sq'?'each grid point s slides to s²':'each grid point s slides to ζ(s)';Object.assign(ZEt.V,cview(1,0,mode==='sq'?6:4.2));WP.mode=mode;WP.T=0;$('#z-warp-off').hidden=false;$('#z-scrub').hidden=false;warpPlay(true);reqZ()}
 function stopWarpAnim(){if(WP.raf){cancelAnimationFrame(WP.raf);WP.raf=0}}
-function warpOff(){stopWarpAnim();if(WP.saved)Object.assign(ZEt.V,WP.saved);WP.mode=null;WP.lines=null;WP.saved=null;WP.play=false;$('#z-warp-off').hidden=true;$('#z-scrub').hidden=true;$('#zgl').closest('.stage').classList.remove('warping');$('#z-cap').textContent='ζ(s) coloured by argument; drag or tap to move s';reqZ()}
+function warpOff(){stopWarpAnim();if(WP.saved)Object.assign(ZEt.V,WP.saved);WP.mode=null;WP.lines=null;WP.saved=null;WP.play=false;$('#z-warp-off').hidden=true;$('#z-scrub').hidden=true;$('#zgl').closest('.stage').classList.remove('warping');$('#z-cap').textContent='ζ(s) colored by argument; drag or tap to move s';reqZ()}
 const ZSCR=slider($('#z-scrub-sl'),{id:'z-scrub-r',label:'Transition',min:0,max:1,step:.001,value:0,fmt:v=>Math.round(v*100)+'%',on:v=>{if(!WP.mode)return;if(WP.play)warpPlay(false);WP.T=v*warpLen(WP.mode);reqZ()}});
 ZSCR.el.addEventListener('pointerdown',()=>{if(WP.play)warpPlay(false)});
 $('#z-wplay').onclick=()=>{if(!WP.mode)return;if(!WP.play&&WP.T>=warpLen(WP.mode)-1e-6)WP.T=0;warpPlay(!WP.play)};
@@ -2198,7 +2204,7 @@ const spFits=(n,k)=>2*Math.sqrt(2**k/(2.125*Math.PI))<=n-4;
 const sSPn=slider($('#sp-slid'),{id:'sp-n',label:'Grid size',min:16,max:256,step:1,value:spSmall?100:160,fmt:v=>v+' × '+v,on:v=>spResize(v)});
 const sSPv=slider($('#sp-slid'),{id:'sp-v',label:'Toppling speed',min:0,max:12,step:1,value:9,fmt:v=>v<3?`1 wave every ${2**(3-v)} frames`:v>=12?'flat out':v===3?'1 wave per frame':`${2**(v-3)} waves per frame`});
 const sSPg=slider($('#sp-slid'),{id:'sp-g',label:'Grains per tap',min:0,max:14,step:1,value:6,fmt:v=>spFmt(2**v)});
-const sSPk=slider($('#sp-kslid'),{id:'sp-k',label:'Grains on the centre square',min:8,max:18,step:1,value:15,fmt:k=>`2${sup(k)} = ${spFmt(2**k)}`});
+const sSPk=slider($('#sp-kslid'),{id:'sp-k',label:'Grains on the center square',min:8,max:18,step:1,value:15,fmt:k=>`2${sup(k)} = ${spFmt(2**k)}`});
 function spLut(){const c=SPPAL[SP.pal].concat(['#fffaf0']);c.forEach((h,i)=>{for(let j=0;j<3;j++)SP.lut[i*3+j]=parseInt(h.slice(1+2*j,3+2*j),16)});
   $('#sp-leg').innerHTML=['empty','1 grain','2 grains','3 grains','4+: about to topple'].map((t,i)=>`<span><i style="background:${c[i]}${i?'':';border:1px solid #3a3f48'}"></i>${t}</span>`).join('');SP.dirty=true}
 const spIn=(n,f)=>{const W=n+2;for(let y=1;y<=n;y++){let o=y*W+1;for(let x=0;x<n;x++,o++)f(o,x,y-1)}};
@@ -2355,7 +2361,7 @@ $('#sp-ops').addEventListener('click',e=>{const b=e.target.closest('button');if(
   if(op==='double'){const c=a.slice();if(spAdd(o=>c[o]))SP.msg='Added the pile to itself.'}});
 $('#sp-zero').onclick=()=>{if(!SP.a)return;spCancel();SP.task=spTaskZero();SP.dirty=true};
 $('#sp-find').onclick=()=>{if(!SP.a)return;spCancel();SP.task=spTaskFind();SP.dirty=true};
-$('#sp-centre').onclick=()=>{if(!SP.a)return;spCancel();const n=SP.n,k=sSPk.v,c=Math.floor(n/2);spSet((o,x,y)=>x===c&&y===c?2**k:0);
+$('#sp-center').onclick=()=>{if(!SP.a)return;spCancel();const n=SP.n,k=sSPk.v,c=Math.floor(n/2);spSet((o,x,y)=>x===c&&y===c?2**k:0);
   SP.msg=spFits(n,k)?`2${sup(k)} grains on one square. Watch the fractal grow.`:`2${sup(k)} grains is more than a ${n} × ${n} grid can hold: some will fall off the edge.`};
 $('#sp-view').onclick=()=>{SP.view={z:1,cx:SP.n/2,cy:SP.n/2};SP.dirty=true};
 $('#sp-pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SP.pal=+b.dataset.p;for(const x of $('#sp-pal').children)x.classList.toggle('on',x===b);spLut()});
@@ -2366,7 +2372,7 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{sandpile:{state:()=>{
 const SKC=[2.1,2.2],SKT=[1.75,2.35,1.6],SKZ0=1.35,SKCU=4,SKCV=8,SKHU=24,SKHV=72,TWOPI=2*Math.PI;
 const SK={field:'rot',bulge:1,size:1,wob:.35,ax:.22,ay:-.14,u:.55,v:.35,nu:8,yaw:-1.8,pitch:.4,zoom:1,arrows:true,cells:false,ct:0,morph:false,mt:0,t:0,last:0,res:null,tile:null,shapes:0,fmin:0,fmax:0,key:''};
 const SKF={rot:{lab:'F = (−y, x, 0)',ref:2.6,F:p=>[-p[1],p[0],0]},
-  whirl:{lab:'F = (1 + z/2) e<sup>−ρ²</sup> (−(y − y₀), x − x₀, 0), a whirlpool centred over D',ref:.45,F:p=>{const X=p[0]-SKC[0],Y=p[1]-SKC[1],g=Math.exp(-(X*X+Y*Y))*(1+p[2]/2);return[-g*Y,g*X,0]}},
+  whirl:{lab:'F = (1 + z/2) e<sup>−ρ²</sup> (−(y − y₀), x − x₀, 0), a whirlpool centered over D',ref:.45,F:p=>{const X=p[0]-SKC[0],Y=p[1]-SKC[1],g=Math.exp(-(X*X+Y*Y))*(1+p[2]/2);return[-g*Y,g*X,0]}},
   grad:{lab:'F = ∇φ with φ = xyz/2 + sin x cos y',ref:2,F:p=>{const x=p[0],y=p[1],z=p[2];return[y*z/2+Math.cos(x)*Math.cos(y),x*z/2-Math.sin(x)*Math.sin(y),x*y/2]}}};
 const skR0=()=>1.25*SK.size;
 function skRho(v){return skR0()*(1+.17*Math.cos(2*v-.6)+.09*Math.sin(3*v+.4)+.04*Math.cos(5*v+1))}
@@ -2411,7 +2417,7 @@ function skHead(g,X,Y,an,h,col){g.fillStyle=col;g.beginPath();g.moveTo(X+h*Math.
 const skEase=x=>x<0?0:x>1?1:x*x*(3-2*x);
 function skCellState(){const ph=(SK.ct%11)/11,gap=.2*(1-skEase((ph-.3)/.24)),inner=1-skEase((ph-.47)/.15),outer=.6+.4*skEase((ph-.5)/.2);
   return{gap,inner,outer,msg:ph<.3?'each little cell circulates on its own':ph<.62?'inside edges are walked both ways, so they cancel':'only the rim C is left: its circulation is the sum of every cell'}}
-/* cell loops in (u, v): edges walked anticlockwise in the (u, v) rectangle, which is the right-hand direction on S */
+/* cell loops in (u, v): edges walked counterclockwise in the (u, v) rectangle, which is the right-hand direction on S */
 function skCellEdges(){const r=SK.res;if(!r)return[];const cs=skCellState(),out=[];
   for(let i=0;i<SKCU;i++)for(let j=0;j<SKCV;j++){const f=r.zero?0:r.cell[j*SKCU+i],m=r.fm>0&&!r.zero?Math.abs(f)/r.fm:0,u0=i/SKCU,u1=(i+1)/SKCU,v0=j*TWOPI/SKCV,v1=(j+1)*TWOPI/SKCV,uc=(u0+u1)/2,vc=(v0+v1)/2,k=cs.gap*2;
     const a=[u0+(uc-u0)*k,v0+(vc-v0)*k],b=[u1-(u1-uc)*k,v0+(vc-v0)*k],c=[u1-(u1-uc)*k,v1-(v1-vc)*k],d=[u0+(uc-u0)*k,v1-(v1-vc)*k];
@@ -2557,7 +2563,7 @@ loop(t=>{const dt=Math.min(.05,Math.max(0,(t-SK.last)/1000));SK.last=t;if(!activ
 skUpdate();
 window.mathExplorer=Object.assign(window.mathExplorer||{},{stokes:{set:skSet,state:skState}});
 
-/* ================= MAP COLOURING (four colours, Kempe chains, torus, grid graph) ================= */
+/* ================= MAP COLORING (four colors, Kempe chains, torus, grid graph) ================= */
 function clRng(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 /* clip polygon (P: [[x,y]], L: edge labels) to the half-plane d.x <= c; the new edge gets label lab */
 function clClip(P,L,dx,dy,c,lab){const n=P.length,O=[],OL=[];if(!n)return[O,OL];
@@ -2582,7 +2588,7 @@ function clVoronoi(S,A,torus){const n=S.length,cells=[],adj=Array.from({length:n
   for(let i=0;i<n;i++)for(const j of adj[i])adj[j].add(i);
   return{cells,adj:adj.map(s=>[...s].sort((a,b)=>a-b)),links}}
 function clDedupe(S){const out=[];for(const p of S){if(!p||!Number.isFinite(p[0])||!Number.isFinite(p[1]))continue;if(out.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<1e-6))continue;out.push([p[0],p[1]])}return out}
-/* ---- colouring algorithms: each returns {ev:[...], col, ok, k} ---- */
+/* ---- coloring algorithms: each returns {ev:[...], col, ok, k} ---- */
 function clFirstFree(adj,col,v,k){const used=new Set();for(const u of adj[v])if(col[u]>=0)used.add(col[u]);for(let c=0;c<(k||64);c++)if(!used.has(c))return c;return -1}
 function clGreedy(adj,order){const n=adj.length,col=new Array(n).fill(-1),ev=[];for(const v of order){const c=clFirstFree(adj,col,v);col[v]=c;ev.push(['set',v,c])}return{ev,col,ok:true}}
 function clSat(adj,col,v){const s=new Set();for(const u of adj[v])if(col[u]>=0)s.add(col[u]);return s.size}
@@ -2601,7 +2607,7 @@ function clSolveK(adj,k,cap,tries,seed){const R=clRng(seed||1);let r=null,fails=
 function clSmallestLast(adj){const n=adj.length,deg=adj.map(a=>a.length),gone=new Array(n).fill(false),ord=[];
   for(let i=0;i<n;i++){let b=-1;for(let v=0;v<n;v++)if(!gone[v]&&(b<0||deg[v]<deg[b]))b=v;gone[b]=true;ord.push(b);for(const u of adj[b])if(!gone[u])deg[u]--}return ord.reverse()}
 function clChain(adj,col,s,a,b){const seen=new Set([s]),q=[s];while(q.length){const v=q.pop();for(const u of adj[v])if(!seen.has(u)&&(col[u]===a||col[u]===b)){seen.add(u);q.push(u)}}return[...seen]}
-/* Kempe: colour in smallest-last order with 4 colours; when stuck, swap a Kempe chain to free a colour */
+/* Kempe: color in smallest-last order with 4 colors; when stuck, swap a Kempe chain to free a color */
 function clKempe(adj){const n=adj.length,col=new Array(n).fill(-1),ev=[];let swaps=0;
   for(const v of clSmallestLast(adj)){let c=clFirstFree(adj,col,v,4);
     if(c<0){let done=false;
@@ -2625,7 +2631,7 @@ const CLRATE=[2,4,8,15,30,60,120,240,480,1000];
 const sCLn=slider($('#cl-slid'),{id:'cl-n',label:'Countries in a new map',min:2,max:200,step:1,value:clSmall?32:60,on:v=>{clStop();clNewMap(v)}});
 const sCLv=slider($('#cl-spd'),{id:'cl-v',label:'Animation speed',min:1,max:10,step:1,value:5,fmt:v=>CLRATE[v-1]+' steps a second'});
 const sCLg=slider($('#cl-gslid'),{id:'cl-gc',label:'Grid width',min:6,max:64,step:1,value:clSmall?18:32,fmt:v=>v+' squares',on:v=>clGridInit(v)});
-{const el=$('#cl-pal');for(let c=0;c<7;c++){const b=document.createElement('button');b.dataset.c=c;b.style.background=CLPAL[c];b.setAttribute('aria-label','Paint colour '+(c+1));if(!c)b.classList.add('on');el.appendChild(b)}
+{const el=$('#cl-pal');for(let c=0;c<7;c++){const b=document.createElement('button');b.dataset.c=c;b.style.background=CLPAL[c];b.setAttribute('aria-label','Paint color '+(c+1));if(!c)b.classList.add('on');el.appendChild(b)}
   const e=document.createElement('button');e.dataset.c=-1;e.className='er';e.textContent='erase';e.setAttribute('aria-label','Eraser');el.appendChild(e);
   el.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;CL.brush=+b.dataset.c;for(const x of el.children)x.classList.toggle('on',x===b)})}
 const clMod=v=>((v%1)+1)%1;
@@ -2640,7 +2646,7 @@ function clNewMap(n,seed){const R=seed!=null?clRng(seed):Math.random;n=Math.max(
   CL.seeds=clDedupe(S);CL.col=[];CL.K7=false;CL.msg='';clRebuild();return CL.seeds.length}
 function clSurface(t,quiet){CL.torus=t;for(const b of $('#cl-surf').children)b.classList.toggle('on',(b.dataset.s==='torus')===t);if(!quiet){clStop();CL.col=[];CL.K7=false;clRebuild();CL.msg=t?'The same capitals, now on a torus. Leave through any edge and you come back through the opposite one.':''}}
 function clK7(){clStop();clSurface(true,true);const S=[];for(let k=0;k<7;k++)S.push([(k+.5)/7,((3*k)%7+.5)/7]);CL.seeds=S;CL.col=[];clRebuild();CL.K7=true;
-  CL.msg='Seven countries, and each one borders all six others, so they need seven different colours. Try Backtracking, or paint it yourself.'}
+  CL.msg='Seven countries, and each one borders all six others, so they need seven different colors. Try Backtracking, or paint it yourself.'}
 const clEdges=()=>{const V=CL.vor;if(!V)return 0;let e=0;for(const a of V.adj)e+=a.length;return e/2};
 function clStats(){const col=CL.col,V=CL.vor,used=new Set();let conf=0,unc=0;col.forEach(c=>{if(c>=0)used.add(c);else unc++});if(V)V.adj.forEach((a,i)=>{for(const j of a)if(j>i&&col[i]>=0&&col[i]===col[j])conf++});return{used:used.size,conf,unc}}
 /* ---- animation of an algorithm's events ---- */
@@ -2655,14 +2661,14 @@ function clStep(dt){const P=CL.play;if(!P)return;const rate=Math.max(CLRATE[sCLv
   while(P.acc>=1&&P.i<P.ev.length){const e=P.ev[P.i++];P.acc-=1;clApply(e);if(e[0]==='chain'){P.wait=Math.max(.15,Math.min(.9,24/rate));P.acc=0;break}if(e[0]==='swap')CL.chain=null}
   if(P.i>=P.ev.length){CL.msg=P.msg;CL.play=null;CL.chain=null}CL.dirty=true}
 function clAlgo(a,anim){const V=CL.vor;if(!V)return null;const adj=V.adj,n=adj.length;let r,msg;
-  if(a==='greedy'){const ord=[...adj.keys()].sort((p,q)=>V.cells[p].c[0]-V.cells[q].c[0]);r=clGreedy(adj,ord);msg=`Greedy, sweeping left to right, used ${clUsed(r.col)} colours.`}
-  else if(a==='dsatur'){r=clDsatur(adj);msg=`DSATUR used ${clUsed(r.col)} colours.`}
+  if(a==='greedy'){const ord=[...adj.keys()].sort((p,q)=>V.cells[p].c[0]-V.cells[q].c[0]);r=clGreedy(adj,ord);msg=`Greedy, sweeping left to right, used ${clUsed(r.col)} colors.`}
+  else if(a==='dsatur'){r=clDsatur(adj);msg=`DSATUR used ${clUsed(r.col)} colors.`}
   else if(a==='kempe'){r=clKempe(adj);const sw=r.swaps;
-    if(r.ok)msg=`Kempe chains: 4 colours, with ${sw} chain swap${sw===1?'':'s'}.`;
+    if(r.ok)msg=`Kempe chains: 4 colors, with ${sw} chain swap${sw===1?'':'s'}.`;
     else{const b=clSolveK(adj,CL.torus?7:4,8000,60,7);r={ev:r.ev.concat([['clear']]),col:b.col,ok:b.ok};r.ev=r.ev.filter(e=>e[0]!=='clear').concat(b.col.map((c,v)=>['set',v,c]));
-      msg=CL.torus?'Kempe’s trick got stuck: on a torus four colours may not be enough. Finished with as many as needed.':'Kempe’s trick got stuck here, which is exactly the kind of gap Heawood found. Finished by backtracking instead.'}}
+      msg=CL.torus?'Kempe’s trick got stuck: on a torus four colors may not be enough. Finished with as many as needed.':'Kempe’s trick got stuck here, which is exactly the kind of gap Heawood found. Finished by backtracking instead.'}}
   else{const tried=[];let b=null;for(let k=CL.torus?4:4;k<=(CL.torus?7:4);k++){b=clSolveK(adj,k,8000,60,11);if(b.ok)break;tried.push(k+(b.capped?' (gave up)':' (impossible)'))}
-    r=b;msg=b.ok?`Backtracking: ${clUsed(b.col)} colours after ${spFmt(b.ev.length)} steps${b.restarts?`, ${b.restarts} restart${b.restarts>1?'s':''}`:''}.${tried.length?' Ruled out first: '+tried.join(', ')+'.':''}`:'Backtracking gave up.'}
+    r=b;msg=b.ok?`Backtracking: ${clUsed(b.col)} colors after ${spFmt(b.ev.length)} steps${b.restarts?`, ${b.restarts} restart${b.restarts>1?'s':''}`:''}.${tried.length?' Ruled out first: '+tried.join(', ')+'.':''}`:'Backtracking gave up.'}
   if(anim)clRun(a,r,msg);else{clStop();CL.col=r.col.slice();CL.tileDirty=true;CL.msg=msg}return r}
 const clUsed=col=>new Set(col.filter(c=>c>=0)).size;
 /* ---- geometry on the viewer ---- */
@@ -2708,7 +2714,7 @@ function clDrawMap(){const st=CLC;if(!st.w||!CL.vor)return;const g=st.ctx,full=s
     g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.5;g.strokeRect(X.ox,X.oy,X.s,X.s);
     const chev=(x,y,ang,col,nn)=>{g.save();g.translate(x,y);g.rotate(ang);g.strokeStyle=col;g.lineWidth=2.4;g.lineCap='round';for(let k=0;k<nn;k++){const o=(k-(nn-1)/2)*8;g.beginPath();g.moveTo(o-5,-6);g.lineTo(o+3,0);g.lineTo(o-5,6);g.stroke()}g.restore()};
     chev(X.ox+X.s/2,X.oy,0,C.yellow,2);chev(X.ox+X.s/2,X.oy+X.s,0,C.yellow,2);chev(X.ox,X.oy+X.s/2,-Math.PI/2,C.teal,1);chev(X.ox+X.s,X.oy+X.s/2,-Math.PI/2,C.teal,1);g.restore()}}
-/* inset: countries around a circle grouped by colour, one chord per border */
+/* inset: countries around a circle grouped by color, one chord per border */
 function clDrawChord(){const st=CLG;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h,sm=W<300,V=CL.vor;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#07080b';g.fillRect(0,0,W,H);if(!V)return;
   const n=V.adj.length,col=CL.col,ord=[...Array(n).keys()].sort((a,b)=>((col[a]<0?99:col[a])-(col[b]<0?99:col[b]))||a-b),pos=new Array(n),cx=W/2,cy=H/2+(sm?6:10),R=Math.min(W,H)/2-(sm?16:30);
   ord.forEach((v,k)=>{const a=-Math.PI/2+2*Math.PI*(k+.5)/Math.max(1,n);pos[v]=[cx+R*Math.cos(a),cy+R*Math.sin(a),a]});
@@ -2716,14 +2722,14 @@ function clDrawChord(){const st=CLG;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h
   g.lineWidth=sm?.6:1;for(const[i,j]of V.links){if(i>j)continue;const p=pos[i],q=pos[j],bad=col[i]>=0&&col[i]===col[j];g.strokeStyle=bad?'rgba(252,98,85,.95)':'rgba(255,255,255,.16)';if(bad)g.lineWidth=sm?1.4:2.2;
     g.beginPath();g.moveTo(p[0],p[1]);g.quadraticCurveTo(cx+((p[0]+q[0])/2-cx)*.25,cy+((p[1]+q[1])/2-cy)*.25,q[0],q[1]);g.stroke();g.lineWidth=sm?.6:1}
   const r=Math.max(1.6,Math.min(sm?3:5,Math.PI*R/Math.max(1,n)*.7));for(let v=0;v<n;v++){const p=pos[v];g.fillStyle=col[v]>=0?CLPAL[col[v]%CLPAL.length]:'#5b616b';g.beginPath();g.arc(p[0],p[1],r,0,7);g.fill()}
-  const u=clUsed(col);g.fillStyle=C.ink;g.textAlign='center';g.textBaseline='middle';g.font=`600 ${sm?22:40}px ${SER}`;g.fillText(String(u),cx,cy-(sm?4:8));g.font=`${sm?9:13}px Inter,sans-serif`;g.fillStyle=C.dim;g.fillText(u===1?'colour':'colours',cx,cy+(sm?12:20));g.textBaseline='alphabetic'}
+  const u=clUsed(col);g.fillStyle=C.ink;g.textAlign='center';g.textBaseline='middle';g.font=`600 ${sm?22:40}px ${SER}`;g.fillText(String(u),cx,cy-(sm?4:8));g.font=`${sm?9:13}px Inter,sans-serif`;g.fillStyle=C.dim;g.fillText(u===1?'color':'colors',cx,cy+(sm?12:20));g.textBaseline='alphabetic'}
 function clRead(){let h;if(CL.view==='grid'){const N=GR.C*GR.R,F=GR.flood;h=`${GR.C} × ${GR.R} grid · ${spFmt(GR.npass)} open passages${GR.mazed?' (a spanning tree: '+spFmt(N)+' squares, '+spFmt(N-1)+' passages)':''}`;
     if(F)h+=`<br>${F.kind==='bfs'?'BFS':'Dijkstra'} from the start: reached ${spFmt(F.reached)} of ${spFmt(N)} squares · farthest ${F.kind==='bfs'?spFmt(F.max)+' steps':'cost '+spFmt(F.max)}`;
     if(GR.path)h+=`<br>Route to the goal: ${spFmt(GR.path.length-1)} steps${F&&F.kind==='dij'?`, cost ${spFmt(F.dist[GR.dst])}`:''}`;else if(GR.noPath)h+='<br>No route: the goal is walled off from the start.';
     if(GR.msg)h+='<br><small>'+GR.msg+'</small>'}
-  else{const s=clStats();h=`${CL.seeds.length} countr${CL.seeds.length===1?'y':'ies'} · ${clEdges()} borders${CL.torus?' · on a torus':''}<br>colours used: <b>${s.used}</b> · conflicts: <b style="color:${s.conf?'#fc6255':'inherit'}">${s.conf}</b>${s.unc?` · ${s.unc} uncoloured`:''}`;
+  else{const s=clStats();h=`${CL.seeds.length} countr${CL.seeds.length===1?'y':'ies'} · ${clEdges()} borders${CL.torus?' · on a torus':''}<br>colors used: <b>${s.used}</b> · conflicts: <b style="color:${s.conf?'#fc6255':'inherit'}">${s.conf}</b>${s.unc?` · ${s.unc} uncolored`:''}`;
     if(CL.play)h+=`<br><small>${CL.play.name==='kempe'?'Kempe chains':CL.play.name==='dsatur'?'DSATUR':CL.play.name==='greedy'?'Greedy':'Backtracking'}: step ${spFmt(CL.play.i)} of ${spFmt(CL.play.ev.length)}</small>`;else if(CL.msg)h+='<br>'+CL.msg;
-    if(!CL.play&&!s.unc&&!s.conf&&s.used)h+=`<br><small>A proper colouring with ${s.used} colours.</small>`}
+    if(!CL.play&&!s.unc&&!s.conf&&s.used)h+=`<br><small>A proper coloring with ${s.used} colors.</small>`}
   const el=$('#cl-read');if(el.innerHTML!==h)el.innerHTML=h}
 /* ---- grid graph: BFS, Dijkstra, maze ---- */
 const GR={C:0,R:0,pass:null,w:null,src:0,dst:0,flood:null,path:null,pathT:0,carve:null,mazed:false,tap:'src',npass:0,msg:'',noPath:false};
@@ -2773,7 +2779,7 @@ function clSetView(v){CL.view=v;for(const b of $('#cl-view').children)b.classLis
   if(v==='grid'){const pf=CLC.cv.parentNode;if(!pf.classList.contains('full'))sg.querySelectorAll(':scope>.pane').forEach(p=>{p.classList.toggle('full');p.classList.toggle('mini')});clStop();requestAnimationFrame(()=>{if(!GR.pass||GR.C!==sCLg.v){clGridInit(sCLg.v);clFlood('bfs')}CL.dirty=true})}
   CL.X=null;CL.dirty=true}
 function clSetMode(m){CL.mode=m;for(const b of $('#cl-mode').children)b.classList.toggle('on',b.dataset.m===m);$('#cl-pal').hidden=m!=='paint';
-  $('#cl-help').textContent=m==='paint'?'Pick a colour, then tap countries. Borders between two countries of the same colour glow red.':'Tap empty ground to found a country, drag a white dot to move its capital, tap a dot to remove it. Each country is everything closer to its capital than to any other: a Voronoi map.';CL.dirty=true}
+  $('#cl-help').textContent=m==='paint'?'Pick a color, then tap countries. Borders between two countries of the same color glow red.':'Tap empty ground to found a country, drag a white dot to move its capital, tap a dot to remove it. Each country is everything closer to its capital than to any other: a Voronoi map.';CL.dirty=true}
 /* ---- pointer ---- */
 function clToDomain(p){const X=CL.X;if(!X)return null;const x=(p[0]-X.ox)/X.s,y=(p[1]-X.oy)/X.s;if(CL.torus)return[clMod(x),clMod(y)];if(x<0||y<0||x>CL.A||y>1)return null;return[x,y]}
 function clNearest(d){const D=clDomain();let b=-1,bd=Infinity;D.forEach((q,i)=>{let dx=Math.abs(q[0]-d[0]),dy=Math.abs(q[1]-d[1]);if(CL.torus){dx=Math.min(dx,1-dx);dy=Math.min(dy,1-dy)}const e=dx*dx+dy*dy;if(e<bd){bd=e;b=i}});return[b,Math.sqrt(bd)]}
@@ -2802,7 +2808,7 @@ function clGridTap(p){const{cs,ox,oy}=clGridGeom(CLC),x=Math.floor((p[0]-ox)/cs)
 $('#cl-view').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clSetView(b.dataset.v)});
 $('#cl-surf').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.dataset.s==='torus')!==CL.torus)clSurface(b.dataset.s==='torus')});
 $('#cl-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clSetMode(b.dataset.m)});
-$('#cl-new').onclick=()=>{clStop();clNewMap(sCLn.v);CL.msg='A fresh map. Colour it yourself (Paint), or let an algorithm try.'};
+$('#cl-new').onclick=()=>{clStop();clNewMap(sCLn.v);CL.msg='A fresh map. Color it yourself (Paint), or let an algorithm try.'};
 $('#cl-clear').onclick=()=>{clStop();CL.col=CL.col.map(()=>-1);CL.tileDirty=true;CL.msg=''};
 $('#cl-dual').onclick=e=>{CL.dual=!CL.dual;e.currentTarget.textContent='Dual graph: '+(CL.dual?'on':'off');CL.dirty=true};
 $('#cl-algs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clAlgo(b.dataset.a,true)});
@@ -2819,7 +2825,7 @@ loop(t=>{const dt=Math.min(.1,Math.max(0,(t-CL.last)/1000));CL.last=t;
     if(GR.flood&&CL.t-GR.flood.t0<clDur()+.2)any=true;if(GR.path&&CL.t-GR.pathT<1.3)any=true}
   if(any){CL.dirty=false;reqCL()}});
 window.mathExplorer=Object.assign(window.mathExplorer||{},{coloring:{
-  state:()=>{const s=clStats(),V=CL.vor;return{view:CL.view,torus:CL.torus,n:CL.seeds.length,borders:clEdges(),colors:CL.col.slice(),used:s.used,conflicts:s.conf,uncoloured:s.unc,playing:!!CL.play,adj:V?V.adj.map(a=>a.slice()):[],areas:V?V.cells.map(c=>c.area):[]}},
+  state:()=>{const s=clStats(),V=CL.vor;return{view:CL.view,torus:CL.torus,n:CL.seeds.length,borders:clEdges(),colors:CL.col.slice(),used:s.used,conflicts:s.conf,uncolored:s.unc,playing:!!CL.play,adj:V?V.adj.map(a=>a.slice()):[],areas:V?V.cells.map(c=>c.area):[]}},
   setSeeds:(pts,torus)=>clSetSeeds(pts,torus),newMap:(n,seed,torus)=>{clStop();if(torus!==undefined)clSurface(!!torus,true);return clNewMap(n,seed)},
   solve:a=>{const r=clAlgo(a,false);return r?CL.col.slice():null},paint:(i,c)=>{clStop();return clPaint(i,c)},screen:(i,capital)=>{const X=CL.X,V=CL.vor;if(!X||!V||!V.cells[i])return null;let[x,y]=capital?clDomain()[i]:V.cells[i].c;if(CL.torus){x=clMod(x);y=clMod(y)}const r=CLC.cv.getBoundingClientRect();return[r.left+X.ox+x*X.s,r.top+X.oy+y*X.s]},k7:()=>{clK7();return CL.seeds.length},
   grid:()=>{const F=GR.flood;return{C:GR.C,R:GR.R,passages:GR.npass,mazed:GR.mazed,carving:!!GR.carve,reached:F?F.reached:0,max:F?F.max:0,kind:F?F.kind:null,path:GR.path?GR.path.slice():null,src:GR.src,dst:GR.dst}}}});
@@ -2905,7 +2911,7 @@ function duDrawVor(st){const g=st.ctx,V=DU.V,sm=st.w<420,C2=z=>c2p(V,st,z);duBG(
     g.save();g.shadowColor=PINK;g.shadowBlur=12;g.strokeStyle=PINK;g.lineWidth=2.2;g.setLineDash([7,5]);g.beginPath();g.arc(c[0],c[1],r,0,7);g.stroke();g.restore();g.setLineDash([]);
     const pc=[C.teal,C.orange,'#9fd8ff'];[[t.a,t.b],[t.b,t.c],[t.c,t.a]].forEach(([i,j],k)=>{const A=C2(P[i]),B=C2(P[j]);g.strokeStyle=pc[k];g.lineWidth=3.2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
       const cell=G.cells[i];for(let m=0;m<cell.length;m++)if(cell[m][2]===j){const Q=cell[m],R2=cell[(m+1)%cell.length],U=C2(Q),W=C2(R2);g.setLineDash([2,4]);g.lineWidth=3;g.beginPath();g.moveTo(U[0],U[1]);g.lineTo(W[0],W[1]);g.stroke();g.setLineDash([])}});
-    duDot(g,c[0],c[1],sm?4.5:5.5,'#0b0c0e','#fff');if(!sm){const rt=c[0]>st.w*.55;duLab(g,c[0]+(rt?-9:9),c[1]-8,'Voronoi corner = centre of the empty circle','#ffd6ee',13,rt?'right':'left')}}
+    duDot(g,c[0],c[1],sm?4.5:5.5,'#0b0c0e','#fff');if(!sm){const rt=c[0]>st.w*.55;duLab(g,c[0]+(rt?-9:9),c[1]-8,'Voronoi corner = center of the empty circle','#ffd6ee',13,rt?'right':'left')}}
   P.forEach((p,i)=>{const S=C2(p);duDot(g,S[0],S[1],i===DU.sel?(sm?6:7):(sm?4.2:5),'#fff',`hsl(${hue(i)},80%,45%)`)});
   if(P.length<1){g.fillStyle=C.dim;g.font=`italic ${sm?15:18}px ${SER}`;g.textAlign='center';g.fillText('No seeds: tap to plant some',st.w/2,st.h/2)}}
 function duP3(st,S,yaw,pitch,p,oy){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),x1=p[0]*cy-p[1]*sy,y1=p[0]*sy+p[1]*cy,y2=y1*cp-p[2]*sp,z2=y1*sp+p[2]*cp;return[st.w/2+S*x1,st.h*(oy||.5)-S*z2,y2]}
@@ -2951,7 +2957,7 @@ function duDrawPP(st){const g=st.ctx,V=DU.PLV,sm=st.w<420,C2=z=>c2p(V,st,z),fs=s
   const P=DU.P,r2=P[0]*P[0]+P[1]*P[1],pol=duPolar(P);
   if(r2>1+1e-9){const d=Math.sqrt(r2-1),M=[P[0]/r2,P[1]/r2],n=[-P[1]/Math.sqrt(r2),P[0]/Math.sqrt(r2)],h=d/Math.sqrt(r2);for(const s of[-1,1]){const T=[M[0]+s*h*n[0],M[1]+s*h*n[1]],a=C2(P),b=C2(T);g.strokeStyle='rgba(244,211,69,.45)';g.lineWidth=1.3;g.setLineDash([4,4]);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([]);duDot(g,b[0],b[1],3.5,C.yellow)}}
   if(r2>1e-10)duLineSeg(g,st,V,pol,C.yellow,2.6);const S=C2(P);g.save();g.shadowColor=C.yellow;g.shadowBlur=14;duDot(g,S[0],S[1],sm?7:8,C.yellow,'#fff');g.restore();duLab(g,S[0]+11,S[1]-11,'P',C.yellow,fs+3);
-  if(r2>1e-10){const F=[P[0]/r2,P[1]/r2],T=C2(F);duLab(g,T[0]+10,T[1]+18,'polar of P',C.yellow,fs-2)}else duLab(g,st.w/2,st.h-18,'P at the centre: its polar is the line at infinity',C.yellow,fs-2,'center')}
+  if(r2>1e-10){const F=[P[0]/r2,P[1]/r2],T=C2(F);duLab(g,T[0]+10,T[1]+18,'polar of P',C.yellow,fs-2)}else duLab(g,st.w/2,st.h-18,'P at the center: its polar is the line at infinity',C.yellow,fs-2,'center')}
 function duDrawPascal(st){const g=st.ctx,V=DU.PLV,sm=st.w<420,C2=z=>c2p(V,st,z),fs=sm?13:16,R=duPascal(DU.ang);duBG(g,st);lattice(g,st,V,{grid:'rgba(255,255,255,.04)',axis:'rgba(255,255,255,.14)',labels:false});duCircle(g,st,V,'rgba(255,255,255,.75)');
   const Ap=R.A.map(duE);for(let i=0;i<6;i++){duLineSeg(g,st,V,duX(R.A[i],R.A[(i+1)%6]),'rgba(255,121,198,.32)',1.1);const a=C2(Ap[i]),b=C2(Ap[(i+1)%6]);g.strokeStyle=PINK;g.lineWidth=2.2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
   for(const L of R.T)duLineSeg(g,st,V,L,'rgba(92,208,179,.3)',1.1);const Vp=R.V.map(duE);for(let i=0;i<6;i++){const a=Vp[i],b=Vp[(i+1)%6];if(a&&b){const A=C2(a),B=C2(b);g.strokeStyle=C.teal;g.lineWidth=2.2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}}
@@ -2982,20 +2988,20 @@ function duDraw(){const a=DA,b=DB;if(DU.view==='vor'){if(a.w)duDrawVor(a);if(b.w
 function duRead(){let h='';const n3=v=>(v<0?'−':'')+Math.abs(v).toFixed(3),cz=z=>`${n3(z[0])} ${z[1]<0?'−':'+'} ${Math.abs(z[1]).toFixed(3)}i`;
   if(DU.view==='vor'){const G=DU.geo,n=DU.seeds.length,t=G?G.tris.length:0,e=G?G.edges.length:0,T=G&&G.tris[G.sel];let inside=0;if(T)DU.seeds.forEach((p,i)=>{if(i!==T.a&&i!==T.b&&i!==T.c&&(p[0]-T.x)**2+(p[1]-T.y)**2<T.r2*(1-1e-9))inside++});
     h=`${n} seed${n===1?'':'s'} ↔ ${n} Voronoi cell${n===1?'':'s'}<br>${e} shared border${e===1?'':'s'} ↔ ${e} Delaunay edge${e===1?'':'s'}<br>${t} Voronoi corner${t===1?'':'s'} ↔ ${t} Delaunay triangle${t===1?'':'s'}`;
-    h+=T?`<br><small>Selected triangle: its circle has centre (${n3(T.x)}, ${n3(T.y)}) and radius ${Math.sqrt(T.r2).toFixed(3)}, and ${inside} other seed${inside===1?'':'s'} inside it.</small>`:`<br><small>${n<3?'Triangles need at least three seeds.':'All the seeds lie on one line, so the borders are parallel and there are no corners or triangles.'}</small>`;
+    h+=T?`<br><small>Selected triangle: its circle has center (${n3(T.x)}, ${n3(T.y)}) and radius ${Math.sqrt(T.r2).toFixed(3)}, and ${inside} other seed${inside===1?'':'s'} inside it.</small>`:`<br><small>${n<3?'Triangles need at least three seeds.':'All the seeds lie on one line, so the borders are parallel and there are no corners or triangles.'}</small>`;
     if(DU.dup)h+=`<br><small>${DU.dup} duplicate or invalid seed${DU.dup===1?' was':'s were'} merged away.</small>`}
   else if(DU.view==='globe'){const M=duMob(),w=duMobAt(DU.probe),gw=duMap(DU.probe);h=`w = (az + b) / (cz + d)<br><small>a = ${cz(M.a)}, b = ${cz(M.b)}<br>c = ${cz(M.c)}, d = ${cz(M.d)}</small><br>z = ${cz(DU.probe)}`;
     const back=DU.probe,ss=duISt(back),rt=duSt(ss);h+=w?`<br>w = ${cz(w)}`:'<br>w = ∞ (z lands on the light)';if(w&&gw)h+=`<br><small>Formula and the ball's shadow differ by ${duSci(Math.hypot(w[0]-gw[0],w[1]-gw[1]))}; plane → ball → plane returns z to within ${duSci(Math.hypot(rt[0]-back[0],rt[1]-back[1]))}.</small>`}
   else if(DU.sub==='pp'){const P=DU.P,r2=P[0]*P[0]+P[1]*P[1],pl=duPolar(P),bk=duPole(pl);h=`P = (${n3(P[0])}, ${n3(P[1])}), ${r2>1+1e-9?'outside':r2<1-1e-9?'inside':'on'} the circle<br>polar of P: ${n3(P[0])} x ${P[1]<0?'−':'+'} ${Math.abs(P[1]).toFixed(3)} y = 1`;
-    if(r2<1e-12)h=`P = (0, 0), the centre of the circle<br>polar of P: the line at infinity<br><small>Its pole is the centre again, so the dictionary still runs both ways.</small>`;else h+=`<br><small>Pole of that line: (${n3(bk[0])}, ${n3(bk[1])}). Back to P.</small>`;const L=duX(duH(DU.LA),duH(DU.LB)),Q=duPole(L);h+=Q?`<br><small>The blue line's pole is (${n3(Q[0])}, ${n3(Q[1])}); the polars of the points on the line all pass through it.</small>`:'<br><small>The blue line passes through the centre, so its pole is at infinity: the polars of its points are all parallel.</small>'}
+    if(r2<1e-12)h=`P = (0, 0), the center of the circle<br>polar of P: the line at infinity<br><small>Its pole is the center again, so the dictionary still runs both ways.</small>`;else h+=`<br><small>Pole of that line: (${n3(bk[0])}, ${n3(bk[1])}). Back to P.</small>`;const L=duX(duH(DU.LA),duH(DU.LB)),Q=duPole(L);h+=Q?`<br><small>The blue line's pole is (${n3(Q[0])}, ${n3(Q[1])}); the polars of the points on the line all pass through it.</small>`:'<br><small>The blue line passes through the center, so its pole is at infinity: the polars of its points are all parallel.</small>'}
   else if(DU.sub==='pascal'){const R=duPascal(DU.ang),B=duE(R.B),pp=R.pole;h=`Pascal: the three pink crossings are collinear<br><small>(determinant ${duSci(R.collinear)})</small><br>Brianchon: the three teal diagonals meet<br><small>(determinant ${duSci(R.concurrent)})</small>`;
     if(B&&pp)h+=`<br><small>Brianchon point (${n3(B[0])}, ${n3(B[1])}); pole of the Pascal line (${n3(pp[0])}, ${n3(pp[1])}).</small>`;else h+='<br><small>One of the points has gone off to infinity for this hexagon.</small>'}
   else{const L=duLegendre(DU.x0);h=`f(x) = ${DU.la.toFixed(2)} x²/2 + ${DU.lc.toFixed(2)} x⁴/4 ${duLb()<0?'−':'+'} ${Math.abs(duLb()).toFixed(2)} x ${duLd()<0?'−':'+'} ${Math.abs(duLd()).toFixed(2)}<br>at x = ${n3(L.x)}: slope p = f′(x) = ${n3(L.p)}<br>f*(p) = p x − f(x) = ${n3(L.fstar)}<br><small>Transform again: f**(x) = ${n3(L.fss)} against f(x) = ${n3(L.f)}, and the slope of f* at p is ${n3(L.xback)}, which is x again.</small>`}
   $('#du-read').innerHTML=h}
-const DUHELP={vor:'Tap empty space to plant a seed, drag a seed to move it, tap a seed to pull it out. Switch the tap to "empty circle" to pick a Delaunay triangle: its circle passes through three seeds with none inside, and its centre is a corner of the Voronoi map.',
+const DUHELP={vor:'Tap empty space to plant a seed, drag a seed to move it, tap a seed to pull it out. Switch the tap to "empty circle" to pick a Delaunay triangle: its circle passes through three seeds with none inside, and its center is a corner of the Voronoi map.',
   globe:'Drag the ball to roll it, and drag the plane beside it to move z. The light at the top casts every curve on the ball onto the plane: blue and yellow lines are circles through N, the pink and purple circles miss N. Roll, lift or slide the ball and the shadows move by a Möbius transformation.',
   pp:'Drag P: its polar line follows. Drag the ends of the blue line: the polars of its points all pass through one point, the line\'s pole.',pascal:'Six points on a circle (pink hexagon) and the six tangents there (teal hexagon). The pink line is Pascal\'s line, the teal point is Brianchon\'s point, and each is the dual of the other.',
-  leg:'A convex curve is also the family of its tangent lines. Each tangent becomes one point (slope, f*) in the inset; the coloured lines and dots match up.'};
+  leg:'A convex curve is also the family of its tangent lines. Each tangent becomes one point (slope, f*) in the inset; the colored lines and dots match up.'};
 const reqDU=raf(()=>{duDraw()});
 function duReq(){reqDU();duRead()}
 const DA=canv('#du-a',()=>reqDU()),DB=canv('#du-b',()=>reqDU());
@@ -3108,7 +3114,7 @@ const SBPOL=(()=>{const I=SBI,a=SBRANK,f=L=>{const w=[L[0]/I[0],L[1]/I[1],L[2]/I
   const k=Math.sqrt((1/I[i2]-1/I[i3])/(1/I[i1]-1/I[i2]));for(const sg of[1,-1]){const u=[0,0,0];u[i1]=sg*k;u[i3]=1;const ul=sbLen(u),uu=sbV(u,1/ul),e=[0,0,0];e[i2]=1;
     const pts=[];for(let j=0;j<=160;j++){const g=2*Math.PI*j/160;pts.push(sbAdd(sbV(e,Math.cos(g)),sbV(uu,Math.sin(g))))}out.push({pts,col:PINK,sep:true})}
   return out})();
-/* --- Euler's disk: quasi-steady rolling with the centre fixed; tilt drains by the chosen law --- */
+/* --- Euler's disk: quasi-steady rolling with the center fixed; tilt drains by the chosen law --- */
 const SBDA=.04,SBDMIN=.25*Math.PI/180;
 const SBD={law:'roll',a0:20,k:1,t:0,al:0,phi:0,psi:0,tend:0,tsing:0,settled:false,hist:[],trail:[]};
 const sbDOm=al=>Math.sqrt(4*SBG0/(SBDA*Math.sin(Math.max(al,1e-9))));
@@ -3156,7 +3162,7 @@ function sbBg(g,W,H,space){const bg=g.createRadialGradient(W/2,H*.42,0,W/2,H*.42
   if(space)for(const[x,y,r,a]of SBSTARS){g.fillStyle=`rgba(220,235,255,${a*.7})`;g.beginPath();g.arc(x*W,y*H,r,0,7);g.fill()}}
 function sbCam(st,o){const m=Math.min(st.w,st.h),n=st.w<600;return{yaw:SB.yaw,pitch:SB.pitch,D:o.D||9,c:o.c||[0,0,0],S:m/(o.span*(n?1.18:1))*SB.zoom,oy:(o.oy||.5)-(n?.05:0),ox:n?.44:.5}}
 function sbFloor(g,P,R,n){g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;g.beginPath();for(let k=-n;k<=n;k++){const u=k*R/n;for(const[a,b]of[[[u,-R,0],[u,R,0]],[[-R,u,0],[R,u,0]]]){const A=P(a),B=P(b);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}}g.stroke()}
-/* a flat disc of radius r, thickness th, centre c, normal n, in-plane basis e1/e2, spun by angle sp: drawn as a convex solid */
+/* a flat disc of radius r, thickness th, center c, normal n, in-plane basis e1/e2, spun by angle sp: drawn as a convex solid */
 function sbDisc(g,P,c,n,e1,e2,r,th,sp,cols,N){const top=[],bot=[];for(let i=0;i<N;i++){const a=2*Math.PI*i/N,v=sbAdd(sbV(e1,r*Math.cos(a)),sbV(e2,r*Math.sin(a)));top.push(sbAdd(sbAdd(c,v),sbV(n,th/2)));bot.push(sbAdd(sbAdd(c,v),sbV(n,-th/2)))}
   const T=top.map(P),B=bot.map(P),sh=v=>.38+.62*Math.max(0,sbDot(v,SBLT));
   for(let i=0;i<N;i++){const j=(i+1)%N,q=[T[i],T[j],B[j],B[i]];if(sbArea(q)<=0)continue;const a=2*Math.PI*(i+.5)/N,rn=sbAdd(sbV(e1,Math.cos(a)),sbV(e2,Math.sin(a)));const f=sbShade(cols.rim,sh(rn)+.15);sbPoly(g,q,f,f,.6)}
@@ -3296,10 +3302,17 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{spin:{
 {const gal=$('#gallery');document.querySelectorAll('#home .tile').forEach(t=>{const a=document.createElement('a');a.href=t.getAttribute('href');a.dataset.tab=a.href.split('#')[1];const im=document.createElement('img');im.src=t.querySelector('img').getAttribute('src');im.alt='';im.loading='lazy';const sp=document.createElement('span');sp.textContent=t.querySelector('h2').textContent;a.append(im,sp);gal.appendChild(a)});
   const hdr=()=>document.documentElement.style.setProperty('--hdr',(document.querySelector('header').offsetHeight+8)+'px');hdr();addEventListener('resize',hdr)}
 /* ================= ROUTING ================= */
-const TABS=['home','hodge','padic','mandelbrot','polynomials','zeta','pendulum','newton','quaternions','life','collatz','times','rectangle','sandpile','stokes','coloring','duality','spin'];
+const TABS=['home','hodge','padic','mandelbrot','polynomials','zeta','pendulum','coloring','newton','sandpile','stokes','rectangle','quaternions','spin','times','duality','life','collatz'];
 try{history.scrollRestoration='manual'}catch(e){}
 function route(){let h=location.hash.slice(1);if(!TABS.includes(h))h='home';for(const t of TABS){$('#'+t).classList.toggle('on',t===h);const tb=$('#tab-'+t);if(tb)tb.classList.toggle('on',t===h)}scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0));setTimeout(()=>scrollTo(0,0),60);document.body.dataset.tab=h;document.querySelectorAll('#gallery a').forEach(a=>a.classList.toggle('on',a.dataset.tab===h));
-  if(h==='collatz'&&!Z.inited){Z.inited=true;requestAnimationFrame(()=>zcompute())}}
+  if(h==='collatz'&&!Z.inited){Z.inited=true;requestAnimationFrame(()=>zcompute())}
+  navShow(h)}
+/* keep the active tab visible in the scrolling tab row, and fade whichever edge has more tabs past it */
+function navEdges(){const n=document.querySelector('header nav');if(!n)return;n.classList.toggle('fl',n.scrollLeft>2);n.classList.toggle('fr',n.scrollLeft+n.clientWidth<n.scrollWidth-2)}
+function navShow(h){const n=document.querySelector('header nav'),a=document.getElementById('tab-'+h);if(!n)return;
+  if(a){const L=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2;n.scrollTo({left:Math.max(0,L),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}else n.scrollTo({left:0});
+  navEdges();setTimeout(navEdges,400)}
+document.querySelector('header nav').addEventListener('scroll',navEdges,{passive:true});addEventListener('resize',navEdges);
 addEventListener('hashchange',route);route();
 }
 </script>

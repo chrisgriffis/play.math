@@ -2,7 +2,7 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'newton', 'quaternions', 'life', 'collatz', 'times', 'rectangle', 'sandpile', 'stokes', 'coloring', 'duality', 'spin'];
+const TABS = ['hodge', 'padic', 'mandelbrot', 'polynomials', 'zeta', 'pendulum', 'coloring', 'newton', 'sandpile', 'stokes', 'rectangle', 'quaternions', 'spin', 'times', 'duality', 'life', 'collatz'];
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
@@ -265,7 +265,7 @@ test('game of life: a basic pattern after a mega demo returns to the grid engine
   await expect(page.locator('#gol-read')).toContainText('population 5');
 });
 
-test('polynomials: the main z-plane actually draws (domain colouring and roots)', async ({ page }) => {
+test('polynomials: the main z-plane actually draws (domain coloring and roots)', async ({ page }) => {
   await go(page, 'polynomials');
   await page.waitForTimeout(800);
   const varied = await page.evaluate(() => {
@@ -274,7 +274,7 @@ test('polynomials: the main z-plane actually draws (domain colouring and roots)'
     const seen = new Set(); for (let i = 0; i < d.length; i += 4 * 97) seen.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4);
     return seen.size;
   });
-  expect(varied, 'z-plane has many colours, not a blank canvas').toBeGreaterThan(20);
+  expect(varied, 'z-plane has many colors, not a blank canvas').toBeGreaterThan(20);
 });
 
 test('script hygiene: no two top-level functions share a name', async ({ page }) => {
@@ -298,7 +298,7 @@ test('switching tabs keeps the header and tab row in view', async ({ page }) => 
   }
 });
 
-test('zeta: each plane-warp button animates and Back restores the colouring', async ({ page }) => {
+test('zeta: each plane-warp button animates and Back restores the coloring', async ({ page }) => {
   await go(page, 'zeta');
   for (const w of ['full', 'series', 'sq']) {
     await page.click(`#z-warp [data-w=${w}]`);
@@ -309,7 +309,7 @@ test('zeta: each plane-warp button animates and Back restores the colouring', as
   await page.click('#z-warp-off');
   await expect(page.locator('#z-warp-off')).toBeHidden();
   await expect(page.locator('#z-read')).toContainText('s =');
-  await expect(page.locator('#z-cap')).toContainText('coloured by argument');
+  await expect(page.locator('#z-cap')).toContainText('colored by argument');
 });
 
 test('zeta: series mode reaches the analytic continuation stage', async ({ page }) => {
@@ -541,7 +541,7 @@ test('sandpile: stabilizing keeps every grain except those lost off the edge', a
   await go(page, 'sandpile');
   await setRange(page, 'sp-n', 32);
   await setRange(page, 'sp-k', 14);
-  await page.click('#sp-centre');
+  await page.click('#sp-center');
   await expect(page.locator('#sp-read')).toContainText('fall off the edge');
   let s = await spSettle(page);
   expect(s.added).toBe(16384);
@@ -554,14 +554,14 @@ test('sandpile: stabilizing keeps every grain except those lost off the edge', a
   expect(s.grains + s.lost).toBe(s.added);
   await setRange(page, 'sp-n', 121);
   await setRange(page, 'sp-k', 13);
-  await page.click('#sp-centre');
+  await page.click('#sp-center');
   s = await spSettle(page);
   expect(s.lost, 'a pile that fits loses nothing').toBe(0);
   expect(s.grains).toBe(8192);
   const g = await page.evaluate(() => window.mathExplorer.sandpile.grid()), n = 121, at = (x, y) => g[y * n + x];
   let sym = true;
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (at(x, y) !== at(n - 1 - x, y) || at(x, y) !== at(y, x)) sym = false;
-  expect(sym, 'the centre pile has the symmetry of the square').toBe(true);
+  expect(sym, 'the center pile has the symmetry of the square').toBe(true);
 });
 
 test('sandpile: rain records avalanches in the inset', async ({ page }) => {
@@ -653,18 +653,18 @@ test('stokes: tile area is |n| du dv, cells and morph animate, inset drags the p
   expect(png.length).toBeGreaterThan(6000);
 });
 
-/* ---------- map colouring ---------- */
+/* ---------- map coloring ---------- */
 const clApi = (page, js, arg) => page.evaluate(([js, arg]) => new Function('m', 'arg', 'return ' + js)(window.mathExplorer.coloring, arg), [js, arg]);
 function clProper(st) {
-  for (let i = 0; i < st.n; i++) { if (st.colors[i] < 0) return `country ${i} uncoloured`; for (const j of st.adj[i]) if (st.colors[j] === st.colors[i]) return `${i} and ${j} share colour ${st.colors[i]}`; }
+  for (let i = 0; i < st.n; i++) { if (st.colors[i] < 0) return `country ${i} uncolored`; for (const j of st.adj[i]) if (st.colors[j] === st.colors[i]) return `${i} and ${j} share color ${st.colors[i]}`; }
   return 'ok';
 }
-/* a country whose centre is in the open (upper left), away from the inset */
+/* a country whose center is in the open (upper left), away from the inset */
 const clOpen = page => page.evaluate(() => { const m = window.mathExplorer.coloring, r = document.getElementById('cl-c').getBoundingClientRect(), st = m.state();
   let best = 0, bd = Infinity; for (let i = 0; i < st.n; i++) { const q = m.screen(i), d = Math.hypot(q[0] - r.left - r.width * 0.3, q[1] - r.top - r.height * 0.35); if (d < bd) { bd = d; best = i; } } return best; });
 async function clTap(page, xy) { await page.locator('#cl-c').scrollIntoViewIfNeeded(); const q = await xy(); await page.mouse.click(q[0], q[1]); }
 
-test('coloring: Kempe chains and backtracking 4-colour many maps; greedy and DSATUR are proper too', async ({ page }) => {
+test('coloring: Kempe chains and backtracking 4-color many maps; greedy and DSATUR are proper too', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await go(page, 'coloring');
   for (const [n, seed] of [[12, 1], [40, 2], [90, 3], [160, 4], [200, 5]]) {
@@ -683,7 +683,7 @@ test('coloring: Kempe chains and backtracking 4-colour many maps; greedy and DSA
   expect(clProper(st)).toBe('ok');
 });
 
-test('coloring: the seven-country torus needs, and gets, seven colours', async ({ page }) => {
+test('coloring: the seven-country torus needs, and gets, seven colors', async ({ page }) => {
   await go(page, 'coloring');
   await page.click('#cl-k7');
   let st = await clApi(page, 'm.state()');
@@ -701,7 +701,7 @@ test('coloring: the seven-country torus needs, and gets, seven colours', async (
   expect((await clApi(page, 'm.state()')).used).toBe(7);
 });
 
-test('coloring: the Kempe animation swaps chains and ends on a proper 4-colouring', async ({ page }) => {
+test('coloring: the Kempe animation swaps chains and ends on a proper 4-coloring', async ({ page }) => {
   await go(page, 'coloring');
   await clApi(page, 'm.newMap(70, 12, false)');
   await page.click('#cl-algs [data-a=kempe]');
@@ -710,12 +710,12 @@ test('coloring: the Kempe animation swaps chains and ends on a proper 4-colourin
   const st = await clApi(page, 'm.state()');
   expect(clProper(st)).toBe('ok');
   expect(st.used).toBeLessThanOrEqual(4);
-  await expect(page.locator('#cl-read')).toContainText('Kempe chains: 4 colours');
+  await expect(page.locator('#cl-read')).toContainText('Kempe chains: 4 colors');
   await page.click('#cl-dual');
   await expect(page.locator('#cl-dual')).toHaveText('Dual graph: on');
 });
 
-test('coloring: painting counts colours and flags conflicts; tapping adds and removes countries', async ({ page }) => {
+test('coloring: painting counts colors and flags conflicts; tapping adds and removes countries', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await go(page, 'coloring');
   await clApi(page, 'm.newMap(30, 21, false)');
@@ -777,7 +777,7 @@ test('coloring: grid BFS reaches every square, a maze is a spanning tree, and So
   await expect(page.locator('#cl-mapctl')).toBeVisible();
 });
 
-test('duality: Delaunay circles are empty and match the Voronoi neighbours for random seeds', async ({ page }) => {
+test('duality: Delaunay circles are empty and match the Voronoi neighbors for random seeds', async ({ page }) => {
   await go(page, 'duality');
   await expect(page.locator('#du-read')).toContainText('Voronoi cell');
   const r = await page.evaluate(() => {
@@ -797,7 +797,7 @@ test('duality: Delaunay circles are empty and match the Voronoi neighbours for r
   for (const x of r) {
     expect(x.tris).toBeGreaterThan(0);
     expect(x.worst, 'no seed strictly inside any circumcircle').toBeLessThan(1e-9);
-    expect(x.same, 'Delaunay edges are exactly the Voronoi neighbour pairs').toBe(true);
+    expect(x.same, 'Delaunay edges are exactly the Voronoi neighbor pairs').toBe(true);
   }
   await page.evaluate(() => window.mathExplorer.duality.seeds([[0.5, 0.5], [-0.5, -0.5], [0.5, -0.5], [-0.4, 0.3], [0.1, 0.6]]));
   await page.click('#du-tap [data-t=circle]');
@@ -1366,4 +1366,11 @@ test('duality: a quick double tap plants a seed and pulls it out again, instead 
   await page.touchscreen.tap(box.x + box.width * 0.3, box.y + box.height * 0.3);
   await expect.poll(() => page.evaluate(() => window.mathExplorer.duality.state().n)).toBe(3);
   expect(await page.evaluate(() => window.mathExplorer.duality.state().zoom)).toBeCloseTo(1.08, 9);
+});
+
+test('the tab row keeps the active tab in view', async ({ page }) => {
+  for (const tab of ['times', 'stokes', 'hodge']) {
+    await go(page, tab);
+    await expect.poll(async () => page.evaluate(t => { const n = document.querySelector('header nav').getBoundingClientRect(), a = document.getElementById('tab-' + t).getBoundingClientRect(); return a.left >= n.left - 1 && a.right <= n.right + 1 }, tab), { timeout: 5000 }).toBe(true);
+  }
 });

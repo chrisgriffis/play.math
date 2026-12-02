@@ -12,7 +12,7 @@ Landing page: seventeen square tiles with live-captured thumbnails (site/thumbs/
 - Quaternions: rotate / multiply / slice scenes. Drag the cube (trackball), drag q anywhere
   on the projected 3-sphere, drag the dashed circle to spin. Slice shows S3 passing through
   3-space with a Flatland inset.
-- Riemann zeta: domain-coloured zeta(s) (WebGL2) with the critical strip and line, trivial
+- Riemann zeta: domain-colored zeta(s) (WebGL2) with the critical strip and line, trivial
   and nontrivial zeros marked; inset traces zeta(1/2 + it) with jumps to the first 10 zeros.
 - Hodge conjecture: the toy case X = E x E, E = C/(Z + Z tau). The varying classes form Z^3;
   (a, b, c) is a Hodge class iff a tau^2 + b tau + c = 0 (complex multiplication). 3D view of
@@ -23,12 +23,12 @@ Landing page: seventeen square tiles with live-captured thumbnails (site/thumbs/
 - p-adic numbers: balls, squares and tree views of Z_p. Smooth zoom with exact BigInt
   re-rooting to 64 digits. Trace x and y, see |x - y|_p, animate sequences.
 - Generalized Collatz: T(n) = n/d if d | n else q*n + c. Seaweed tree per cycle, cycle census,
-  orbit chart. Slider stretches where most orbits escape are greyed out.
+  orbit chart. Slider stretches where most orbits escape are grayed out.
 - Polynomial roots: drag c around branch points and watch roots permute (monodromy).
 - Mandelbrot & Julia: z -> z^n + c with complex-plane pickers for c, z0 and n (WebGL2).
 - Double pendulum: 512 x 512 pendulums simulated on the GPU (RK4), plus a single pendulum
   and the energy no-flip boundary. CPU fallback without float render targets.
-- Newton fractal: draggable roots, relaxed step a (unstable region greyed), seed tracing.
+- Newton fractal: draggable roots, relaxed step a (unstable region grayed), seed tracing.
 - Times tables: N points on a circle, join k to m*k mod N.
 - Game of Life: paint, stamp patterns (glider, gun, pulsar, ...), random fill with density.
   Mega demos (HashLife): Life in Life (OTCA metapixel galaxy, from Golly, GPL-2.0) and
@@ -42,21 +42,21 @@ Landing page: seventeen square tiles with live-captured thumbnails (site/thumbs/
   (a self-intersection, i.e. an inscribed rectangle); "Slide along the family" continues along the
   self-intersection curve. Includes a fold-cut-flip-roll animation of why the pairs form a Moebius strip.
 - Sandpiles: the abelian sandpile model. Tap or drag to drop grains; 4 or more topple to the 4
-  neighbours and grains fall off the edge. Animated toppling waves, instant Stabilize (in-place
+  neighbors and grains fall off the edge. Animated toppling waves, instant Stabilize (in-place
   sweeps after a least-action pre-firing from a discrete Poisson solve), random / all-3s / self
   addition, the identity e = (6 - (6)deg)deg with an "e + pile = pile" check (Dhar's burning test for
-  recurrence), 2^k grains on the centre, and rain mode with a log-log avalanche-size inset.
+  recurrence), 2^k grains on the center, and rain mode with a log-log avalanche-size inset.
 - Stokes' theorem: a potato-shell cap S over a blobby floor domain D, boundary C with moving
   right-hand-rule arrows, drag-orbit and pinch zoom. Fields: rotation (-y, x, 0), a whirlpool
   with varying curl, and a gradient. Both sides (line integral of F.dr around C and the flux of
   curl F through S) are integrated numerically and agree; bulge and lean the cap and the flux stays
   put. A draggable tangent tile shows r_u, r_v and n = r_u x r_v; "Watch the cells cancel"
-  animates interior edges cancelling. Inset: the flat (u, v) domain coloured by (curl F).n.
-- Map colouring: a Voronoi map (tap to found a country, drag or tap its capital) on a flat rectangle
+  animates interior edges canceling. Inset: the flat (u, v) domain colored by (curl F).n.
+- Map coloring: a Voronoi map (tap to found a country, drag or tap its capital) on a flat rectangle
   or a flat torus (opposite edges glued, drawn tiled). Greedy, DSATUR, Kempe chains (smallest-last
   order, chain swaps flash) and backtracking with random restarts (proves 4, 5, 6 impossible on the
-  seven-country torus map, which is K7). Paint mode with red conflict borders and a colour count;
-  dual graph overlay; inset chord diagram of borders grouped by colour. Grid graph view: BFS and
+  seven-country torus map, which is K7). Paint mode with red conflict borders and a color count;
+  dual graph overlay; inset chord diagram of borders grouped by color. Grid graph view: BFS and
   Dijkstra (terrain costs) floods, random spanning tree maze, and Solve.
 - Duality: three views. Voronoi <-> Delaunay: drag, plant and remove seeds; cells by half-plane
   clipping, triangles by Bowyer-Watson; tap for a triangle's empty circle and its Voronoi corner;
@@ -70,7 +70,7 @@ Landing page: seventeen square tiles with live-captured thumbnails (site/thumbs/
   Euler's disk: a reduced quasi-steady rolling model (Omega^2 sin(alpha) = 4g/a) whose tilt drains by
   rolling friction (Omega ~ (t0 - t)^(-1/3)) or Moffatt's air law (^(-1/6)); log-log inset.
   Heavy symmetric top: Lagrange top in Euler angles; the tip traces waves, loops or cusps between
-  the computed turning circles; the spin slider greys out speeds with no steady precession.
+  the computed turning circles; the spin slider grays out speeds with no steady precession.
 
 On desktop a slim strip of tile thumbnails down the left edge switches playgrounds.
 
