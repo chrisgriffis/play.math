@@ -50,7 +50,7 @@ test('landing page links to the GitHub repo README', async ({ page }) => {
 
 test('share metadata is present', async ({ page }) => {
   await page.goto('/index.html');
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.jpg$/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.jpg(\?v=[0-9a-f]+)?$/);
   const r = await page.request.get('/og.jpg');
   expect(r.ok()).toBe(true);
 });
@@ -3050,4 +3050,171 @@ test('duality: three views (point/line was retired), no stray view button', asyn
   await go(page, 'duality');
   expect(await page.locator('#du-view button').evaluateAll(b => b.map(x => x.dataset.v))).toEqual(['vor', 'globe', 'tan']);
   await expect(page.locator('#duality .plq')).not.toContainText('Pascal');
+});
+
+/* ---------- site-wide hardening: viewer sizes, share image, accessibility, routing ---------- */
+const mainFig = tab => `#${tab} .figs>.fig:not(.strip)`;
+
+test('viewer sizes: one rule; at 1400 x 900 every main viewer is the same height (within 10%) and fits the window', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop layout');
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.goto('/index.html');
+  const rows = [];
+  for (const tab of TABS) {
+    await page.evaluate(t => { location.hash = t }, tab);
+    await expect(page.locator('#' + tab)).toHaveClass(/on/);
+    await expect.poll(async () => (await page.locator(mainFig(tab)).boundingBox() || { height: 0 }).height, { timeout: 10_000 }).toBeGreaterThan(200);
+    const r = await page.evaluate(t => { const f = document.querySelector(`#${t} .figs>.fig:not(.strip)`), col = f.parentElement.getBoundingClientRect(), b = f.getBoundingClientRect(), cv = [...f.querySelectorAll('canvas')].map(c => c.getBoundingClientRect()).sort((p, q) => q.height - p.height)[0];
+      return { t, w: b.width, h: b.height, col: col.width, bottom: b.bottom, cvh: cv.height, sw: document.documentElement.scrollWidth }; }, tab);
+    rows.push(r);
+  }
+  const hs = rows.map(r => r.h).sort((a, b) => a - b), med = hs[Math.floor(hs.length / 2)];
+  for (const r of rows) {
+    expect(Math.abs(r.h - med) / med, `${r.t} height ${r.h} vs median ${med}`).toBeLessThan(0.1);
+    expect(Math.abs(r.w - r.col), `${r.t} fills its column`).toBeLessThan(2);
+    expect(r.bottom, `${r.t} fits in the window`).toBeLessThanOrEqual(900);
+    expect(r.cvh, `${r.t} canvas follows its viewer`).toBeGreaterThan(200);
+    expect(r.sw, `${r.t} no sideways overflow`).toBeLessThanOrEqual(1400);
+  }
+});
+
+test('viewer sizes: on a phone every main viewer spans the column with no sideways overflow', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'phone layout');
+  test.setTimeout(120_000);
+  await page.goto('/index.html');
+  const vw = page.viewportSize().width;
+  for (const tab of TABS) {
+    await page.evaluate(t => { location.hash = t }, tab);
+    await expect(page.locator('#' + tab)).toHaveClass(/on/);
+    const r = await page.evaluate(t => { const f = document.querySelector(`#${t} .figs>.fig:not(.strip)`), b = f.getBoundingClientRect(); return { w: b.width, h: b.height, col: f.parentElement.getBoundingClientRect().width, sw: document.documentElement.scrollWidth }; }, tab);
+    expect(Math.abs(r.w - r.col), tab).toBeLessThan(2);
+    expect(r.h / r.w, tab).toBeGreaterThan(0.9);
+    expect(r.sw, tab).toBeLessThanOrEqual(vw);
+  }
+});
+
+test('share image: og.jpg is 1200 x 630 and its meta stamp matches the file', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.request.get('/og.jpg');
+  expect(r.ok()).toBe(true);
+  const b = await r.body();
+  let i = 2, size = null;
+  while (i < b.length) { if (b[i] !== 0xff) { i++; continue; } const m = b[i + 1], len = b.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) { size = [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; break; } i += 2 + len; }
+  expect(size).toEqual([1200, 630]);
+  const h = require('crypto').createHash('sha1').update(b).digest('hex').slice(0, 10);
+  for (const sel of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) await expect(page.locator(sel)).toHaveAttribute('content', new RegExp(`og\\.jpg\\?v=${h}$`));
+  await expect(page.locator('#home .lede')).toContainText('Eighteen playgrounds');
+  await expect(page.locator('.tile')).toHaveCount(18);
+});
+
+test('accessibility: labeled nav with aria-current, aria-pressed toggles, named viewers, polite readouts', async ({ page }) => {
+  await go(page, 'times');
+  await expect(page.locator('header nav')).toHaveAttribute('aria-label', /\S/);
+  await expect(page.locator('#tab-times')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('header nav a[aria-current]')).toHaveCount(1);
+  await expect(page.locator('#tdisc [data-d="0"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.click('#tdisc [data-d="1"]');
+  await expect(page.locator('#tdisc [data-d="1"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#tdisc [data-d="0"]')).toHaveAttribute('aria-pressed', 'false');
+  const bad = await page.evaluate(() => ({
+    seg: [...document.querySelectorAll('.seg button')].filter(b => b.getAttribute('aria-pressed') !== String(b.classList.contains('on'))).map(b => b.textContent),
+    cv: [...document.querySelectorAll('main canvas')].filter(c => c.getAttribute('aria-hidden') !== 'true' && !(c.getAttribute('role') === 'img' && /\S/.test(c.getAttribute('aria-label') || ''))).map(c => c.id || c.parentElement.id),
+    read: [...document.querySelectorAll('.read')].filter(r => r.getAttribute('aria-live') !== 'polite').map(r => r.id) }));
+  expect(bad).toEqual({ seg: [], cv: [], read: [] });
+  await page.click('#tab-life');
+  await expect(page.locator('#tab-life')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#tab-times')).not.toHaveAttribute('aria-current', /./);
+});
+
+test('routing: a miscased hash opens its tab, an unknown hash is dropped, and Back restores the landing scroll', async ({ page }) => {
+  await page.goto('/index.html#Times');
+  await expect(page.locator('#times')).toHaveClass(/on/);
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#times');
+  await page.goto('/index.html#no-such-tab');
+  await expect(page.locator('#home')).toHaveClass(/on/);
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('');
+  await page.goto('/index.html');
+  await page.evaluate(() => scrollTo(0, 600));
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 5000 }).toBe(600);
+  await page.waitForTimeout(150);
+  await page.evaluate(() => { location.hash = 'collatz' });
+  await expect(page.locator('#collatz')).toHaveClass(/on/);
+  await expect.poll(() => page.evaluate(() => scrollY), { timeout: 5000 }).toBe(0);
+  await page.goBack();
+  await expect(page.locator('#home')).toHaveClass(/on/);
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 5000 }).toBe(600);
+  await page.goForward();
+  await expect(page.locator('#collatz')).toHaveClass(/on/);
+  await expect.poll(() => page.evaluate(() => scrollY), { timeout: 5000 }).toBe(0);
+});
+
+test('times tables: the cusp claim is made only when m is small compared with N', async ({ page }) => {
+  await go(page, 'times');
+  const claim = (m, N) => page.evaluate(([m, N]) => window.mathExplorer.times.claim(m, N), [m, N]);
+  expect(await claim(2, 200)).toContain('cardioid');
+  expect(await claim(3, 200)).toContain('nephroid');
+  expect(await claim(10, 200)).toContain('epicycloid with 9 cusps');
+  for (const [m, N] of [[99, 200], [100, 200], [51, 200], [40.5, 200], [198, 200], [199, 200], [0, 200], [1, 200], [0.5, 200], [2, 10], [60, 61]])
+    expect(await claim(m, N), `m = ${m}, N = ${N}`).not.toMatch(/outline (an epicycloid|a cardioid|a nephroid)/);
+  expect(await claim(1, 200)).toContain('no chords');
+  expect(await claim(0, 200)).toContain('fan');
+  expect(await claim(99, 200)).toContain('moiré');
+  expect(await claim(12, 10)).toContain('same picture as m = 2');
+  await page.click('#t99');
+  await expect(page.locator('#tread')).toContainText('moiré');
+  await expect(page.locator('#tread')).not.toContainText('epicycloid with 98');
+  await page.click('#t2');
+  await expect(page.locator('#tread')).toContainText('cardioid');
+});
+
+test('collatz: the chart counts 27 to 1 in 111 steps, like the plaque, and step-limit messages are honest', async ({ page }) => {
+  await go(page, 'collatz');
+  await expect(page.locator('#collatz .plq')).toContainText('111 steps');
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.collatz.title()), { timeout: 15_000 }).toContain('27: reaches 1 after 111 steps');
+  expect(await page.evaluate(() => window.mathExplorer.collatz.orbit(27))).toEqual({ steps: 111, cycle: [1, 4, 2], esc: null, peak: 9232 });
+  expect((await page.evaluate(() => window.mathExplorer.collatz.orbit(1))).steps).toBe(0);
+  await expect(page.locator('#collatz .plq')).toContainText('2⁷¹');
+  await expect(page.locator('#collatz .ctl h2')).toHaveText('Collatz family');
+  await expect(page.locator('#collatz .plq h2')).toHaveText('Collatz family');
+  await expect(page.locator('#z-ae').locator('xpath=..')).toContainText('Turn angle on division step');
+  await page.getByRole('button', { name: '5n+1', exact: true }).click();
+  await setRange(page, 'z-mx', 100);
+  await page.fill('#zn', '7');
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.collatz.title()), { timeout: 15_000 }).toMatch(/^7: (passes 10¹⁵ at step \d+|no repeat within the step limit of 100 steps)/);
+  expect(await page.evaluate(() => window.mathExplorer.collatz.title())).not.toContain('still climbing');
+});
+
+test('game of life: the default Gosper gun survives 600 generations (hard edges by default)', async ({ page }) => {
+  await go(page, 'life');
+  await expect(page.locator('#gol-wrap [data-w="0"]')).toHaveClass(/on/);
+  await expect(page.locator('#gol-read')).toContainText('hard edges');
+  const r = await page.evaluate(() => {
+    const L = window.mathExplorer.life, b = L.box(), reg = () => L.region(b[0] - 1, b[1] - 1, b[2] - b[0] + 3, b[3] - b[1] + 3);
+    const s0 = L.state(); L.step(570); const a = reg(); L.step(30); const c = reg();
+    return { wrap: s0.wrap, pop0: s0.pop, gen: L.state().gen, same: a === c, cells: (c.match(/O/g) || []).length };
+  });
+  expect(r.wrap).toBe(false);
+  expect(r.pop0).toBe(36);
+  expect(r.gen).toBe(600);
+  expect(r.same, 'the gun repeats every 30 generations at generation 600').toBe(true);
+  expect(r.cells).toBeGreaterThanOrEqual(36);
+});
+
+test('game of life: mega demo messages: Lisp loads as Lisp, Run updates the status, a pattern says what it unloaded', async ({ page }) => {
+  test.setTimeout(120_000);
+  await go(page, 'life');
+  await page.click('#gol-mega-lisp');
+  await expect(page.locator('#gol-read')).not.toContainText('Loading Life in Life', { timeout: 30_000 });
+  await expect(page.locator('#gol-read')).toContainText('Lisp in Life', { timeout: 30_000 });
+  await page.click('#gol-mega-life');
+  await expect(page.locator('#gol-read')).toContainText('Press Run', { timeout: 30_000 });
+  await page.click('#gol-play');
+  await expect(page.locator('#gol-read')).toContainText(/running|Computing/, { timeout: 15_000 });
+  await expect(page.locator('#gol-read')).not.toContainText('Press Run');
+  await expect(page.locator('#gol-read')).not.toContainText('generation 0 ', { timeout: 60_000 });
+  await page.click('#gol-play');
+  await page.getByRole('button', { name: 'Glider', exact: true }).click();
+  await expect(page.locator('#gol-eng [data-e=grid]')).toHaveClass(/on/);
+  await expect(page.locator('#gol-read')).toContainText('was unloaded');
 });
