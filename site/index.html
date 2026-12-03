@@ -199,6 +199,12 @@ footer.homage a:hover{color:var(--blue)}
 .cl-pal{display:flex;gap:6px;margin:8px 0 6px}.cl-pal button{flex:1 1 0;max-width:46px;aspect-ratio:1;height:auto;min-height:0;padding:0;border-radius:50%;border:2px solid #0b0c0e;box-shadow:0 0 10px rgba(0,0,0,.5)}.cl-pal button.on{outline:3px solid #fff;outline-offset:2px}.cl-pal button.er{background:repeating-linear-gradient(45deg,#2a2e36 0 6px,#16181d 6px 12px);font-size:11px;color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:#3a1d22;color:#ffd9dd;border:1px solid #fc6255;border-radius:10px;padding:10px 14px;max-width:min(560px,92vw);font-size:14px}
 .note{font-size:13px;color:var(--dim);margin:12px 0 0}
+#pendulum .pane .cap{color:#e9ebee;background:rgba(8,9,11,.72);padding:1px 7px 2px;border-radius:6px}#pendulum .pane.full .cap{left:8px;top:7px;max-width:calc(100% - 140px)}
+#dpleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--dim);margin:2px 0 8px}#dpleg[hidden]{display:none}#dpleg span{display:flex;align-items:center;gap:5px}#dpleg i{width:13px;height:13px;border-radius:3px;border:1px solid #3a3f48}
+#ncap{color:#e9ebee;background:rgba(8,9,11,.72);padding:1px 8px 2px;border-radius:6px;left:8px;top:7px}@media(max-width:600px){#ncap{font-size:14px;max-width:calc(100% - 20px)}}
+#nread .nf{white-space:nowrap}
+#stokes .stage.sk-cells #sk-cap{display:none}
+#du-capa{color:#e9ebee;background:rgba(8,9,11,.72);padding:1px 8px 2px;border-radius:6px;left:8px;bottom:7px}.stage .pane.mini #du-capa{bottom:auto;left:8px;top:6px;padding:0 4px}
 #sk-scrub>button{min-width:62px;padding-left:10px;padding-right:10px}
 #backprop .pane.full .cap.bot{right:31%}@media(max-width:600px){#bp-cap{display:none}}
 #bp-pre button{padding:8px 3px;font-size:13.5px}
@@ -392,8 +398,8 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 
 <section id="pendulum">
   <div class="figs one"><div class="fig stage">
-    <div class="pane full"><canvas id="dpf"></canvas><canvas id="dpo"></canvas><div class="cap">every pixel a pendulum: θ₁ across, θ₂ up</div></div>
-    <div class="pane mini"><canvas id="dpc"></canvas><div class="cap">one pendulum: drag a bob</div></div>
+    <div class="pane full"><canvas id="dpf"></canvas><canvas id="dpo"></canvas><div class="cap"><span class="cf">every pixel a pendulum: θ₁ across, θ₂ up</span><span class="cm">every start</span></div></div>
+    <div class="pane mini"><canvas id="dpc"></canvas><div class="cap"><span class="cf">one pendulum: drag a bob</span><span class="cm">one pendulum</span></div></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
   </div></div>
   <aside class="ctl">
@@ -403,8 +409,9 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
     <label class="bgopt"><input type="checkbox" data-bg="pendulum" id="bg-pendulum"> Keep running when I leave this tab</label>
     <div id="dpslid"></div>
     <div class="seg" id="dpcol"><button data-c="0" class="on">Color by angles</button><button data-c="1">Count flips</button></div>
+    <div id="dpleg" hidden></div>
     <div class="btns"><button id="dpzin">Zoom in</button><button id="dpzout">Zoom out</button><button id="dpback">Back</button><button id="dpzreset">Whole map</button><button id="dpbound">No-flip boundary: on</button></div>
-    <p class="note" style="margin:0 0 6px">Scroll, pinch or drag the map to zoom into a region of starting angles; it re-simulates up to the current time. Tap to load one pixel's pendulum.</p>
+    <p class="note" style="margin:0 0 6px">Scroll or pinch to zoom into a region of starting angles, drag to pan; the map re-simulates up to the current time. Tap to load one pixel's pendulum.</p>
     <div class="read" id="dpread"></div>
   </aside>
   <aside class="plq" aria-label="About The double pendulum"><h2>The double pendulum</h2><div class="by">Completely deterministic, and still impossible to predict</div><h3>The setup</h3>
@@ -412,13 +419,13 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <h3>What the big picture is</h3>
 <p>Every pixel is its own double pendulum, released from rest. Across is the starting angle of the top arm θ₁, up is the lower arm θ₂, and the color shows where its two angles are right now. At t = 0 it's a smooth gradient. Press play: where neighboring pendulums move in step, the colors stay smooth. Where they diverge, the picture shreds into fine filaments. You're looking at chaos spreading across a map of all possible starts.</p>
 <h3>The calm middle</h3>
-<p>Low-energy starts near the center stay orderly forever. Energy is conserved, and the lower arm can only flip over the top if the system started with enough of it. The dashed curve marks that limit for the current masses and lengths. Inside it, a flip is impossible, so those pendulums just swing.</p>
+<p>Low-energy starts near the center stay orderly forever. Energy is conserved, and an arm can only flip over the top if the system started with enough of it. The dashed curve marks that limit for the current masses and lengths. Inside it, neither arm can flip, so those pendulums just swing.</p>
 <h3>Count flips</h3>
-<p>This color mode shows how many full turns each pendulum has made. Black means it has never flipped. Watch the flipped region creep inward until it hits the dashed boundary.</p><div><a href="https://en.wikipedia.org/wiki/Double_pendulum" target="_blank" rel="noopener">Double pendulum &rarr;</a><a href="https://en.wikipedia.org/wiki/Chaos_theory" target="_blank" rel="noopener">Chaos theory &rarr;</a></div></aside>
+<p>This color mode counts flips: every time either arm swings over the top, in either direction, the count goes up by one. Black means neither arm has flipped yet, and the key under the buttons gives the colors for 1, 2, 3, … flips. Watch the flipped region creep inward toward the dashed boundary, which it can never cross.</p><div><a href="https://en.wikipedia.org/wiki/Double_pendulum" target="_blank" rel="noopener">Double pendulum &rarr;</a><a href="https://en.wikipedia.org/wiki/Chaos_theory" target="_blank" rel="noopener">Chaos theory &rarr;</a></div></aside>
 </section>
 
 <section id="newton">
-  <div class="figs"><div class="fig wide"><canvas id="ngl"></canvas><canvas id="nov"></canvas><div class="cap">drag roots ○; tap anywhere to trace Newton's steps</div></div></div>
+  <div class="figs"><div class="fig wide"><canvas id="ngl"></canvas><canvas id="nov"></canvas><div class="cap" id="ncap">drag roots ○; tap anywhere to trace Newton's steps</div></div></div>
   <aside class="ctl">
     <h2>Newton's fractal</h2>
     <p>Every pixel is a starting guess z. Apply z ↦ z − a·f(z)/f′(z) repeatedly and color the pixel by the root it lands on. Zero steps just colors by the nearest root.</p>
@@ -568,7 +575,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
     <div class="seg" id="ir-mode"><button data-m="move" class="on">Move points</button><button data-m="draw">Draw a loop</button></div>
     <p class="note" id="ir-help" style="margin:0 0 4px"></p>
     <div class="btns"><button class="pri" id="ir-find">Find the rectangle</button><button id="ir-slide" disabled>Slide along the family</button></div>
-    <div class="btns"><button id="ir-walk">Walk A and B</button><button id="ir-mob">Why a Möbius strip?</button><button id="ir-mob-off" hidden>Back to the surface</button><button id="ir-reset">Reset view</button></div>
+    <div class="btns"><button id="ir-walk">Walk A and B</button><button id="ir-mob">Why a Möbius strip?</button><button id="ir-mob-off" hidden>Back to the surface</button><button id="ir-reset">Reset camera</button></div>
     <h3>Start from a loop</h3>
     <div class="btns" id="ir-pre"><button data-p="blob">Blob</button><button data-p="bean">Bean</button><button data-p="heart">Heart</button><button data-p="squiggle">Squiggle</button></div>
     <label class="bgopt"><input type="checkbox" data-bg="rectangle" id="bg-rectangle"> Keep running when I leave this tab</label>
@@ -625,13 +632,13 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <p>A group needs a zero, a pile you can add to anything without changing it. The empty pile is no good: it isn't recurrent. The real zero is the pile e shown when you open this tab. Here is the trick for finding it. Put 6 grains everywhere and topple to get (6)°. The difference 6 − (6)° is exactly the sand that toppling carried away, so in sandpile arithmetic it counts as nothing at all. It has at least 3 grains on every square, which forces its stable form to be recurrent. So e = (6 − (6)°)° is the one recurrent pile that equals zero. Tap “+ all 3s”, let it settle, then “+ the zero e”: the pile topples wildly and lands exactly where it started.</p>
 <p>Nobody would guess that zero looks like this: flat triangles, crisp fractal borders, and the square's symmetry. Why it has these shapes is still being worked out by researchers. Change the grid size and it redraws itself. One more surprise: the number of recurrent piles equals the number of spanning trees of the grid (Kirchhoff's matrix-tree theorem).</p>
 <h3>Self-organized criticality</h3>
-<p>Per Bak, Chao Tang and Kurt Wiesenfeld invented the model in 1987, in a paper called “Self-organized criticality: an explanation of 1/f noise”. Drop single grains at random for long enough and the pile tunes itself to a knife edge. Most grains do nothing, some start small slides, and now and then one sets off an avalanche that sweeps the whole grid. There is no typical size: plotted on log–log axes (the inset), the sizes fall on a rough straight line, a power law. They offered it as a picture of how nature can make fractal shapes and flicker noise with nobody fine-tuning anything.</p>
+<p>Per Bak, Chao Tang and Kurt Wiesenfeld invented the model in 1987, in a paper called “Self-organized criticality: An explanation of the 1/f noise”. Drop single grains at random for long enough and the pile tunes itself to a knife edge. Most grains do nothing, some start small slides, and now and then one sets off an avalanche that sweeps the whole grid. There is no typical size: plotted on log–log axes (the inset), the sizes fall on a rough straight line, a power law. They offered it as a picture of how nature can make fractal shapes and flicker noise with nobody fine-tuning anything.</p>
 <h3>A pile at the center</h3>
 <p>Drop 2ᵏ grains on a single square and let it go. Out grows a fractal with the symmetry of the square, its area growing in step with the number of grains.</p><div><a href="https://www.numberphile.com/videos/sandpiles" target="_blank" rel="noopener">Numberphile: Sandpiles &rarr;</a><a href="https://en.wikipedia.org/wiki/Abelian_sandpile_model" target="_blank" rel="noopener">Abelian sandpile model &rarr;</a><a href="https://doi.org/10.1103/PhysRevLett.59.381" target="_blank" rel="noopener">Bak, Tang and Wiesenfeld (1987) &rarr;</a></div></aside>
 </section>
 <section id="stokes">
   <div class="figs"><div class="fig wide stage">
-    <div class="pane full"><canvas id="sk3d"></canvas><div class="cap bot" id="sk-cap">drag to orbit · drag the pink dot or the white knob</div></div>
+    <div class="pane full"><canvas id="sk3d"></canvas><div class="cap bot" id="sk-cap"><span class="cf">drag to orbit · drag the pink dot or the white knob</span><span class="cm">the cap S</span></div></div>
     <div class="pane mini"><canvas id="skuv"></canvas><div class="cap">the flat (u, v) domain</div></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
   </div><div class="scrub" id="sk-scrub" hidden><button id="sk-cplay">Pause</button><button id="sk-cstep" aria-label="Play to the next merge">Step</button><div id="sk-scrub-sl"></div></div></div>
@@ -734,7 +741,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
     <div id="du-c-vor">
       <div class="seg" id="du-tap"><button data-t="add" class="on">Tap adds seeds</button><button data-t="circle">Tap shows empty circle</button></div>
       <div class="btns" id="du-layers"><button data-l="cells" class="pri">Voronoi cells: on</button><button data-l="del" class="pri">Delaunay: on</button><button data-l="circ">All circles: off</button></div>
-      <div class="btns"><button id="du-drift">Drift</button><button id="du-rand">New seeds</button><button id="du-grid">Grid (cocircular)</button><button id="du-line">All in a line</button><button id="du-clear">Clear</button></div>
+      <div class="btns"><button id="du-drift">Drift</button><button id="du-rand">New seeds</button><button id="du-grid">Grid (cocircular)</button><button id="du-line">All in a line</button><button id="du-clear">Clear</button><button id="du-vreset">Reset view</button></div>
     </div>
     <div id="du-c-globe" hidden>
       <div id="du-gslid"></div>
@@ -1437,15 +1444,31 @@ const cview=(cx,cy,s)=>({cx,cy,s});
 const c2p=(V,st,z)=>{const k=st.h/(2*V.s);return[st.w/2+(z[0]-V.cx)*k,st.h/2-(z[1]-V.cy)*k]};
 const p2c=(V,st,x,y)=>{const k=2*V.s/st.h;return[V.cx+(x-st.w/2)*k,V.cy-(y-st.h/2)*k]};
 function niceStep(span,n){const r=span/(n||6),p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
-function lattice(g,st,V,o){o=o||{};const step=niceStep(2*V.s,o.n),a=p2c(V,st,0,0),b=p2c(V,st,st.w,st.h);
-  const fmt=v=>{const r=Math.abs(v)<step*1e-6?'0':String(+v.toPrecision(6));return r.replace('-','−')};
+/* axes, grid and tick labels. Labels are thinned to fit their measured width, skipped where they would clip at an edge or touch
+   another label or a box in o.avoid ([x, y, w, h] in viewer px), and recorded on the canvas (cv.ticks) for tests */
+function lattice(g,st,V,o){o=o||{};const step=niceStep(2*V.s,o.n),a=p2c(V,st,0,0),b=p2c(V,st,st.w,st.h),k=st.h/(2*V.s);
+  const each=(lo,hi,d,f)=>{const i0=Math.ceil(lo/d),i1=Math.floor(hi/d);if(!(i1-i0<2000))return;for(let i=i0;i<=i1;i++)f(i*d,i)};
   g.lineWidth=1;g.strokeStyle=o.grid||'rgba(255,255,255,.12)';g.beginPath();
-  for(let x=Math.ceil(a[0]/step)*step;x<=b[0];x+=step){const X=Math.round(c2p(V,st,[x,0])[0])+.5;g.moveTo(X,0);g.lineTo(X,st.h)}
-  for(let y=Math.ceil(b[1]/step)*step;y<=a[1];y+=step){const Y=Math.round(c2p(V,st,[0,y])[1])+.5;g.moveTo(0,Y);g.lineTo(st.w,Y)}g.stroke();
+  each(a[0],b[0],step,x=>{const X=Math.round(c2p(V,st,[x,0])[0])+.5;g.moveTo(X,0);g.lineTo(X,st.h)});
+  each(b[1],a[1],step,y=>{const Y=Math.round(c2p(V,st,[0,y])[1])+.5;g.moveTo(0,Y);g.lineTo(st.w,Y)});g.stroke();
   const O=c2p(V,st,[0,0]);g.strokeStyle=o.axis||'rgba(255,255,255,.45)';g.beginPath();g.moveTo(0,O[1]);g.lineTo(st.w,O[1]);g.moveTo(O[0],0);g.lineTo(O[0],st.h);g.stroke();
-  if(o.labels===false)return;g.fillStyle=o.lab||'rgba(255,255,255,.62)';g.font=`italic ${o.fs||13}px ${SER}`;g.textAlign='center';g.textBaseline='alphabetic';
-  const ly=Math.min(Math.max(O[1]+15,15),st.h-5);for(let x=Math.ceil(a[0]/step)*step;x<=b[0];x+=step){if(Math.abs(x)<step/2)continue;g.fillText(fmt(x),c2p(V,st,[x,0])[0],ly)}
-  const lx=Math.min(Math.max(O[0]+5,5),st.w-46);g.textAlign='left';for(let y=Math.ceil(b[1]/step)*step;y<=a[1];y+=step){if(Math.abs(y)<step/2)continue;const t=Math.abs(Math.abs(y)-1)<1e-9?(y<0?'−i':'i'):fmt(y)+'i';g.fillText(t,lx,c2p(V,st,[0,y])[1]-4)}}
+  const placed=st.cv.ticks=[];if(o.labels===false)return;const fs=o.fs||13;g.fillStyle=o.lab||'rgba(255,255,255,.62)';g.font=`italic ${fs}px ${SER}`;g.textBaseline='alphabetic';g.textAlign='left';
+  const fmt=(v,d)=>Math.abs(v)<d*1e-6?'0':v.toFixed(Math.min(20,Math.max(0,-Math.floor(Math.log10(d)+1e-9)))).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'').replace('-','−');
+  const yt=(y,d)=>Math.abs(Math.abs(y)-1)<d*1e-6?(y<0?'−i':'i'):fmt(y,d)+'i';
+  /* the label step: a multiple 1, 2, 5, 10, … of the grid step, wide enough for the widest label it would print */
+  const pick=(lo,hi,lab,size)=>{for(const m of[1,2,5,10,20,50,100,200,500,1000]){const d=step*m;let need=0;each(lo,hi,d,v=>{need=Math.max(need,size(lab(v,d)))});if(need<=d*k)return d}return step*1000};
+  /* also keep clear of what sits on top of this canvas: its captions (the text itself) and, in a big view, the inset and the swap button */
+  const av=(o.avoid||[]).slice(),pane=st.cv.closest('.pane')||st.cv.parentElement,cr=st.cv.getBoundingClientRect(),R=r=>{if(r.width>0&&r.height>0)av.push([r.left-cr.left,r.top-cr.top,r.width,r.height])};
+  if(pane){for(const c of pane.querySelectorAll(':scope>.cap')){const rg=document.createRange();rg.selectNodeContents(c);R(rg.getBoundingClientRect())}const sg=pane.classList.contains('full')&&pane.closest('.stage');if(sg)sg.querySelectorAll(':scope>.pane.mini,:scope>.swap').forEach(e=>R(e.getBoundingClientRect()))}
+  const pad=3,free=r=>r[0]>=1&&r[1]>=1&&r[0]+r[2]<=st.w-1&&r[1]+r[3]<=st.h-1&&![...placed.map(p=>[p.x,p.y,p.w,p.h]),...av].some(q=>r[0]<q[0]+q[2]+pad&&q[0]<r[0]+r[2]+pad&&r[1]<q[1]+q[3]+pad&&q[1]<r[1]+r[3]+pad);
+  const put=(t,x,y,w)=>{const r=[x,y-fs*.8,w,fs];if(!free(r))return;g.fillText(t,x,y);placed.push({t,x:r[0],y:r[1],w,h:fs})};
+  /* an axis off the viewer pins its labels to an edge; if that edge is covered (a caption, the inset), use the opposite edge */
+  const best=(rows,lab)=>{let bi=rows[0],bn=-1;for(const r of rows){let n=0;lab(r,(t,x,y,w)=>{if(free([x,y-fs*.8,w,fs]))n++});if(n>bn){bn=n;bi=r}}lab(bi,put)};
+  const dx=pick(a[0],b[0],fmt,t=>g.measureText(t).width+12),ly=Math.min(Math.max(O[1]+fs+2,fs+2),st.h-5);
+  best(ly===O[1]+fs+2?[ly]:[ly,ly<st.h/2?st.h-5:fs+2],(yy,f)=>each(a[0],b[0],dx,x=>{if(Math.abs(x)<dx/2)return;const t=fmt(x,dx),w=g.measureText(t).width;f(t,c2p(V,st,[x,0])[0]-w/2,yy,w)}));
+  const dy=pick(b[1],a[1],yt,()=>fs*1.7);let wy=0;each(b[1],a[1],dy,y=>{wy=Math.max(wy,g.measureText(yt(y,dy)).width)});
+  const lx=Math.min(Math.max(O[0]+5,5),st.w-wy-5);
+  best(lx===O[0]+5?[lx]:[lx,lx<st.w/2?st.w-wy-5:5],(xx,f)=>each(b[1],a[1],dy,y=>{if(Math.abs(y)<dy/2)return;const t=yt(y,dy);f(t,xx,c2p(V,st,[0,y])[1]-4,g.measureText(t).width)}))}
 function panZoom(st,V,on,o){o=o||{};const pts=new Map();let mode=null,start=null,pinch=null,moved=false;const el=st.cv;
   function zoomAt(c,ns){ns=Math.min(o.maxS||10,Math.max(o.minS||2e-5,ns));const k=ns/V.s;V.cx=c[0]+(V.cx-c[0])*k;V.cy=c[1]+(V.cy-c[1])*k;V.s=ns;on()}
   el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const p=pos(st,e);pts.set(e.pointerId,p);moved=false;
@@ -1513,8 +1536,9 @@ const sMit=slider($('#mslid'),{id:'m-it',label:'Iterations',min:50,max:3000,step
 function drawM(){if(MG.fail){noGL(MO);return}if(!MG.w||MG.lost)return;const gl=MG.gl;gl.viewport(0,0,MG.cv.width,MG.cv.height);gl.useProgram(MPROG.p);
   gl.uniform2f(MPROG.u('uRes'),MG.cv.width,MG.cv.height);gl.uniform2f(MPROG.u('uCenter'),MB.V.cx,MB.V.cy);gl.uniform1f(MPROG.u('uScale'),MB.V.s);
   gl.uniform2fv(MPROG.u('uC'),MB.P.c.v);gl.uniform2fv(MPROG.u('uZ0'),MB.P.z.v);gl.uniform2fv(MPROG.u('uN'),MB.P.n.v);gl.uniform1i(MPROG.u('uMode'),MB.mode);gl.uniform1i(MPROG.u('uIter'),MB.iter);gl.uniform1i(MPROG.u('uPal'),MB.pal);MPROG.draw();
-  const g=MO.ctx;g.clearRect(0,0,MO.w,MO.h);if(MB.grid)lattice(g,MO,MB.V,{grid:'rgba(255,255,255,.14)'});
-  const z=(MB.V.s<1e-4)?'  (near the GPU single-precision floor)':'',zt=`zoom ×${mZoomFmt(MDEF[MB.mode].s/MB.V.s)}${z}`;g.font=`italic 14px ${SER}`;g.textAlign='right';g.save();g.lineWidth=4;g.lineJoin='round';g.strokeStyle='rgba(5,6,8,.8)';g.strokeText(zt,MO.w-12,MO.h-12);g.restore();g.fillStyle='rgba(255,255,255,.88)';g.fillText(zt,MO.w-12,MO.h-12);MB.zoomText=zt}
+  const g=MO.ctx;g.clearRect(0,0,MO.w,MO.h);const z=(MB.V.s<1e-4)?'  (near the GPU single-precision floor)':'',zt=`zoom ×${mZoomFmt(MDEF[MB.mode].s/MB.V.s)}${z}`;g.font=`italic 14px ${SER}`;const zw=g.measureText(zt).width;
+  if(MB.grid)lattice(g,MO,MB.V,{grid:'rgba(255,255,255,.14)',avoid:[[MO.w-14-zw,MO.h-28,zw+4,22]]});
+  g.font=`italic 14px ${SER}`;g.textAlign='right';g.save();g.lineWidth=4;g.lineJoin='round';g.strokeStyle='rgba(5,6,8,.8)';g.strokeText(zt,MO.w-12,MO.h-12);g.restore();g.fillStyle='rgba(255,255,255,.88)';g.fillText(zt,MO.w-12,MO.h-12);MB.zoomText=zt}
 /* 3 significant figures; from 10⁴ up, as m × 10ᵏ */
 function mZoomFmt(v){if(!(v>0)||!fin(v))return'1.00';if(v<1e4)return v.toPrecision(3);let e=Math.floor(Math.log10(v)),m=+(v/10**e).toFixed(2);if(m>=10){m=1;e++}return`${m.toFixed(2)} × 10${sup(e)}`}
 /* the set in the c plane for the current z₀ and n (the Mandelbrot set when z₀ = 0 and n = 2), drawn once per change on the CPU at low resolution */
@@ -1579,16 +1603,19 @@ vec4 der(vec4 s){float m1=1.,m2=uM,l1=1.,l2=uL,d=s.x-s.y,den=2.*m1+m2-m2*cos(2.*
   float a1=(-G*(2.*m1+m2)*sin(s.x)-m2*G*sin(s.x-2.*s.y)-2.*sin(d)*m2*(s.w*s.w*l2+s.z*s.z*l1*cos(d)))/(l1*den);
   float a2=(2.*sin(d)*(s.z*s.z*l1*(m1+m2)+G*(m1+m2)*cos(s.x)+s.w*s.w*l2*m2*cos(d)))/(l2*den);return vec4(s.z,s.w,a1,a2);}`;
 const FS_INIT=`#version 300 es
-precision highp float;out vec4 o;uniform float uN;uniform vec3 uWin;void main(){vec2 f=gl_FragCoord.xy/uN;o=vec4(uWin.x+uWin.z*f.x,uWin.y+uWin.z*f.y,0.,0.);}`;
+precision highp float;out vec4 o;uniform float uN;uniform vec3 uWin;void main(){vec2 f=gl_FragCoord.xy/uN,a=uWin.xy+uWin.z*f;a-=6.2831853*floor((a+3.14159265)/6.2831853);o=vec4(a,0.,0.);}`;
 const FS_STEP=`#version 300 es
 precision highp float;out vec4 o;uniform sampler2D uS;uniform float uDt;uniform int uK;
 ${FS_DER}
-void main(){vec4 s=texelFetch(uS,ivec2(gl_FragCoord.xy),0);for(int i=0;i<64;i++){if(i>=uK)break;vec4 k1=der(s),k2=der(s+.5*uDt*k1),k3=der(s+.5*uDt*k2),k4=der(s+uDt*k3);s+=uDt/6.*(k1+2.*k2+2.*k3+k4);}o=s;}`;
+void main(){vec4 s=texelFetch(uS,ivec2(gl_FragCoord.xy),0);for(int i=0;i<64;i++){if(i>=uK)break;vec2 c=floor((s.xy+3.14159265)/6.2831853),w=s.xy-6.2831853*c;
+  vec4 k1=der(s),k2=der(s+.5*uDt*k1),k3=der(s+.5*uDt*k2),k4=der(s+uDt*k3);vec4 d=uDt/6.*(k1+2.*k2+2.*k3+k4);w+=d.xy;
+  /* an arm passing the top (either way) is a flip: wrap its angle and count it */
+  vec2 up=step(3.14159265,w),dn=1.-step(-3.14159265,w);w+=6.2831853*(dn-up);c+=up+dn;s=vec4(w+6.2831853*c,s.zw+d.zw);}o=s;}`;
 const FS_SHOW=`#version 300 es
 precision highp float;in vec2 v;out vec4 o;uniform sampler2D uS;uniform float uN;uniform int uCol;
 void main(){vec4 s=texelFetch(uS,ivec2(clamp(v*uN,0.,uN-1.)),0);vec3 col;
   if(uCol==0){vec3 a=.5+.5*cos(s.x+vec3(0.,2.094,4.189));vec3 b=.5+.5*cos(s.y+vec3(1.2,3.294,5.389));col=pow(mix(a,b,.5)*1.12,vec3(.85));}
-  else{float n=floor((abs(s.y)+3.14159)/6.28318)+floor((abs(s.x)+3.14159)/6.28318);col=n<.5?vec3(.02,.025,.04):.5+.5*cos(6.2831*(n*.11+vec3(.55,.75,.95)));}
+  else{float n=floor((s.y+3.14159265)/6.2831853)+floor((s.x+3.14159265)/6.2831853);col=n<.5?vec3(.02,.025,.04):.5+.5*cos(6.2831*(n*.11+vec3(.55,.75,.95)));}
   o=vec4(col,1.);}`;
 const DG=glCanv('#dpf',()=>dpShow()),DO=canv('#dpo',()=>dpOverlay()),DC=canv('#dpc',()=>dpDrawSingle());
 const DPG={};
@@ -1602,43 +1629,53 @@ dpInitGL();
 if(DG.fail){DP.N=128;DP.cpu=new Float32Array(DP.N*DP.N*4)}
 /* seed the grid of pendulums over the current window of starting angles */
 function dpSeed(){const W=DP.win;DP.rwin={...W};DG.cv.style.transform='';
-  if(DG.fail){const N=DP.N,S=DP.cpu;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const o=4*(j*N+i);S[o]=W.x0+W.size*(i+.5)/N;S[o+1]=W.y0+W.size*(j+.5)/N;S[o+2]=0;S[o+3]=0}}
+  if(DG.fail){const N=DP.N,S=DP.cpu;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const o=4*(j*N+i);S[o]=wrapA(W.x0+W.size*(i+.5)/N);S[o+1]=wrapA(W.y0+W.size*(j+.5)/N);S[o+2]=0;S[o+3]=0}}
   else{const gl=DG.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,DPG.a.f);gl.viewport(0,0,DP.N,DP.N);gl.useProgram(DPG.init.p);gl.uniform1f(DPG.init.u('uN'),DP.N);gl.uniform3f(DPG.init.u('uWin'),W.x0,W.y0,W.size);DPG.init.draw();gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
   DP.t=0}
 function dpRestart(){dpSeed();DP.catch=0;DP.ts=0;DP.s=[DP.init[0],DP.init[1],0,0];DP.trail=[];dpShow();dpOverlay();dpDrawSingle();dpRead()}
-function dpStepGrid(k){if(DG.fail){const N=DP.N,S=DP.cpu;for(let p=0;p<N*N;p++){let s=[S[4*p],S[4*p+1],S[4*p+2],S[4*p+3]];for(let i=0;i<k;i++)s=dpRK(s,DP.dt);S[4*p]=s[0];S[4*p+1]=s[1];S[4*p+2]=s[2];S[4*p+3]=s[3]}}
+function dpStepGrid(k){if(DG.fail){const N=DP.N,S=DP.cpu;for(let p=0;p<N*N;p++){let s=[S[4*p],S[4*p+1],S[4*p+2],S[4*p+3]];for(let i=0;i<k;i++)s=dpFlipStep(s,DP.dt);S[4*p]=s[0];S[4*p+1]=s[1];S[4*p+2]=s[2];S[4*p+3]=s[3]}}
   else{const gl=DG.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,DPG.b.f);gl.viewport(0,0,DP.N,DP.N);gl.useProgram(DPG.step.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,DPG.a.t);
     gl.uniform1i(DPG.step.u('uS'),0);gl.uniform1f(DPG.step.u('uDt'),DP.dt);gl.uniform1i(DPG.step.u('uK'),k);gl.uniform1f(DPG.step.u('uM'),DP.M);gl.uniform1f(DPG.step.u('uL'),DP.L);DPG.step.draw();
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);const t=DPG.a;DPG.a=DPG.b;DPG.b=t}
   DP.t+=k*DP.dt}
+/* the grid stores each angle as w + 2πc: w in [−π, π) is the angle, c the number of times that arm has passed the top (flips, either way) */
+function dpFlipStep(s,h){const c=s.slice(0,2).map(x=>Math.floor((x+Math.PI)/TAU)),n=dpRK(s,h);
+  for(let i=0;i<2;i++){let w=s[i]-TAU*c[i]+(n[i]-s[i]);if(w>=Math.PI){w-=TAU;c[i]++}else if(w<-Math.PI){w+=TAU;c[i]++}n[i]=w+TAU*c[i]}return n}
+const dpFlips=s=>Math.floor((s[0]+Math.PI)/TAU)+Math.floor((s[1]+Math.PI)/TAU);
 function dpStepSingle(k){for(let i=0;i<k;i++)DP.s=dpRK(DP.s,DP.dt);DP.ts+=k*DP.dt}
 function dpColor(s){if(DP.col===0){const a=[0,2.094,4.189].map(o=>.5+.5*Math.cos(s[0]+o)),b=[1.2,3.294,5.389].map(o=>.5+.5*Math.cos(s[1]+o));return a.map((x,i)=>Math.pow(Math.min(1,(x+b[i])/2*1.12),.85)*255)}
-  const n=Math.floor((Math.abs(s[1])+Math.PI)/TAU)+Math.floor((Math.abs(s[0])+Math.PI)/TAU);return n<.5?[5,6,10]:[.55,.75,.95].map(o=>(.5+.5*Math.cos(TAU*(n*.11+o)))*255)}
+  return dpFlipColor(dpFlips(s))}
+const dpFlipColor=n=>n<.5?[5,6,10]:[.55,.75,.95].map(o=>(.5+.5*Math.cos(TAU*(n*.11+o)))*255);
 function dpShow(){if(DG.fail){const st=DO;if(!st.w||!DP.cpu)return;const N=DP.N,img=st.ctx.createImageData(N,N),S=DP.cpu;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const p=j*N+i,c=dpColor([S[4*p],S[4*p+1]]),o=4*((N-1-j)*N+i);img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255}
     DP.img=img;return}
   if(!DG.w||DG.lost)return;const gl=DG.gl;gl.viewport(0,0,DG.cv.width,DG.cv.height);gl.useProgram(DPG.show.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,DPG.a.t);gl.uniform1i(DPG.show.u('uS'),0);gl.uniform1f(DPG.show.u('uN'),DP.N);gl.uniform1i(DPG.show.u('uCol'),DP.col);DPG.show.draw()}
 const wrapA=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
 const dX=a=>(a-DP.win.x0)/DP.win.size*DO.w,dY=b=>(1-(b-DP.win.y0)/DP.win.size)*DO.h;
 const r2d=r=>(r*180/Math.PI);
-function fmtDeg(r){const s=DP.win.size,d=s<.002?4:s<.02?3:s<.2?2:s<2?1:0;return r2d(r).toFixed(d)+'°'}
+const dpNeg=t=>t.replace('-','−');
+function fmtDeg(r){const s=DP.win.size,d=s<.002?4:s<.02?3:s<.2?2:s<2?1:0;return dpNeg(r2d(r).toFixed(d))+'°'}
 function dpOverlay(){const st=DO;if(!st.w)return;const g=st.ctx;g.clearRect(0,0,st.w,st.h);const W=DP.win;
   if(DG.fail&&DP.img){const tmp=DP.tmp||(DP.tmp=document.createElement('canvas'));tmp.width=DP.N;tmp.height=DP.N;tmp.getContext('2d').putImageData(DP.img,0,0);g.imageSmoothingEnabled=false;
     const R=DP.rwin||W,k=R.size/W.size;g.drawImage(tmp,(R.x0-W.x0)/W.size*st.w,(W.y0+W.size-(R.y0+R.size))/W.size*st.h,st.w*k,st.h*k)}
-  if(DP.bound){const A=1+DP.M,B=DP.M*DP.L,K=A-B;g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.5;g.setLineDash([6,5]);
-    const mlo=Math.floor((W.y0+Math.PI)/TAU)-1,mhi=Math.ceil((W.y0+W.size-Math.PI)/TAU)+1;
-    for(const sgn of[1,-1])for(let m=mlo;m<=mhi;m++){g.beginPath();let pen=false;for(let i=0;i<=600;i++){const t1=W.x0+W.size*i/600,r=(K-A*Math.cos(t1))/B;if(Math.abs(r)>1){pen=false;continue}const t2=sgn*Math.acos(r)+TAU*m;
+  if(DP.bound){const A=1+DP.M,B=DP.M*DP.L,K=Math.abs(A-B);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.5;g.setLineDash([6,5]);
+    const mlo=Math.floor((W.y0+Math.PI)/TAU)-1,mhi=Math.ceil((W.y0+W.size-Math.PI)/TAU)+1,ts=[];for(let i=0;i<=600;i++)ts.push(W.x0+W.size*i/600);
+    /* where |cos θ₂| reaches 1 the curve turns with a square-root cusp in θ₁: put a sample exactly there and crowd more around it, so the two branches meet with no gap */
+    for(const c of[(K-B)/A,(K+B)/A])if(Math.abs(c)<=1){const a0=Math.acos(c);for(let k=Math.floor(W.x0/TAU)-1;k<=Math.ceil((W.x0+W.size)/TAU)+1;k++)for(const r0 of[a0+TAU*k,-a0+TAU*k]){if(r0<W.x0-W.size/50||r0>W.x0+W.size*1.02)continue;ts.push(r0);for(let j=1;j<=16;j++){const d=W.size/50*(j/16)**2;ts.push(r0-d,r0+d)}}}
+    ts.sort((a,b)=>a-b);
+    for(const sgn of[1,-1])for(let m=mlo;m<=mhi;m++){g.beginPath();let pen=false;for(const t1 of ts){let r=(K-A*Math.cos(t1))/B;if(Math.abs(r)>1+1e-9){pen=false;continue}r=Math.max(-1,Math.min(1,r));const t2=sgn*Math.acos(r)+TAU*m;
       const X=dX(t1),Y=dY(t2);if(Y<-50||Y>st.h+50){pen=false;continue}pen?g.lineTo(X,Y):g.moveTo(X,Y);pen=true}g.stroke()}g.setLineDash([])}
   const mx=dX(DP.init[0]),my=dY(DP.init[1]);if(mx>=-12&&mx<=st.w+12&&my>=-12&&my<=st.h+12){g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(mx-12,my);g.lineTo(mx-4,my);g.moveTo(mx+4,my);g.lineTo(mx+12,my);g.moveTo(mx,my-12);g.lineTo(mx,my-4);g.moveTo(mx,my+4);g.lineTo(mx,my+12);g.stroke()}
-  g.fillStyle='rgba(255,255,255,.8)';g.font=`italic 14px ${SER}`;g.textAlign='right';g.fillText(DP.catch>DP.t+1e-9?`re-simulating to t = ${DP.catch.toFixed(1)} s … ${Math.round(DP.t/DP.catch*100)}%`:`t = ${DP.t.toFixed(1)} s`,st.w-10,22);
-  if(W.size<TAU-1e-9){g.font=`12px Inter,sans-serif`;g.fillStyle='rgba(255,255,255,.75)';g.textAlign='left';g.fillText(`θ₁ ${fmtDeg(W.x0)} … ${fmtDeg(W.x0+W.size)}`,10,st.h-28);g.fillText(`θ₂ ${fmtDeg(W.y0)} … ${fmtDeg(W.y0+W.size)}`,10,st.h-12)}}
+  if(DO.cv.parentElement.classList.contains('mini'))return;const halo=(t,x,y)=>{g.lineJoin='round';g.lineWidth=3;g.strokeStyle='rgba(8,9,11,.8)';g.strokeText(t,x,y);g.fillText(t,x,y)};
+  g.fillStyle='#fff';g.font=`italic 14px ${SER}`;g.textAlign='right';halo(DP.catch>DP.t+1e-9?`re-simulating to t = ${DP.catch.toFixed(1)} s … ${Math.round(DP.t/DP.catch*100)}%`:`t = ${DP.t.toFixed(1)} s`,st.w-10,22);
+  if(W.size<TAU-1e-9){g.font=`12px Inter,sans-serif`;g.textAlign='left';halo(`θ₁ ${fmtDeg(W.x0)} … ${fmtDeg(W.x0+W.size)}`,10,st.h-28);halo(`θ₂ ${fmtDeg(W.y0)} … ${fmtDeg(W.y0+W.size)}`,10,st.h-12)}}
 function dpPos(s){const st=DC,sc=Math.min(st.w,st.h)*.42/(1+DP.L),ox=st.w/2,oy=st.h/2;const x1=ox+sc*Math.sin(s[0]),y1=oy+sc*Math.cos(s[0]),x2=x1+sc*DP.L*Math.sin(s[1]),y2=y1+sc*DP.L*Math.cos(s[1]);return{ox,oy,x1,y1,x2,y2,sc}}
 function dpDrawSingle(){const st=DC;if(!st.w||!DP.s)return;const g=st.ctx;g.fillStyle='#07080a';g.fillRect(0,0,st.w,st.h);const P=dpPos(DP.s);
   if(DP.trail.length>1){for(let i=1;i<DP.trail.length;i++){const a=DP.trail[i-1],b=DP.trail[i];g.strokeStyle=`rgba(123,127,214,${(i/DP.trail.length)*.9})`;g.lineWidth=2;g.beginPath();g.moveTo(a[0]*st.w,a[1]*st.h);g.lineTo(b[0]*st.w,b[1]*st.h);g.stroke()}}
   g.strokeStyle='#8a8ee6';g.lineWidth=3;g.beginPath();g.moveTo(P.ox,P.oy);g.lineTo(P.x1,P.y1);g.lineTo(P.x2,P.y2);g.stroke();
   g.fillStyle='#07080a';g.strokeStyle='#8a8ee6';g.lineWidth=2.5;for(const[x,y,r]of[[P.ox,P.oy,3],[P.x1,P.y1,Math.max(4,st.w/50)],[P.x2,P.y2,Math.max(4,st.w/50)*Math.cbrt(DP.M)]]){g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke()}}
-function dpRead(){const W=DP.win,z=TAU/W.size;$('#dpread').innerHTML=`t = ${DP.t.toFixed(2)} s &nbsp; θ₁ = ${r2d(wrapA(DP.s[0])).toFixed(0)}°, θ₂ = ${r2d(wrapA(DP.s[1])).toFixed(0)}°<br><small>${z>1.0001?`Zoom ×${z<1e3?z.toFixed(1):z.toExponential(1)}: θ₁ ${fmtDeg(W.x0)} to ${fmtDeg(W.x0+W.size)}, θ₂ ${fmtDeg(W.y0)} to ${fmtDeg(W.y0+W.size)}.${W.size<=MINWIN*1.01?' Maximum zoom (GPU single precision).':''} `:''}Started from θ₁ = ${r2d(DP.init[0]).toFixed(1)}°, θ₂ = ${r2d(DP.init[1]).toFixed(1)}° (white cross). ${DP.bound?'Inside the dashed curve the lower arm can never flip: there is not enough energy.':''}${DG.fail?' Running on the CPU at 128 × 128 (GPU float textures unavailable).':''}</small>`}
+function dpRead(){const W=DP.win,z=TAU/W.size;const deg=a=>dpNeg(r2d(wrapA(a)).toFixed(0))+'°';$('#dpread').innerHTML=`t = ${DP.t.toFixed(2)} s &nbsp; θ₁ = ${deg(DP.s[0])}, θ₂ = ${deg(DP.s[1])}<br><small>${z>1.0001?`Zoom ×${z.toLocaleString('en-US',{maximumFractionDigits:z<100?1:0})}: θ₁ ${fmtDeg(W.x0)} to ${fmtDeg(W.x0+W.size)}, θ₂ ${fmtDeg(W.y0)} to ${fmtDeg(W.y0+W.size)}.${W.size<=MINWIN*1.01?' Maximum zoom (GPU single precision).':''} `:''}Started from θ₁ = ${dpNeg(r2d(DP.init[0]).toFixed(1))}°, θ₂ = ${dpNeg(r2d(DP.init[1]).toFixed(1))}° (white cross). ${DP.bound?'Inside the dashed curve neither arm can ever flip: there is not enough energy.':''}${DG.fail?' Running on the CPU at 128 × 128 (GPU float textures unavailable).':''}</small>`}
 function dpLoop(){if(DP.lost||!DP.s)return;if(!active('pendulum'))return;
-  if(DP.catch>DP.t+1e-9){const left=Math.round((DP.catch-DP.t)/DP.dt);let n=Math.min(left,DG.fail?8:256);while(n>0){const k=Math.min(64,n);dpStepGrid(k);n-=k}if(DP.catch-DP.t<DP.dt/2)DP.t=DP.catch;dpShow();dpOverlay();return}
+  if(DP.catch>DP.t+1e-9){const left=Math.round((DP.catch-DP.t)/DP.dt);let n=Math.min(left,DG.fail?8:256);while(n>0){const k=Math.min(64,n);dpStepGrid(k);n-=k}if(DP.catch-DP.t<DP.dt/2)DP.t=DP.catch;dpShow();dpOverlay();dpRead();return}
   if(!DP.run)return;dpStepGrid(DP.speed);dpStepSingle(DP.speed);const P=dpPos(DP.s);DP.trail.push([P.x2/DC.w,P.y2/DC.h]);if(DP.trail.length>260)DP.trail.shift();dpShow();dpOverlay();dpDrawSingle();if(Math.round(DP.t*100)%10<DP.speed)dpRead()}
 /* zooming: preview with a CSS transform of the old image, then re-seed and re-simulate to the current time */
 function dpPreview(){const R=DP.rwin,W=DP.win;if(!R||DG.fail){dpOverlay();return}const w=DO.w,h=DO.h,k=R.size/W.size,tx=(R.x0-W.x0)/W.size*w,ty=h-(R.y0-W.y0+R.size)/W.size*h;
@@ -1648,12 +1685,14 @@ function dpWindow(nw,push){nw.size=Math.max(MINWIN,Math.min(TAU,nw.size));if(pus
 function dpZoomAt(X,Y,f,push){const W=DP.win,a=W.x0+W.size*X/DO.w,b=W.y0+W.size*(1-Y/DO.h),ns=Math.max(MINWIN,Math.min(TAU,W.size*f)),k=ns/W.size;dpWindow({x0:a-(a-W.x0)*k,y0:b-(b-W.y0)*k,size:ns},push)}
 $('#dpplay').onclick=e=>{DP.run=!DP.run;e.target.textContent=DP.run?'Pause':'Play'};
 $('#dpreset').onclick=dpRestart;
+$('#pendulum .swap').addEventListener('click',()=>requestAnimationFrame(()=>{dpOverlay();dpDrawSingle()}));
 $('#dpbound').onclick=e=>{DP.bound=!DP.bound;e.target.textContent='No-flip boundary: '+(DP.bound?'on':'off');dpOverlay();dpRead()};
 $('#dpzin').onclick=()=>dpZoomAt(DO.w/2,DO.h/2,.4,true);
 $('#dpzout').onclick=()=>dpZoomAt(DO.w/2,DO.h/2,2.5,true);
 $('#dpback').onclick=()=>{const w=DP.hist.pop();if(w)dpWindow(w,false)};
 $('#dpzreset').onclick=()=>{DP.hist=[];dpWindow({x0:-Math.PI,y0:-Math.PI,size:TAU},false)};
-$('#dpcol').addEventListener('click',e=>{const c=e.target.dataset.c;if(c==null)return;DP.col=+c;for(const b of $('#dpcol').children)b.classList.toggle('on',b.dataset.c===c);dpShow();dpOverlay()});
+$('#dpleg').innerHTML='<span>flips:</span>'+[0,1,2,3,4,5,6,7,8].map(n=>`<span><i style="background:rgb(${dpFlipColor(n).map(Math.round)})"></i>${n?n:'0 (never)'}</span>`).join('')+'<span>…</span>';
+$('#dpcol').addEventListener('click',e=>{const c=e.target.dataset.c;if(c==null)return;DP.col=+c;for(const b of $('#dpcol').children)b.classList.toggle('on',b.dataset.c===c);$('#dpleg').hidden=DP.col!==1;dpShow();dpOverlay()});
 function dpLoad(x,y){const W=DP.win,t1=W.x0+W.size*x/DO.w,t2=W.y0+W.size*(1-y/DO.h);DP.init=[t1,t2];let s=[t1,t2,0,0];const T=Math.max(DP.t,DP.catch);if(T>600){dpRestart();return}
   const n=Math.round(T/DP.dt);for(let i=0;i<n;i++)s=dpRK(s,DP.dt);DP.s=s;DP.ts=T;DP.trail=[];dpOverlay();dpDrawSingle();dpRead()}
 {const pts=new Map();let moved=false,last=null,d0=0,startWin=null;const cv=DO.cv;
@@ -1664,10 +1703,18 @@ function dpLoad(x,y){const W=DP.win,t1=W.x0+W.size*x/DO.w,t2=W.y0+W.size*(1-y/DO
   const up=e=>{if(!pts.has(e.pointerId))return;const p=pos(DO,e);pts.delete(e.pointerId);if(!pts.size&&!moved)dpLoad(p[0],p[1])};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
   let wt=0;cv.addEventListener('wheel',e=>{e.preventDefault();const p=pos(DO,e),now=performance.now();dpZoomAt(p[0],p[1],Math.pow(1.0018,e.deltaY),now-wt>600);wt=now},{passive:false})}
-{let which=0;DC.cv.addEventListener('pointerdown',e=>{const[x,y]=pos(DC,e),P=dpPos(DP.s);which=Math.hypot(x-P.x2,y-P.y2)<26?2:Math.hypot(x-P.x1,y-P.y1)<26?1:0;if(which){e.stopPropagation();DC.cv.setPointerCapture(e.pointerId);DP.run=false}});
+{let which=0,was=true;DC.cv.addEventListener('pointerdown',e=>{const[x,y]=pos(DC,e),P=dpPos(DP.s);which=Math.hypot(x-P.x2,y-P.y2)<26?2:Math.hypot(x-P.x1,y-P.y1)<26?1:0;if(which){e.stopPropagation();DC.cv.setPointerCapture(e.pointerId);was=DP.run;DP.run=false}});
   DC.cv.addEventListener('pointermove',e=>{if(!which)return;const[x,y]=pos(DC,e),P=dpPos(DP.s);if(which===1)DP.init[0]=Math.atan2(x-P.ox,y-P.oy);else DP.init[1]=Math.atan2(x-P.x1,y-P.y1);DP.s=[DP.init[0],DP.init[1],0,0];DP.trail=[];dpDrawSingle();dpOverlay()});
-  const up=()=>{if(!which)return;which=0;DP.run=true;$('#dpplay').textContent='Pause';dpRestart()};DC.cv.addEventListener('pointerup',up);DC.cv.addEventListener('pointercancel',up)}
+  const up=()=>{if(!which)return;which=0;DP.run=was;$('#dpplay').textContent=DP.run?'Pause':'Play';dpRestart()};DC.cv.addEventListener('pointerup',up);DC.cv.addEventListener('pointercancel',up)}
 dpRestart();loop(dpLoop);
+/* test hooks: the flip count of every pixel (read back from the grid), a CPU run of one start, and where the bobs are on the viewer */
+window.mathExplorer=Object.assign(window.mathExplorer||{},{pendulum:{
+  state:()=>({run:DP.run,t:DP.t,catch:DP.catch,col:DP.col,init:DP.init.slice(),M:DP.M,L:DP.L,gpu:!DG.fail,N:DP.N,play:$('#dpplay').textContent}),
+  flips:()=>{const N=DP.N;let S=DP.cpu;if(!DG.fail){const gl=DG.gl;S=new Float32Array(N*N*4);gl.bindFramebuffer(gl.FRAMEBUFFER,DPG.a.f);gl.readPixels(0,0,N,N,gl.RGBA,gl.FLOAT,S);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+    const o=new Array(N*N);for(let p=0;p<N*N;p++)o[p]=dpFlips([S[4*p],S[4*p+1]]);return o},
+  count:(t1,t2,T)=>{let s=[wrapA(t1),wrapA(t2),0,0],u=[t1,t2,0,0],net=0;const n=Math.round(T/DP.dt);for(let i=0;i<n;i++){s=dpFlipStep(s,DP.dt);u=dpRK(u,DP.dt)}
+    for(const a of u.slice(0,2))net+=Math.floor((Math.abs(a)+Math.PI)/TAU);return{flips:dpFlips(s),net}},
+  bob:k=>{const P=dpPos(DP.s),r=DC.cv.getBoundingClientRect();return k===1?[r.left+P.x1,r.top+P.y1]:[r.left+P.x2,r.top+P.y2]}}});
 
 /* ================= NEWTON FRACTAL ================= */
 const NCOL=['#1b6d82','#3f7a32','#262b57','#3b1546','#2c9ab3','#7b5b1e','#5c2e70','#24604f'];
@@ -1696,20 +1743,27 @@ function drawN(){const g=NO.ctx;if(NG.fail){noGL(NO);return}if(!NG.w||NG.lost)re
   gl.uniform2f(NPROG.u('uRes'),NG.cv.width,NG.cv.height);gl.uniform2f(NPROG.u('uCenter'),NW.V.cx,NW.V.cy);gl.uniform1f(NPROG.u('uScale'),NW.V.s);gl.uniform2fv(NPROG.u('uA'),NW.a);
   const R=new Float32Array(16),Cc=new Float32Array(24);NW.roots.forEach((r,i)=>{R[2*i]=r[0];R[2*i+1]=r[1]});NCOL.forEach((h,i)=>Cc.set(hex3(h),3*i));
   gl.uniform2fv(NPROG.u('uR'),R);gl.uniform3fv(NPROG.u('uCol'),Cc);gl.uniform1i(NPROG.u('uK'),NW.roots.length);gl.uniform1i(NPROG.u('uIter'),NW.iter);gl.uniform1i(NPROG.u('uShade'),NW.shade?1:0);NPROG.draw();
-  g.clearRect(0,0,NO.w,NO.h);lattice(g,NO,NW.V,{grid:'rgba(255,255,255,.16)',axis:'rgba(255,255,255,.5)',fs:15});
+  g.clearRect(0,0,NO.w,NO.h);const cr=$('#ncap').getBoundingClientRect(),vr=NO.cv.getBoundingClientRect(),fs=NO.w<500?13:15;
+  lattice(g,NO,NW.V,{grid:'rgba(255,255,255,.16)',axis:'rgba(255,255,255,.5)',lab:'rgba(255,255,255,.85)',fs,avoid:cr.width?[[cr.left-vr.left,cr.top-vr.top,cr.width,cr.height]]:[]});
   if(NW.seed){let z=NW.seed.slice();const pts=[z];for(let i=0;i<Math.max(NW.iter,1)&&i<80;i++){z=nStep(z);if(!fin(z[0])||!fin(z[1])||Math.hypot(z[0],z[1])>1e6)break;pts.push(z);if(Math.hypot(...pts[pts.length-1].map((v,j)=>v-pts[pts.length-2][j]))<1e-7)break}
     g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.5;g.beginPath();pts.forEach((p,i)=>{const A=c2p(NW.V,NO,p);i?g.lineTo(A[0],A[1]):g.moveTo(A[0],A[1])});g.stroke();
     pts.forEach((p,i)=>{const A=c2p(NW.V,NO,p);g.fillStyle=i?'#fff':C.yellow;g.beginPath();g.arc(A[0],A[1],i?3:5,0,7);g.fill()})}
-  NW.roots.forEach((r,i)=>{const A=c2p(NW.V,NO,r);g.lineWidth=5;g.strokeStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(A[0],A[1],10,0,7);g.stroke();g.lineWidth=2.5;g.strokeStyle='#000';g.beginPath();g.arc(A[0],A[1],10,0,7);g.stroke()})}
-function readN(){$('#nread').innerHTML=`f(z) = ${NW.roots.map((_,i)=>`(z − r<sub>${i+1}</sub>)`).join('')}<br><small>${NW.iter} step${NW.iter===1?'':'s'} · a = ${fmtC(NW.a)}. Black (from 20 steps up) = no root reached.${NW.seed?` Seed ${fmtC(NW.seed)}.`:' Tap the plane to trace one seed.'}</small>`}
+  NW.roots.forEach((r,i)=>{const A=c2p(NW.V,NO,r);g.lineWidth=5;g.strokeStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(A[0],A[1],10,0,7);g.stroke();g.lineWidth=2.5;g.strokeStyle='#000';g.beginPath();g.arc(A[0],A[1],10,0,7);g.stroke()});
+  /* name the roots r₁, r₂, …, like the factors in the readout, with a dark halo so they read on any color */
+  g.font=`italic ${fs+1}px ${SER}`;g.textBaseline='middle';g.lineJoin='round';NW.roots.forEach((r,i)=>{const A=c2p(NW.V,NO,r),t='r'+'₁₂₃₄₅₆₇₈'[i],w=g.measureText(t).width,right=A[0]+14+w<NO.w-4;
+    const x=right?A[0]+14:A[0]-14-w,y=Math.min(Math.max(A[1],10),NO.h-10);g.textAlign='left';g.lineWidth=4;g.strokeStyle='rgba(6,7,10,.9)';g.strokeText(t,x,y);g.fillStyle='#fff';g.fillText(t,x,y)});g.textBaseline='alphabetic'}
+const nC2=z=>`${z[0]<0?'−':''}${Math.abs(z[0]).toFixed(2)} ${z[1]<0?'−':'+'} ${Math.abs(z[1]).toFixed(2)}i`;
+function readN(){$('#nread').innerHTML=`<span class="nf">f(z) =</span> ${NW.roots.map((_,i)=>`<span class="nf">(z − r<sub>${i+1}</sub>)</span>`).join('<wbr>')}<br><small>${NW.anim?`Animating: ${NW.iter} of ${NW.animMax} steps`:`${NW.iter} step${NW.iter===1?'':'s'}`} · a = ${nC2(NW.a)}. Black (from 20 steps up) = no root reached.${NW.seed?` Seed ${fmtC(NW.seed)}.`:' Tap the plane to trace one seed.'}</small>`}
 const reqN=raf(()=>{drawN();readN()});
 let nDrag=-1;
 panZoom(NO,NW.V,reqN,{minS:1e-4,maxS:20,hit:p=>{let best=-1,bd=16;NW.roots.forEach((r,i)=>{const A=c2p(NW.V,NO,r),d=Math.hypot(A[0]-p[0],A[1]-p[1]);if(d<bd){bd=d;best=i}});if(best<0)return null;nDrag=best;return z=>{NW.roots[nDrag]=z;reqN()}},
   tap:z=>{NW.seed=z;reqN()}});
-function stopNAnim(){if(NW.anim){cancelAnimationFrame(NW.anim);NW.anim=null}}
-$('#nanim').onclick=()=>{stopNAnim();const max=Math.max(+sNi.v||30,12),t0=performance.now();const f=t=>{const k=Math.min(max,Math.floor((t-t0)/450));NW.iter=k;sNi.set(k,true);reqN();NW.anim=k<max?requestAnimationFrame(f):null};NW.anim=requestAnimationFrame(f)};
+/* Animate steps: 0, 1, 2, … up to the slider's count (30 if it is below 12), one step every 450 ms of wall-clock time (200 ms under reduced motion); press again to stop */
+function stopNAnim(){if(NW.anim){cancelAnimationFrame(NW.anim);NW.anim=null;$('#nanim').textContent='Animate steps';reqN()}}
+$('#nanim').onclick=()=>{if(NW.anim){stopNAnim();return}const max=NW.animMax=sNi.v>=12?sNi.v:30,t0=performance.now(),per=reduce?200:450;$('#nanim').textContent='Stop';
+  const f=t=>{const k=Math.min(max,Math.max(0,Math.floor((t-t0)/per)));NW.iter=k;sNi.set(k,true);reqN();if(k<max)NW.anim=requestAnimationFrame(f);else{NW.anim=null;$('#nanim').textContent='Animate steps'}};NW.anim=requestAnimationFrame(f);NW.iter=0;sNi.set(0,true);reqN()};
 $('#npre1').onclick=()=>{sNk.set(3,true);NW.roots=[0,1,2].map(i=>[Math.cos(2*Math.PI*i/3),Math.sin(2*Math.PI*i/3)]);NW.seed=null;Object.assign(NW.V,cview(0,0,2));reqN()};
-$('#npre2').onclick=()=>{sNk.set(3,true);NW.roots=polyRoots([[2,0],[-2,0],[0,0],[1,0]]);NW.seed=[0,0];Object.assign(NW.V,cview(0,0,2.2));reqN()};
+$('#npre2').onclick=()=>{sNk.set(3,true);NW.a=[1,0];sNar.set(1,true);sNai.set(0,true);nZones();NW.roots=polyRoots([[2,0],[-2,0],[0,0],[1,0]]);NW.seed=[0,0];Object.assign(NW.V,cview(0,0,2.2));reqN()};
 $('#nrand').onclick=()=>{NW.roots=NW.roots.map(()=>[(Math.random()*2-1)*1.8,(Math.random()*2-1)*1.5]);NW.seed=null;reqN()};
 $('#nreset').onclick=()=>{Object.assign(NW.V,cview(0,0,2.2));reqN()};
 $('#nshade').onclick=e=>{NW.shade=!NW.shade;e.target.textContent='Shading: '+(NW.shade?'on':'off');reqN()};
@@ -1946,6 +2000,7 @@ function zetaJ(re,im){if(!fin(re)||!fin(im))return{out:true};if(Math.abs(im)>ZMA
   const z1=zetaJ(1-re,-im);if(!z1.v)return z1;const s=[re,im];
   const L=[re*Math.LN2+(re-1)*Math.log(Math.PI),im*Math.LN2+im*Math.log(Math.PI)],ls=lnSinJ([Math.PI*re/2,Math.PI*im/2]),lg=lnGammaJ([1-re,-im]);
   const T=[L[0]+ls[0]+lg[0],L[1]+ls[1]+lg[1]];if(T[0]>700)return{out:true};return{v:cmJ(cexpJ(T),z1.v)}}
+window.mathExplorer=Object.assign(window.mathExplorer||{},{ticks:id=>(document.getElementById(id).ticks||[]).map(r=>({...r}))});
 window.mathExplorer=Object.assign(window.mathExplorer||{},{zeta:(re,im)=>{const r=zetaJ(re,im);return r.v?r.v.slice():r}});
 const ZEROS=[14.134725,21.022040,25.010858,30.424876,32.935062,37.586178,40.918719,43.327073,48.005151,49.773832];
 const FS_Z=`#version 300 es
@@ -2237,6 +2292,8 @@ function irWhy(pts){if(!Array.isArray(pts)||pts.length<8)return'too small';for(c
   if(Math.max(x1-x0,y1-y0)<.3)return'too small';if(irCrosses(pts))return'crosses';return Math.abs(A/2)<.03?'too thin':''}
 const IRWHY={'too small':'That loop is too small to work with. Draw a bigger one.','not a number':'That loop had points that are not numbers, so it was not used.','too thin':'That loop encloses almost no area. Draw one with some room inside.','too big':'That loop is far too big for the viewer.',crosses:'That loop crosses itself. The theorem is about loops that never cross themselves, so it was not used.'};
 function irSay(m,bad){IR.msg=m;IR.bad=!!bad;IR.msgT=IR.clock;IR.dirty=true;reqIR()}
+/* A or B moved by hand (or walking): the found rectangle no longer has AB as a diagonal, so stop showing it. The crossings found stay on the surface */
+function irDetach(){if(!IR.rect)return;IR.rect=null;IR.slide=null;$('#ir-slide').disabled=true;$('#ir-slide').textContent='Slide along the family';IR.dirty=true}
 function irClear(){IR.mesh=null;IR.rect=null;IR.fam=[];IR.slide=null;IR.trail=[];$('#ir-slide').disabled=true;$('#ir-slide').textContent='Slide along the family';IR.dirty=true}
 function irStore(r){for(let i=0;i<IRN;i++){IR.P[2*i]=r[i][0];IR.P[2*i+1]=r[i][1]}let L=0,cx=0,cy=0;for(let i=0;i<IRN;i++){const j=(i+1)%IRN;L+=Math.hypot(r[j][0]-r[i][0],r[j][1]-r[i][1]);cx+=r[i][0];cy+=r[i][1]}IR.per=L;IR.ctr=[cx/IRN,cy/IRN];irClear()}
 function irSetLoop(pts,smooth){if(!Array.isArray(pts)||pts.length<3){irSay(IRWHY['too small'],true);return false}let r=null;
@@ -2359,18 +2416,26 @@ function irDrawLoop(){const st=IRLC;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h
   const A=S(irPt(IR.a)),B=S(irPt(IR.b)),M=[(A[0]+B[0])/2,(A[1]+B[1])/2];
   g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
   g.save();g.globalCompositeOperation='lighter';if(R){const pul=.5+.5*Math.sin(IR.clock*4);irGlow(g,M[0],M[1],(sm?12:16)*(1+.3*pul),'244,211,69',.9)}else irGlow(g,M[0],M[1],sm?6:8,'255,255,255',.9);g.restore();
-  const cen=S(IR.ctr),lab=(p,t,col)=>{const dx=p[0]-cen[0],dy=p[1]-cen[1],l=Math.hypot(dx,dy)||1;g.fillStyle=col;g.font=`italic ${sm?17:21}px ${SER}`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,p[0]+dx/l*(sm?17:22),p[1]+dy/l*(sm?17:22))};
+  /* a point's letter sits just outside the loop, unless that lands on the caption: then just inside */
+  const cs=[...$('#ir-cap').children].find(e=>e.offsetWidth>0),cr=cs?cs.getBoundingClientRect():{width:0},vr=st.cv.getBoundingClientRect(),capR=cr.width?[cr.left-vr.left-4,cr.top-vr.top-4,cr.width+8,cr.height+8]:null,marks=[];
+  const cen=S(IR.ctr),fsL=sm?17:21,labAt=p=>{const dx=p[0]-cen[0],dy=p[1]-cen[1],l=Math.hypot(dx,dy)||1,o=sm?17:22,inR=(x,y)=>capR&&x+fsL*.4>capR[0]&&x-fsL*.4<capR[0]+capR[2]&&y+fsL*.5>capR[1]&&y-fsL*.5<capR[1]+capR[3];
+    let x=p[0]+dx/l*o,y=p[1]+dy/l*o;if(inR(x,y)){x=p[0]-dx/l*o;y=p[1]-dy/l*o}return[x,y]};
+  const pts=[[A,'A',C.yellow,'244,211,69'],[B,'B',PINK,'255,121,198']];if(R)pts.unshift([S(R.C),'C',C.teal,'92,208,179'],[S(R.D),'D',C.green,'131,193,103']);for(const q of pts){q.push(labAt(q[0]));marks.push(q[0],q[4])}
+  /* the warning banner: at the top, or above the caption (and clear of the inset) if that covers fewer of the points and letters */
+  if(IR.msg&&IR.bad&&IR.clock-IR.msgT<4){g.font=`${sm?12:14}px Inter,sans-serif`;g.textAlign='left';const lh=sm?17:20,wrap=w=>{const out=[];let cur='';for(const wd of IR.msg.split(' ')){const t=cur?cur+' '+wd:wd;if(g.measureText(t).width>w-36&&cur){out.push(cur);cur=wd}else cur=t}out.push(cur);return out};
+    const mp=st.cv.closest('.stage').querySelector(':scope>.pane.mini'),mr=mp&&mp.getBoundingClientRect(),capT=capR&&capR[1]>H/2?capR[1]:H-8,
+      bw=mr&&mr.width&&st.cv.closest('.pane.full')&&mr.top-vr.top<capT?Math.max(W*.55,mr.left-vr.left-6):W,top={x:10,w:W-20,L:wrap(W)},bot={x:10,w:bw-20,L:wrap(bw)};
+    bot.y=capT-(bot.L.length*lh+14)-6;top.y=10;const hit=b=>marks.filter(([x,y])=>y>b.y-11&&y<b.y+b.L.length*lh+14+11).length,B=bot.y>H*.35&&hit(bot)<hit(top)?bot:top;
+    g.fillStyle='rgba(58,29,34,.9)';g.fillRect(B.x,B.y,B.w,B.L.length*lh+14);g.fillStyle='#ffd9dd';B.L.forEach((l,i)=>g.fillText(l,18,B.y+(sm?18:22)+i*lh))}
   const dot=(p,col,rgb)=>{g.save();g.globalCompositeOperation='lighter';irGlow(g,p[0],p[1],sm?13:17,rgb,.7);g.restore();g.fillStyle=col;g.strokeStyle='#0b0c0e';g.lineWidth=2;g.beginPath();g.arc(p[0],p[1],sm?6.5:7.5,0,7);g.fill();g.stroke()};
-  if(R){dot(S(R.C),C.teal,'92,208,179');dot(S(R.D),C.green,'131,193,103');lab(S(R.C),'C',C.teal);lab(S(R.D),'D',C.green)}
-  dot(A,C.yellow,'244,211,69');dot(B,PINK,'255,121,198');lab(A,'A',C.yellow);lab(B,'B',PINK);g.textBaseline='alphabetic';
-  if(IR.msg&&IR.bad&&IR.clock-IR.msgT<4){g.font=`${sm?12:14}px Inter,sans-serif`;g.textAlign='left';const words=IR.msg.split(' '),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(g.measureText(t).width>W-36&&cur){lines.push(cur);cur=w}else cur=t}lines.push(cur);
-    g.fillStyle='rgba(58,29,34,.9)';g.fillRect(10,10,W-20,lines.length*(sm?17:20)+14);g.fillStyle='#ffd9dd';lines.forEach((l,i)=>g.fillText(l,18,10+(sm?18:22)+i*(sm?17:20)))}}
+  for(const[p,,col,rgb]of pts)dot(p,col,rgb);g.font=`italic ${fsL}px ${SER}`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='rgba(6,7,10,.85)';
+  for(const[,t,col,,q]of pts){g.fillStyle=col;g.strokeText(t,q[0],q[1]);g.fillText(t,q[0],q[1])}g.textBaseline='alphabetic'}
 const irF=(v,d)=>(v<0?'−':'')+Math.abs(v).toFixed(d===undefined?3:d);
 function irRead(){const A=irPt(IR.a),B=irPt(IR.b),L=Math.hypot(A[0]-B[0],A[1]-B[1]),R=IR.rect;
   let h=`A at s = ${IR.a.toFixed(3)}, B at t = ${IR.b.toFixed(3)} <small>(fractions of the way round)</small><br>midpoint (${irF((A[0]+B[0])/2)}, ${irF((A[1]+B[1])/2)}), |AB| = ${L.toFixed(3)}`;
   if(R){const dm=Math.hypot(R.mid[0]-R.mid2[0],R.mid[1]-R.mid2[1]),dl=Math.abs(R.len-R.len2),e=Math.max(dm,dl),es=e<1e-15?'to the last digit':'to within '+e.toExponential(1).replace('-','−');
     h+=`<br><b style="color:${C.yellow}">Rectangle ACBD found.</b> Its diagonals AB and CD share the midpoint and the length ${R.len.toFixed(4)} <small>(they agree ${es})</small><br>sides ${R.sa.toFixed(3)} and ${R.sb.toFixed(3)}, aspect ratio ${R.ar.toFixed(3)} : 1<br><small>${IR.fam.length} crossing${IR.fam.length===1?'':'s'} of the surface found${IR.slide?'; sliding along the family':''}</small>`}
-  else if(!IR.bad)h+='<br><small>Press "Find the rectangle" to search the surface for a place where it passes through itself.</small>';
+  else if(!IR.bad)h+=IR.fam.length?`<br><small>${IR.fam.length} crossing${IR.fam.length===1?'':'s'} of the surface found (the yellow dots), but AB is not a diagonal of one. Press "Find the rectangle" to jump back to one.</small>`:'<br><small>Press "Find the rectangle" to search the surface for a place where it passes through itself.</small>';
   if(IR.msg)h+=`<br><small style="color:${IR.bad?'#ff9aa8':C.dim}">${IR.msg}</small>`;$('#ir-read').innerHTML=h}
 /* ---- "why a Möbius strip": ordered pairs (s, t) fold, cut, flip and roll ---- */
 const irRot=(p,o,a,th)=>{const v=[p[0]-o[0],p[1]-o[1],p[2]-o[2]],c=Math.cos(th),s=Math.sin(th),d=v[0]*a[0]+v[1]*a[1]+v[2]*a[2],x=[a[1]*v[2]-a[2]*v[1],a[2]*v[0]-a[0]*v[2],a[0]*v[1]-a[1]*v[0]];
@@ -2412,7 +2477,7 @@ function irDrawMob(){const st=IRS,g=st.ctx,W=st.w,H=st.h,T=IR.mob.T,sm=Math.min(
   if(T<4.2){const al=1-irSm(1.6,2.4,T);if(al>0){g.save();g.globalAlpha=al;g.fillStyle=C.dim;g.font=`italic ${sm?14:17}px ${SER}`;g.textAlign='center';const b0=P([0,-1.18,0]),l0=P([-1.18,0,0]);g.fillText('s: where A is',b0[0],b0[1]);g.save();g.translate(l0[0],l0[1]);g.rotate(-Math.PI/2);g.fillText('t: where B is',0,0);g.restore();g.restore()}}
   const cap=IRCAP.find(c=>T<c[0])[1];g.font=`italic ${sm?13:16}px ${SER}`;g.textAlign='left';const words=cap.split(' '),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(g.measureText(t).width>W-32&&cur){lines.push(cur);cur=w}else cur=t}lines.push(cur);
   const lh=sm?17:21;g.fillStyle='rgba(4,5,7,.72)';g.fillRect(0,0,W,lines.length*lh+16);g.fillStyle=C.ink;lines.forEach((l,i)=>g.fillText(l,14,8+lh*(i+.8)))}
-function irMobOn(){if(IR.mob)return;IR.walk=false;$('#ir-walk').textContent='Walk A and B';const stg=$('#ir-surf').closest('.stage'),pn=$('#ir-surf').closest('.pane');IR.mobSwap=pn.classList.contains('mini');
+function irMobOn(){if(IR.mob)return;IR.walk=false;$('#ir-walk').textContent='Walk A and B';IR.slide=null;$('#ir-slide').textContent='Slide along the family';IR.dirty=true;const stg=$('#ir-surf').closest('.stage'),pn=$('#ir-surf').closest('.pane');IR.mobSwap=pn.classList.contains('mini');
   if(IR.mobSwap)stg.querySelectorAll(':scope>.pane').forEach(q=>{q.classList.toggle('full');q.classList.toggle('mini')});stg.classList.add('warping');
   IR.mob={T:0,play:true,end:0};$('#ir-scrub').hidden=false;$('#ir-mob').hidden=true;$('#ir-mob-off').hidden=false;$('#ir-mplay').textContent='Pause';$('#ir-scap').hidden=true;reqIR()}
 function irMobOff(){if(!IR.mob)return;IR.mob=null;const stg=$('#ir-surf').closest('.stage');stg.classList.remove('warping');if(IR.mobSwap)stg.querySelectorAll(':scope>.pane').forEach(q=>{q.classList.toggle('full');q.classList.toggle('mini')});IR.mobSwap=false;
@@ -2429,18 +2494,18 @@ $('#ir-mode').addEventListener('click',e=>{const b=e.target.closest('button');if
     if(IR.mode==='draw'){IR.draft=[w];drag={k:'draw'};reqIR();return}
     let best=null,bd=e.pointerType==='touch'?30:22;for(let k=0;k<IRK;k++){const i=k*IRN/IRK,Q=irS(V,[IR.P[2*i],IR.P[2*i+1]]),d=Math.hypot(Q[0]-p[0],Q[1]-p[1]);if(d<bd){bd=d;best={k:'h',h:k}}}
     for(const[key,u]of[['a',IR.a],['b',IR.b]]){const Q=irS(V,irPt(u)),d=Math.hypot(Q[0]-p[0],Q[1]-p[1]);if(d<(best&&best.k==='h'?bd*.8:bd+6)){bd=d;best={k:key}}}
-    if(!best){const u=irNearest(w),Q=irS(V,irPt(u));if(Math.hypot(Q[0]-p[0],Q[1]-p[1])<40){const A=irPt(IR.a),B=irPt(IR.b),pt=irPt(u);best={k:Math.hypot(A[0]-pt[0],A[1]-pt[1])<Math.hypot(B[0]-pt[0],B[1]-pt[1])?'a':'b'};IR[best.k]=u;IR.slide=null;IR.dirty=true;reqIR()}}
+    if(!best){const u=irNearest(w),Q=irS(V,irPt(u));if(Math.hypot(Q[0]-p[0],Q[1]-p[1])<40){const A=irPt(IR.a),B=irPt(IR.b),pt=irPt(u);best={k:Math.hypot(A[0]-pt[0],A[1]-pt[1])<Math.hypot(B[0]-pt[0],B[1]-pt[1])?'a':'b'};IR[best.k]=u;irDetach();IR.slide=null;IR.dirty=true;reqIR()}}
     if(!best)return;drag=best;if(best.k==='h'){drag.P0=IR.P.slice();drag.w0=w;IR.hold=best.h;drag.auto=IR.auto;IR.walk=false;$('#ir-walk').textContent='Walk A and B';reqIR()}
     else{IR.walk=false;IR.slide=null;$('#ir-walk').textContent='Walk A and B';$('#ir-slide').textContent='Slide along the family'}});
   cv.addEventListener('pointermove',e=>{if(!drag)return;const st=IRLC,V=irV(st),p=pos(st,e),w=irW(V,p[0],p[1]);
     if(drag.k==='draw'){const l=IR.draft[IR.draft.length-1];if(Math.hypot(w[0]-l[0],w[1]-l[1])*V.k>2.5&&IR.draft.length<4000)IR.draft.push(w);reqIR();return}
-    if(drag.k==='a'||drag.k==='b'){IR[drag.k]=irNearest(w);IR.dirty=true;reqIR();return}
+    if(drag.k==='a'||drag.k==='b'){const u=irNearest(w);if(irPd(u,IR[drag.k])>1e-9){IR[drag.k]=u;irDetach()}IR.dirty=true;reqIR();return}
     if(drag.k==='h'){const dx=w[0]-drag.w0[0],dy=w[1]-drag.w0[1],ic=drag.h*IRN/IRK,sg=IRN/IRK*.55,pts=[];
       for(let i=0;i<IRN;i++){let di=Math.abs(i-ic);di=Math.min(di,IRN-di);const f=Math.exp(-(di*di)/(2*sg*sg));pts.push([drag.P0[2*i]+dx*f,drag.P0[2*i+1]+dy*f])}
       const why=irWhy(pts);if(why){if(!IR.bad||IR.clock-IR.msgT>.6)irSay(IRWHY[why]==IRWHY.crosses?'That would make the loop cross itself, so the ring stops here.':IRWHY[why],true);return}
       for(let i=0;i<IRN;i++){IR.P[2*i]=pts[i][0];IR.P[2*i+1]=pts[i][1]}IR.mesh=null;IR.rect=null;IR.fam=[];IR.slide=null;IR.trail=[];$('#ir-slide').disabled=true;IR.dirty=true;reqIR()}});
   const up=()=>{if(!drag)return;const d=drag;drag=null;IR.hold=-1;
-    if(d.k==='draw'){const pts=IR.draft;IR.draft=null;let ok=false;if(pts.length<8)irSay(IRWHY['too small'],true);else ok=irSetLoop(pts,true);if(ok){IR.a=.07;IR.b=.46;irSetMode('move');irSay('New loop. Press "Find the rectangle".')}reqIR();return}
+    if(d.k==='draw'){const pts=IR.draft;IR.draft=null;let ok=false;if(pts.length<8)irSay(IRWHY['too small'],true);else ok=irSetLoop(pts,true);if(ok){irSetMode('move');if(IR.rect)irSay('New loop, and a rectangle on it: A and B now sit on one of its diagonals.');else if(!IR.bad){IR.a=.07;IR.b=.46;irSay('New loop. Press "Find the rectangle".')}}reqIR();return}
     if(d.k==='h'){const cur=irLoopPts(),r=irResample(cur,IRN);irStore(irWhy(r)?cur:r);if(d.auto){IR.auto=true;irFind()}IR.dirty=true;reqIR()}};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
 {const cv=IRS.cv,pts=new Map();let last=null,pinch=null;
@@ -2453,7 +2518,7 @@ $('#ir-mode').addEventListener('click',e=>{const b=e.target.closest('button');if
   cv.addEventListener('wheel',e=>{if(IR.mob)return;e.preventDefault();IR.zoom=Math.max(.5,Math.min(3,IR.zoom*Math.pow(.999,e.deltaY)));reqIR()},{passive:false})}
 $('#ir-find').onclick=()=>{irMobOff();IR.walk=false;$('#ir-walk').textContent='Walk A and B';irFind()};
 $('#ir-slide').onclick=e=>{if(!IR.rect)return;if(IR.slide){IR.slide=null;e.currentTarget.textContent='Slide along the family'}else{IR.slide={x:IR.rect.x.slice(),dir:1,v:null,bounce:0};IR.walk=false;$('#ir-walk').textContent='Walk A and B';e.currentTarget.textContent='Stop sliding'}IR.dirty=true;reqIR()};
-$('#ir-walk').onclick=e=>{IR.walk=!IR.walk;e.currentTarget.textContent=IR.walk?'Stop walking':'Walk A and B';if(IR.walk){IR.slide=null;$('#ir-slide').textContent='Slide along the family';IR.trail=[];irMobOff()}reqIR()};
+$('#ir-walk').onclick=e=>{IR.walk=!IR.walk;e.currentTarget.textContent=IR.walk?'Stop walking':'Walk A and B';if(IR.walk){irDetach();IR.slide=null;$('#ir-slide').textContent='Slide along the family';IR.trail=[];irMobOff()}reqIR()};
 $('#ir-mob').onclick=irMobOn;$('#ir-mob-off').onclick=irMobOff;
 $('#ir-mplay').onclick=()=>{const M=IR.mob;if(!M)return;if(!M.play&&M.T>=IRMT)M.T=0;M.play=!M.play;$('#ir-mplay').textContent=M.play?'Pause':'Play';reqIR()};
 $('#ir-reset').onclick=()=>{Object.assign(IR,{yaw:-.6,pitch:.5,zoom:1,spin:!reduce});reqIR()};
@@ -2484,7 +2549,7 @@ const spFits=(n,k)=>2*Math.sqrt(2**k/(2.125*Math.PI))<=n-4;
 const sSPn=slider($('#sp-slid'),{id:'sp-n',label:'Grid size',min:16,max:256,step:1,value:spSmall?100:160,fmt:v=>v+' × '+v,on:v=>spResize(v)});
 const sSPv=slider($('#sp-slid'),{id:'sp-v',label:'Toppling speed',min:0,max:12,step:1,value:9,fmt:v=>v<3?`1 wave every ${2**(3-v)} frames`:v>=12?'flat out':v===3?'1 wave per frame':`${2**(v-3)} waves per frame`});
 const sSPg=slider($('#sp-slid'),{id:'sp-g',label:'Grains per tap',min:0,max:14,step:1,value:6,fmt:v=>spFmt(2**v)});
-const sSPk=slider($('#sp-kslid'),{id:'sp-k',label:'Grains on the center square',min:8,max:18,step:1,value:15,fmt:k=>`2${sup(k)} = ${spFmt(2**k)}`});
+const sSPk=slider($('#sp-kslid'),{id:'sp-k',label:'Grains on the center square',min:8,max:18,step:1,value:15,fmt:k=>`2${sup(k)} = ${spFmt(2**k)}`,on:k=>{SP.kWant=k}});
 function spLut(){const c=SPPAL[SP.pal].concat(['#fffaf0']);c.forEach((h,i)=>{for(let j=0;j<3;j++)SP.lut[i*3+j]=parseInt(h.slice(1+2*j,3+2*j),16)});
   $('#sp-leg').innerHTML=['empty','1 grain','2 grains','3 grains','4+: about to topple'].map((t,i)=>`<span><i style="background:${c[i]}${i?'':';border:1px solid #3a3f48'}"></i>${t}</span>`).join('');SP.dirty=true}
 const spIn=(n,f)=>{const W=n+2;for(let y=1;y<=n;y++){let o=y*W+1;for(let x=0;x<n;x++,o++)f(o,x,y-1)}};
@@ -2552,8 +2617,10 @@ function* spTaskZero(){const n=SP.n;SP.busy='Letting the pile settle first…';w
 function* spTaskFind(){const n=SP.n;spSet(()=>6);SP.busy='Step 1 of 2: six grains on every square, toppling to (6)°';SP.msg='';while(SP.box)yield 'settle';
   spSet(o=>6-SP.a[o]);SP.busy='Step 2 of 2: 6 − (6)°, toppling to e';while(SP.box)yield 'settle';
   if(!SP.ident.has(n))SP.ident.set(n,Uint8Array.from(spGrid()));SP.busy='';SP.msg=`That is e for ${n} × ${n}: the sandpile that acts as zero.`}
-function spResize(n){const wasE=SP.isE||SP.wantE;spCancel();SP.rain=false;$('#sp-rain').textContent='Rain grains';spAlloc(n);SP.msg='';spFitK(n);if(wasE){SP.wantE=true;SP.task=spTaskShow()}reqSP()}
-function spFitK(n){if(!spFits(n,sSPk.v)||!spFits(n,sSPk.v+1)){let k=8;while(k<18&&spFits(n,k+1))k++;sSPk.set(k,true)}}
+function spAvReset(){SP.hist.fill(0);Object.assign(SP,{av0:0,avN:0,avMax:0,avLast:0});reqSPH()}
+function spResize(n){const wasE=SP.isE||SP.wantE;spCancel();SP.rain=false;$('#sp-rain').textContent='Rain grains';spAlloc(n);SP.msg='';spAvReset();spFitK(n);if(wasE){SP.wantE=true;SP.task=spTaskShow()}reqSP()}
+/* k follows the grid: the largest that fits, but never above the k last chosen on the slider (so a bigger grid brings it back) */
+function spFitK(n){const want=SP.kWant||15;let k=8;while(k<want&&spFits(n,k+1))k++;sSPk.set(k,true)}
 function spDrop(x,y,G){const S=SP,o=(y+1)*S.W+x+1,v=Math.min(S.a[o]+G,1<<28);S.added+=v-S.a[o];S.a[o]=v;if(v>=4)spGrow(x+1,y+1);spTouched();S.msg=''}
 function spAval(sz){const S=SP;S.avN++;S.avLast=sz;if(!sz){S.av0++;return}S.hist[Math.min(47,Math.floor(Math.log2(sz)))]++;if(sz>S.avMax)S.avMax=sz}
 function spRain(t0,B){const S=SP,v=sSPv.v;let m;if(v<6){if(++S.fc<2**(6-v))return;S.fc=0;m=1}else m=v>=12?1e9:2**(v-6);const n=S.n,W=S.W;
@@ -2588,7 +2655,9 @@ function spDrawH(){const st=SPH;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h,sm=
   let bmax=-1,tot=0;for(let b=0;b<hb.length;b++)if(hb[b]){bmax=b;tot+=hb[b]}
   if(bmax<2){g.fillStyle=C.dim;g.textAlign='center';g.font=`italic ${sm?12:17}px ${SER}`;const ls=sm?['Tap “Rain grains”','to record avalanches']:['Tap “Rain grains” to drop sand one grain at a time.','Each avalanche is counted here by its size.'];
     ls.forEach((t,i)=>g.fillText(t,W/2,H/2+(i-.5)*(sm?16:24)));return}
-  const pl=sm?14:52,pr=sm?8:18,pt=sm?26:40,pb=sm?14:44,X0=pl,X1=W-pr,Y0=pt,Y1=H-pb,xm=bmax+1;const pts=[];
+  /* as the big view, keep the plot clear of the inset in the corner */
+  const mi=st.cv.parentNode.classList.contains('full')?st.cv.closest('.stage').querySelector('.pane.mini').getBoundingClientRect():null,cr=st.cv.getBoundingClientRect();
+  const pl=sm?14:52,pr=sm?8:18,pt=sm?26:40,pb=sm?14:44,X0=pl,X1=mi&&mi.width?Math.min(W-pr,mi.left-cr.left-16):W-pr,Y0=pt,Y1=H-pb,xm=bmax+1;const pts=[];
   for(let b=0;b<=bmax;b++)if(hb[b])pts.push([b+.5,Math.log2(hb[b]/2**b/tot),b,hb[b]]);let ymin=Infinity,ymax=-Infinity;for(const p of pts){ymin=Math.min(ymin,p[1]);ymax=Math.max(ymax,p[1])}if(ymax-ymin<1)ymin=ymax-1;
   const px=l=>X0+l/xm*(X1-X0),py=v=>Y1-(v-ymin)/(ymax-ymin)*(Y1-Y0);
   g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=1;g.beginPath();g.moveTo(X0,Y0);g.lineTo(X0,Y1);g.lineTo(X1,Y1);g.stroke();
@@ -2633,8 +2702,8 @@ function spZoomAt(p,z){const L=SP.L;if(!L)return;const V=SP.view,n=SP.n,cs=L.s*V
   /* real wheels only: a synthetic wheel is the global double-tap zoom, and here quick taps mean more sand */
   cv.addEventListener('wheel',e=>{e.preventDefault();if(e.isTrusted)spZoomAt(pos(SPC,e),SP.view.z*Math.exp(-e.deltaY*.0015))},{passive:false})}
 $('#sp-stab').onclick=()=>{if(SP.box||SP.task)SP.fast=true;else SP.msg='Already stable.';SP.dirty=true};
-$('#sp-rain').onclick=e=>{SP.rain=!SP.rain;if(SP.rain)spCancel();e.currentTarget.textContent=SP.rain?'Stop rain':'Rain grains';SP.dirty=true};
-$('#sp-clear').onclick=()=>{spCancel();spSet(()=>0);SP.hist.fill(0);Object.assign(SP,{av0:0,avN:0,avMax:0,avLast:0,msg:''});reqSPH()};
+$('#sp-rain').onclick=e=>{SP.rain=!SP.rain;if(SP.rain){spCancel();SP.msg=''}e.currentTarget.textContent=SP.rain?'Stop rain':'Rain grains';SP.dirty=true};
+$('#sp-clear').onclick=()=>{spCancel();SP.rain=false;$('#sp-rain').textContent='Rain grains';spSet(()=>0);SP.msg='';spAvReset()};
 $('#sp-ops').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!SP.a)return;spCancel();const op=b.dataset.op,a=SP.a;
   if(op==='rand'&&spAdd(()=>Math.random()*4|0))SP.msg='Added a random pile (0 to 3 grains on each square).';
   if(op==='three'&&spAdd(()=>3))SP.msg='Added 3 grains everywhere. Whatever settles out is now recurrent.';
@@ -2646,13 +2715,13 @@ $('#sp-center').onclick=()=>{if(!SP.a)return;spCancel();const n=SP.n,k=sSPk.v,c=
 $('#sp-view').onclick=()=>{SP.view={z:1,cx:SP.n/2,cy:SP.n/2};SP.dirty=true};
 $('#sp-pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SP.pal=+b.dataset.p;for(const x of $('#sp-pal').children)x.classList.toggle('on',x===b);spLut()});
 window.mathExplorer=Object.assign(window.mathExplorer||{},{sandpile:{state:()=>{const S=SP;if(!S.a)return null;if(!S.box&&!S.task&&S.rec===null)S.rec=spRecurrent(S.a,S.n);
-  return{n:S.n,grains:spCount(S.a,S.n),lost:S.lost,added:S.added,topples:S.top,stable:!S.box&&!S.task,busy:!!S.task,recurrent:S.rec,isZero:S.isE,avalanches:S.avN,zoom:S.view.z}},
+  return{n:S.n,grains:spCount(S.a,S.n),lost:S.lost,added:S.added,topples:S.top,stable:!S.box&&!S.task,busy:!!S.task,recurrent:S.rec,isZero:S.isE,avalanches:S.avN,zoom:S.view.z,k:sSPk.v,raining:S.rain,msg:S.msg}},
   grid:()=>SP.a?Array.from(spGrid()):null,zero:()=>{const e=SP.ident.get(SP.n);return e?Array.from(e):null}}});
 /* ================= STOKES' THEOREM ================= */
 const SKC=[2.1,2.2],SKT=[1.75,2.35,1.6],SKZ0=1.35,SKHU=24,SKHV=72,TWOPI=2*Math.PI;
 const SK={field:'rot',bulge:1,size:1,wob:.35,ax:.22,ay:-.14,u:.55,v:.35,nu:8,yaw:-1.8,pitch:.4,zoom:1,arrows:true,dens:6,fa:null,cells:false,ct:0,cplay:false,cstop:null,ci:null,morph:false,mt:0,t:0,last:0,res:null,tile:null,shapes:0,fmin:0,fmax:0,key:''};
 const SKF={rot:{lab:'F = (−y, x, 0)',ref:2.6,F:p=>[-p[1],p[0],0]},
-  whirl:{lab:'F = (1 + z/2) e<sup>−ρ²</sup> (−(y − y₀), x − x₀, 0), a whirlpool centered over D',ref:.45,F:p=>{const X=p[0]-SKC[0],Y=p[1]-SKC[1],g=Math.exp(-(X*X+Y*Y))*(1+p[2]/2);return[-g*Y,g*X,0]}},
+  whirl:{lab:'F = (1 + z/2) e<sup>−ρ²</sup> (−(y − y₀), x − x₀, 0): a whirlpool around the vertical line through (x₀, y₀) = (2.1, 2.2), the center of D, where ρ² = (x − x₀)² + (y − y₀)²',ref:.45,F:p=>{const X=p[0]-SKC[0],Y=p[1]-SKC[1],g=Math.exp(-(X*X+Y*Y))*(1+p[2]/2);return[-g*Y,g*X,0]}},
   grad:{lab:'F = ∇φ with φ = xyz/2 + sin x cos y',ref:2,F:p=>{const x=p[0],y=p[1],z=p[2];return[y*z/2+Math.cos(x)*Math.cos(y),x*z/2-Math.sin(x)*Math.sin(y),x*y/2]}}};
 const skR0=()=>1.25*SK.size;
 function skRho(v){return skR0()*(1+.17*Math.cos(2*v-.6)+.09*Math.sin(3*v+.4)+.04*Math.cos(5*v+1))}
@@ -2673,11 +2742,11 @@ function skCompute(){const F=SKF[SK.field].F,NV=160,dv=TWOPI/NV;let flux=0;
   const heat=new Float32Array(SKHU*SKHV);let hmax=0,cmax=0;
   for(let i=0;i<SKHU;i++)for(let j=0;j<SKHV;j++){const u=(i+.5)/SKHU,v=(j+.5)*TWOPI/SKHV,p=skR(u,v),c=skCurl(F,p),d=skDot(c,skX(skDu(u,v),skDv(u,v)));heat[j*SKHU+i]=d;hmax=Math.max(hmax,Math.abs(d));cmax=Math.max(cmax,Math.hypot(c[0],c[1],c[2]))}
   return{flux,circ,area,heat,hmax,zero:cmax<1e-6}}
-function skTileCalc(){const NU=SK.nu,du=1/NU,dv=TWOPI/(3*NU),u=Math.max(.02,Math.min(1-du,fin(SK.u)?SK.u:.5)),v=(((fin(SK.v)?SK.v:0)%TWOPI)+TWOPI)%TWOPI;SK.u=u;SK.v=v;
+function skTileCalc(){const NU=SK.nu,du=1/NU,dv=TWOPI/(3*NU),u=Math.max(.02,Math.min(1-du,fin(SK.u)?SK.u:.5)),v=Math.min(TWOPI-dv,(((fin(SK.v)?SK.v:0)%TWOPI)+TWOPI)%TWOPI);SK.u=u;SK.v=v;
   const p=skR(u,v),ru=skDu(u,v),rv=skDv(u,v),n=skX(ru,rv),a=ru.map(x=>x*du),b=rv.map(x=>x*dv),A=Math.hypot(...skX(a,b)),N=Math.hypot(...n)*du*dv;
   let Pa=0;const m=6;for(let i=0;i<m;i++)for(let j=0;j<m;j++){const uu=u+(i+.5)*du/m,vv=v+(j+.5)*dv/m;Pa+=Math.hypot(...skX(skDu(uu,vv),skDv(uu,vv)))}
   SK.tile={u,v,p,ru,rv,n,du,dv,A,N,P:Pa*du*dv/(m*m)}}
-function skUpdate(){const key=SK.field+'|'+SK.size+'|'+SK.wob;SK.res=skCompute();SK.ci=null;const f=SK.res.flux;
+function skUpdate(){const key=SK.field+'|'+SK.size+'|'+SK.wob;SK.res=skCompute();SK.ci=null;const f=SK.res.flux;skFit();
   if(key!==SK.key){SK.key=key;SK.shapes=0;SK.fmin=SK.fmax=f}else{SK.shapes++;SK.fmin=Math.min(SK.fmin,f);SK.fmax=Math.max(SK.fmax,f)}
   skTileCalc();skRead();reqSK()}
 function skNum(x){const a=Math.abs(x);if(a<1e-12)return'0';if(a<1e-3){const e=Math.floor(Math.log10(a));return(x<0?'−':'')+(a/Math.pow(10,e)).toFixed(2)+' × 10'+sup(e)}return(x<0?'−':'')+a.toFixed(5)}
@@ -2685,7 +2754,7 @@ function skSci(x){const a=Math.abs(x);if(!(a>=1e-15))return'less than 10⁻¹⁵
 function skRead(){const r=SK.res,t=SK.tile;if(!r||!t)return;
   $('#sk-read').innerHTML=`${SKF[SK.field].lab}<br>∮<sub>C</sub> F · dr = <b style="color:${C.yellow}">${skNum(r.circ)}</b><br>∬<sub>S</sub> (∇ × F) · dS = <b style="color:${C.teal}">${skNum(r.flux)}</b><br><small>The two differ by ${skSci(r.flux-r.circ)}.${SK.field==='rot'?` Here ∇ × F = (0, 0, 2) everywhere, so both equal 2 × area(D) = ${skNum(2*r.area)}.`:''} ${SK.shapes?`${SK.shapes} cap shape${SK.shapes===1?'':'s'} since C or F last changed; the flux moved by ${SK.fmax-SK.fmin>0?skSci(SK.fmax-SK.fmin):'nothing at all'}.`:'Reshape the cap (bulge, or drag the white knob) and watch the flux.'}</small><br><small>Tile at (u, v) = (${t.u.toFixed(2)}, ${t.v.toFixed(2)}): |r<sub>u</sub> du × r<sub>v</sub> dv| = ${skNum(t.A)}, the same as |n| du dv = ${skNum(t.N)} with n = r<sub>u</sub> × r<sub>v</sub>. The curved patch it stands in for has area ${skNum(t.P)}.</small>`}
 /* ---- drawing helpers ---- */
-function skProj(st){const S=Math.min(st.w/6.6,st.h/5.7)*SK.zoom,cy=Math.cos(SK.yaw),sy=Math.sin(SK.yaw),cp=Math.cos(SK.pitch),sp=Math.sin(SK.pitch),ox=st.w*.53,oy=st.h*.56;
+function skProj(st){const S=Math.min(st.w/6.6,st.h/5.7)*SK.zoom*(SK.fit||1),cy=Math.cos(SK.yaw),sy=Math.sin(SK.yaw),cp=Math.cos(SK.pitch),sp=Math.sin(SK.pitch),ox=st.w*.53,oy=st.h*.56;
   return p=>{const x=p[0]-SKT[0],y=p[1]-SKT[1],z=p[2]-SKT[2],x1=x*cy-y*sy,y1=x*sy+y*cy,y2=y1*cp-z*sp,z2=y1*sp+z*cp,f=15/(15+y2);return[ox+S*f*x1,oy-S*f*z2,y2,f]}}
 function skTxt(g,x,y,parts,fs,align,font){font=font||'italic';let W=0;const sz=s=>`${s===3?'600':font} ${s?Math.round(fs*(s===3?1:.7)):fs}px ${SER}`;for(const[t,s]of parts){g.font=sz(s);W+=g.measureText(t).width}
   let cx=align==='right'?x-W:align==='center'?x-W/2:x;g.textAlign='left';for(const[t,s]of parts){g.font=sz(s);g.fillText(t,cx,y+(s===1?fs*.3:s===2?-fs*.42:0));cx+=g.measureText(t).width}return W}
@@ -2819,6 +2888,18 @@ function skFArrows(){const fa=skFA(SK.dens),key=SK.field+'|'+fa.n+'|'+fa.nz;if(S
     const len=s*(.16+.6*Math.tanh(m/fd.ref));pts.push({p,q:[p[0]+F[0]/m*len,p[1]+F[1]/m*len,p[2]+F[2]/m*len]})}
   return SK.fa={key,pts,s,N:fa.N}}
 /* ---- the 3D view ---- */
+/* the equation box in the top left of the big 3D view: [x, y, w, h] */
+function skBox(g,st,sm){const r=SK.res,x=12,y0=sm?10:14,lh=sm?22:28,vfs=sm?15:19,l1=[['∮',0],['C',1],[' F · dr',0]],l2=[['∬',0],['S',1],[' (∇ × F) · dS',0]];
+  const lw=Math.max(skTxtW(g,l1,vfs),skTxtW(g,l2,vfs)),s1=skNumP(r.circ),s2=skNumP(r.flux),bw=Math.min(st.w-14,lw+24+Math.max(skTxtW(g,s1,vfs),skTxtW(g,s2,vfs)));return{x,y0,lh,vfs,l1,l2,lw,s1,s2,bw,R:[x-6,y0-4,bw,lh*2+12]}}
+/* auto-fit: after the cap or the canvas changes, scale the view about its center so the whole cap and D sit inside the viewer,
+   clear of the equation box and the bottom caption, and zoom in (up to 2.5×) when the cap is tiny. Orbiting and the user's zoom stay on top of it */
+function skFit(){const st=SK3;if(!st.w||!SK.res)return;const z0=SK.zoom,f0=SK.fit;SK.zoom=1;SK.fit=1;const P=skProj(st);SK.zoom=z0;
+  const W=st.w,H=st.h,sm=Math.min(W,H)<460,mini=W<300,ox=W*.53,oy=H*.56;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])};
+  for(let i=0;i<=12;i++)for(let j=0;j<36;j++)add(P(skR(i/12,j*TWOPI/36)));const capD=Math.hypot(x1-x0,y1-y0);for(let j=0;j<36;j++){const v=j*TWOPI/36,r=skRho(v);add(P([SKC[0]+r*Math.cos(v),SKC[1]+r*Math.sin(v),0]))}
+  const B=mini?null:skBox(st.ctx,st,sm).R,top=B&&x0<B[0]+B[2]?B[1]+B[3]+6:10,bot=H-(!mini&&$('#sk-cap').offsetWidth>0?36:12),l=10,r=W-10;
+  const side=(lim,ext,o)=>(ext-o)*(lim-o)>0&&Math.abs(ext-o)>1e-6?(lim-o)/(ext-o):Infinity;let f=Math.min(side(l,x0,ox),side(r,x1,ox),side(top,y0,oy),side(bot,y1,oy));
+  const diag=Math.hypot(x1-x0,y1-y0),want=.32*Math.min(W,H),fin2=diag<want?Math.min(2.5,want/Math.max(1,diag)):1;f=Math.max(.2,Math.min(f,fin2));
+  SK.fit=SK.morph&&f0?Math.min(f0,f):f;SK.capPx=capD*SK.fit}
 function skDraw3(){const st=SK3;if(!st.w||!SK.res||!SK.tile)return;const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<460,mini=W<300,P=skProj(st),fs=sm?14:18;
   g.globalAlpha=1;g.globalCompositeOperation='source-over';g.setLineDash([]);g.textBaseline='alphabetic';
   const bg=g.createRadialGradient(W*.55,H*.42,0,W*.55,H*.42,Math.max(W,H)*.8);bg.addColorStop(0,'#111823');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H);
@@ -2841,7 +2922,8 @@ function skDraw3(){const st=SK3;if(!st.w||!SK.res||!SK.tile)return;const g=st.ct
     items.push({d:(a[2]+b[2]+c[2]+d[2])/4,f(){g.fillStyle=col;g.strokeStyle=col;g.lineWidth=.7;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.closePath();g.fill();g.stroke();
       if(eu||ev){g.strokeStyle=front?'rgba(225,255,245,.4)':'rgba(170,210,235,.18)';g.lineWidth=.9;g.beginPath();if(eu){g.moveTo(a[0],a[1]);g.lineTo(d[0],d[1])}if(ev){g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke()}}})}
   /* axes, in the depth sort so the cap can hide them */
-  for(const[e,l,Lx]of[[[1,0,0],'x',4.8],[[0,1,0],'y',4.8],[[0,0,1],'z',4.1]]){const K=16;for(let k=0;k<K;k++){const A=P(e.map(x=>x*Lx*k/K)),B=P(e.map(x=>x*Lx*(k+1)/K));const last=k===K-1;
+  const EB=mini?null:skBox(g,st,sm),ebR=EB&&EB.R,bot=H-(!mini&&$('#sk-cap').offsetWidth>0?48:8),okA=(e,L)=>{const T=P(e.map(x=>x*(L+.38)));return T[0]>=12&&T[0]<=W-12&&T[1]>=fs+8&&T[1]<=bot&&!(ebR&&T[0]>ebR[0]-12&&T[0]<ebR[0]+ebR[2]+12&&T[1]>ebR[1]-8&&T[1]<ebR[1]+ebR[3]+fs+6)};
+  for(const[e,l,L0]of[[[1,0,0],'x',4.8],[[0,1,0],'y',4.8],[[0,0,1],'z',4.1]]){const K=16;let Lx=L0;while(Lx>1.2&&!okA(e,Lx))Lx-=.1;for(let k=0;k<K;k++){const A=P(e.map(x=>x*Lx*k/K)),B=P(e.map(x=>x*Lx*(k+1)/K));const last=k===K-1;
       items.push({d:(A[2]+B[2])/2,f(){if(last)skArrow(g,A,B,'rgba(255,255,255,.9)',1.7,sm?9:11);else{g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.7;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}}})}
     const T=P(e.map(x=>x*(Lx+.38)));items.push({d:T[2],f(){g.fillStyle='#fff';g.font=`italic ${fs+3}px ${SER}`;g.textAlign='center';g.fillText(l,T[0],T[1]+6)}})}
   /* projection lines from C down to the boundary of D */
@@ -2867,24 +2949,30 @@ function skDraw3(){const st=SK3;if(!st.w||!SK.res||!SK.tile)return;const g=st.ct
   const ku2=2.3,Au=P(ad(p0,t.ru,t.du*ku2)),Av=P(ad(p0,t.rv,t.dv*ku2));skArrow(g,Q0,Au,C.green,2.4,sm?9:11);skArrow(g,Q0,Av,C.red,2.4,sm?9:11);
   const nl=Math.hypot(...t.n),cen=ad(ad(p0,t.ru,t.du/2),t.rv,t.dv/2),Ln=nl>1e-12?(.6+.5*Math.tanh(nl/(3*Math.max(1e-4,SK.size*SK.size))))*Math.max(.35,SK.size):0;
   const Qc=P(cen),Qn=Ln?P(ad(cen,t.n,Ln/nl)):Qc;g.save();g.shadowColor=PINK;g.shadowBlur=10;skArrow(g,Qc,Qn,PINK,2.8,sm?10:13);g.restore();
-  g.fillStyle=C.green;skTxt(g,Au[0]+6,Au[1]-4,[['r',0],['u',1]],fs);g.fillStyle=C.red;skTxt(g,Av[0]+6,Av[1]-4,[['r',0],['v',1]],fs);
-  g.fillStyle=PINK;{const up=Qn[1]<=Qc[1],lx=Math.max(70,Math.min(W-70,Qn[0]));g.save();g.shadowColor='#000';g.shadowBlur=6;skTxt(g,lx,Qn[1]+(up?-12:fs+8),[['n = r',0],['u',1],[' × r',0],['v',1]],fs,'center');g.restore()}
+  const big=!(SK.capPx<90),obs=[];if(big){const wu=skTxtW(g,[['r',0],['u',1]],fs);g.fillStyle=C.green;skTxt(g,Au[0]+6,Au[1]-4,[['r',0],['u',1]],fs);g.fillStyle=C.red;skTxt(g,Av[0]+6,Av[1]-4,[['r',0],['v',1]],fs);
+    obs.push([Au[0]+4,Au[1]-4-fs,wu+4,fs+6],[Av[0]+4,Av[1]-4-fs,wu+4,fs+6],[Q0[0]-9,Q0[1]-9,18,18])}
+  /* the n label: above (or below) the arrow tip, else beside it, wherever it misses the apex knob */
+  if(big){const nl2=[['n = r',0],['u',1],[' × r',0],['v',1]],tw=skTxtW(g,nl2,fs),Kp=P(skR(0,0)),up=Qn[1]<=Qc[1];obs.push([Kp[0]-13,Kp[1]-13,26,26]);
+    const hit=(cx,by)=>obs.some(q=>cx-tw/2<q[0]+q[2]&&q[0]<cx+tw/2&&by-fs<q[1]+q[3]&&q[1]<by+5);
+    /* tried in turn: past the tip, then fanning out around it, then the far side */
+    const d=up?-1:1,cands=[[0,d*12],[tw/2+6,d*12],[-tw/2-6,d*12],[0,d*30],[tw/2+16,fs*.35],[-tw/2-16,fs*.35],[tw/2+6,d*30],[-tw/2-6,d*30],[0,-d*(fs+10)]].map(([dx,dy])=>[Math.max(tw/2+6,Math.min(W-tw/2-6,Qn[0]+dx)),Math.max(fs+4,Math.min(H-6,Qn[1]+dy+(d>0?fs:0)))]);
+    const c=cands.find(([x,y])=>!hit(x,y))||cands[0];g.fillStyle=PINK;g.save();g.shadowColor='#000';g.shadowBlur=5;skTxt(g,c[0],c[1],nl2,fs,'center');skTxt(g,c[0],c[1],nl2,fs,'center');g.restore()}
   g.save();g.fillStyle=PINK;g.shadowColor=PINK;g.shadowBlur=14;g.beginPath();g.arc(Q0[0],Q0[1],sm?5.5:6.5,0,7);g.fill();g.restore();g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(Q0[0],Q0[1],sm?5.5:6.5,0,7);g.stroke()}
   /* the apex knob that leans the cap */
   const K=P(skR(0,0));g.fillStyle='rgba(8,10,14,.8)';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(K[0],K[1],sm?7:8,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(K[0],K[1],2.4,0,7);g.fill();
   /* labels */
   g.font=`italic ${fs+4}px ${SER}`;g.textAlign='center';{const D=P([SKC[0]+.35*skR0(),SKC[1]-.62*skR0(),0]);g.fillStyle=C.blue;g.fillText('D',D[0],D[1])}
-  {const S1=P(skR(.62,3.3));g.fillStyle='rgba(170,255,230,.95)';g.fillText('S',S1[0],S1[1]-10)}
-  {const c1=P(skR(1,4.55)),c0=P([SKC[0],SKC[1],SKZ0]);let dx=c1[0]-c0[0],dy=c1[1]-c0[1];const dl=Math.hypot(dx,dy)||1;g.fillStyle='#fff';g.fillText('C',c1[0]+dx/dl*18,c1[1]+dy/dl*18+6)}
+  if(!(SK.capPx<90)){const S1=P(skR(.62,3.3));g.fillStyle='rgba(170,255,230,.95)';g.fillText('S',S1[0],S1[1]-10)}
+  if(!(SK.capPx<90)){const c1=P(skR(1,4.55)),c0=P([SKC[0],SKC[1],SKZ0]);let dx=c1[0]-c0[0],dy=c1[1]-c0[1];const dl=Math.hypot(dx,dy)||1;g.fillStyle='#fff';g.fillText('C',c1[0]+dx/dl*18,c1[1]+dy/dl*18+6)}
   /* both sides of the theorem, side by side */
-  if(!mini){const r=SK.res,x=12,y0=sm?10:14,lh=sm?22:28,vfs=sm?15:19,l1=[['∮',0],['C',1],[' F · dr',0]],l2=[['∬',0],['S',1],[' (∇ × F) · dS',0]];
-    const lw=Math.max(skTxtW(g,l1,vfs),skTxtW(g,l2,vfs)),s1=skNumP(r.circ),s2=skNumP(r.flux);const bw=Math.min(W-14,lw+24+Math.max(skTxtW(g,s1,vfs),skTxtW(g,s2,vfs)));
+  if(!mini){const{x,y0,lh,vfs,l1,l2,lw,s1,s2,bw}=skBox(g,st,sm);
     g.fillStyle='rgba(8,10,14,.72)';g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(x-6,y0-4,bw,lh*2+12,8):g.rect(x-6,y0-4,bw,lh*2+12);g.fill();g.stroke();
     g.fillStyle=C.ink;skTxt(g,x+2,y0+lh-6,l1,vfs);skTxt(g,x+2,y0+2*lh-4,l2,vfs);const vx=x+lw+12;g.fillStyle=C.yellow;skTxt(g,vx,y0+lh-6,s1,vfs,'left','600');g.fillStyle=C.teal;skTxt(g,vx,y0+2*lh-4,s2,vfs,'left','600')}}
 function skTxtW(g,parts,fs){let W=0;for(const[t,s]of parts){g.font=`${s===3?'600':'italic'} ${s?Math.round(fs*(s===3?1:.7)):fs}px ${SER}`;W+=g.measureText(t).width}return W}
 function skNumP(x){const a=Math.abs(x),sg=x<0?'−':'';if(a<1e-12)return[['= 0',3]];if(a<1e-3){const e=Math.floor(Math.log10(a));return[['= '+sg+(a/Math.pow(10,e)).toFixed(2)+' × 10',3],[String(e).replace('-','−'),2]]}return[['= '+sg+a.toFixed(5),3]]}
 /* ---- the flat (u, v) parameter domain ---- */
-function skUVg(st){const sm=st.w<360,l=sm?28:44,r=sm?12:20,t=sm?22:30,b=sm?26:36;return{l,t,w:Math.max(10,st.w-l-r),h:Math.max(10,st.h-t-b),sm}}
+/* as the big view, leave a line under the caption for the note about the glued edges */
+function skUVg(st){const sm=st.w<360,full=!!SKU.cv.closest('.pane.full'),l=sm?28:44,r=sm?12:20,t=sm?22:full?56:30,b=sm?26:36;return{l,t,w:Math.max(10,st.w-l-r),h:Math.max(10,st.h-t-b),sm}}
 const skUVp=(G,u,v)=>[G.l+u*G.w,G.t+G.h-(v/TWOPI)*G.h];
 let SKHC=null;
 function skDrawUV(){const st=SKU;if(!st.w||!SK.res||!SK.tile)return;const g=st.ctx,G=skUVg(st),r=SK.res,fs=G.sm?11:13;g.globalAlpha=1;g.setLineDash([]);g.fillStyle='#06070a';g.fillRect(0,0,st.w,st.h);
@@ -2899,7 +2987,7 @@ function skDrawUV(){const st=SKU;if(!st.w||!SK.res||!SK.tile)return;const g=st.c
   const main=!!st.cv.closest('.pane.full');if(SK.cells)skCellsUV(g,G,st,main);else{const ph=reduce?0:SK.t*.06;for(let k=0;k<5;k++){const v=((ph+k/5)%1)*TWOPI,q=skUVp(G,1,v);skHead(g,q[0],q[1],-Math.PI/2,G.sm?7:9,'#fff')}
   const t=SK.tile,a=skUVp(G,t.u,t.v),b=skUVp(G,t.u+t.du,t.v+t.dv);g.fillStyle='rgba(255,255,255,.32)';g.strokeStyle='#fff';g.lineWidth=1.5;
   for(const off of[0,-TWOPI]){const y0=skUVp(G,0,t.v+off)[1],y1=skUVp(G,0,t.v+t.dv+off)[1],ya=Math.max(G.t,Math.min(y0,y1)),yb=Math.min(G.t+G.h,Math.max(y0,y1));if(yb>ya){g.fillRect(a[0],ya,b[0]-a[0],yb-ya);g.strokeRect(a[0],ya,b[0]-a[0],yb-ya)}}
-  g.fillStyle=C.green;skArrow(g,a,[a[0]+Math.max(22,b[0]-a[0])*1.5,a[1]],C.green,2,7);skArrow(g,a,[a[0],a[1]-Math.max(22,a[1]-b[1])*1.5],C.red,2,7);
+  g.fillStyle=C.green;skArrow(g,a,[Math.min(st.w-4,a[0]+Math.max(22,b[0]-a[0])*1.5),a[1]],C.green,2,7);skArrow(g,a,[a[0],Math.max(4,a[1]-Math.max(22,a[1]-b[1])*1.5)],C.red,2,7);
   g.save();g.fillStyle=PINK;g.shadowColor=PINK;g.shadowBlur=12;g.beginPath();g.arc(a[0],a[1],G.sm?5:6,0,7);g.fill();g.restore();g.strokeStyle='#fff';g.lineWidth=1.4;g.beginPath();g.arc(a[0],a[1],G.sm?5:6,0,7);g.stroke();}
   g.fillStyle='rgba(255,255,255,.75)';g.font=`italic ${fs}px ${SER}`;g.textAlign='center';g.fillText('0',G.l,G.t+G.h+fs+3);g.fillText('1',G.l+G.w,G.t+G.h+fs+3);g.fillText('u',G.l+G.w/2,G.t+G.h+fs+5);
   g.textAlign='right';g.fillText('0',G.l-5,G.t+G.h+4);g.fillText('2π',G.l-5,G.t+8);g.fillText('v',G.l-6,G.t+G.h/2+4);
@@ -2911,7 +2999,7 @@ function skCRead(){const el=$('#sk-cread');if(!SK.cells){SKCRL='';return}const c
   if(h!==SKCRL){SKCRL=h;el.innerHTML=h}}
 function skDrawAll(){skDraw3();skDrawUV();if(SK.cells){skCRead();const f=SK.ct/SKCT.T;if(Math.abs(SKSCR.v-f)>4e-4)SKSCR.set(f,true)}}
 const reqSK=raf(skDrawAll);
-const SK3=canv('#sk3d',()=>reqSK()),SKU=canv('#skuv',()=>reqSK());
+const SK3=canv('#sk3d',()=>{skFit();reqSK()}),SKU=canv('#skuv',()=>reqSK());
 const sSkB=slider($('#sk-slid'),{id:'sk-bulge',label:'Bulge of the cap S',min:-.8,max:2.6,step:.01,value:1,fmt:v=>v.toFixed(2),on:v=>{SK.bulge=v;skStopMorph();skUpdate()}});
 const sSkS=slider($('#sk-slid'),{id:'sk-size',label:'Size of D (moves C)',min:.05,max:1.3,step:.01,value:1,fmt:v=>v.toFixed(2),on:v=>{SK.size=v;skUpdate()}});
 const sSkW=slider($('#sk-slid'),{id:'sk-wob',label:'Wave in the rim C',min:0,max:.8,step:.01,value:.35,fmt:v=>v.toFixed(2),on:v=>{SK.wob=v;skUpdate()}});
@@ -2919,7 +3007,7 @@ const sSkM=slider($('#sk-slid'),{id:'sk-mesh',label:'Mesh: cells across u',min:3
 const sSkD=slider($('#sk-slid'),{id:'sk-dens',label:'Field arrows: sparse to dense',min:1,max:10,step:1,value:6,fmt:v=>skFA(v).N+' arrows',on:v=>{SK.dens=skFA(v).d;reqSK()}});
 /* watching the cells cancel: play, pause, step to the next level, scrub */
 function skCPlay(on){SK.cplay=!!on;if(!on)SK.cstop=null;$('#sk-cplay').textContent=SK.cplay?'Pause':'Play';if(SK.cplay)SK.last=performance.now();reqSK()}
-function skCells(on){SK.cells=!!on;SK.ct=0;SK.cstop=null;$('#sk-cells').textContent=SK.cells?'Hide the cells':'Watch the cells cancel';$('#sk-scrub').hidden=!SK.cells;$('#sk-cread').hidden=!SK.cells;skCPlay(SK.cells); /* user-initiated: plays even under reduced motion */SKSCR.set(0,true);skCRead();reqSK()}
+function skCells(on){SK.cells=!!on;$('#stokes .stage').classList.toggle('sk-cells',SK.cells);SK.ct=0;SK.cstop=null;$('#sk-cells').textContent=SK.cells?'Hide the cells':'Watch the cells cancel';$('#sk-scrub').hidden=!SK.cells;$('#sk-cread').hidden=!SK.cells;skCPlay(SK.cells); /* user-initiated: plays even under reduced motion */SKSCR.set(0,true);skCRead();reqSK()}
 function skCToggle(){if(!SK.cells)return;if(!SK.cplay&&SK.ct>=SKCT.T-1e-6)SK.ct=0;skCPlay(!SK.cplay)}
 function skCStep(){if(!SK.cells)return;if(SK.cplay&&SK.cstop!==null){SK.ct=SK.cstop;skCPlay(false);return}const nx=SKCT.keys.find(k=>k>SK.ct+1e-6);
   if(nx===undefined){SK.ct=0;skCPlay(false);return}SK.cstop=nx;SK.cplay=true;$('#sk-cplay').textContent='Pause';SK.last=performance.now();reqSK()}
@@ -2930,19 +3018,22 @@ function skCellsApi(o){o=o||{};if(o.on!==undefined&&!!o.on!==SK.cells)skCells(!!
   if(o.t!==undefined||o.frac!==undefined){const t=o.t!==undefined?+o.t:+o.frac*SKCT.T;if(SK.cplay)skCPlay(false);SK.ct=fin(t)?Math.max(0,Math.min(SKCT.T,t)):0}
   if(o.play!==undefined&&!!o.play!==SK.cplay)skCToggle();if(o.step)skCStep();skCRead();reqSK();return skCellState()}
 function skField(f){if(!SKF[f])return;SK.field=f;for(const b of $('#sk-field').children)b.classList.toggle('on',b.dataset.f===f);skUpdate()}
-function skStopMorph(){if(SK.morph){SK.morph=false;$('#sk-morph').textContent='Morph the cap'}}
+function skStopMorph(){if(SK.morph){SK.morph=false;$('#sk-morph').textContent='Morph the cap';skFit();reqSK()}}
 function skSetAx(x,y){if(!fin(x)||!fin(y))return;const m=Math.hypot(x,y),k=m>.6?.6/m:1;SK.ax=x*k;SK.ay=y*k}
 function skSet(o){o=o||{};const num=(k,lo,hi)=>{if(o[k]===undefined)return;const v=+o[k];if(fin(v))SK[k]=Math.max(lo,Math.min(hi,v))};
   if(o.field)skField(o.field);num('bulge',-.8,2.6);num('size',.02,1.3);num('wob',0,.8);num('u',0,1);num('pitch',-.3,1.45);num('zoom',.45,3.5);if(o.density!==undefined&&fin(+o.density))SK.dens=skFA(+o.density).d;if(o.yaw!==undefined&&fin(+o.yaw))SK.yaw=+o.yaw;if(o.v!==undefined&&fin(+o.v))SK.v=+o.v;if(o.nu!==undefined&&fin(+o.nu))SK.nu=Math.max(3,Math.min(16,Math.round(+o.nu)));
   if(o.ax!==undefined||o.ay!==undefined)skSetAx(o.ax!==undefined?+o.ax:SK.ax,o.ay!==undefined?+o.ay:SK.ay);
   sSkB.set(SK.bulge,true);sSkS.set(SK.size,true);sSkW.set(SK.wob,true);sSkM.set(SK.nu,true);sSkD.set(SK.dens,true);skUpdate();return skState()}
-function skState(){const r=SK.res,t=SK.tile;return{field:SK.field,bulge:SK.bulge,size:SK.size,wob:SK.wob,ax:SK.ax,ay:SK.ay,u:t.u,v:t.v,circ:r.circ,flux:r.flux,area:r.area,tileA:t.A,tileN:t.N,patch:t.P,shapes:SK.shapes,cells:SK.cells,morph:SK.morph,density:SK.dens,fieldArrows:SK.arrows?skFArrows().pts.length:0,fieldGrid:skFA(SK.dens).N,fieldCap:SKFCAP}}
+function skState(){const r=SK.res,t=SK.tile;return{field:SK.field,bulge:SK.bulge,size:SK.size,wob:SK.wob,ax:SK.ax,ay:SK.ay,u:t.u,v:t.v,circ:r.circ,flux:r.flux,area:r.area,tileA:t.A,tileN:t.N,patch:t.P,shapes:SK.shapes,cells:SK.cells,morph:SK.morph,density:SK.dens,fieldArrows:SK.arrows?skFArrows().pts.length:0,fieldGrid:skFA(SK.dens).N,fieldCap:SKFCAP,nu:SK.nu,fit:SK.fit,zoom:SK.zoom,yaw:SK.yaw,pitch:SK.pitch,
+  /* the cap's extent on the viewer, in viewer px, for the auto-fit test */
+  bounds:(()=>{const st=SK3;if(!st.w)return null;const P=skProj(st);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<=12;i++)for(let j=0;j<36;j++){const q=P(skR(i/12,j*TWOPI/36));x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}return{x0,y0,x1,y1,w:st.w,h:st.h}})()}}
 $('#sk-field').addEventListener('click',e=>{const b=e.target.closest('button');if(b)skField(b.dataset.f)});
 $('#sk-cells').onclick=()=>skCells(!SK.cells);
 $('#sk-morph').onclick=e=>{if(SK.morph){skStopMorph();return}SK.morph=true;SK.mt=Math.asin(Math.max(-1,Math.min(1,(SK.bulge-.9)/1.4)))/.8;e.currentTarget.textContent='Stop morphing'};
 $('#sk-arrows').onclick=e=>{SK.arrows=!SK.arrows;e.currentTarget.textContent='Field arrows: '+(SK.arrows?'on':'off');reqSK()};
-$('#sk-reset').onclick=()=>{skStopMorph();skSet({bulge:1,ax:.22,ay:-.14})};
-$('#sk-view').onclick=()=>{Object.assign(SK,{yaw:-1.8,pitch:.4,zoom:1});reqSK()};
+/* Reset cap puts every shape slider back (bulge, size, wave) and the lean; Reset view the camera */
+$('#sk-reset').onclick=()=>{skStopMorph();skSet({bulge:1,size:1,wob:.35,ax:.22,ay:-.14})};
+$('#sk-view').onclick=()=>{Object.assign(SK,{yaw:-1.8,pitch:.4,zoom:1});skFit();reqSK()};
 /* pointer: orbit, pinch, drag the pink point, drag the apex knob */
 function skPick(st,p){const P=skProj(st);let best=null,bd=Infinity;for(let i=0;i<=36;i++)for(let j=0;j<120;j++){const u=.02+i*.95/36,v=j*TWOPI/120,q=P(skR(u,v)),d=Math.hypot(q[0]-p[0],q[1]-p[1])+q[2]*.5;if(d<bd){bd=d;best=[u,v]}}
   if(best){SK.u=best[0];SK.v=best[1];skTileCalc();skRead();reqSK()}}
@@ -3357,13 +3448,12 @@ function clAdvance(dt){CL.t+=dt;
 /* the time since the last frame, taken now: a new run, or a new speed, starts its clock here, so earlier time is not counted at the new rate */
 function clClock(){const now=performance.now(),dt=Math.min(1,Math.max(0,(now-CL.last)/1000));CL.last=now;return dt}
 window.mathExplorer=Object.assign(window.mathExplorer||{},{coloring:{
-  state:()=>{const s=clStats(),V=CL.vor,P=CL.play;return{view:CL.view,mode:CL.mode,torus:CL.torus,n:CL.seeds.length,borders:clEdges(),colors:CL.col.slice(),used:s.used,conflicts:s.conf,uncolored:s.unc,playing:!!P,alg:P?P.name:CL.done?CL.done.name:null,step:P?P.i:0,steps:P?P.ev.length:0,rate:CL.rate,irregular:CL.irr,dbg:{renders:CL.renders||0,lost:CL.lost||0,frames:CL.frames||0,inited:CL.inited,t:+CL.t.toFixed(2),w:CLC.w,h:CLC.h,active:active('coloring'),hidden:document.hidden,reduce,play:P?{i:P.i,acc:+P.acc.toFixed(2),wait:+P.wait.toFixed(2),n:P.ev.length}:null},adj:V?V.adj.map(a=>a.slice()):[],areas:V?V.cells.map(c=>c.Wa):[],voronoiAreas:V?V.cells.map(c=>c.area):[]}},
+  state:()=>{const s=clStats(),V=CL.vor,P=CL.play;return{view:CL.view,mode:CL.mode,torus:CL.torus,n:CL.seeds.length,borders:clEdges(),colors:CL.col.slice(),used:s.used,conflicts:s.conf,uncolored:s.unc,playing:!!P,alg:P?P.name:CL.done?CL.done.name:null,step:P?P.i:0,steps:P?P.ev.length:0,rate:CL.rate,irregular:CL.irr,adj:V?V.adj.map(a=>a.slice()):[],areas:V?V.cells.map(c=>c.Wa):[],voronoiAreas:V?V.cells.map(c=>c.area):[]}},
   irregular:on=>clIrr(on),geom:()=>{const V=CL.vor;return V?V.cells.map(c=>({W:c.W.map(p=>p.slice()),cap:c.cap.slice(),lp:c.lp.slice(),E:c.E.map(e=>({j:e.j,o:CLOFF[e.o],lab:e.lab,pts:e.pts.map(p=>p.slice())}))})):[]},
   pick:(x,y)=>clHit([x,y]),cover:(x,y)=>clCount([x,y]),palette:()=>CLPAL.slice(),
   setSeeds:(pts,torus)=>clSetSeeds(pts,torus),newMap:(n,seed,torus)=>{clStop();if(torus!==undefined)clSurface(!!torus,true);return clNewMap(n,seed)},
   solve:a=>{const r=clAlgo(a,false);return r?CL.col.slice():null},run:a=>!!clAlgo(a,true),skip:()=>{$('#cl-skip').onclick();return true},paint:(i,c)=>{clStop();return clPaint(i,c)},
   screen:(i,capital)=>{const X=CL.X,V=CL.vor;if(!X||!V||!V.cells[i])return null;let[x,y]=capital?V.cells[i].cap:V.cells[i].lp;if(CL.torus){x=clMod(x);y=clMod(y)}const r=CLC.cv.getBoundingClientRect();return[r.left+X.ox+x*X.s,r.top+X.oy+y*X.s]},k7:()=>{clK7();return CL.seeds.length},
-  tilePix:i=>{const V=CL.vor,X=CL.X;if(!CL.tg||!V||!X||!V.cells[i])return null;const p=V.cells[i].lp,d=CLC.dpr;return[...CL.tg.getImageData(Math.round(p[0]*X.s*d),Math.round(p[1]*X.s*d),1,1).data]},
   flood:(kind,instant)=>{clFlood(kind,!!instant);return GR.flood?GR.flood.max:0},
   grid:()=>{const F=GR.flood;return{C:GR.C,R:GR.R,passages:GR.npass,mazed:GR.mazed,carving:!!GR.carve,reached:F?F.reached:0,max:F?F.max:0,kind:F?F.kind:null,step:F?Math.floor(F.step+1e-9):0,running:clGRunning(),frontier:GR.fr.frontier,path:GR.path?GR.path.slice():null,src:GR.src,dst:GR.dst}}}});
 /* ================= DUALITY ================= */
@@ -3391,7 +3481,9 @@ function duDelaunay(P){const n=P.length;if(n<3)return[];let x0=Infinity,y0=Infin
     const ec=new Map(),E=t=>[[t.a,t.b],[t.b,t.c],[t.c,t.a]];for(const t of bad)for(const[a,b]of E(t)){const k=a<b?a+','+b:b+','+a;ec.set(k,(ec.get(k)||0)+1)}
     T=keep;for(const t of bad)for(const[a,b]of E(t)){const k=a<b?a+','+b:b+','+a;if(ec.get(k)===1){const nt=duTri(V,a,b,i);if(nt)T.push(nt)}}}
   return T.filter(t=>t.a<n&&t.b<n&&t.c<n)}
-function duGeo(){const{pts,dup}=duClean(DU.seeds);DU.seeds=pts;DU.dup+=dup;while(DU.vel.length<pts.length)DU.vel.push([0,0]);DU.vel.length=pts.length;DU.inited=true;const v=duVoronoi(pts);DU.geo={cells:v.cells,edges:v.edges,tris:duDelaunay(pts)};duColor();duPickTri()}
+/* Voronoi corners are the distinct circumcenters: when four or more seeds share an empty circle, several triangles share one corner */
+function duCorners(T,P){let s=1e-9;for(const p of P)s=Math.max(s,Math.abs(p[0]),Math.abs(p[1]));const tol=1e-7*s,C=[];for(const t of T)if(!C.some(c=>Math.abs(c[0]-t.x)<tol&&Math.abs(c[1]-t.y)<tol))C.push([t.x,t.y]);return C.length}
+function duGeo(){const{pts,dup}=duClean(DU.seeds);DU.seeds=pts;DU.dup+=dup;while(DU.vel.length<pts.length)DU.vel.push([0,0]);DU.vel.length=pts.length;DU.inited=true;const v=duVoronoi(pts),tris=duDelaunay(pts);DU.geo={cells:v.cells,edges:v.edges,tris,corners:duCorners(tris,pts)};duColor();duPickTri()}
 /* four colors for the cells (the Delaunay graph is planar), kept steady while seeds move: old colors stay unless they now clash */
 function duColor(){const n=DU.seeds.length,adj=Array.from({length:n},()=>[]);for(const[i,j]of DU.geo.edges){adj[i].push(j);adj[j].push(i)}
   const col=(DU.col||[]).slice(0,n);while(col.length<n)col.push(-1);let bad=false;
@@ -3400,7 +3492,7 @@ function duColor(){const n=DU.seeds.length,adj=Array.from({length:n},()=>[]);for
   if(bad){const r=clKempe(adj.map(a=>a.slice().sort((x,y)=>x-y)));DU.col=r.ok?r.col:clDsatur(adj).col}else DU.col=col}
 function duPickTri(){const G=DU.geo,p=DU.tp;if(!G)return;let best=-1,bd=Infinity;G.tris.forEach((t,k)=>{const P=DU.seeds,A=P[t.a],B=P[t.b],C=P[t.c],s=(q,r,u)=>(r[0]-q[0])*(u[1]-q[1])-(r[1]-q[1])*(u[0]-q[0]),d1=s(A,B,p),d2=s(B,C,p),d3=s(C,A,p);
     const inside=(d1>=0&&d2>=0&&d3>=0)||(d1<=0&&d2<=0&&d3<=0),d=inside?-1:Math.hypot(t.x-p[0],t.y-p[1]);if(d<bd){bd=d;best=k}});G.sel=best}
-function duRand(n,seed){const R=rng(seed||(Math.random()*1e9|0)),w=DU.ly*.9;const out=[];for(let i=0;i<n;i++)out.push([(R()*2-1)*w,(R()*2-1)*.92]);return out}
+function duRand(n,seed){const R=rng(seed||(Math.random()*1e9|0)),w=DU.ly*.9,V=DU.V,h=.92*V.s/1.08;const out=[];for(let i=0;i<n;i++)out.push([V.cx+(R()*2-1)*w,V.cy+(R()*2-1)*h]);return out}
 function duSeeds(P){DU.seeds=(P||[]).map(p=>[+(p&&p[0]),+(p&&p[1])]);DU.dup=0;DU.vel=[];duGeo();duReq()}
 /* ---- stereographic projection and Möbius ---- */
 const duSt=p=>{const d=1-p[2];return Math.abs(d)<1e-15?[Infinity,Infinity]:[p[0]/d,p[1]/d]};
@@ -3694,15 +3786,17 @@ function duTnRead(){const R=duTnCalc(),n3=x=>duTnFmt(x,3),vec=v=>`(${v.map(x=>du
   if(!R.ident)h+=`<br><small>After M: area |Ma × Mb| = ${R.areaM.toFixed(3)}, ${duTnAng(R.cm,R.nc).toFixed(1)}° from (M⁻¹)ᵀ n and ${duTnAng(R.cm,R.nn).toFixed(1)}° from M n, since Ma × Mb = det M · (M⁻¹)ᵀ (a × b) with det M = ${duTnFmt(R.det,3)}.</small>`;
   return h}
 /* ---- one draw for both canvases ---- */
-const DUCAP={vor:['Voronoi cells, and their dual: the Delaunay triangulation','lifted onto z = x² + y²'],globe:['drag the ball to roll it · light from the top point N','its shadow on the plane'],
+/* captions: [main view, inset]; a third and fourth entry are the short forms used when the swap puts that view in the inset */
+const DUCAP={vor:['Voronoi cells, and their dual: the Delaunay triangulation','lifted onto z = x² + y²','Voronoi ↔ Delaunay','lifted onto z = x² + y²'],globe:['drag the ball to roll it · light from the top point N','its shadow on the plane','the ball','its shadow'],
   pp:['drag P, or the ends of the blue line',''],pascal:['drag the six points around the circle',''],leg:['drag the pink point, the white base or the blue handle','the dual curve: (slope, intercept)'],
-  tan:['drag p or the tip of v · drag empty space to turn','a ∧ b ↔ a × b']};
+  tan:['drag p or the tip of v · drag empty space to turn','a ∧ b ↔ a × b','the potato','a ∧ b ↔ a × b']};
 function duDraw(){const a=DA,b=DB;if(DU.view==='vor'){if(a.w)duDrawVor(a);if(b.w)duDrawLift(b)}else if(DU.view==='globe'){if(a.w)duDrawGlobe(a);if(b.w)duDrawPlane(b)}
   else if(DU.view==='tan'){if(a.w)duDrawTan(a);if(b.w)duDrawTanH(b)}
   else{if(a.w)DU.sub==='pp'?duDrawPP(a):DU.sub==='pascal'?duDrawPascal(a):duDrawLeg(a);if(b.w&&DU.sub==='leg')duDrawLegDual(b)}}
 function duRead(){let h='';const n3=v=>(v<0?'−':'')+Math.abs(v).toFixed(3),cz=z=>`${n3(z[0])} ${z[1]<0?'−':'+'} ${Math.abs(z[1]).toFixed(3)}i`;
-  if(DU.view==='vor'){const G=DU.geo,n=DU.seeds.length,t=G?G.tris.length:0,e=G?G.edges.length:0,T=G&&G.tris[G.sel];let inside=0;if(T)DU.seeds.forEach((p,i)=>{if(i!==T.a&&i!==T.b&&i!==T.c&&(p[0]-T.x)**2+(p[1]-T.y)**2<T.r2*(1-1e-9))inside++});
-    h=`${n} seed${n===1?'':'s'} ↔ ${n} Voronoi cell${n===1?'':'s'}<br>${e} shared border${e===1?'':'s'} ↔ ${e} Delaunay edge${e===1?'':'s'}<br>${t} Voronoi corner${t===1?'':'s'} ↔ ${t} Delaunay triangle${t===1?'':'s'}`;
+  if(DU.view==='vor'){const G=DU.geo,n=DU.seeds.length,t=G?G.tris.length:0,e=G?G.edges.length:0,c=G?G.corners:0,T=G&&G.tris[G.sel];let inside=0;if(T)DU.seeds.forEach((p,i)=>{if(i!==T.a&&i!==T.b&&i!==T.c&&(p[0]-T.x)**2+(p[1]-T.y)**2<T.r2*(1-1e-9))inside++});
+    h=`${n} seed${n===1?'':'s'} ↔ ${n} Voronoi cell${n===1?'':'s'}<br>${e} shared border${e===1?'':'s'} ↔ ${e} Delaunay edge${e===1?'':'s'}<br>${c} Voronoi corner${c===1?'':'s'} ↔ ${c} Delaunay ${c===t?`triangle${c===1?'':'s'}`:`face${c===1?'':'s'}`}`;
+    if(c<t)h+=`<br><small>Some corners are shared by four or more cells: their seeds lie on one empty circle, and the dual face is a polygon with more than three sides (here, squares). Cutting the faces into triangles gives ${t} triangles and ${e+t-c} edges, and each can be cut along either diagonal: for cocircular seeds the Delaunay triangulation is not unique.</small>`;
     h+=T?`<br><small>Selected triangle: its circle has center (${n3(T.x)}, ${n3(T.y)}) and radius ${Math.sqrt(T.r2).toFixed(3)}, and ${inside} other seed${inside===1?'':'s'} inside it.</small>`:`<br><small>${n<3?'Triangles need at least three seeds.':'All the seeds lie on one line, so the borders are parallel and there are no corners or triangles.'}</small>`;
     if(DU.dup)h+=`<br><small>${DU.dup} duplicate or invalid seed${DU.dup===1?' was':'s were'} merged away.</small>`}
   else if(DU.view==='globe'){const M=duMob(),w=duMobAt(DU.probe),gw=duMap(DU.probe);h=`w = (az + b) / (cz + d)<br><small>a = ${cz(M.a)}, b = ${cz(M.b)}<br>c = ${cz(M.c)}, d = ${cz(M.d)}</small><br>z = ${cz(DU.probe)}`;
@@ -3714,7 +3808,7 @@ function duRead(){let h='';const n3=v=>(v<0?'−':'')+Math.abs(v).toFixed(3),cz=
     if(B&&pp)h+=`<br><small>Brianchon point (${n3(B[0])}, ${n3(B[1])}); pole of the Pascal line (${n3(pp[0])}, ${n3(pp[1])}).</small>`;else h+='<br><small>One of the points has gone off to infinity for this hexagon.</small>'}
   else{const L=duLegendre(DU.x0);h=`f(x) = ${DU.la.toFixed(2)} x²/2 + ${DU.lc.toFixed(2)} x⁴/4 ${duLb()<0?'−':'+'} ${Math.abs(duLb()).toFixed(2)} x ${duLd()<0?'−':'+'} ${Math.abs(duLd()).toFixed(2)}<br>at x = ${n3(L.x)}: slope p = f′(x) = ${n3(L.p)}<br>f*(p) = p x − f(x) = ${n3(L.fstar)}<br><small>Transform again: f**(x) = ${n3(L.fss)} against f(x) = ${n3(L.f)}, and the slope of f* at p is ${n3(L.xback)}, which is x again.</small>`}
   $('#du-read').innerHTML=h}
-const DUHELP={vor:'Tap empty space to plant a seed, drag a seed to move it, tap a seed to pull it out. Switch the tap to "empty circle" to pick a Delaunay triangle: its circle passes through three seeds with none inside, and its center is a corner of the Voronoi map.',
+const DUHELP={vor:'Tap empty space to plant a seed, drag a seed to move it, tap a seed to pull it out. Drag empty space to pan; scroll or pinch to zoom. Switch the tap to "empty circle" to pick a Delaunay triangle instead: its circle passes through three seeds with none inside, and its center is a corner of the Voronoi map.',
   globe:'Drag the ball to roll it, and drag the plane beside it to move z. The light at the top casts every curve on the ball onto the plane: blue and yellow lines are circles through N, the pink and purple circles miss N. Roll, lift or slide the ball and the shadows move by a Möbius transformation.',
   pp:'Drag P: its polar line follows. Drag the ends of the blue line: the polars of its points all pass through one point, the line\'s pole.',pascal:'Six points on a circle (pink hexagon) and the six tangents there (teal hexagon). The pink line is Pascal\'s line, the teal point is Brianchon\'s point, and each is the dual of the other.',
   leg:'A convex curve is also the family of its tangent lines. Each tangent becomes one point (slope, f*) in the inset; the colored lines and dots match up.',
@@ -3730,7 +3824,7 @@ const sDuC=slider($('#du-lslid'),{id:'du-lc',label:'Quartic bend c',min:0,max:1.
 function duSolo(){const solo=DU.view==='polar'&&DU.sub!=='leg',st=$('#du-stage');if(solo){const pa=$('#du-a').parentElement;if(pa.classList.contains('mini'))st.querySelectorAll(':scope>.pane').forEach(p=>{p.classList.toggle('full');p.classList.toggle('mini')})}st.classList.toggle('solo',solo)}
 function duSetView(v){if(!['vor','globe','polar','tan'].includes(v))return;DU.view=v;for(const b of $('#du-view').children)b.classList.toggle('on',b.dataset.v===v);for(const k of['vor','globe','polar','tan'])$('#du-c-'+k).hidden=k!==v;duSub(DU.sub,true)}
 function duSub(s,quiet){if(!['pp','pascal','leg'].includes(s))return;DU.sub=s;for(const b of $('#du-sub').children)b.classList.toggle('on',b.dataset.s===s);$('#du-lslid').hidden=s!=='leg';$('#du-pbtns').hidden=s!=='pascal';
-  const k=DU.view==='polar'?s:DU.view;$('#du-help').textContent=DUHELP[k];$('#du-capa').textContent=DUCAP[k][0];$('#du-capb').textContent=DUCAP[k][1];duSolo();duReq()}
+  const k=DU.view==='polar'?s:DU.view;$('#du-help').textContent=DUHELP[k];const cc=DUCAP[k],cap=(f,m)=>{const sp=document.createElement('span'),sm=document.createElement('span');sp.className='cf';sm.className='cm';sp.textContent=f;sm.textContent=m===undefined?f:m;return[sp,sm]};$('#du-capa').replaceChildren(...cap(cc[0],cc[2]));$('#du-capb').replaceChildren(...cap(cc[1],cc[3]));duSolo();duReq()}
 $('#du-view').addEventListener('click',e=>{const b=e.target.closest('button');if(b)duSetView(b.dataset.v)});
 $('#du-sub').addEventListener('click',e=>{const b=e.target.closest('button');if(b)duSub(b.dataset.s)});
 $('#du-tap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DU.tap=b.dataset.t;for(const x of $('#du-tap').children)x.classList.toggle('on',x===b)});
@@ -3738,11 +3832,12 @@ $('#du-layers').addEventListener('click',e=>{const b=e.target.closest('button');
 $('#du-drift').onclick=e=>{DU.drift=!DU.drift;e.currentTarget.textContent=DU.drift?'Stop drifting':'Drift';if(DU.drift)DU.vel=DU.seeds.map(()=>{const a=Math.random()*TAU;return[.12*Math.cos(a),.12*Math.sin(a)]})};
 $('#du-rand').onclick=()=>duSeeds(duRand(16));
 $('#du-grid').onclick=()=>{const P=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)P.push([i*.34,j*.34]);duSeeds(P)};
-$('#du-line').onclick=()=>{const P=[];for(let i=0;i<7;i++)P.push([-.9+i*.3,-.5+i*.15]);P.push([-.3,-.2]);duSeeds(P)};
+$('#du-line').onclick=()=>{const P=[];for(let i=0;i<7;i++)P.push([-.9+i*.3,-.5+i*.15]);duSeeds(P)};
+$('#du-vreset').onclick=()=>{Object.assign(DU.V,cview(0,0,1.08));duReq()};
 $('#du-clear').onclick=()=>duSeeds([]);
 $('#du-spin').onclick=e=>{DU.spin=!DU.spin;e.currentTarget.textContent=DU.spin?'Stop':'Tumble'};
 $('#du-flip').onclick=()=>{duTurn([1,0,0],Math.PI);duReq()};
-$('#du-greset').onclick=()=>{DU.q=[1,0,0,0];DU.spin=false;$('#du-spin').textContent='Tumble';sDuH.set(0);sDuX.set(0);sDuY.set(0);DU.probe=[.9,.55];duReq()};
+$('#du-greset').onclick=()=>{DU.q=[1,0,0,0];DU.spin=false;$('#du-spin').textContent='Tumble';sDuH.set(0);sDuX.set(0);sDuY.set(0);DU.probe=[.9,.55];Object.assign(DU,{gyaw:.6,gpitch:.38,gz:1});Object.assign(DU.PV,cview(0,0,3.4));duReq()};
 function duTnStop(){if(DU.tplay){DU.tplay=false;$('#du-tplay').textContent='Animate the squash'}}
 function duTnPreset(m){if(!DUTPRE[m])return;DU.tpre=m;DU.tM=null;DU.tMc=false;for(const b of $('#du-tmap').children)b.classList.toggle('on',b.dataset.m===m)}
 $('#du-tmap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;duTnPreset(b.dataset.m);if(DU.tamt<.05&&!DU.tplay)sDuT.set(.7);duReq()});
@@ -3787,7 +3882,7 @@ duPtr(DA,{dbl:()=>DU.view==='globe'||DU.view==='tan',
     if(DU.view==='tan'){const P=duTnCam(DA),R=duTnCalc(),A=P(R.Pm),T=P(duTnAd(R.Pm,R.vm)),dp=Math.hypot(A[0]-p[0],A[1]-p[1]),dv=Math.hypot(T[0]-p[0],T[1]-p[1]);
       if(dv<r&&dv<=dp)return{move:duTnDragV};if(dp<r)return{move:duTnDragP};return null}
     if(DU.view==='vor'){const V=DU.V;let hit=-1,bd=r;DU.seeds.forEach((q,i)=>{const S=c2p(V,DA,q),d=Math.hypot(S[0]-p[0],S[1]-p[1]);if(d<bd){bd=d;hit=i}});if(hit<0)return null;DU.sel=hit;
-      return{move(q){DU.seeds[hit]=p2c(V,DA,q[0],q[1]);duGeo();duReq()},up(moved){if(!moved){DU.seeds.splice(hit,1);if(DU.col)DU.col.splice(hit,1);DU.sel=-1;duGeo()}duReq()}}}
+      return{move(q){DU.seeds[hit]=p2c(V,DA,q[0],q[1]);duGeo();duReq()},up(moved,q){if(!moved){if(DU.tap==='circle'){DU.tp=p2c(V,DA,q[0],q[1]);duPickTri()}else{DU.seeds.splice(hit,1);if(DU.col)DU.col.splice(hit,1);DU.sel=-1;duGeo()}}duReq()}}}
     if(DU.view==='globe'){const P=duGP(DA),Cp=P([DU.sx,DU.sy,DU.h]),R=Math.min(DA.w,DA.h)/6.2*DU.gz;if(Math.hypot(p[0]-Cp[0],p[1]-Cp[1])>R*1.1)return null;let last=p;
       return{move(q){const dx=q[0]-last[0],dy=q[1]-last[1];last=q;const cy=Math.cos(DU.gyaw),sy=Math.sin(DU.gyaw),cp=Math.cos(DU.gpitch),sp=Math.sin(DU.gpitch),r=[cy,-sy,0],u=[sy*sp,cy*sp,cp];
         duTurn([u[0]*dx+r[0]*dy,u[1]*dx+r[1]*dy,u[2]*dx+r[2]*dy],Math.hypot(dx,dy)/R);DU.spin=false;$('#du-spin').textContent='Tumble';duReq()}}}
@@ -3796,7 +3891,7 @@ duPtr(DA,{dbl:()=>DU.view==='globe'||DU.view==='tan',
     const V=DU.LV,L=duLegendre(DU.x0);if(duNear(DA,V,p,[L.x,L.f],r))return{move(q){const w=p2c(V,DA,q[0],q[1]);if(fin(w[0])){DU.x0=Math.max(-8,Math.min(8,w[0]));duReq()}}};
     if(duNear(DA,V,p,[DU.xm,DU.ym],r))return{move(q){const w=p2c(V,DA,q[0],q[1]);const dx=w[0]-DU.xm;DU.xm=Math.max(-4,Math.min(4,w[0]));DU.ym=Math.max(-6,Math.min(6,w[1]));DU.x0+=dx;duReq()}};
     const bx=DU.xm+1.2;if(duNear(DA,V,p,[bx,duLf(bx)],r))return{move(q){const w=p2c(V,DA,q[0],q[1]),u=1.2,K=((DU.xm+u)**4-DU.xm**4)/4-DU.xm**3*u,a=(w[1]-DU.ym-DU.lc*K)/(u*u/2);if(fin(a)){DU.la=Math.max(.15,Math.min(4,a));duReq()}}};return null},
-  pan(dx,dy){if(DU.view==='vor')return;if(DU.view==='tan'){duTnOrbit(dx,dy);return}if(DU.view==='globe'){DU.gyaw+=dx*.01;DU.gpitch=Math.max(-.2,Math.min(1.45,DU.gpitch+dy*.01));reqDU();return}duPanV(DA,DU.sub==='leg'?DU.LV:DU.PLV)(dx,dy)},
+  pan(dx,dy){if(DU.view==='vor'){duPanV(DA,DU.V)(dx,dy);DU.V.cx=Math.max(-3,Math.min(3,DU.V.cx));DU.V.cy=Math.max(-3,Math.min(3,DU.V.cy));return}if(DU.view==='tan'){duTnOrbit(dx,dy);return}if(DU.view==='globe'){DU.gyaw+=dx*.01;DU.gpitch=Math.max(-.2,Math.min(1.45,DU.gpitch+dy*.01));reqDU();return}duPanV(DA,DU.sub==='leg'?DU.LV:DU.PLV)(dx,dy)},
   zoom(p,f){if(DU.view==='vor')return duZoomV(DA,DU.V,.35,3)(p,f);if(DU.view==='tan'){DU.tz=Math.max(.5,Math.min(3.5,DU.tz/f));reqDU();return}if(DU.view==='globe'){DU.gz=Math.max(.5,Math.min(3,DU.gz/f));reqDU();return}duZoomV(DA,DU.sub==='leg'?DU.LV:DU.PLV,.4,40)(p,f)},
   tap(p){if(DU.view==='vor'){const w=p2c(DU.V,DA,p[0],p[1]);if(DU.tap==='add'&&DU.seeds.length<120){DU.seeds.push(w);DU.sel=DU.seeds.length-1}else DU.tp=w;duGeo();duReq()}else if(DU.view==='polar'&&DU.sub==='pp'){DU.P=p2c(DU.PLV,DA,p[0],p[1]);duReq()}}});
 duPtr(DB,{dbl:()=>DU.view==='globe'||DU.view==='tan',
@@ -3815,7 +3910,10 @@ loop(t=>{const dt=Math.min(.05,Math.max(0,(t-DU.last)/1000));DU.last=t;if(!activ
 duSetView('vor');
 window.mathExplorer=Object.assign(window.mathExplorer||{},{duality:{view:v=>{duSetView(v);return DU.view},sub:s=>{duSub(s);return DU.sub},seeds:P=>{duSeeds(P);return{n:DU.seeds.length,dup:DU.dup}},
   delaunay:P=>{const{pts}=duClean(P),v=duVoronoi(pts);return{points:pts,tris:duDelaunay(pts).map(t=>({v:[t.a,t.b,t.c],x:t.x,y:t.y,r2:t.r2})),vedges:v.edges}},
-  state:()=>{const G=DU.geo;return{view:DU.view,sub:DU.sub,n:DU.seeds.length,tris:G?G.tris.length:0,edges:G?G.edges.length:0,dup:DU.dup,sel:G?G.sel:-1,cellColors:(DU.col||[]).slice(),P:DU.P.slice(),x0:DU.x0,probe:DU.probe.slice(),zoom:DU.V.s}},
+  state:()=>{const G=DU.geo;return{view:DU.view,sub:DU.sub,n:DU.seeds.length,tris:G?G.tris.length:0,edges:G?G.edges.length:0,corners:G?G.corners:0,dup:DU.dup,sel:G?G.sel:-1,cellColors:(DU.col||[]).slice(),P:DU.P.slice(),x0:DU.x0,probe:DU.probe.slice(),zoom:DU.V.s,center:[DU.V.cx,DU.V.cy],
+    globe:{yaw:DU.gyaw,pitch:DU.gpitch,zoom:DU.gz,plane:DU.PV.s},tap:DU.tap,
+    /* where seed i is drawn on the main view, in viewport px */
+    seedAt:DU.seeds.map(p=>{const S=c2p(DU.V,DA,p),r=DA.cv.getBoundingClientRect();return[r.left+S[0],r.top+S[1]]})}},
   stereo:(x,y)=>duISt([x,y]),unstereo:(X,Y,Z)=>duSt([X,Y,Z]),
   sphere:o=>{o=o||{};if(Array.isArray(o.q)&&o.q.length===4&&o.q.every(fin)){const m=Math.hypot(...o.q);if(m>1e-12)DU.q=o.q.map(x=>x/m)}if(fin(o.h))sDuH.set(Math.max(-.8,Math.min(1.5,o.h)));if(fin(o.sx))sDuX.set(Math.max(-2,Math.min(2,o.sx)));if(fin(o.sy))sDuY.set(Math.max(-2,Math.min(2,o.sy)));
     if(Array.isArray(o.probe)&&o.probe.every(fin))DU.probe=o.probe.slice(0,2);duReq();return{q:DU.q.slice(),h:DU.h,sx:DU.sx,sy:DU.sy}},
