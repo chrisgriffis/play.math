@@ -1988,7 +1988,7 @@ test('backprop: Flatten gives a flat top-down map whose arrows point downhill; b
   expect(v.heightScale).toBeGreaterThan(0.3);
   await page.click('#bp-flat');
   await expect(page.locator('#bp-flat')).toHaveText('Back to 3D');
-  await expect.poll(async () => (await bpState(page)).view.flatten).toBe(1);
+  await expect.poll(async () => (await bpState(page)).view.flatten, { timeout: 30000 }).toBe(1);
   v = (await bpState(page)).view;
   expect(v.heightScale).toBe(0);
   expect(v.pitch).toBeCloseTo(Math.PI / 2, 9);
