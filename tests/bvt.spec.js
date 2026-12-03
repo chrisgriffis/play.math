@@ -533,6 +533,7 @@ test('sandpile: opens on the zero e; e + a recurrent pile gives the same pile ba
 test('sandpile: Watch e form animates (6 − (6)°)° into the same zero', async ({ page }) => {
   await go(page, 'sandpile');
   await setRange(page, 'sp-n', 24);
+  await setRange(page, 'sp-v', 6); // 8 waves a frame: slow enough that the steps stay on the readout for a while on a fast machine
   await page.click('#sp-find');
   await expect(page.locator('#sp-read')).toContainText('Step', { timeout: 10_000 });
   await expect(page.locator('#sp-read')).toContainText('acts as zero', { timeout: 30_000 });
@@ -963,7 +964,7 @@ test('coloring: Clear colors clears the map on the viewer, with and without redu
     await go(page, 'coloring');
     await clApi(page, 'm.newMap(24, 21, false)');
     await clApi(page, 'm.solve("kempe")');
-    await expect.poll(() => clMatch(page), { message: motion + ': the solved map is drawn' }).toBeGreaterThan(0.9).catch(async e => { throw new Error(e.message + ' ' + JSON.stringify((await clApi(page, 'm.state()')).dbg) + ' tile ' + JSON.stringify(await clApi(page, '[0, 5, 22].map(i => m.tilePix(i))')) + ' seen ' + JSON.stringify(await clSeen(page)) + ' state ' + JSON.stringify((await clApi(page, 'm.state()')).colors)); });
+    await expect.poll(() => clMatch(page), { message: motion + ': the solved map is drawn' }).toBeGreaterThan(0.9);
     await page.waitForTimeout(800);
     await page.click('#cl-clear');
     expect((await clApi(page, 'm.state()')).uncolored).toBe(24);
@@ -1024,7 +1025,7 @@ test('coloring: the speed slider is honest: N steps a second on the map and on t
     let [ms, st] = await mapAt();
     expect(st.playing).toBe(true);
     expect(st.rate).toBe(2);
-    expect(within(st.step, ms, 2), `${motion}: map at 2 steps/s: step ${st.step} after ${Math.round(ms)} ms ${JSON.stringify(st.dbg)}`).toBe(true);
+    expect(within(st.step, ms, 2), `${motion}: map at 2 steps/s: step ${st.step} after ${Math.round(ms)} ms`).toBe(true);
     /* change the speed mid-run and restart the clock in the same task, so no step slips in between */
     const s0 = await page.evaluate(() => { const e = document.getElementById('cl-v'); e.value = '7'; e.dispatchEvent(new Event('input')); window.__t0 = performance.now(); return window.mathExplorer.coloring.state().step; });
     await page.waitForTimeout(1500);
@@ -3369,3 +3370,217 @@ test('mandelbrot: the drift label follows the last picker, Reset parameters rest
   expect((await ms()).zoom).not.toContain('e+');
 });
 
+/* ---------- hardening pass (tabs B): regressions ---------- */
+
+test('pendulum: dragging a bob while paused keeps the map paused; while running it keeps running', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'pendulum');
+  const st = () => page.evaluate(() => window.mathExplorer.pendulum.state());
+  const drag = async () => {
+    await page.locator('#dpc').scrollIntoViewIfNeeded(); // the buttons sit below the viewer on a phone
+    const b = await page.evaluate(() => window.mathExplorer.pendulum.bob(2));
+    await page.mouse.move(b[0], b[1]); await page.mouse.down();
+    await page.mouse.move(b[0] + 18, b[1] + 12, { steps: 4 }); await page.mouse.up();
+  };
+  await page.click('#dpplay');
+  await expect(page.locator('#dpplay')).toHaveText('Play');
+  await page.click('#dpreset'); // from rest at the start angles, so the bob is in a known spot, clear of the swap button
+  const init0 = (await st()).init;
+  await drag();
+  let s = await st();
+  expect(s.run, 'still paused after the drag').toBe(false);
+  expect(s.init[1], 'the drag moved the lower bob').not.toBeCloseTo(init0[1], 6);
+  await expect(page.locator('#dpplay')).toHaveText('Play');
+  await page.waitForTimeout(900);
+  expect((await st()).t, 'the clock stays at 0 while paused').toBe(0);
+  await page.click('#dpplay');
+  await page.click('#dpreset');
+  await drag();
+  expect((await st()).run, 'a running map keeps running after a drag').toBe(true);
+  await expect.poll(async () => (await st()).t, { timeout: 15_000 }).toBeGreaterThan(0.2);
+});
+
+test('pendulum: Count flips counts every pass over the top, so counts never go down and the calm middle stays at 0', async ({ page }) => {
+  test.setTimeout(90_000);
+  await go(page, 'pendulum');
+  /* a start whose arms go over the top and back: the net winding undercounts it */
+  const c = await page.evaluate(() => window.mathExplorer.pendulum.count(-2.9, 0.5, 20));
+  expect(c.flips).toBeGreaterThan(c.net);
+  await page.click('#dpcol [data-c="1"]');
+  await expect(page.locator('#dpleg')).toBeVisible();
+  await expect(page.locator('#dpleg')).toContainText('0 (never)');
+  await page.click('#dpreset');
+  const st = () => page.evaluate(() => window.mathExplorer.pendulum.state());
+  await expect.poll(async () => (await st()).t, { timeout: 30_000 }).toBeGreaterThan(1.5);
+  const t1 = await page.evaluate(() => { window.__f1 = window.mathExplorer.pendulum.flips(); return window.mathExplorer.pendulum.state().t; });
+  await expect.poll(async () => (await st()).t, { timeout: 40_000 }).toBeGreaterThan(t1 + 1.5);
+  const r = await page.evaluate(() => {
+    const f2 = window.mathExplorer.pendulum.flips(), f1 = window.__f1, N = window.mathExplorer.pendulum.state().N;
+    let down = 0, max = 0, grew = 0; for (let i = 0; i < f2.length; i++) { if (f2[i] < f1[i]) down++; if (f2[i] > f1[i]) grew++; max = Math.max(max, f2[i]); }
+    return { down, max, grew, center: f2[(N / 2) * N + N / 2] };
+  });
+  expect(r.down, 'no pixel loses flips').toBe(0);
+  expect(r.grew, 'some pixels flip in the meantime').toBeGreaterThan(0);
+  expect(r.max).toBeGreaterThan(0);
+  expect(r.center, 'the start (0, 0) never flips').toBe(0);
+});
+
+test('newton: tick labels never overlap or clip, down to the deepest zoom', async ({ page }) => {
+  test.setTimeout(90_000);
+  await go(page, 'newton');
+  const box = await page.locator('#nov').boundingBox();
+  const check = async tag => {
+    await expect.poll(async () => (await page.evaluate(() => window.mathExplorer.ticks('nov'))).length, { message: tag + ': some labels' }).toBeGreaterThan(2);
+    const T = await page.evaluate(() => window.mathExplorer.ticks('nov'));
+    for (const a of T) {
+      expect(a.x >= 0 && a.y >= 0 && a.x + a.w <= box.width + 0.5 && a.y + a.h <= box.height + 0.5, `${tag}: "${a.t}" inside the viewer`).toBe(true);
+      for (const b of T) if (a !== b) expect(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, `${tag}: "${a.t}" and "${b.t}" overlap`).toBe(false);
+    }
+    expect(new Set(T.map(a => a.t)).size, `${tag}: no repeated label`).toBe(T.length);
+  };
+  await check('whole view');
+  await page.mouse.move(box.x + box.width * 0.63, box.y + box.height * 0.41);
+  for (let i = 0; i < 16; i++) { await page.mouse.wheel(0, -500); await page.waitForTimeout(40); if (i % 5 === 4) await check('zoom step ' + i); }
+  await check('deepest zoom');
+});
+
+test('newton: Animate steps stops and restarts; the Trap preset resets a; roots are named on the viewer', async ({ page }) => {
+  await go(page, 'newton');
+  await setRange(page, 'n-ar', 1.4);
+  await page.click('#npre2');
+  await expect(page.locator('label[for=n-ar] b')).toHaveText('1.00');
+  await expect(page.locator('#nread')).toContainText('a = 1.00 + 0.00i');
+  await page.click('#nanim');
+  await expect(page.locator('#nanim')).toHaveText('Stop');
+  await page.waitForTimeout(1200);
+  await page.click('#nanim');
+  await expect(page.locator('#nanim')).toHaveText('Animate steps');
+  const k = Number(await page.locator('#n-i').inputValue());
+  expect(k).toBeLessThan(30);
+  await page.waitForTimeout(900);
+  expect(Number(await page.locator('#n-i').inputValue()), 'stays stopped').toBe(k);
+  await page.click('#nanim');
+  await expect.poll(() => page.locator('#n-i').inputValue().then(Number)).toBeLessThan(k + 1);
+  await page.click('#nanim');
+});
+
+test('sandpile: the 2ᵏ slider returns on a bigger grid; size changes reset the avalanche stats; Clear stops rain; rain clears the message', async ({ page }) => {
+  test.setTimeout(90_000);
+  await go(page, 'sandpile');
+  const st = () => page.evaluate(() => window.mathExplorer.sandpile.state());
+  await expect.poll(async () => !!(await st())).toBe(true);
+  await setRange(page, 'sp-n', 256);
+  await setRange(page, 'sp-k', 16);
+  expect((await st()).k).toBe(16);
+  await setRange(page, 'sp-n', 40);
+  const small = (await st()).k;
+  expect(small).toBeLessThan(16);
+  await setRange(page, 'sp-n', 256);
+  expect((await st()).k, 'k comes back once the grid can hold it').toBe(16);
+  await setRange(page, 'sp-n', 60);
+  await page.click('#sp-ops [data-op=three]');
+  await expect(page.locator('#sp-read')).toContainText('Added 3 grains');
+  await page.click('#sp-rain');
+  await expect(page.locator('#sp-read')).not.toContainText('Added 3 grains');
+  await expect.poll(async () => (await st()).avalanches, { timeout: 20_000 }).toBeGreaterThan(20);
+  await setRange(page, 'sp-n', 64);
+  let s = await st();
+  expect(s.avalanches, 'a new size starts a fresh record').toBe(0);
+  expect(s.raining).toBe(false);
+  await page.click('#sp-rain');
+  await expect.poll(async () => (await st()).avalanches, { timeout: 20_000 }).toBeGreaterThan(0);
+  await page.click('#sp-clear');
+  s = await st();
+  expect(s.raining, 'Clear stops the rain').toBe(false);
+  expect(s.avalanches).toBe(0);
+  await expect(page.locator('#sp-rain')).toHaveText('Rain grains');
+});
+
+test('stokes: Reset cap puts back every shape slider, and the camera fits an extreme cap', async ({ page }) => {
+  await go(page, 'stokes');
+  await setRange(page, 'sk-bulge', 2.6); await setRange(page, 'sk-size', 1.3); await setRange(page, 'sk-wob', 0.8);
+  const st = () => page.evaluate(() => window.mathExplorer.stokes.state());
+  const b = (await st()).bounds;
+  expect(b.x0 >= 0 && b.y0 >= 0 && b.x1 <= b.w && b.y1 <= b.h, 'the whole cap is on the viewer ' + JSON.stringify(b)).toBe(true);
+  await page.click('#sk-reset');
+  const s = await st();
+  expect([s.bulge, s.size, s.wob, s.ax, s.ay]).toEqual([1, 1, 0.35, 0.22, -0.14]);
+  for (const [id, v] of [['sk-bulge', '1.00'], ['sk-size', '1.00'], ['sk-wob', '0.35']]) await expect(page.locator(`label[for=${id}] b`)).toHaveText(v);
+  await page.click('#stokes .swap');
+  await expect(page.locator('#stokes .pane.full canvas')).toHaveId('skuv');
+});
+
+test('rectangle: after Find, moving A or walking hides the found rectangle and the readout agrees', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'rectangle');
+  await page.click('#rectangle .swap'); // the loop as the main view, so A is easy to grab
+  await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-loop');
+  await page.click('#ir-find');
+  const s0 = await irState(page);
+  expectRectangle(s0.rect);
+  await expect(page.locator('#ir-read')).toContainText('Rectangle ACBD found');
+  await page.locator('#ir-loop').scrollIntoViewIfNeeded();
+  const from = await page.evaluate(a => window.mathExplorer.rectangle.screen(a), s0.a);
+  const to = await page.evaluate(a => window.mathExplorer.rectangle.screen(a), s0.a + 0.08);
+  await page.mouse.move(from[0], from[1]); await page.mouse.down();
+  await page.mouse.move((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, { steps: 4 }); await page.mouse.move(to[0], to[1], { steps: 4 }); await page.mouse.up();
+  await expect.poll(async () => (await irState(page)).rect).toBe(null);
+  await expect(page.locator('#ir-read')).not.toContainText('Rectangle ACBD found');
+  await expect(page.locator('#ir-read')).toContainText('not a diagonal');
+  await expect(page.locator('#ir-slide')).toBeDisabled();
+  await page.click('#ir-find');
+  expectRectangle((await irState(page)).rect);
+  await page.click('#ir-walk');
+  expect((await irState(page)).rect, 'walking leaves the rectangle behind').toBe(null);
+  await page.click('#ir-walk');
+  await expect(page.locator('#ir-reset')).toHaveText('Reset camera');
+});
+
+test('duality: the cocircular grid is counted honestly; tap-circle mode never deletes; the map pans and resets', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'duality');
+  const st = () => page.evaluate(() => window.mathExplorer.duality.state());
+  await page.click('#du-grid');
+  let s = await st();
+  expect([s.n, s.edges, s.corners, s.tris]).toEqual([25, 40, 16, 32]);
+  await expect(page.locator('#du-read')).toContainText('16 Voronoi corners ↔ 16 Delaunay faces');
+  await expect(page.locator('#du-read')).toContainText('32 triangles and 56 edges');
+  await expect(page.locator('#du-read')).toContainText('not unique');
+  await page.click('#du-rand');
+  s = await st();
+  expect(s.corners, 'random seeds: one corner per triangle').toBe(s.tris);
+  await page.click('#du-line');
+  s = await st();
+  expect([s.n, s.dup]).toEqual([7, 0]);
+  await page.click('#du-grid');
+  await page.click('#du-tap [data-t=circle]');
+  await page.locator('#du-a').scrollIntoViewIfNeeded();
+  let at = (await st()).seedAt[12];
+  await page.mouse.click(at[0], at[1]);
+  s = await st();
+  expect(s.n, 'tapping a seed in circle mode keeps it').toBe(25);
+  expect(s.sel).toBeGreaterThanOrEqual(0);
+  await page.click('#du-tap [data-t=add]');
+  await page.locator('#du-a').scrollIntoViewIfNeeded();
+  at = (await st()).seedAt[12];
+  await page.mouse.click(at[0], at[1]);
+  expect((await st()).n, 'in add mode a tap pulls the seed out').toBe(24);
+  await page.locator('#du-a').scrollIntoViewIfNeeded();
+  const box = await page.locator('#du-a').boundingBox();
+  await page.mouse.move(box.x + 14, box.y + 14); await page.mouse.down();
+  await page.mouse.move(box.x + 60, box.y + 50, { steps: 5 }); await page.mouse.up();
+  s = await st();
+  expect(Math.hypot(...s.center), 'dragging empty space pans').toBeGreaterThan(0.05);
+  expect(s.n, 'a pan plants nothing').toBe(24);
+  await page.click('#du-vreset');
+  expect((await st()).center).toEqual([0, 0]);
+  await page.click('#du-view [data-v=globe]');
+  await page.evaluate(() => window.mathExplorer.duality.sphere({ h: 1 }));
+  await page.locator('#du-a').scrollIntoViewIfNeeded();
+  const cv = await page.locator('#du-a').boundingBox();
+  await page.mouse.move(cv.x + 10, cv.y + 10); await page.mouse.wheel(0, -400);
+  await page.click('#du-greset');
+  s = await st();
+  expect([s.globe.yaw, s.globe.pitch, s.globe.zoom, s.globe.plane]).toEqual([0.6, 0.38, 1, 3.4]);
+});
