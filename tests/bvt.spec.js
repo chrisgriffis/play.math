@@ -545,12 +545,64 @@ test('insets: swap exchanges the main view and the inset', async ({ page }) => {
   await expect(page.locator('#polynomials .pane.full canvas')).toHaveId('wc');
 });
 
-test('mandelbrot: drift never targets the screen variable', async ({ page }) => {
+test('mandelbrot: every mode can drift the two parameters the viewer does not sweep, and the labels stay right', async ({ page }) => {
   await go(page, 'mandelbrot');
-  await expect(page.locator('#mdrift')).toHaveText('Drift c');
-  await page.click('#mdrift');
-  await expect(page.locator('#mdrift')).toContainText('Stop drifting');
-  await page.click('#mdrift');
+  const ms = () => page.evaluate(() => window.mathExplorer.mandelbrot.state());
+  const frames = n => page.evaluate(n => new Promise(r => { const f = () => (--n > 0 ? requestAnimationFrame(f) : r()); requestAnimationFrame(f); }), n);
+  const lab = { c: 'c', z: 'z₀', n: 'n' }, live = { 0: ['z', 'n'], 1: ['c', 'n'], 2: ['c', 'z'] };
+  const labels = async (m, on = []) => {
+    for (const k of ['c', 'z', 'n']) {
+      const b = page.locator('#mdrift-' + k);
+      if (!live[m].includes(k)) await expect(b, `viewer = ${lab[['c', 'z', 'n'][m]]} hides Drift ${lab[k]}`).toBeHidden();
+      else await expect(b).toHaveText((on.includes(k) ? 'Stop drifting ' : 'Drift ') + lab[k]);
+    }
+  };
+  await setRange(page, 'm-it', 50); // software GL redraws every frame while drifting: keep it light
+  await labels(1);
+  for (const m of [0, 2, 1]) { await page.click(`#mmode [data-m="${m}"]`); await labels(m); }
+  /* the Julia viewer: drift n wanders up from 2 through fractional exponents, on the real axis */
+  await page.click('#mdrift-n');
+  await labels(1, ['n']);
+  await expect.poll(async () => (await ms()).n[0], { timeout: 20_000 }).toBeGreaterThan(2.2);
+  let s = await ms();
+  expect(s.n[1]).toBe(0);
+  expect(Number.isInteger(s.n[0])).toBe(false);
+  /* off-tab it holds still */
+  await page.evaluate(() => { location.hash = '#home'; });
+  await expect(page.locator('#home')).toHaveClass(/on/);
+  await frames(3);
+  const held = (await ms()).n;
+  await frames(20);
+  expect((await ms()).n, 'drift pauses off-tab').toEqual(held);
+  await page.evaluate(() => { location.hash = '#mandelbrot'; });
+  await expect(page.locator('#mandelbrot')).toHaveClass(/on/);
+  await expect.poll(async () => (await ms()).n[0], { timeout: 20_000 }).not.toBe(held[0]);
+  /* c drifts too, at the same time */
+  const c0 = (await ms()).c;
+  await page.click('#mdrift-c');
+  await labels(1, ['c', 'n']);
+  await expect.poll(async () => (await ms()).drift).toEqual(['c', 'n']);
+  await expect.poll(async () => (await ms()).c).not.toEqual(c0);
+  /* switching to viewer = c stops c (now the viewer's plane) and keeps n going */
+  await page.click('#mmode [data-m="0"]');
+  await labels(0, ['n']);
+  expect((await ms()).drift).toEqual(['n']);
+  await page.click('#mdrift-z');
+  await labels(0, ['z', 'n']);
+  await expect.poll(async () => (await ms()).z).not.toEqual([0, 0]);
+  /* viewer = n: n stops, z₀ keeps going, and c can drift */
+  await page.click('#mmode [data-m="2"]');
+  await labels(2, ['z']);
+  await page.click('#mdrift-c');
+  await labels(2, ['c', 'z']);
+  expect((await ms()).drift).toEqual(['c', 'z']);
+  await page.click('#mdrift-c');
+  await page.click('#mdrift-z');
+  await labels(2);
+  s = await ms();
+  expect(s.drift).toEqual([]);
+  await frames(10);
+  expect(await ms(), 'Stop really stops').toEqual(s);
 });
 
 test('quaternions: pass S3 sweeps w and can be stopped', async ({ page }) => {
@@ -4360,37 +4412,76 @@ test('zeta: the default frame shows the pole at 1, the trivial zero −2 and the
   expect(v.onView && !v.underInset).toBe(true);
 });
 
-test('mandelbrot: the drift label follows the last picker, Reset parameters restores the defaults, captions and zoom read right', async ({ page }) => {
+test('mandelbrot: dragging a picker stops only its own drift, Reset restores the defaults, captions and zoom read right', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await go(page, 'mandelbrot');
   const ms = () => page.evaluate(() => window.mathExplorer.mandelbrot.state());
+  await setRange(page, 'm-it', 50); // software GL redraws every frame while drifting: keep it light
   await page.click('#mmode [data-m="0"]');
-  await expect(page.locator('#mdrift')).toHaveText('Drift z₀');
+  await page.click('#mdrift-z');
+  await page.click('#mdrift-n');
+  await expect.poll(async () => (await ms()).drift).toEqual(['z', 'n']);
   const pk = page.locator('#pk-n canvas');
   await pk.scrollIntoViewIfNeeded();
   const b = await pk.boundingBox();
   await page.mouse.click(b.x + b.width * 0.8, b.y + b.height * 0.3);
-  await expect(page.locator('#mdrift')).toHaveText('Drift n');
-  await page.click('#mmode [data-m="2"]');
-  await expect(page.locator('#mdrift')).toHaveText('Drift c');
-  await page.click('#mmode [data-m="0"]');
-  await expect(page.locator('#mdrift')).toHaveText('Drift n');
-  expect((await ms()).last).toBe('n');
+  await expect(page.locator('#mdrift-n')).toHaveText('Drift n');
+  await expect(page.locator('#mdrift-z')).toHaveText('Stop drifting z₀');
+  expect((await ms()).drift).toEqual(['z']);
+  await page.click('#mdrift-z');
+  await expect(page.locator('#mdrift-z')).toHaveText('Drift z₀');
   await page.evaluate(() => window.mathExplorer.mandelbrot.set('z', [0.3, 0.1]));
   await expect(page.locator('#mcap')).toContainText('escape map for z₀ = 0.3000 + 0.1000i');
-  await page.click('#mresetp');
+  await page.click('#mreset');
   const s = await ms();
   expect(s.z).toEqual([0, 0]);
   expect(s.n).toEqual([2, 0]);
   expect(s.c).toEqual([-0.7269, 0.1889]);
+  expect(s.mode).toBe(1);
+  expect(s.iter).toBe(300);
+  await expect(page.locator('#mcap')).toHaveText('viewer = z₀: the Julia set for this c');
+  await page.click('#mmode [data-m="0"]');
   await expect(page.locator('#mcap')).toHaveText('viewer = c: the Mandelbrot set');
-  await expect(page.locator('#mdrift')).toHaveText('Drift z₀');
   await expect(page.locator('#mandelbrot .plq')).toContainText('(n − 1)-fold');
   /* zoom all the way in: the readout uses a power of ten, never e+ */
   await page.evaluate(() => { const c = document.getElementById('mov'), r = c.getBoundingClientRect();
     for (let i = 0; i < 80; i++) c.dispatchEvent(new WheelEvent('wheel', { deltaY: -600, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true })); });
   await expect.poll(async () => (await ms()).zoom, { timeout: 10_000 }).toContain('× 10⁴');
   expect((await ms()).zoom).not.toContain('e+');
+});
+
+test('mandelbrot: Reset is indistinguishable from a fresh load', async ({ page }) => {
+  await go(page, 'mandelbrot');
+  const ms = () => page.evaluate(() => window.mathExplorer.mandelbrot.state());
+  await expect.poll(async () => (await ms()).zoom).toBe('zoom ×1.00');
+  const fresh = await ms();
+  expect(fresh).toMatchObject({ mode: 1, drift: [], z: [0, 0], n: [2, 0], grid: false, cap: 'viewer = z₀: the Julia set for this c' });
+  /* change everything: mode, c, z₀, n, pan, zoom, iterations, palette, lattice, drift */
+  await page.click('#mmode [data-m="0"]');
+  await page.evaluate(() => { const m = window.mathExplorer.mandelbrot; m.set('c', [0.12, 0.34]); m.set('z', [0.3, -0.1]); m.set('n', [3, 0]); });
+  const mov = page.locator('#mov');
+  await mov.scrollIntoViewIfNeeded();
+  const r = await mov.boundingBox();
+  await page.mouse.move(r.x + r.width * 0.5, r.y + r.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(r.x + r.width * 0.3, r.y + r.height * 0.6, { steps: 6 });
+  await page.mouse.up();
+  await page.evaluate(() => { const c = document.getElementById('mov'), b = c.getBoundingClientRect();
+    for (let i = 0; i < 4; i++) c.dispatchEvent(new WheelEvent('wheel', { deltaY: -300, clientX: b.left + b.width * 0.7, clientY: b.top + b.height * 0.4, bubbles: true, cancelable: true })); });
+  await setRange(page, 'm-it', 100); // fewer, not more: software GL redraws every frame while drifting
+  await page.click('#mpal [data-p="1"]');
+  await page.click('#mgrid');
+  await page.click('#mdrift-z');
+  await page.click('#mdrift-n');
+  await expect.poll(async () => (await ms()).drift).toEqual(['z', 'n']);
+  const changed = await ms();
+  for (const k of ['mode', 'drift', 'c', 'z', 'n', 'view', 'iter', 'pal', 'grid', 'zoom', 'cap', 'ui']) expect(changed[k], k + ' was changed').not.toEqual(fresh[k]);
+  expect(changed.view.cx).not.toBe(-0.6);
+  await page.click('#mreset');
+  await expect.poll(ms).toEqual(fresh);
+  await page.evaluate(() => new Promise(r => { let n = 10; const f = () => (--n > 0 ? requestAnimationFrame(f) : r()); requestAnimationFrame(f); }));
+  expect(await ms(), 'all drift stopped: nothing moves after Reset').toEqual(fresh);
+  await expect(page.locator('#mmode [data-m="1"]')).toHaveClass(/on/);
 });
 
 /* ---------- hardening pass (tabs B): regressions ---------- */
