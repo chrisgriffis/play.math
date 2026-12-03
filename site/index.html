@@ -416,14 +416,14 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
   <div class="figs"><div class="fig wide"><canvas id="mgl"></canvas><canvas id="mov"></canvas><div class="cap" id="mcap">viewer = z₀: the Julia set for this c</div></div></div>
   <aside class="ctl">
     <h2>Mandelbrot &amp; Julia</h2>
-    <p>Iterate z ↦ zⁿ + c starting from z₀. Pick which of c, z₀ or n the viewer sweeps over, then drag the other two in their planes. Drag to pan; scroll or pinch to zoom.</p>
+    <p>Iterate z ↦ zⁿ + c starting from z₀. Pick which of c, z₀ or n the viewer sweeps over, then drag the other two in their planes, or set either one drifting on its own. Drag to pan; scroll or pinch to zoom. Reset puts everything back the way the page opened.</p>
     <div class="seg" id="mmode"><button data-m="0">viewer = c</button><button data-m="1" class="on">viewer = z₀</button><button data-m="2">viewer = n</button></div>
     <div class="mpicks"><div class="pick" id="pk-c"><canvas></canvas></div>
     <div class="pick sweep" id="pk-z"><canvas></canvas></div>
     <div class="pick" id="pk-n"><canvas></canvas></div></div>
     <div id="mslid"></div>
     <div class="seg" id="mpal"><button data-p="2" class="on">Rainbow</button><button data-p="0">Blue-gold</button><button data-p="1">Ember</button></div>
-    <div class="btns"><button id="mdrift" class="pri">Drift c</button><button id="mreset">Reset view</button><button id="mresetp">Reset parameters</button><button id="mgrid">Lattice: off</button></div>
+    <div class="btns"><button id="mdrift-c" class="pri" aria-pressed="false">Drift c</button><button id="mdrift-z" class="pri" aria-pressed="false" hidden>Drift z₀</button><button id="mdrift-n" class="pri" aria-pressed="false">Drift n</button><button id="mreset">Reset</button><button id="mgrid">Lattice: off</button></div>
     <label class="bgopt"><input type="checkbox" data-bg="mandelbrot" id="bg-mandelbrot"> Keep running when I leave this tab</label>
     <div class="read" id="mread"></div>
   </aside>
@@ -435,7 +435,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <h3>What the colors mean</h3>
 <p>Black points never escape. Everything else is colored by how quickly it flew off. All the detail lives on the boundary: zoom anywhere along the edge and it keeps going, with small warped copies of the whole set turning up everywhere, never exactly the same.</p>
 <h3>The exponent</h3>
-<p>Swap z² for zⁿ and you get "multibrots" with (n − 1)-fold symmetry. A non-whole or complex n needs a logarithm, which has to be cut somewhere. That's the seam you'll see.</p>
+<p>Swap z² for zⁿ and you get "multibrots" with (n − 1)-fold symmetry. A non-whole or complex n needs a logarithm, which has to be cut somewhere. That's the seam you'll see. Press Drift n to watch the exponent wander from 2 up to 5 and back, through all the fractional powers in between, and the shapes morph as it goes.</p>
 <h3>History</h3>
 <p>Fatou and Julia worked out the theory by hand in the 1910s with no pictures at all. Benoit Mandelbrot made the first famous computer images at IBM around 1980. Whether the set is "locally connected" (the MLC conjecture) is still unsolved.</p><div><a href="https://en.wikipedia.org/wiki/Mandelbrot_set" target="_blank" rel="noopener">Mandelbrot set &rarr;</a><a href="https://en.wikipedia.org/wiki/Julia_set" target="_blank" rel="noopener">Julia set &rarr;</a><a href="https://www.3blue1brown.com/lessons/holomorphic-dynamics" target="_blank" rel="noopener">3Blue1Brown: holomorphic dynamics &rarr;</a></div></aside>
 </section>
@@ -2015,9 +2015,13 @@ function escFrac(q,c,d){let esc=0;const N=120;for(let n=1;n<=N;n++){let x=n;cons
 function zzones(){zones(sq,v=>escFrac(v,Z.c,Z.d)>.5);zones(sc,v=>escFrac(Z.q,v,Z.d)>.5);zones(sd,v=>escFrac(Z.q,Z.c,v)>.5)}
 
 /* ================= MANDELBROT / JULIA ================= */
-const MB={mode:1,iter:300,pal:2,grid:false,last:'c',drift:null,V:cview(0,0,1.5),
-  P:{c:{lab:'c',v:[-.7269,.1889],V:cview(-.4,0,1.4),col:C.yellow},z:{lab:'z₀ (initial value)',v:[0,0],V:cview(0,0,1.4),col:C.teal},n:{lab:'n (exponent)',v:[2,0],V:cview(2.4,0,2.6),col:PINK}}};
-const MKEYS=['c','z','n'],MDEF=[cview(-.6,0,1.3),cview(0,0,1.5),cview(2.5,0,3)];
+/* MB0 is what a fresh load sets up: mReset() copies it into MB at load and again on Reset, so the two can never differ.
+   The viewer's pan and zoom come from MDEF for the mode (mode switches reuse it). */
+const MB0={mode:1,iter:300,pal:2,grid:false,P:{c:{v:[-.7269,.1889],V:cview(-.4,0,1.4)},z:{v:[0,0],V:cview(0,0,1.4)},n:{v:[2,0],V:cview(2.4,0,2.6)}}};
+/* drift: one entry per parameter drifting now; draf: the one animation frame that moves them all */
+const MB={drift:{},draf:0,V:cview(0,0,1),
+  P:{c:{lab:'c',col:C.yellow,V:cview(0,0,1)},z:{lab:'z₀ (initial value)',col:C.teal,V:cview(0,0,1)},n:{lab:'n (exponent)',col:PINK,V:cview(0,0,1)}}};
+const MKEYS=['c','z','n'],MDEF=[cview(-.6,0,1.3),cview(0,0,1.5),cview(2.5,0,3)],MLAB={c:'c',z:'z₀',n:'n'};
 const FS_M=`#version 300 es
 precision highp float;in vec2 v;out vec4 o;
 uniform vec2 uRes,uCenter,uC,uZ0,uN;uniform float uScale;uniform int uMode,uIter,uPal;
@@ -2041,7 +2045,7 @@ void main(){vec2 p=uCenter+(gl_FragCoord.xy-.5*uRes)*(2.*uScale/uRes.y);
   o=vec4(col,1.);}`;
 const MG=glCanv('#mgl',()=>reqM()),MO=canv('#mov',()=>reqM());let MPROG=null;
 try{if(!MG.fail)MPROG=glProg(MG.gl,FS_M)}catch(e){console.error(e);MG.fail=true}
-const sMit=slider($('#mslid'),{id:'m-it',label:'Iterations',min:50,max:3000,step:50,value:300,on:v=>{MB.iter=v;reqM()}});
+const sMit=slider($('#mslid'),{id:'m-it',label:'Iterations',min:50,max:3000,step:50,value:MB0.iter,on:v=>{MB.iter=v;reqM()}});
 function drawM(){if(MG.fail){noGL(MO);return}if(!MG.w||MG.lost)return;const gl=MG.gl;gl.viewport(0,0,MG.cv.width,MG.cv.height);gl.useProgram(MPROG.p);
   gl.uniform2f(MPROG.u('uRes'),MG.cv.width,MG.cv.height);gl.uniform2f(MPROG.u('uCenter'),MB.V.cx,MB.V.cy);gl.uniform1f(MPROG.u('uScale'),MB.V.s);
   gl.uniform2fv(MPROG.u('uC'),MB.P.c.v);gl.uniform2fv(MPROG.u('uZ0'),MB.P.z.v);gl.uniform2fv(MPROG.u('uN'),MB.P.n.v);gl.uniform1i(MPROG.u('uMode'),MB.mode);gl.uniform1i(MPROG.u('uIter'),MB.iter);gl.uniform1i(MPROG.u('uPal'),MB.pal);MPROG.draw();
@@ -2051,8 +2055,8 @@ function drawM(){if(MG.fail){noGL(MO);return}if(!MG.w||MG.lost)return;const gl=M
 /* 3 significant figures; from 10⁴ up, as m × 10ᵏ */
 function mZoomFmt(v){if(!(v>0)||!fin(v))return'1.00';if(v<1e4)return v.toPrecision(3);let e=Math.floor(Math.log10(v)),m=+(v/10**e).toFixed(2);if(m>=10){m=1;e++}return`${m.toFixed(2)} × 10${sup(e)}`}
 /* the set in the c plane for the current z₀ and n (the Mandelbrot set when z₀ = 0 and n = 2), drawn once per change on the CPU at low resolution */
-function mPickSet(st,V){const z0=MB.P.z.v,n=MB.P.n.v,key=[st.w,st.h,V.cx,V.cy,V.s,z0[0],z0[1],n[0],n[1]].join(),C0=MB.pset;if(C0&&C0.key===key)return C0.cv;
-  const q=2,W=Math.max(1,Math.ceil(st.w/q)),H=Math.max(1,Math.ceil(st.h/q)),cv=C0&&C0.cv.width===W&&C0.cv.height===H?C0.cv:document.createElement('canvas');cv.width=W;cv.height=H;
+function mPickSet(st,V){const z0=MB.P.z.v,n=MB.P.n.v,q=MB.drift.z||MB.drift.n?4:2/* coarser while z₀ or n drifts: it is redrawn every frame */,key=[st.w,st.h,V.cx,V.cy,V.s,z0[0],z0[1],n[0],n[1],q].join(),C0=MB.pset;if(C0&&C0.key===key)return C0.cv;
+  const W=Math.max(1,Math.ceil(st.w/q)),H=Math.max(1,Math.ceil(st.h/q)),cv=C0&&C0.cv.width===W&&C0.cv.height===H?C0.cv:document.createElement('canvas');cv.width=W;cv.height=H;
   const x=cv.getContext('2d'),im=x.createImageData(W,H),D=im.data,N=48,nr=Math.round(n[0]),ip=Math.abs(n[1])<1e-9&&Math.abs(n[0]-nr)<1e-9&&nr>=1&&nr<=12;
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=p2c(V,st,(i+.5)*q,(j+.5)*q);let a=z0[0],b=z0[1],it=0;
     for(;it<N&&a*a+b*b<16;it++){if(ip){let wa=a,wb=b;for(let k=1;k<nr;k++){const t=wa*a-wb*b;wb=wa*b+wb*a;wa=t}a=wa+c[0];b=wb+c[1]}
@@ -2066,13 +2070,13 @@ function drawPick(k){const P=MB.P[k],st=P.st;if(!st||!st.w)return;const g=st.ctx
   const tl=st.w<220?MLAB[k]:P.lab;g.fillStyle='#fff';g.font=`600 ${st.w<220?16:18}px ${SER}`;g.textAlign='left';g.fillText(tl,10,24);
   const screen=MKEYS[MB.mode]===k;
   if(screen){g.fillStyle='rgba(5,6,8,.72)';g.fillRect(0,0,st.w,st.h);g.fillStyle=C.dim;g.font=`italic 16px ${SER}`;g.textAlign='center';g.fillText('the viewer sweeps this one',st.w/2,st.h/2);g.fillStyle='#fff';g.font=`600 18px ${SER}`;g.textAlign='left';g.fillText(tl,10,24);return}
-  const A=c2p(P.V,st,P.v);if(MB.drift&&MB.drift.k===k){const pr=12+5*Math.sin(performance.now()/160);g.strokeStyle=P.col;g.lineWidth=2;g.globalAlpha=.6;g.beginPath();g.arc(A[0],A[1],pr,0,7);g.stroke();g.globalAlpha=1}g.strokeStyle=P.col+'88';g.lineWidth=1;g.beginPath();g.moveTo(A[0],0);g.lineTo(A[0],st.h);g.moveTo(0,A[1]);g.lineTo(st.w,A[1]);g.stroke();
+  const A=c2p(P.V,st,P.v);if(MB.drift[k]){const pr=12+5*Math.sin(performance.now()/160);g.strokeStyle=P.col;g.lineWidth=2;g.globalAlpha=.6;g.beginPath();g.arc(A[0],A[1],pr,0,7);g.stroke();g.globalAlpha=1}g.strokeStyle=P.col+'88';g.lineWidth=1;g.beginPath();g.moveTo(A[0],0);g.lineTo(A[0],st.h);g.moveTo(0,A[1]);g.lineTo(st.w,A[1]);g.stroke();
   g.save();g.fillStyle=P.col;g.shadowColor=P.col;g.shadowBlur=14;g.beginPath();g.arc(A[0],A[1],7,0,7);g.fill();g.restore();g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(A[0],A[1],7,0,7);g.stroke();
   g.font=`italic ${st.w<220?13:15}px ${SER}`;g.textAlign='left';g.save();g.lineWidth=4;g.lineJoin='round';g.strokeStyle='rgba(5,6,8,.85)';g.strokeText(fmtC(P.v),10,st.h-10);g.restore();g.fillStyle=P.col;g.fillText(fmtC(P.v),10,st.h-10)}
 const fmtC=z=>`${z[0]<0?'−':''}${Math.abs(z[0]).toFixed(4)} ${z[1]<0?'−':'+'} ${Math.abs(z[1]).toFixed(4)}i`;
 function mkPick(k,sel){const P=MB.P[k];const st=canv(sel+' canvas',()=>drawPick(k));P.st=st;let dn=false;
-  const set=e=>{let v=p2c(P.V,st,...pos(st,e));if(k==='n'){const r=Math.round(v[0]);if(Math.abs(v[0]-r)<.08&&Math.abs(v[1])<.08)v=[r,0]}P.v=v;MB.last=k;if(!MB.drift)$('#mdrift').textContent='Drift '+MLAB[driftKey()];reqM()};
-  st.cv.addEventListener('pointerdown',e=>{if(MKEYS[MB.mode]===k)return;stopDrift();dn=true;st.cv.setPointerCapture(e.pointerId);set(e)});
+  const set=e=>{let v=p2c(P.V,st,...pos(st,e));if(k==='n'){const r=Math.round(v[0]);if(Math.abs(v[0]-r)<.08&&Math.abs(v[1])<.08)v=[r,0]}P.v=v;reqM()};
+  st.cv.addEventListener('pointerdown',e=>{if(MKEYS[MB.mode]===k)return;mStopDrift(k);dn=true;st.cv.setPointerCapture(e.pointerId);set(e)});
   st.cv.addEventListener('pointermove',e=>{if(dn)set(e)});const up=()=>dn=false;st.cv.addEventListener('pointerup',up);st.cv.addEventListener('pointercancel',up)}
 mkPick('c','#pk-c');mkPick('z','#pk-z');mkPick('n','#pk-n');
 function readM(){const nm=['c (each pixel)','z₀ (each pixel)','n (each pixel)'][MB.mode];$('#mread').innerHTML=`viewer: ${nm}<br><small>c = ${fmtC(MB.P.c.v)}<br>z₀ = ${fmtC(MB.P.z.v)}<br>n = ${fmtC(MB.P.n.v)}${MB.P.n.v[1]!==0||MB.P.n.v[0]%1?' (non-integer n uses the principal branch of log, hence the seams)':''}<br>view center ${fmtC([MB.V.cx,MB.V.cy])}</small>`}
@@ -2081,18 +2085,36 @@ function mCap(){const z=MB.P.z.v,n=MB.P.n.v,z0=z[0]===0&&z[1]===0,n2=n[0]===2&&n
   return MB.mode===1?'viewer = z₀: the Julia set for this c':'viewer = n: sweeping the exponent'}
 const reqM=raf(()=>{drawM();MKEYS.forEach(drawPick);readM();$('#mcap').textContent=mCap();MKEYS.forEach(k=>$('#pk-'+k).classList.toggle('sweep',MKEYS[MB.mode]===k))});
 panZoom(MO,MB.V,reqM,{minS:1.5e-5,maxS:12});
-$('#mmode').addEventListener('click',e=>{const m=e.target.dataset.m;if(m==null)return;MB.mode=+m;Object.assign(MB.V,MDEF[MB.mode]);stopDrift();for(const b of $('#mmode').children)b.classList.toggle('on',b.dataset.m===m);stopDrift();reqM()});
-$('#mpal').addEventListener('click',e=>{const p=e.target.dataset.p;if(p==null)return;MB.pal=+p;for(const b of $('#mpal').children)b.classList.toggle('on',b.dataset.p===p);reqM()});
-$('#mreset').onclick=()=>{Object.assign(MB.V,MDEF[MB.mode]);reqM()};
-const MPDEF={c:[-.7269,.1889],z:[0,0],n:[2,0]};
-$('#mresetp').onclick=()=>{stopDrift();for(const k of MKEYS)MB.P[k].v=MPDEF[k].slice();MB.last='c';stopDrift();reqM()};
-$('#mgrid').onclick=e=>{MB.grid=!MB.grid;e.target.textContent='Lattice: '+(MB.grid?'on':'off');reqM()};
-const MLAB={c:'c',z:'z₀',n:'n'};function driftKey(){let k=MB.last;if(MKEYS[MB.mode]===k)k=MB.mode===0?'z':'c';return k}
-function stopDrift(){if(MB.drift){cancelAnimationFrame(MB.drift.raf);MB.drift=null}$('#mdrift').textContent='Drift '+MLAB[driftKey()]}
-window.mathExplorer=Object.assign(window.mathExplorer||{},{mandelbrot:{state:()=>({mode:MB.mode,last:MB.last,drift:MB.drift?MB.drift.k:null,c:MB.P.c.v.slice(),z:MB.P.z.v.slice(),n:MB.P.n.v.slice(),zoom:MB.zoomText||'',cap:mCap()}),
-  set:(k,v)=>{if(!MB.P[k]||!Array.isArray(v)||!v.every(fin))return false;stopDrift();MB.P[k].v=v.slice(0,2);MB.last=k;$('#mdrift').textContent='Drift '+MLAB[driftKey()];reqM();return true}}});
-$('#mdrift').onclick=()=>{if(MB.drift){stopDrift();return}const k=driftKey(),P=MB.P[k],base=P.v.slice(),r=P.V.s*(k==='n'?.12:MB.mode===0&&k==='z'?.14:.05),t0=performance.now();$('#mdrift').textContent='Stop drifting '+MLAB[k];
-  let acc=0,lt=t0;const f=t=>{if(active('mandelbrot'))acc+=(t-lt)/1000;lt=t;const a=acc*.9;P.v=[base[0]+r*Math.cos(a)-r,base[1]+r*Math.sin(a)];reqM();MB.drift.raf=requestAnimationFrame(f)};MB.drift={raf:requestAnimationFrame(f),k}};
+/* the buttons, slider and drift labels always mirror MB */
+function mSyncUI(){for(const b of $('#mmode').children)b.classList.toggle('on',+b.dataset.m===MB.mode);for(const b of $('#mpal').children)b.classList.toggle('on',+b.dataset.p===MB.pal);
+  $('#mgrid').textContent='Lattice: '+(MB.grid?'on':'off');if(sMit.v!==MB.iter)sMit.set(MB.iter,true);mDriftLab()}
+$('#mmode').addEventListener('click',e=>{const m=e.target.dataset.m;if(m==null)return;MB.mode=+m;Object.assign(MB.V,MDEF[MB.mode]);mStopDrift(MKEYS[MB.mode]);mSyncUI();reqM()});
+$('#mpal').addEventListener('click',e=>{const p=e.target.dataset.p;if(p==null)return;MB.pal=+p;mSyncUI();reqM()});
+$('#mgrid').onclick=()=>{MB.grid=!MB.grid;mSyncUI();reqM()};
+/* Reset is a fresh load: mode, c, z₀, n, every view, iterations, palette and lattice back to MB0, all drift stopped */
+function mReset(){mStopDrift();const d=JSON.parse(JSON.stringify(MB0));MB.mode=d.mode;MB.iter=d.iter;MB.pal=d.pal;MB.grid=d.grid;Object.assign(MB.V,MDEF[d.mode]);
+  for(const k of MKEYS){MB.P[k].v=d.P[k].v;Object.assign(MB.P[k].V,d.P[k].V)}mSyncUI();reqM()}
+$('#mreset').onclick=mReset;
+/* Drift: one button per live parameter (the viewer's own one is hidden). c and z₀ circle slowly near where they were;
+   n wanders along the real axis between 2 and 5, through every fractional power, so the shapes morph from one exponent to the next.
+   User-started, so it runs under reduced motion too (3× faster); wall-clock time, at most 0.5 s per frame, paused off-tab. */
+function mDriftLab(){for(const k of MKEYS){const b=$('#mdrift-'+k),on=!!MB.drift[k];b.hidden=MKEYS[MB.mode]===k;b.textContent=(on?'Stop drifting ':'Drift ')+MLAB[k];b.setAttribute('aria-pressed',on?'true':'false')}}
+function mStopDrift(k){for(const j of k?[k]:MKEYS)delete MB.drift[j];if(MB.draf&&!Object.keys(MB.drift).length){cancelAnimationFrame(MB.draf);MB.draf=0}mDriftLab();reqM()}
+function mDriftAt(k,D){if(k!=='n'){const a=D.t*.9;return[D.b[0]+D.r*Math.cos(a)-D.r,D.b[1]+D.r*Math.sin(a)]}
+  /* the path 3.5 − 1.5 cos θ starts where n is (clamped to 2…5); any offset from it, and any imaginary part, fades out over a few seconds */
+  const th=D.ph+D.t*.25,e=Math.exp(-D.t/1.5),p0=3.5-1.5*Math.cos(D.ph);return[3.5-1.5*Math.cos(th)+(D.b[0]-p0)*e,D.b[1]*e]}
+function mStartDrift(k){if(MKEYS[MB.mode]===k||MB.drift[k])return;const P=MB.P[k],b=P.v.slice();
+  MB.drift[k]={b,t:0,r:P.V.s*(MB.mode===0&&k==='z'?.14:.05),ph:Math.acos(Math.max(-1,Math.min(1,(3.5-b[0])/1.5)))};
+  if(!MB.draf){let lt=performance.now();const f=t=>{const dt=Math.min(.5,Math.max(0,(t-lt)/1000));lt=t;
+      if(active('mandelbrot')){for(const j of MKEYS){const D=MB.drift[j];if(!D)continue;D.t+=dt*(reduce?3:1);MB.P[j].v=mDriftAt(j,D)}reqM()}MB.draf=requestAnimationFrame(f)};
+    MB.draf=requestAnimationFrame(f)}
+  mDriftLab();reqM()}
+for(const k of MKEYS)$('#mdrift-'+k).onclick=()=>MB.drift[k]?mStopDrift(k):mStartDrift(k);
+window.mathExplorer=Object.assign(window.mathExplorer||{},{mandelbrot:{state:()=>({mode:MB.mode,drift:MKEYS.filter(k=>MB.drift[k]),c:MB.P.c.v.slice(),z:MB.P.z.v.slice(),n:MB.P.n.v.slice(),
+    view:{...MB.V},pickViews:Object.fromEntries(MKEYS.map(k=>[k,{...MB.P[k].V}])),iter:MB.iter,pal:MB.pal,grid:MB.grid,zoom:MB.zoomText||'',cap:mCap(),
+    ui:{mode:$('#mmode .on').dataset.m,pal:$('#mpal .on').dataset.p,iter:$('#m-it').value,buttons:[...document.querySelectorAll('#mandelbrot .btns button')].map(b=>b.hidden?null:b.textContent)}}),
+  set:(k,v)=>{if(!MB.P[k]||!Array.isArray(v)||!v.every(fin))return false;mStopDrift(k);MB.P[k].v=v.slice(0,2);reqM();return true}}});
+mReset();
 
 /* ================= DOUBLE PENDULUM ================= */
 const TAU=2*Math.PI;

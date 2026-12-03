@@ -56,7 +56,12 @@ Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/)
   Commutator walk: Arnold's argument. Pick loops alpha, beta, walk [alpha, beta] and nest deeper
   ([W, gWg^-1]); the permutation is tracked and checked against the product of the measured loop
   permutations, with the derived series of the monodromy group (S5 -> A5 -> A5 ... for a generic quintic).
-- Mandelbrot & Julia: z -> z^n + c with complex-plane pickers for c, z0 and n (WebGL2).
+- Mandelbrot & Julia: z -> z^n + c with complex-plane pickers for c, z0 and n (WebGL2). The viewer sweeps one of
+  them (opens on viewer = z0, the Julia set); the other two each have a Drift button: c and z0 circle slowly near
+  where they were, n wanders between 2 and 5 along the real axis (through the fractional powers), and both can
+  drift at once. Drift runs on wall-clock time, pauses off-tab, and runs (faster) under reduced motion.
+  Reset is the same as a fresh load: viewer = z0, c, z0 and n, every view, iterations, palette and lattice back
+  to their defaults, all drift stopped.
 - Double pendulum: 512 x 512 pendulums simulated on the GPU (RK4), plus a single pendulum
   and the energy no-flip boundary. CPU fallback without float render targets.
 - Newton fractal: draggable roots, relaxed step a (unstable region grayed), seed tracing.
