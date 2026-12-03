@@ -524,8 +524,8 @@ footer.homage a:hover{color:var(--blue)}
 </section>
 <section id="rectangle">
   <div class="figs"><div class="fig wide stage">
-    <div class="pane full"><canvas id="ir-loop"></canvas><div class="cap bot" id="ir-cap"><span class="cf" id="ir-capf">drag A and B along the loop; drag the small rings to reshape it</span><span class="cm">the loop</span></div></div>
-    <div class="pane mini"><canvas id="ir-surf"></canvas><div class="cap" id="ir-scap"><span class="cf">every pair {A, B} as a point in space; drag to orbit</span><span class="cm">pairs {A, B}</span></div></div>
+    <div class="pane mini"><canvas id="ir-loop"></canvas><div class="cap bot" id="ir-cap"><span class="cf" id="ir-capf">drag A and B along the loop; drag the small rings to reshape it</span><span class="cm">the loop</span></div></div>
+    <div class="pane full"><canvas id="ir-surf"></canvas><div class="cap" id="ir-scap"><span class="cf">every pair {A, B} as a point in space; drag to orbit</span><span class="cm">pairs {A, B}</span></div></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
   </div><div class="scrub" id="ir-scrub" hidden><button id="ir-mplay">Pause</button><div id="ir-scrub-sl"></div></div></div>
   <aside class="ctl">
@@ -2737,7 +2737,7 @@ const sSkM=slider($('#sk-slid'),{id:'sk-mesh',label:'Mesh: cells across u',min:3
 const sSkD=slider($('#sk-slid'),{id:'sk-dens',label:'Field arrows: sparse to dense',min:1,max:10,step:1,value:6,fmt:v=>skFA(v).N+' arrows',on:v=>{SK.dens=skFA(v).d;reqSK()}});
 /* watching the cells cancel: play, pause, step to the next level, scrub */
 function skCPlay(on){SK.cplay=!!on;if(!on)SK.cstop=null;$('#sk-cplay').textContent=SK.cplay?'Pause':'Play';if(SK.cplay)SK.last=performance.now();reqSK()}
-function skCells(on){SK.cells=!!on;SK.ct=0;SK.cstop=null;$('#sk-cells').textContent=SK.cells?'Hide the cells':'Watch the cells cancel';$('#sk-scrub').hidden=!SK.cells;$('#sk-cread').hidden=!SK.cells;skCPlay(SK.cells&&!reduce);SKSCR.set(0,true);skCRead();reqSK()}
+function skCells(on){SK.cells=!!on;SK.ct=0;SK.cstop=null;$('#sk-cells').textContent=SK.cells?'Hide the cells':'Watch the cells cancel';$('#sk-scrub').hidden=!SK.cells;$('#sk-cread').hidden=!SK.cells;skCPlay(SK.cells); /* user-initiated: plays even under reduced motion */SKSCR.set(0,true);skCRead();reqSK()}
 function skCToggle(){if(!SK.cells)return;if(!SK.cplay&&SK.ct>=SKCT.T-1e-6)SK.ct=0;skCPlay(!SK.cplay)}
 function skCStep(){if(!SK.cells)return;if(SK.cplay&&SK.cstop!==null){SK.ct=SK.cstop;skCPlay(false);return}const nx=SKCT.keys.find(k=>k>SK.ct+1e-6);
   if(nx===undefined){SK.ct=0;skCPlay(false);return}SK.cstop=nx;SK.cplay=true;$('#sk-cplay').textContent='Pause';SK.last=performance.now();reqSK()}
