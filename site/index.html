@@ -167,11 +167,17 @@ footer.homage a:hover{color:var(--blue)}
 .stage.warping .pane.mini,.stage.warping .swap{display:none}
 .scrub{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;margin-top:10px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:#0d0f12}.scrub>button{flex:none;min-width:84px}.scrub>div{flex:1;min-width:0}.scrub .row{margin:0}
 .stage.solo .pane.mini,.stage.solo .swap{display:none}
+/* tabs: quaternions, padic, zeta, mandelbrot */
+@media(max-width:600px){#padic .cap .cs,#zeta .cap .cs{display:none}#mandelbrot .mpicks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}#mandelbrot .mpicks .pick{margin:0;aspect-ratio:1/1}#mandelbrot .mpicks .pick.sweep{display:none}}
+#mandelbrot .cap{color:#e2e0da;text-shadow:0 0 3px #000,0 1px 4px #000,0 0 8px rgba(0,0,0,.8)}
+#zeta .pane.full .cap.bot{background:rgba(8,9,11,.72);padding:1px 8px 2px;border-radius:6px;left:6px}
+#quaternions .stage{container-type:inline-size}#quaternions .swap{right:10px;bottom:calc(min(27cqw,272px) + 16px)}
+@media(max-width:600px){#quaternions .swap{right:6px;bottom:calc(35cqw + 12px)}}
 @media(max-width:600px){#du-capa{display:none}}
 #du-view button{padding:8px 4px;line-height:1.25}
 @media(max-width:600px){#sk-cap{display:none}}
 .stage .pane.mini .cap .cf,.stage .pane.full .cap .cm{display:none}
-@media(max-width:600px){#rectangle .pane.full .cap.bot,#spin .pane.full .cap.bot{right:38%;font-size:14px}}
+@media(max-width:600px){#rectangle .pane.full .cap.bot,#spin .pane.full .cap.bot{right:38%;font-size:14px}#hodge .pane.full .cap.bot{right:38%;font-size:14px;line-height:1.25}}
 #rectangle button:disabled{opacity:.45;cursor:not-allowed}
 #sandpile .stage .pane.mini{width:min(24%,240px)}
 @media(max-width:600px){#sandpile .figs{--fig-ar:1.36}#sandpile .stage .pane.mini{width:35%}}
@@ -239,7 +245,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <section id="quaternions">
   <div class="figs"><div class="fig wide stage">
     <div class="pane full"><canvas id="qc2"></canvas><div class="cap bot" id="qcap2">the 3-sphere, projected from −1</div></div>
-    <div class="pane mini"><canvas id="qc1"></canvas><div class="cap" id="qcap1">v ↦ q v q⁻¹ acting on ℝ³</div></div>
+    <div class="pane mini"><canvas id="qc1"></canvas><div class="cap" id="qcap1"><span class="cf">v ↦ q v q⁻¹ acting on ℝ³</span><span class="cm">q v q⁻¹ on ℝ³</span></div></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
   </div></div>
   <aside class="ctl">
@@ -268,14 +274,14 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <li><b>𝕆</b><span>Octonions, with 8 numbers. <em>Cost: even (ab)c ≠ a(bc).</em> After that the ladder ends: a theorem of Hurwitz says these are the only four.</span></li>
 </ul>
 <h3>The 4D part</h3>
-<p>A quaternion has 4 coordinates. The ones of length 1 form a 3-sphere, a "sphere" one dimension up from a ball's surface, curving through 4D. You can't see it, so the right-hand figure flattens it into our space, the way a world map flattens the globe. The number 1 is the center, ±<i>i</i>, ±<i>j</i>, ±<i>k</i> sit on the ordinary sphere, and −1 is pushed out to infinity.</p>
+<p>A quaternion has 4 coordinates. The ones of length 1 form a 3-sphere, a "sphere" one dimension up from a ball's surface, curving through 4D. You can't see it, so the main view flattens it into our space, the way a world map flattens the globe. The number 1 is the center, ±<i>i</i>, ±<i>j</i>, ±<i>k</i> sit on the ordinary sphere, and −1 is pushed out to infinity.</p>
 <p>Each point on that 3-sphere is a rotation of everyday space, but every rotation appears twice, as q and −q. Spin 360° and the cube is back, yet q is at −1. Only at 720° does q return. Hold a plate flat on your palm and turn it two full turns without dropping it: your arm untwists only on the second turn. That's the same fact.</p>
 <h3>Why anyone cares: gimbal lock</h3>
 <p>The obvious way to store an orientation is three angles: yaw, pitch, roll. It breaks. Pitch straight up and yaw and roll become the same motion, so one way to turn is lost. A spacecraft's gyroscopes can then jam. Apollo 11's guidance platform had a warning zone for exactly this, and Michael Collins joked about asking for a fourth gimbal for Christmas. Quaternions have no such blind spot, and they blend between two orientations smoothly. That's why game engines, phones, drones and spacecraft all use them.</p><div><a href="https://eater.net/quaternions" target="_blank" rel="noopener">Interactive explorable (3Blue1Brown & Ben Eater) &rarr;</a><a href="https://en.wikipedia.org/wiki/Gimbal_lock" target="_blank" rel="noopener">Gimbal lock &rarr;</a><a href="https://en.wikipedia.org/wiki/Quaternion" target="_blank" rel="noopener">Quaternions on Wikipedia &rarr;</a></div></aside>
 </section>
 
 <section id="padic">
-  <div class="figs one"><div class="fig"><canvas id="pc"></canvas><div class="cap" id="pcap">ℤₚ as nested balls; each ball splits into p by the next digit</div></div></div>
+  <div class="figs one"><div class="fig"><canvas id="pc"></canvas><div class="cap" id="pcap">ℤₚ as nested balls<span class="cs">; each ball splits into p by the next digit</span></div></div></div>
   <aside class="ctl">
     <h2>p-adic integers</h2>
     <p>|x|ₚ = p<sup>−v</sup> where pᵛ is the largest power of p dividing x. Two numbers are close when they agree in many trailing base-p digits. The p hues mark the digit chosen at each level.</p>
@@ -283,7 +289,8 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
     <div id="pslid"></div>
     <div class="btns" id="pzoom"><button id="pz-x" class="pri">Glide toward x</button><button id="pz-out">Zoom out</button><button id="pz-top">Back to ℤₚ</button></div>
     <p class="note" id="pnote" style="margin:0 0 6px">Scroll, pinch or drag to move smoothly. Tap a ball to glide into it. The view re-centers on whatever ball you're inside, with exact integer arithmetic, down to 64 digits.</p>
-    <div class="seg" id="pcol"><button data-c="level" class="on">Color by each level's digit</button><button data-c="d0">by last digit d₀</button></div>
+    <h3>Color the pieces by</h3>
+    <div class="seg" id="pcol"><button data-c="level" class="on">Each level's digit</button><button data-c="d0">The last digit d₀</button></div>
     <div class="inp"><span>x =</span><input type="text" id="px" value="-1" aria-label="x" autocomplete="off" maxlength="160"></div>
     <div class="inp"><span>y =</span><input type="text" id="py" value="1/2" aria-label="y" autocomplete="off" maxlength="160"></div>
     <p class="note" style="margin:0">Integers or fractions like −1, 1/2, 243. Yellow traces x, teal traces y, white marks the smallest piece holding both.</p>
@@ -297,7 +304,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <h3>Numbers that go on forever to the left</h3>
 <p>Decimals go on forever to the right: 3.14159… Here the digits go on forever to the <i>left</i>: …2222. Think of a car odometer: …99999 + 1 rolls every digit over to …00000. So …99999 behaves exactly like −1. In the 3-adics, −1 = …2222, the yellow x in the figure. And 1 + 2 + 4 + 8 + … genuinely adds up to −1 in the 2-adics, because the terms really do shrink.</p>
 <h3>What the picture is</h3>
-<p>Read a number's digits from the right. The last digit picks one of p big balls, the next digit picks a ball inside that one, and so on forever. Every p-adic integer is an infinite path down this nest. The Squares view slices the same nest along alternating directions, so every two digits turn a square into a p × p grid. In 3D the same rule gives p × p × p cubes inside cubes. The Hyperbolic tree view draws the bare branching inside a disk: the root at the center, every digit one ring further out, and the p-adic integers themselves living on the boundary circle. The geometry is alien: two balls either don't touch or one sits inside the other, every point of a ball is its center, and every triangle has two equal sides.</p>
+<p>Read a number's digits from the right. The last digit picks one of p big balls, the next digit picks a ball inside that one, and so on forever. Every p-adic integer is an infinite path down this nest. The Squares view slices the same nest along alternating directions, so every two digits turn a square into a p × p grid. The Hyperbolic tree view draws the bare branching inside a disk: the root at the center, every digit one ring further out, and the p-adic integers themselves living on the boundary circle. The geometry is alien: two balls either don't touch or one sits inside the other, every point of a ball is its center, and every triangle has two equal sides.</p>
 <h3>Why anyone cares</h3>
 <p>The ordinary reals fill the holes in the fractions using ordinary distance. The p-adics fill the same holes using prime distance, and Ostrowski proved these are the only options. Many hard equations get easy if you only ask about them "near p", and the answers for every prime can be stitched together. That local-to-global trick runs all through modern number theory, including Wiles's proof of Fermat's Last Theorem.</p><div><a href="https://en.wikipedia.org/wiki/P-adic_number" target="_blank" rel="noopener">p-adic numbers on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Ostrowski%27s_theorem" target="_blank" rel="noopener">Ostrowski's theorem &rarr;</a></div></aside>
 </section>
@@ -361,12 +368,12 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
     <h2>Mandelbrot &amp; Julia</h2>
     <p>Iterate z ↦ zⁿ + c starting from z₀. Pick which of c, z₀ or n the viewer sweeps over, then drag the other two in their planes. Drag to pan; scroll or pinch to zoom.</p>
     <div class="seg" id="mmode"><button data-m="0">viewer = c</button><button data-m="1" class="on">viewer = z₀</button><button data-m="2">viewer = n</button></div>
-    <div class="pick" id="pk-c"><canvas></canvas></div>
-    <div class="pick" id="pk-z"><canvas></canvas></div>
-    <div class="pick" id="pk-n"><canvas></canvas></div>
+    <div class="mpicks"><div class="pick" id="pk-c"><canvas></canvas></div>
+    <div class="pick sweep" id="pk-z"><canvas></canvas></div>
+    <div class="pick" id="pk-n"><canvas></canvas></div></div>
     <div id="mslid"></div>
     <div class="seg" id="mpal"><button data-p="2" class="on">Rainbow</button><button data-p="0">Blue-gold</button><button data-p="1">Ember</button></div>
-    <div class="btns"><button id="mdrift" class="pri">Drift c</button><button id="mreset">Reset view</button><button id="mgrid">Lattice: off</button></div>
+    <div class="btns"><button id="mdrift" class="pri">Drift c</button><button id="mreset">Reset view</button><button id="mresetp">Reset parameters</button><button id="mgrid">Lattice: off</button></div>
     <label class="bgopt"><input type="checkbox" data-bg="mandelbrot" id="bg-mandelbrot"> Keep running when I leave this tab</label>
     <div class="read" id="mread"></div>
   </aside>
@@ -378,7 +385,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <h3>What the colors mean</h3>
 <p>Black points never escape. Everything else is colored by how quickly it flew off. All the detail lives on the boundary: zoom anywhere along the edge and it keeps going, with small warped copies of the whole set turning up everywhere, never exactly the same.</p>
 <h3>The exponent</h3>
-<p>Swap z² for zⁿ and you get "multibrots" with n − 1-fold symmetry. A non-whole or complex n needs a logarithm, which has to be cut somewhere. That's the seam you'll see.</p>
+<p>Swap z² for zⁿ and you get "multibrots" with (n − 1)-fold symmetry. A non-whole or complex n needs a logarithm, which has to be cut somewhere. That's the seam you'll see.</p>
 <h3>History</h3>
 <p>Fatou and Julia worked out the theory by hand in the 1910s with no pictures at all. Benoit Mandelbrot made the first famous computer images at IBM around 1980. Whether the set is "locally connected" (the MLC conjecture) is still unsolved.</p><div><a href="https://en.wikipedia.org/wiki/Mandelbrot_set" target="_blank" rel="noopener">Mandelbrot set &rarr;</a><a href="https://en.wikipedia.org/wiki/Julia_set" target="_blank" rel="noopener">Julia set &rarr;</a><a href="https://www.3blue1brown.com/lessons/holomorphic-dynamics" target="_blank" rel="noopener">3Blue1Brown: holomorphic dynamics &rarr;</a></div></aside>
 </section>
@@ -493,8 +500,8 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 </section>
 <section id="zeta">
   <div class="figs"><div class="fig wide stage">
-    <div class="pane full"><canvas id="zgl"></canvas><canvas id="zov"></canvas><div class="cap bot" id="z-cap">ζ(s) colored by argument; drag or tap to move s</div></div>
-    <div class="pane mini"><canvas id="zcur"></canvas><div class="cap">ζ(½ + it): drag to pick t</div></div>
+    <div class="pane full"><canvas id="zgl"></canvas><canvas id="zov"></canvas><div class="cap bot" id="z-cap">ζ(s) colored by argument<span class="cs">; drag or tap to move s</span></div></div>
+    <div class="pane mini"><canvas id="zcur"></canvas><div class="cap"><span class="cf">ζ(½ + it): drag along the curve to pick t</span><span class="cm">ζ(½ + it)</span></div></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
   </div><div class="scrub" id="z-scrub" hidden><button id="z-wplay">Pause</button><div id="z-scrub-sl"></div></div></div>
   <aside class="ctl">
@@ -522,8 +529,8 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 </section>
 <section id="hodge">
   <div class="figs"><div class="fig wide stage">
-    <div class="pane full"><canvas id="hg3d"></canvas><div class="cap bot" id="hg-cap">ℤ³, Π<sub>τ</sub> and its normal; drag to orbit</div></div>
-    <div class="pane mini"><canvas id="hgtau"></canvas><div class="cap">drag τ</div></div>
+    <div class="pane full"><canvas id="hg3d"></canvas><div class="cap bot" id="hg-cap"><span class="cf">ℤ³, Π<sub>τ</sub> and its normal; drag to orbit</span><span class="cm">ℤ³ and Π<sub>τ</sub></span></div></div>
+    <div class="pane mini"><canvas id="hgtau"></canvas><div class="cap"><span class="cf">drag τ in the upper half-plane</span><span class="cm">drag τ</span></div></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
   </div><div class="fig strip"><canvas id="hgstrip"></canvas></div></div>
   <aside class="ctl">
@@ -808,18 +815,18 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <h3>Principal axes</h3>
 <p>Every rigid object, however lumpy, has three special perpendicular axes, its principal axes. It is easiest to spin about one of them, hardest about another, and the third sits in between. The difficulty is the moment of inertia: I₁ &lt; I₂ &lt; I₃. Spin the object exactly about any of the three and it keeps spinning that way forever.</p>
 <h3>The middle axis is a trap</h3>
-<p>Exactly is the catch. Spun about the smallest or the largest axis, a small wobble just circles around and stays small. Spun about the middle axis, the wobble grows exponentially, the object flips end over end, spins upside down for a while, then flips back, again and again. Euler's equations, I₁ω̇₁ = (I₂ − I₃)ω₂ω₃ and its two cousins, show why. Near axis 2 the wobble obeys ẍ = λ²x with λ² = ω²(I₂ − I₁)(I₃ − I₂)/(I₁I₃), which is positive, so x grows like e<sup>λt</sup>. That is a saddle. Near axes 1 and 3 the same sum comes out negative, and the wobble just oscillates.</p>
+<p>Exactly is the catch. Spun about the smallest or the largest axis, a small wobble just circles around and stays small. Spun about the middle axis, the wobble grows exponentially, the object flips end over end, spins upside down for a while, then flips back, again and again. Euler's equations, I₁ω̇₁ = (I₂ − I₃)ω₂ω₃ and its two cousins, show why. Near axis 2 the wobble obeys ẍ = λ²x with λ² = ω²(I₂ − I₁)(I₃ − I₂)/(I₁I₃), which is positive, so x grows like e<sup>λt</sup>. That is a saddle. Near axes 1 and 3 the same product comes out negative, and the wobble just oscillates.</p>
 <p>The inset shows why from a different angle. With no torque, the angular momentum L is fixed in space, so in the object's own frame its tip stays on a sphere. Energy is fixed too, which keeps the tip on an ellipsoid. The tip runs along the curves where the two surfaces meet (polhodes). Around axes 1 and 3 those curves are small closed loops. Axis 2 sits where two great circles cross (pink), and a tip started near it is carried far away before it comes back.</p>
 <h3>Dzhanibekov's nut</h3>
 <p>Louis Poinsot described the effect in 1834. In 1985, on the Salyut 7 rescue mission, the cosmonaut Vladimir Dzhanibekov showed it in orbit with a spinning T-handle nut that flipped back and forth in weightlessness, and the effect now carries his name too. The T-handle here is built from three boxes; its stem axis is the middle one.</p>
 <h3>Euler's disk</h3>
-<p>A heavy coin spun on a table rolls on its rim while its tilt α slowly drops. Rolling steadily, the wobble rate obeys Ω² sin α = 4g/a, where a is the radius. As α shrinks toward 0, Ω grows without bound, so the whirring rises in pitch, and it would become infinite at a finite time t₀. That is a finite-time singularity. Meanwhile the face of the coin hardly turns at all: it creeps round at Ω(1 − cos α). The toy Euler's Disk was invented by Joseph Bendik between 1987 and 1990.</p>
+<p>A heavy coin spun on a table rolls on its rim while its tilt α slowly drops. Rolling steadily, the wobble rate obeys Ω² sin α = 4g/a, where a is the radius. As α shrinks toward 0, Ω grows without bound, so the whirring rises in pitch, and it would become infinite at a finite time t₀. That is a finite-time singularity. Meanwhile the face of the coin hardly turns at all: it creeps around at Ω(1 − cos α). The toy Euler's Disk was invented by Joseph Bendik between 1987 and 1990.</p>
 <p>What drains the energy E = (3/2)Mga sin α? Keith Moffatt proposed in 2000 that it was the viscous air squeezed under the disk, which gives Ω ∝ (t₀ − t)<sup>−1/6</sup>. Later that year van den Engh, Nelson and Roach spun disks in a vacuum and found they behaved much the same, and later work points to rolling and slipping friction at the contact, with air mattering only in the last moments. Rolling friction gives Ω ∝ (t₀ − t)<sup>−1/3</sup>. The log–log inset plots log Ω against log(t₀ − t), so a power law shows up as a straight line; compare the slopes.</p>
 <p><em>The model here is reduced, and says so.</em> The disk is kept in steady rolling with its center fixed, and its tilt drains according to the chosen law. The true motion has extra fast wobbles that this leaves out. The strength slider is a free knob: both laws are scaled to finish in about the same time so their shapes can be compared.</p>
 <h3>The normal's wire and the energy pothole</h3>
-<p>The pink arrow is the disk's unit normal n, standing out of the center of its face. Its tip runs round a circle once per wobble, and as the tilt α drains, that circle shrinks toward the vertical and drops a little, so the glowing wire it leaves in the air coils inward and down while the loops come faster and faster. The inset can tell the same story as a landscape. Across is the point (α cos φ, α sin φ), where φ is how far the disk has wobbled round; up is the energy E = (3/2)Mga sin α of the same reduced model (with M = 0.45 kg and a = 4 cm). The ball is the disk's state: it whirls round the bowl at the wobble rate and sinks as friction drains E, and seen from straight above its path is very nearly the shadow of the normal's tip. The bowl ends in a point, not a smooth dip, because E falls in proportion to sin α, and the ball circles ever faster as it falls in.</p>
+<p>The pink arrow is the disk's unit normal n, standing out of the center of its face. Its tip runs around a circle once per wobble, and as the tilt α drains, that circle shrinks toward the vertical and drops a little, so the glowing wire it leaves in the air coils inward and down while the loops come faster and faster. The inset can tell the same story as a landscape. Across is the point (α cos φ, α sin φ), where φ is how far the disk has wobbled around; up is the energy E = (3/2)Mga sin α of the same reduced model (with M = 0.45 kg and a = 4 cm). The ball is the disk's state: it whirls around the bowl at the wobble rate and sinks as friction drains E, and seen from straight above its path is very nearly the shadow of the normal's tip. The bowl ends in a point, not a smooth dip, because E falls in proportion to sin α, and the ball circles ever faster as it falls in.</p>
 <h3>Why a top doesn't fall</h3>
-<p>Gravity pulls a tilted top's center of mass down, a torque that would topple it. But a fast spin gives the top a large angular momentum L along its axis, and a torque changes L in the direction of the torque, which is sideways. So the axis swings round instead of falling: that is precession, at about Ω ≈ Mgl / (I₃ω₃), slower the faster it spins. On top of that the axis bobs up and down (nutation), and the tip draws waves, loops, or cusps depending on how it was launched. Let go of a tilted top with no sideways push and you get cusps: the tip stops dead once per bob.</p><div><a href="https://en.wikipedia.org/wiki/Tennis_racket_theorem" target="_blank" rel="noopener">Tennis racket theorem &rarr;</a><a href="https://en.wikipedia.org/wiki/Euler%27s_Disk" target="_blank" rel="noopener">Euler's Disk &rarr;</a><a href="https://www.nature.com/articles/35009017" target="_blank" rel="noopener">Moffatt (2000), Nature &rarr;</a><a href="https://en.wikipedia.org/wiki/Precession" target="_blank" rel="noopener">Precession &rarr;</a></div></aside>
+<p>Gravity pulls a tilted top's center of mass down, a torque that would topple it. But a fast spin gives the top a large angular momentum L along its axis, and a torque changes L in the direction of the torque, which is sideways. So the axis swings around instead of falling: that is precession, at about Ω ≈ Mgl / (I₃ω₃), slower the faster it spins. On top of that the axis bobs up and down (nutation), and the tip draws waves, loops, or cusps depending on how it was launched. Let go of a tilted top with no sideways push and you get cusps: the tip stops dead once per bob.</p><div><a href="https://en.wikipedia.org/wiki/Tennis_racket_theorem" target="_blank" rel="noopener">Tennis racket theorem &rarr;</a><a href="https://en.wikipedia.org/wiki/Euler%27s_Disk" target="_blank" rel="noopener">Euler's Disk &rarr;</a><a href="https://www.nature.com/articles/35009017" target="_blank" rel="noopener">Moffatt (2000), Nature &rarr;</a><a href="https://en.wikipedia.org/wiki/Precession" target="_blank" rel="noopener">Precession &rarr;</a></div></aside>
 </section>
 <section id="backprop">
   <div class="figs"><div class="fig wide stage" id="bp-stage">
@@ -935,11 +942,15 @@ function pos(st,e){const r=st.cv.getBoundingClientRect();return[e.clientX-r.left
 /* ================= QUATERNIONS ================= */
 const Q={scene:'rotate',mode:'axis',act:'left',yaw:-0.8,pitch:0.36,raw:[1,0,0,0],spin:null,w:-0.2};
 const IC=[C.green,C.red,C.blue],PINK='#ff79c6',deg=v=>Math.round(v)+'°',ONE=[1,0,0,0],EB=[[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+/* a signed decimal with a true minus sign, and never "−0.00" */
+const qfx=(v,d)=>{const s=Math.abs(v).toFixed(d);return(v<0&&+s!==0?'−':'')+s};
+/* is this canvas the small inset right now? (the ⇄ button swaps the panes) */
+const qMini=st=>!!st.cv.closest('.mini');
 const sAz=slider($('#qaxis'),{id:'q-az',label:'Axis azimuth',min:0,max:360,step:1,value:0,fmt:deg,on:qchg});
 const sEl=slider($('#qaxis'),{id:'q-el',label:'Axis elevation',min:-90,max:90,step:1,value:0,fmt:deg,on:qchg});
 const sTh=slider($('#qaxis'),{id:'q-th',label:'Angle θ (0 to 720°)',min:0,max:720,step:1,value:90,fmt:deg,on:qchg});
-const sR=['Real part a','i part b','j part c','k part d'].map((l,i)=>slider($('#qraw'),{id:'q-r'+i,label:l,min:-1,max:1,step:.01,value:i?0:1,fmt:v=>v.toFixed(2),on:()=>{Q.raw=sR.map(s=>s.v);qchg()}}));
-const sW=slider($('#qslctl'),{id:'q-w',label:'Slice at real part w',min:-1,max:1,step:.005,value:-.2,fmt:v=>v.toFixed(2),on:v=>{Q.w=v;reqQ()}});
+const sR=['Real part a','i part b','j part c','k part d'].map((l,i)=>slider($('#qraw'),{id:'q-r'+i,label:l,min:-1,max:1,step:.01,value:i?0:1,fmt:v=>qfx(v,2),on:()=>{Q.raw=sR.map(s=>s.v);qchg()}}));
+const sW=slider($('#qslctl'),{id:'q-w',label:'Slice at real part w',min:-1,max:1,step:.005,value:-.2,fmt:v=>qfx(v,2),on:v=>{Q.w=v;reqQ()}});
 $('#qslctl').prepend(sW.el.parentNode);
 const qmul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
 const qconj=q=>[q[0],-q[1],-q[2],-q[3]],pq=v=>[0,v[0],v[1],v[2]];
@@ -947,22 +958,30 @@ function qrot(q,v){const r=qmul(qmul(q,pq(v)),qconj(q));return[r[1],r[2],r[3]]}
 function axisVec(){const az=sAz.v*Math.PI/180,el=sEl.v*Math.PI/180;return[Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)]}
 function qAt(th){const a=axisVec(),h=th*Math.PI/360,s=Math.sin(h);return[Math.cos(h),s*a[0],s*a[1],s*a[2]]}
 function getQ(){if(Q.mode==='axis')return qAt(sTh.v);const r=Q.raw,n=Math.hypot(...r);return n<1e-9?[1,0,0,0]:r.map(v=>v/n)}
-function halfAngle(){const q=getQ();return Q.mode==='axis'?sTh.v/2:Math.atan2(Math.hypot(q[1],q[2],q[3]),q[0])*180/Math.PI}
-function qAxis(q){if(Q.mode==='axis')return axisVec();const v=Math.hypot(q[1],q[2],q[3]);return v>1e-6?[q[1]/v,q[2]/v,q[3]/v]:[1,0,0]}
+/* θ of a unit q, measured about the axis the sliders hold when q's vector part lies along it (either way), so θ runs on through 0°–720°
+   and switching Axis ↔ Components, or q → −q, never makes it jump; otherwise about q's own axis (0°–360°) */
+function qAlong(q){const a=axisVec(),v=Math.hypot(q[1],q[2],q[3]),d=q[1]*a[0]+q[2]*a[1]+q[3]*a[2];return{a,v,d,par:v<1e-6||Math.abs(d)>v*.9999}}
+function thetaOf(q){const o=qAlong(q);return o.par?((2*Math.atan2(o.d,q[0])*180/Math.PI)%720+720)%720:2*Math.atan2(o.v,q[0])*180/Math.PI}
+function halfAngle(){return Q.mode==='axis'?sTh.v/2:thetaOf(getQ())/2}
+function qAxis(q){if(Q.mode==='axis')return axisVec();const o=qAlong(q);return o.par?o.a:[q[1]/o.v,q[2]/o.v,q[3]/o.v]}
+/* point the axis sliders along q (unless they already are) and set θ to match */
+function qAxisSet(q){const o=qAlong(q);if(!o.par){sAz.set((Math.atan2(q[2],q[1])*180/Math.PI+360)%360,true);sEl.set(Math.asin(Math.max(-1,Math.min(1,q[3]/o.v)))*180/Math.PI,true)}sTh.set(thetaOf(q),true)}
 function perp(u){const h=Math.abs(u[1])<.9?[0,1,0]:[0,0,1],d=h[0]*u[0]+h[1]*u[1]+h[2]*u[2];let e=[h[0]-d*u[0],h[1]-d*u[1],h[2]-d*u[2]];const n=Math.hypot(...e);e=e.map(x=>x/n);
   return[e,[u[1]*e[2]-u[2]*e[1],u[2]*e[0]-u[0]*e[2],u[0]*e[1]-u[1]*e[0]]]}
 const stereo=q=>{const d=1+q[0];return d<1e-6?null:[q[1]/d,q[2]/d,q[3]/d]};
 const sp=p=>{const s=stereo(p);return s&&Math.hypot(...s)<9?s:null};
 function xf(p){if(Q.scene!=='multiply')return p;const q=getQ();return Q.act==='left'?qmul(q,p):Q.act==='right'?qmul(p,q):qmul(qmul(q,p),qconj(q))}
 function arc4(a,b,N){const o=[];for(let k=0;k<=N;k++){const t=2*Math.PI*k/N,c=Math.cos(t),s=Math.sin(t);o.push(sp(xf(a.map((x,i)=>c*x+s*b[i]))))}return o}
+/* the 3D views' center: a little lower in the inset, so its caption clears the top labels */
+const qcy=st=>st.h/2+(st.oy||0);
 function proj(st,p,S){const cy=Math.cos(Q.yaw),sy=Math.sin(Q.yaw),cp=Math.cos(Q.pitch),spp=Math.sin(Q.pitch);
   const x1=p[0]*cy-p[1]*sy,y1=p[0]*sy+p[1]*cy,z1=p[2];const y2=y1*cp-z1*spp,z2=y1*spp+z1*cp;const f=11/(11+y2);
-  return[st.w/2+S*f*x1,st.h/2-S*f*z2,y2]}
+  return[st.w/2+S*f*x1,qcy(st)-S*f*z2,y2]}
 function tools(st,S){const g=st.ctx,P=p=>proj(st,p,S);
   return{g,P,S,L(a,b,col,w,dash){const A=P(a),B=P(b);g.strokeStyle=col;g.lineWidth=w||1;g.setLineDash(dash||[]);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();g.setLineDash([])},
     poly(pts,col,w,dash){g.strokeStyle=col;g.lineWidth=w||1;g.setLineDash(dash||[]);g.beginPath();let pr=null;for(const p of pts){if(!p){pr=null;continue}const A=P(p);
       if(pr&&Math.hypot(p[0]-pr[0],p[1]-pr[1],p[2]-pr[2])<2.2)g.lineTo(A[0],A[1]);else g.moveTo(A[0],A[1]);pr=p}g.stroke();g.setLineDash([])},
-    T(p,txt,col,size,ital){if(!p)return;const A=P(p);g.fillStyle=col;g.font=`${ital===false?'':'italic '}${size||18}px ${SER}`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,A[0],A[1]);g.textBaseline='alphabetic'},
+    T(p,txt,col,size,ital){if(!p)return;const A=P(p);g.fillStyle=col;g.font=`${ital===false?'':'italic '}${Math.round((size||18)*(st.mini?.78:1))}px ${SER}`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,A[0],A[1]);g.textBaseline='alphabetic'},
     dot(p,col,r){if(!p)return;const A=P(p);g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=16;g.beginPath();g.arc(A[0],A[1],r||6,0,7);g.fill();g.restore()}}}
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 function surface(T,grid,NI,NJ,alpha){const{g,P}=T,V=[];for(let i=0;i<=NI;i++){const r=[];for(let j=0;j<=NJ;j++)r.push(grid(i,j));V.push(r)}const QS=[];
@@ -992,7 +1011,7 @@ function inset(g,st,hdeg){const s=Math.round(Math.min(150,st.w*.3)),x0=10,y0=10,
   g.fillStyle=PINK;g.shadowColor=PINK;g.shadowBlur=10;g.beginPath();g.arc(px,py,4,0,7);g.fill();g.shadowBlur=0;
   g.fillStyle='#fff';g.font=`11px ${SER}`;g.fillText(Math.round(((hdeg%360)+360)%360)+'°',cx+u*.62*Math.cos(h/2+.0001)+2,cy-u*.62*Math.sin(h/2)+4);
   g.fillStyle=PINK;g.font=`italic 12px ${SER}`;g.textAlign='left';g.fillText(`${Math.cos(h).toFixed(2)} ${Math.sin(h)<0?'−':'+'} ${Math.abs(Math.sin(h)).toFixed(2)}i`,x0+6,y0+s-8);g.restore()}
-function drawCube(){const st=Q1;const S=Math.min(st.w,st.h)*.26,{g,P,L,poly,T}=tools(st,S);g.clearRect(0,0,st.w,st.h);const q=getQ();
+function drawCube(){const st=Q1;st.mini=qMini(st);st.oy=st.h*(st.mini?.07:.03);const S=S1(),{g,P,L,poly,T}=tools(st,S);g.clearRect(0,0,st.w,st.h);const q=getQ();
   for(let i=-2;i<=2;i++){L([i,-2,0],[i,2,0],'rgba(255,255,255,.06)');L([-2,i,0],[2,i,0],'rgba(255,255,255,.06)')}
   [[1,0,0],[0,1,0],[0,0,1]].forEach((e,i)=>L([0,0,0],e.map(v=>v*1.9),IC[i]+'77',1,[3,5]));
   const ax=qAxis(q);L(ax.map(v=>-v*2.3),ax.map(v=>v*2.3),C.yellow,1.6,[7,5]);
@@ -1001,25 +1020,35 @@ function drawCube(){const st=Q1;const S=Math.min(st.w,st.h)*.26,{g,P,L,poly,T}=t
   F.map(f=>({f,d:f.slice(0,4).reduce((a,k)=>a+V[k][2],0)})).sort((a,b)=>b.d-a.d).forEach(({f})=>{g.beginPath();f.slice(0,4).forEach((k,j)=>j?g.lineTo(V[k][0],V[k][1]):g.moveTo(V[k][0],V[k][1]));g.closePath();g.fillStyle=IC[f[4]]+'38';g.fill();g.strokeStyle=IC[f[4]]+'dd';g.lineWidth=1.3;g.stroke()});
   if(Q.mode==='axis'){const pts=[];for(let k=0;k<=120;k++)pts.push(qrot(qAt(sTh.v*k/120),[1.45,0,0]));poly(pts,C.yellow,2)}
   [[1,0,0],[0,1,0],[0,0,1]].forEach((e,i)=>{const t=qrot(q,e.map(v=>v*1.45));L([0,0,0],t,IC[i],2.6);T.call?0:0;const A=P(t);g.fillStyle=IC[i];g.beginPath();g.arc(A[0],A[1],4,0,7);g.fill();T(qrot(q,e.map(v=>v*1.72)),'ijk'[i],IC[i],19)})}
-function drawSliceLeft(){const st=Q1,S=Math.min(st.w,st.h)*.27,TT=tools(st,S),{g,L,T}=TT;g.clearRect(0,0,st.w,st.h);const w=Q.w,r=Math.sqrt(Math.max(0,1-w*w));
-  [[1,0,0],[0,1,0],[0,0,1]].forEach((e,i)=>{L(e.map(v=>-v*1.7),e.map(v=>v*1.7),IC[i]+'99',1);T(e.map(v=>v*1.88),'ijk'[i],IC[i],18)});
+function drawSliceLeft(){const st=Q1;st.mini=qMini(st);st.oy=st.h*(st.mini?.07:.05);const S=Math.min(st.w,st.h)*(st.mini?.2:.24),TT=tools(st,S),{g,L,T}=TT;g.clearRect(0,0,st.w,st.h);const w=Q.w,r=Math.sqrt(Math.max(0,1-w*w));
+  [[1,0,0],[0,1,0],[0,0,1]].forEach((e,i)=>{L(e.map(v=>-v*1.7),e.map(v=>v*1.7),IC[i]+'99',1);T(e.map(v=>v*1.88),'ijk'[i],IC[i],st.mini?14:18)});
   if(r>.025)surface(TT,sphereGrid(r),16,32,.34);else if(Math.abs(w)<1.0001)TT.dot([0,0,0],PINK,5);
-  g.fillStyle='#fff';g.font=`italic 18px ${SER}`;g.textAlign='right';g.fillText(`w = ${w.toFixed(2)}`,st.w-14,28);g.font=`15px ${SER}`;g.fillStyle=C.dim;g.fillText(Math.abs(w)>=1?(w>0?'a single point: 1':'a single point: −1'):`a sphere of radius ${r.toFixed(3)}`,st.w-14,50);
-  const s=Math.round(Math.min(210,st.w*.46)),x0=st.w-s-10,y0=st.h-s*.55-10,hh=s*.55,R=hh*.34,cx=x0+s*.26,cy=y0+hh/2;g.save();g.fillStyle='rgba(0,0,0,.88)';g.fillRect(x0,y0,s,hh);g.strokeStyle='rgba(255,255,255,.5)';g.strokeRect(x0+.5,y0+.5,s,hh);
+  if(st.mini)return;
+  qHalo(g);g.font=`italic 18px ${SER}`;g.textAlign='right';qText(g,`w = ${qfx(w,2)}`,st.w-14,28,'#fff');g.font=`15px ${SER}`;qText(g,Math.abs(w)>=1?(w>0?'a single point: 1':'a single point: −1'):`a sphere of radius ${r.toFixed(3)}`,st.w-14,50,C.dim);g.restore();
+  /* this pane is the big one, so its caption is top left and the inset sits bottom right: Flatland goes bottom left */
+  const s=qFlatSize(st);qFlat(g,10,st.h-s*.55-10,s)}
+/* text with a dark halo, legible over the mesh */
+function qHalo(g){g.save();g.lineJoin='round';g.strokeStyle='rgba(8,9,11,.9)';g.lineWidth=4}
+function qText(g,t,x,y,col){g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
+const qFlatSize=st=>Math.round(Math.min(210,st.w*.46));
+/* how a ball passing through Flatland looks: a side view of the 3-sphere's slice, and what a Flatlander sees */
+function qFlat(g,x0,y0,s){const w=Q.w,r=Math.sqrt(Math.max(0,1-w*w)),hh=s*.55,R=hh*.34,cx=x0+s*.26,cy=y0+hh/2;g.save();g.fillStyle='rgba(0,0,0,.88)';g.fillRect(x0,y0,s,hh);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1;g.strokeRect(x0+.5,y0+.5,s,hh);
   const gr=g.createRadialGradient(cx-R*.35,cy-R*.35,R*.1,cx,cy,R);gr.addColorStop(0,'#9fd8c4');gr.addColorStop(1,'#3a6b5c');g.fillStyle=gr;g.globalAlpha=.85;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();g.globalAlpha=1;
   const py=cy-w*R;g.strokeStyle=C.yellow;g.lineWidth=1.5;g.beginPath();g.moveTo(x0+4,py);g.lineTo(x0+s*.5,py);g.stroke();if(r>0){g.strokeStyle=PINK;g.lineWidth=3;g.beginPath();g.moveTo(cx-r*R,py);g.lineTo(cx+r*R,py);g.stroke()}
   const fx=x0+s*.74;g.strokeStyle=PINK;g.lineWidth=2;if(r>.02){g.beginPath();g.arc(fx,cy,r*R,0,7);g.stroke()}else if(Math.abs(w)<=1){g.fillStyle=PINK;g.beginPath();g.arc(fx,cy,2.5,0,7);g.fill()}
   g.fillStyle=C.dim;g.font=`italic 11px ${SER}`;g.textAlign='center';g.fillText('side view',cx,y0+hh-5);g.fillText('Flatland sees',fx,y0+hh-5);g.restore()}
-function drawS3(){const st=Q2;const S=Math.min(st.w,st.h)*.2,TT=tools(st,S),{g,P,L,poly,T}=TT;g.clearRect(0,0,st.w,st.h);const q=getQ();
+function drawS3(){const st=Q2;st.mini=qMini(st);st.oy=0;const S=Math.min(st.w,st.h)*.2,TT=tools(st,S),{g,P,L,poly,T}=TT;g.clearRect(0,0,st.w,st.h);const q=getQ();
   const bg=g.createRadialGradient(st.w/2,st.h/2,10,st.w/2,st.h/2,Math.max(st.w,st.h)*.7);bg.addColorStop(0,'#13161a');bg.addColorStop(1,'#050607');g.fillStyle=bg;g.fillRect(0,0,st.w,st.h);
   EB.forEach(e=>poly(arc4(ONE,e,360),'rgba(255,255,255,.55)',1.1));
   if(Q.scene!=='multiply')ticks(TT);
   if(Q.scene==='slice'){const w=Q.w,rho=w<=-.9999?Infinity:Math.sqrt(Math.max(0,(1-w)/(1+w)));
     poly(Array.from({length:97},(_,k)=>{const a=k/96*2*Math.PI;return[Math.cos(a),Math.sin(a),0]}),'rgba(255,255,255,.18)',1,[3,4]);
     if(rho<.03)TT.dot([0,0,0],PINK,5);else if(rho<4.6)surface(TT,sphereGrid(rho),16,32,.3);
-    labels(TT);T([0,0,-.2],'1','#fff',18);
-    g.fillStyle='#fff';g.font=`italic 18px ${SER}`;g.textAlign='right';g.fillText(`w = ${w.toFixed(2)}`,st.w-14,28);g.font=`15px ${SER}`;g.fillStyle=C.dim;
-    g.fillText(rho>=4.6?'swelling past the edge, on its way to ∞':`projected radius ${rho.toFixed(3)}`,st.w-14,50);return}
+    labels(TT);T([0,0,-.2],'1','#fff',18);if(st.mini)return;
+    qHalo(g);g.font=`italic 18px ${SER}`;g.textAlign='right';qText(g,`w = ${qfx(w,2)}`,st.w-14,28,'#fff');g.font=`15px ${SER}`;
+    qText(g,rho>=4.6?'swelling out toward ∞':`projected radius ${rho.toFixed(3)}`,st.w-14,50,C.dim);g.restore();
+    /* the caption is bottom left and the inset bottom right here, so Flatland goes top left */
+    qFlat(g,10,10,qFlatSize(st));return}
   const u=qAxis(q),[e1,e2]=perp(u);
   surface(TT,sphereGrid(1,v=>sp(xf(pq(v)))),16,32,.26);
   g.save();g.shadowColor=C.yellow;g.shadowBlur=12;poly(arc4(ONE,pq(u),480),C.yellow,3.2);g.restore();
@@ -1028,27 +1057,35 @@ function drawS3(){const st=Q2;const S=Math.min(st.w,st.h)*.2,TT=tools(st,S),{g,P
   labels(TT);
   const one=sp(xf(ONE));if(Q.scene==='rotate'||Q.act==='conj')T([0,0,-.2],'1','#fff',18);
   const d=Q.scene==='rotate'?sp(q):one;if(d){TT.dot(d,PINK,6);const A=P(d);g.fillStyle=PINK;g.font=`italic 18px ${SER}`;const rt=A[0]>st.w-90;g.textAlign=rt?'right':'left';g.fillText(Q.scene==='rotate'?'q':Q.act==='conj'?'1 (fixed)':Q.act==='left'?'q·1':'1·q',A[0]+(rt?-10:10),A[1]-10)}
-  else{g.fillStyle=PINK;g.font=`italic 15px ${SER}`;g.textAlign='center';g.fillText('q = −1 is at infinity',st.w/2,st.h-34)}
-  readoutCanvas(g,st,q);inset(g,st,halfAngle())}
-const HELP={rotate:'Grab things: drag the cube to turn it, drag the pink q anywhere to pick any rotation (its direction is the axis, its distance the angle), drag the dashed circle to spin it, and drag empty space to orbit. Left: the rotation v ↦ q v q⁻¹ applied to a cube. Right: where q itself sits on the 3-sphere, squashed into 3D by stereographic projection, with 1 at the center and −1 at infinity. The yellow line is the great circle through 1 and q. Left-multiplying by q slides 1 along it to q, and spins the dashed circle by the same angle θ/2 (white spokes). The inset shows the complex-number version of that angle.',
- multiply:'Now every point p of the 3-sphere moves. Drag the pink point or the cube to steer q directly. Drag θ: under q·p, the yellow circle slides along itself, the dashed circle turns, and the whole mesh is dragged through the projection, labels and all. At θ = 360°, q = −1 sends everything to its antipode. Switch to q p q⁻¹: now 1 stays put and the sphere of i, j, k turns rigidly. That is the rotation on the left.',
- slice:'We can only see the 3-sphere one slice at a time. Cut it where the real part is w: the slice is an ordinary sphere of radius √(1 − w²). Sweep w and a ball appears from a point, swells, shrinks and vanishes, the way a ball passing through Flatland looks to a Flatlander (inset). Right: the same slices after projection. Starting from the point 1 they swell outward, and at w = −1 they reach infinity.'};
+  else if(!st.mini){qHalo(g);g.font=`italic 15px ${SER}`;g.textAlign='left';qText(g,'q = −1 is at infinity',12,st.h-40,PINK);g.restore()}
+  if(st.mini)return;readoutCanvas(g,st,q);inset(g,st,halfAngle())}
+const HELP={rotate:'Grab things: drag the cube to turn it, drag the pink q anywhere to pick any rotation (its direction is the axis, its distance the angle), drag the dashed circle to spin it, and drag empty space to orbit. Inset: the rotation v ↦ q v q⁻¹ applied to a cube. Main view: where q itself sits on the 3-sphere, squashed into 3D by stereographic projection, with 1 at the center and −1 at infinity. The yellow line is the great circle through 1 and q. Left-multiplying by q slides 1 along it to q, and spins the dashed circle by the same angle θ/2 (white spokes). The small square shows the complex-number version of that angle. Swap the two views with ⇄.',
+ multiply:'Now every point p of the 3-sphere moves. Drag the pink point or the cube to steer q directly. Drag θ: under q·p, the yellow circle slides along itself, the dashed circle turns, and the whole mesh is dragged through the projection, labels and all. At θ = 360°, q = −1 sends everything to its antipode. Switch to q p q⁻¹: now 1 stays put and the sphere of i, j, k turns rigidly. That is the cube’s rotation in the inset.',
+ slice:'We can only see the 3-sphere one slice at a time. Cut it where the real part is w: the slice is an ordinary sphere of radius √(1 − w²). Sweep w and a ball appears from a point, swells, shrinks and vanishes, the way a ball passing through Flatland looks to a Flatlander (the small box). Inset: the slice itself. Main view: the same slices after projection. Starting from the point 1 they swell outward, and at w = −1 they reach infinity.'};
 function setScene(s){Q.scene=s;stopSpin();for(const b of $('#qscene').children)b.classList.toggle('on',b.dataset.s===s);$('#qhelp').textContent=HELP[s];
   $('#qrotctl').hidden=s==='slice';$('#qslctl').hidden=s!=='slice';$('#qact').hidden=s!=='multiply';
-  $('#qcap1').textContent=s==='slice'?'the slice we can see (real part = w)':'v ↦ q v q⁻¹ acting on ℝ³';$('#qcap2').textContent=s==='slice'?'all slices, projected from −1':s==='multiply'?'every point p moved, then projected':'the 3-sphere, projected from −1';reqQ()}
-function readQ(){if(Q.scene==='slice'){const w=Q.w,r=Math.sqrt(Math.max(0,1-w*w));$('#qread').innerHTML=`slice: w = ${w.toFixed(2)}<br><small>Cut of S³ = sphere of radius √(1 − w²) = ${r.toFixed(3)}. After projection: radius √((1 − w)/(1 + w)) = ${w<=-.9999?'∞':Math.sqrt((1-w)/(1+w)).toFixed(3)}.</small>`;return}
+  const cap=(id,f,m)=>$(id).innerHTML=`<span class="cf">${f}</span><span class="cm">${m}</span>`;
+  cap('#qcap1',s==='slice'?'the slice we can see (real part = w)':'v ↦ q v q⁻¹ acting on ℝ³',s==='slice'?'the slice at w':'q v q⁻¹ on ℝ³');
+  cap('#qcap2',s==='slice'?'all slices, projected from −1':s==='multiply'?'every point p moved, then projected':'the 3-sphere, projected from −1',s==='slice'?'projected':s==='multiply'?'p moved':'S³ projected');reqQ()}
+function readQ(){if(Q.scene==='slice'){const w=Q.w,r=Math.sqrt(Math.max(0,1-w*w));$('#qread').innerHTML=`slice: w = ${qfx(w,2)}<br><small>Cut of S³ = sphere of radius √(1 − w²) = ${r.toFixed(3)}. After projection: radius √((1 − w)/(1 + w)) = ${w<=-.9999?'∞':Math.sqrt((1-w)/(1+w)).toFixed(3)}.</small>`;return}
   const q=getQ(),f=v=>Math.abs(v).toFixed(3),sg=v=>v<0?'−':'+',th=2*halfAngle();
-  $('#qread').innerHTML=`q = <span style="color:${C.yellow}">${q[0]<0?'−':''}${f(q[0])}</span> <span style="color:${C.green}">${sg(q[1])} ${f(q[1])}<i>i</i></span> <span style="color:${C.red}">${sg(q[2])} ${f(q[2])}<i>j</i></span> <span style="color:${C.blue}">${sg(q[3])} ${f(q[3])}<i>k</i></span><br><small>θ = ${th.toFixed(0)}°: the cube turns ${(th%360).toFixed(0)}°, while 1 slides θ/2 = ${(th/2).toFixed(0)}° along the yellow circle.${Q.mode==='raw'?` Raw |q| = ${Math.hypot(...Q.raw).toFixed(3)}, normalized.`:''}</small>`}
+  $('#qread').innerHTML=`q = <span style="color:${C.yellow}">${q[0]<0?'−':''}${f(q[0])}</span> <span style="color:${C.green}">${sg(q[1])} ${f(q[1])}<i>i</i></span> <span style="color:${C.red}">${sg(q[2])} ${f(q[2])}<i>j</i></span> <span style="color:${C.blue}">${sg(q[3])} ${f(q[3])}<i>k</i></span><br><small>${qSays(th)}${qRawNote()}</small>`}
+function qSays(th){const t=Math.round(th),c=Math.round(th%360)%360,h=Math.round(th/2);
+  if(Q.scene==='rotate')return`θ = ${t}°: the cube turns ${c}°, while 1 slides θ/2 = ${h}° along the yellow circle.`;
+  if(Q.act==='conj')return`θ = ${t}°: q p q⁻¹ keeps 1 and −1 fixed and turns the sphere of ±i, ±j, ±k by ${c}°, the cube's rotation.`;
+  return`θ = ${t}°: ${Q.act==='left'?'q·p':'p·q'} moves every point p by θ/2 = ${h}° along a great circle. 1 goes to q along the yellow one, and the dashed circle turns by θ/2 ${Q.act==='left'?'too':'the opposite way'}.`}
+function qRawNote(){if(Q.mode!=='raw')return'';const n=Math.hypot(...Q.raw);
+  return n<1e-9?' All four parts are 0, and 0 has no direction, so it is no rotation: showing q = 1 until a part is nonzero.':Math.abs(n-1)<5e-4?' |q| = 1 already.':` Raw |q| = ${n.toFixed(3)}; q is divided by it to land on the 3-sphere.`}
 function qchg(){reqQ()}
 const reqQ=raf(()=>{if(Q1.w){Q.scene==='slice'?drawSliceLeft():drawCube()}if(Q2.w)drawS3();readQ()});
 const Q1=canv('#qc1',reqQ),Q2=canv('#qc2',reqQ);
 function unproj(st,S,X,Y,depth){const cy=Math.cos(Q.yaw),sy=Math.sin(Q.yaw),cp=Math.cos(Q.pitch),spp=Math.sin(Q.pitch),f=11/(11+depth);
-  const x1=(X-st.w/2)/(S*f),z2=-(Y-st.h/2)/(S*f),y2=depth;const y1=y2*cp+z2*spp,z1=-y2*spp+z2*cp;return[x1*cy+y1*sy,-x1*sy+y1*cy,z1]}
+  const x1=(X-st.w/2)/(S*f),z2=-(Y-qcy(st))/(S*f),y2=depth;const y1=y2*cp+z2*spp,z1=-y2*spp+z2*cp;return[x1*cy+y1*sy,-x1*sy+y1*cy,z1]}
 function view2world(v){const cy=Math.cos(Q.yaw),sy=Math.sin(Q.yaw),cp=Math.cos(Q.pitch),spp=Math.sin(Q.pitch);const[x1,y2,z2]=v;const y1=y2*cp+z2*spp,z1=-y2*spp+z2*cp;return[x1*cy+y1*sy,-x1*sy+y1*cy,z1]}
 function setQuat(q){const n=Math.hypot(...q)||1;q=q.map(v=>v/n);
   if(Q.mode==='raw'){Q.raw=q.slice();sR.forEach((s,i)=>s.set(q[i],true))}
-  else{const v=Math.hypot(q[1],q[2],q[3]);if(v>1e-6){sAz.set((Math.atan2(q[2],q[1])*180/Math.PI+360)%360,true);sEl.set(Math.asin(Math.max(-1,Math.min(1,q[3]/v)))*180/Math.PI,true)}sTh.set(2*Math.atan2(v,q[0])*180/Math.PI,true)}reqQ()}
-const S1=()=>Math.min(Q1.w,Q1.h)*.26,S2=()=>Math.min(Q2.w,Q2.h)*.2;
+  else qAxisSet(q);reqQ()}
+const S1=()=>Math.min(Q1.w,Q1.h)*(Q1.mini?.23:.26),S2=()=>Math.min(Q2.w,Q2.h)*.2;
 /* right canvas: drag q, drag the dashed circle, or orbit */
 {const st=Q2;let mode=null,last=null,t0=0,th0=0,depth=0;
   const qDraggable=()=>Q.scene==='rotate'||(Q.scene==='multiply'&&Q.act!=='conj');
@@ -1066,70 +1103,74 @@ const S1=()=>Math.min(Q1.w,Q1.h)*.26,S2=()=>Math.min(Q2.w,Q2.h)*.2;
   st.cv.addEventListener('pointermove',e=>{if(mode||Q.scene==='slice')return;const[X,Y]=pos(st,e),P=sp(getQ());let c='grab';if(P){const A=proj(st,P,S2());if(Math.hypot(A[0]-X,A[1]-Y)<18)c='move'}st.cv.style.cursor=c})}
 /* left canvas: trackball the cube, or orbit */
 {const st=Q1;let mode=null,last=null,av=null;
-  const ball=(X,Y)=>{const R=S1()*1.25,x=(X-st.w/2)/R,y=-(Y-st.h/2)/R,d=x*x+y*y;const z=d<1?Math.sqrt(1-d):0,n=Math.hypot(x,y,z)||1;return view2world([x/n,-z/n,y/n])};
+  const ball=(X,Y)=>{const R=S1()*1.25,x=(X-st.w/2)/R,y=-(Y-qcy(st))/R,d=x*x+y*y;const z=d<1?Math.sqrt(1-d):0,n=Math.hypot(x,y,z)||1;return view2world([x/n,-z/n,y/n])};
   st.cv.addEventListener('pointerdown',e=>{stopSpin();st.cv.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY];const[X,Y]=pos(st,e);
-    if(Q.scene!=='slice'&&Math.hypot(X-st.w/2,Y-st.h/2)<S1()*1.05){mode='ball';av=ball(X,Y)}else mode='orbit'});
-  st.cv.addEventListener('pointermove',e=>{const[X,Y]=pos(st,e);if(!mode){st.cv.style.cursor=Q.scene!=='slice'&&Math.hypot(X-st.w/2,Y-st.h/2)<S1()*1.05?'move':'grab';return}
+    if(Q.scene!=='slice'&&Math.hypot(X-st.w/2,Y-qcy(st))<S1()*1.05){mode='ball';av=ball(X,Y)}else mode='orbit'});
+  st.cv.addEventListener('pointermove',e=>{const[X,Y]=pos(st,e);if(!mode){st.cv.style.cursor=Q.scene!=='slice'&&Math.hypot(X-st.w/2,Y-qcy(st))<S1()*1.05?'move':'grab';return}
     if(mode==='orbit'){Q.yaw+=(e.clientX-last[0])*.01;Q.pitch=Math.max(-1.45,Math.min(1.45,Q.pitch+(e.clientY-last[1])*.01));last=[e.clientX,e.clientY];reqQ();return}
     const bv=ball(X,Y),ax=[av[1]*bv[2]-av[2]*bv[1],av[2]*bv[0]-av[0]*bv[2],av[0]*bv[1]-av[1]*bv[0]],sn=Math.hypot(...ax),cs=av[0]*bv[0]+av[1]*bv[1]+av[2]*bv[2];if(sn<1e-6)return;
     const ang=Math.atan2(sn,cs),h=ang/2,r=[Math.cos(h),...ax.map(v=>v/sn*Math.sin(h))];setQuat(qmul(r,getQ()));av=bv});
   const up=()=>mode=null;st.cv.addEventListener('pointerup',up);st.cv.addEventListener('pointercancel',up)}
-function stopSpin(){if(Q.spin){cancelAnimationFrame(Q.spin);Q.spin=null}const b=document.getElementById('qpass');if(b)b.textContent='Pass S³ through our space'}
+function stopSpin(){if(Q.spin){cancelAnimationFrame(Q.spin);Q.spin=null}const b=document.getElementById('qpass'),c=document.getElementById('qspin');if(b)b.textContent='Pass S³ through our space';if(c)c.textContent='Spin 0° → 720°'}
 function setMode(m){if(m===Q.mode)return;const q=getQ();Q.mode=m;for(const b of $('#qmode').children)b.classList.toggle('on',b.dataset.m===m);
   $('#qaxis').hidden=m!=='axis';$('#qraw').hidden=m!=='raw';
   if(m==='raw'){Q.raw=q.slice();sR.forEach((s,i)=>s.set(q[i],true))}
-  else{const v=Math.hypot(q[1],q[2],q[3]);if(v>1e-6){sAz.set((Math.atan2(q[2],q[1])*180/Math.PI+360)%360,true);sEl.set(Math.asin(Math.max(-1,Math.min(1,q[3]/v)))*180/Math.PI,true)}sTh.set(2*Math.atan2(v,q[0])*180/Math.PI,true)}reqQ()}
+  else qAxisSet(q);reqQ()}
 $('#qmode').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){stopSpin();setMode(m)}});
 $('#qscene').addEventListener('click',e=>{const s=e.target.dataset.s;if(s)setScene(s)});
 $('#qact').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;Q.act=a;for(const b of $('#qact').children)b.classList.toggle('on',b.dataset.a===a);reqQ()});
 for(const s of[sAz,sEl,sTh,sW])s.el.addEventListener('pointerdown',stopSpin);
-function animate(dur,fn){stopSpin();const t0=performance.now();const step=t=>{const u=Math.min(1,(t-t0)/(reduce?1:dur));fn(u);reqQ();Q.spin=u<1?requestAnimationFrame(step):null};Q.spin=requestAnimationFrame(step)}
-$('#qspin').onclick=()=>{setMode('axis');animate(10000,u=>sTh.set(u*720,true))};
+/* the user asked for these, so they play even under reduced motion (just quicker); on wall-clock time, and they stop when the tab is left */
+function animate(dur,fn){stopSpin();const t0=performance.now(),D=reduce?dur/3:dur;const step=()=>{if(!active('quaternions')){stopSpin();return}const u=Math.min(1,(performance.now()-t0)/D);fn(u);reqQ();if(u<1)Q.spin=requestAnimationFrame(step);else{Q.spin=null;stopSpin()}};Q.spin=requestAnimationFrame(step)}
+$('#qspin').onclick=e=>{if(Q.spin){stopSpin();return}setMode('axis');animate(10000,u=>sTh.set(u*720,true));e.currentTarget.textContent='Stop'};
 $('#qpass').onclick=e=>{if(Q.spin){stopSpin();return}const b=e.currentTarget,t0=performance.now(),P=10000,ph=Math.acos(Math.max(-1,Math.min(1,-Q.w)));b.textContent='Stop';
-  const f=t=>{Q.w=-Math.cos(ph+2*Math.PI*(t-t0)/P);sW.set(Q.w,true);reqQ();Q.spin=requestAnimationFrame(f)};Q.spin=requestAnimationFrame(f)};
+  const f=()=>{if(!active('quaternions')){stopSpin();return}Q.w=-Math.cos(ph+2*Math.PI*(performance.now()-t0)/P);sW.set(Q.w,true);reqQ();Q.spin=requestAnimationFrame(f)};Q.spin=requestAnimationFrame(f)};
 $('#qneg').onclick=()=>{stopSpin();if(Q.mode==='axis')sTh.set((sTh.v+360)%720.0001,true);else{Q.raw=Q.raw.map(v=>-v);sR.forEach((s,i)=>s.set(Q.raw[i],true))}reqQ()};
 $('#qlock').onclick=e=>{Q.lockAxis=!Q.lockAxis;e.target.textContent='Drag q: '+(Q.lockAxis?'along the line':'free')};
 $('#qview').onclick=()=>{Q.yaw=-.8;Q.pitch=.36;reqQ()};
 setScene('rotate');
+window.mathExplorer=Object.assign(window.mathExplorer||{},{quaternions:{state:()=>({scene:Q.scene,mode:Q.mode,act:Q.act,spinning:!!Q.spin,theta:Q.mode==='axis'?sTh.v:thetaOf(getQ()),q:getQ(),w:Q.w})}});
 
 /* ================= P-ADIC ================= */
 const PR=[2,3,5,7,11,13],MAXL=64;
-const PA={p:3,k:5,col:'level',view:'balls',X:null,Y:null,L0:0,res:0n,cam:{x:0,y:0,s:1},tw:null,seq:null,dot:null,common:null};
+const PA={p:3,k:5,kWant:5,msg:'',labs:[],col:'level',view:'balls',X:null,Y:null,L0:0,res:0n,cam:{x:0,y:0,s:1},tw:null,seq:null,dot:null,common:null};
 const sP=slider($('#pslid'),{id:'p-p',label:'Prime p',min:0,max:5,step:1,value:1,fmt:i=>PR[i],on:()=>{PA.p=PR[sP.v];fixDepth();ptop();pupdate()}});
-const sK=slider($('#pslid'),{id:'p-k',label:'Tree depth',min:1,max:10,step:1,value:5,on:v=>{PA.k=v;reqP()}});
-function fixDepth(){const m=Math.max(1,Math.floor(Math.log(2200)/Math.log(PA.p)));sK.el.max=m;if(PA.k>m)PA.k=m;sK.set(PA.k,true)}
+const sK=slider($('#pslid'),{id:'p-k',label:'Tree depth',min:1,max:10,step:1,value:5,on:v=>{PA.k=PA.kWant=v;reqP()}});
+/* a big p caps the depth (at most ~2200 leaves); a smaller p gives back the depth the user chose */
+function fixDepth(){const m=Math.max(1,Math.floor(Math.log(2200)/Math.log(PA.p)));sK.el.max=m;PA.k=Math.min(PA.kWant,m);sK.set(PA.k,true)}
 const PB=()=>BigInt(PA.p),pw=n=>PB()**BigInt(n);
 const hue=d=>`hsl(${(195+d*360/PA.p)%360} 72% 62%)`;
 const dch=d=>d<10?String(d):'ABC'[d-10];
 function tail(v,n){let s='',t=v;for(let i=0;i<n;i++){s=dch(Number(t%PB()))+s;t/=PB()}return s}
-const labTxt=v=>v<1000000n?v.toString():'…'+tail(v,5);
+/* a ball at level L holds the numbers ending in its L digits. Small residues read best as plain numbers; past that, show the NEWEST
+   digits (they tell neighbors apart: every ball in a zoomed view shares the older ones), with … for the older digits */
+function labTxt(v,L){if(v<1000000n)return v.toString();const k=Math.min(5,L),pk=pw(L-k),hi=v/pk;return'…'+tail(hi,k)+(L>k?'…':'')}
 const STEP=()=>PA.view==='squares'?2:1;
 /* children of a node at absolute level L, in that node's own frame (node = unit disk or the square [-1,1]^2) */
 function kids(L){const p=PA.p,out=[];
   if(PA.view==='squares'){const sc=.94/p;for(let d1=0;d1<p;d1++)for(let d0=0;d0<p;d0++)out.push({ds:[d0,d1],x:-1+(2*d0+1)/p,y:1-(2*d1+1)/p,s:sc});return out}
   const s=Math.sin(Math.PI/p),a=1/(1+s),r=.9*s/(1+s),base=-Math.PI/2+L*Math.PI/p;for(let d=0;d<p;d++){const t=base+2*Math.PI*d/p;out.push({ds:[d],x:a*Math.cos(t),y:a*Math.sin(t),s:r})}return out}
 const inShape=(px,py)=>PA.view==='squares'?Math.abs(px)<=1&&Math.abs(py)<=1:px*px+py*py<=1;
-function geomP(){const st=PC;return{R:Math.min(st.w,st.h)*.47,cx:st.w/2,cy:st.h/2}}
+function geomP(){const st=PC,m=Math.min(st.w,st.h);return PA.view==='squares'?{R:Math.max(40,m/2-38),cx:st.w/2,cy:st.h/2+4}:{R:m*.47,cx:st.w/2,cy:st.h/2}}
 function w2s(x,y){const{R,cx,cy}=geomP(),k=R/PA.cam.s;return[cx+(x-PA.cam.x)*k,cy+(y-PA.cam.y)*k]}
 function s2w(X,Y){const{R,cx,cy}=geomP(),k=PA.cam.s/R;return[PA.cam.x+(X-cx)*k,PA.cam.y+(Y-cy)*k]}
 function digitsAt(I,L,n){if(!I||I.out||!I.dig)return null;const o=[];for(let i=0;i<n;i++){const d=I.dig[L+i];if(d===undefined)return null;o.push(d)}return o}
 function inRoot(I){if(!I||I.out)return false;return I.mod%pw(PA.L0)===PA.res}
 function normalize(){const step=STEP();let guard=0;
   while(guard++<200){if(PA.L0+step>MAXL){PA.cam.s=Math.max(PA.cam.s,.02);break}
-    const c=kids(PA.L0).find(k=>PA.cam.s<k.s*.9&&inShape((PA.cam.x-k.x)/k.s,(PA.cam.y-k.y)/k.s));if(!c)break;
+    const c=kids(PA.L0).find(k=>PA.cam.s<k.s*1.1&&inShape((PA.cam.x-k.x)/k.s,(PA.cam.y-k.y)/k.s));if(!c)break;
     PA.cam={x:(PA.cam.x-c.x)/c.s,y:(PA.cam.y-c.y)/c.s,s:PA.cam.s/c.s};c.ds.forEach((d,i)=>{PA.res+=pw(PA.L0+i)*BigInt(d)});PA.L0+=step;onReroot()}
   while(PA.L0>=step&&PA.cam.s>1.5){PA.L0-=step;const ds=[];for(let i=0;i<step;i++)ds.push(Number((PA.res/pw(PA.L0+i))%PB()));PA.res%=pw(PA.L0);
     const c=kids(PA.L0).find(k=>k.ds.every((d,i)=>d===ds[i]));PA.cam={x:c.x+PA.cam.x*c.s,y:c.y+PA.cam.y*c.s,s:PA.cam.s*c.s};onReroot()}
   if(PA.L0===0){PA.cam.s=Math.min(PA.cam.s,1.4);PA.cam.x=Math.max(-1.4,Math.min(1.4,PA.cam.x));PA.cam.y=Math.max(-1.4,Math.min(1.4,PA.cam.y))}}
 let rerootPending=false;function onReroot(){rerootPending=true}
 function ptop(){PA.tw=null;PA.L0=0;PA.res=0n;PA.cam={x:0,y:0,s:1};PA.dot=null;reqP()}
-function glide(target){const c0={...PA.cam},s1=target.s;if(reduce){PA.cam={x:target.x,y:target.y,s:s1};normalize();pupdate();return}
-  PA.tw={c0,t:target,t0:performance.now()};reqP()}
-function stepTween(){const T=PA.tw;if(!T)return false;const u=Math.min(1,(performance.now()-T.t0)/700),e=u<.5?2*u*u:1-2*(1-u)*(1-u);
+function glide(target){PA.tw={c0:{...PA.cam},t:target,t0:performance.now()};reqP()}
+function stepTween(){const T=PA.tw;if(!T)return false;const u=Math.min(1,(performance.now()-T.t0)/(reduce?260:700)),e=u<.5?2*u*u:1-2*(1-u)*(1-u);
   const ls=Math.log(T.c0.s)+(Math.log(T.t.s)-Math.log(T.c0.s))*e,s=Math.exp(ls),den=T.c0.s-T.t.s,f=Math.abs(den)<1e-12?e:(T.c0.s-s)/den;
   PA.cam={x:T.c0.x+(T.t.x-T.c0.x)*f,y:T.c0.y+(T.t.y-T.c0.y)*f,s};if(u>=1){PA.tw=null;normalize();pupdate()}return true}
 /* drawing: balls / squares with continuous camera */
-function drawNest(g){const st=PC,{R}=geomP(),p=PA.p,sq=PA.view==='squares',step=STEP(),pl0=pw(PA.L0);let budget=40000;PA.xs=null;PA.ys=null;PA.cm=null;
+function drawNest(g){const st=PC,{R}=geomP(),p=PA.p,sq=PA.view==='squares',step=STEP(),pl0=pw(PA.L0);let budget=40000;PA.xs=null;PA.ys=null;PA.cm=null;PA.labs=[];
   const xin=inRoot(PA.X),yin=inRoot(PA.Y),comL=PA.common==null?-1:PA.common;
   function node(ox,oy,sc,L,res,mx,my,dig,depth){if(--budget<0)return;const[X,Y]=w2s(ox,oy),rp=sc*R/PA.cam.s;
     if(X+rp<0||Y+rp<0||X-rp>st.w||Y-rp>st.h||rp<.6)return;
@@ -1145,15 +1186,15 @@ function drawNest(g){const st=PC,{R}=geomP(),p=PA.p,sq=PA.view==='squares',step=
       if(okx){const dx=digitsAt(PA.X,L,nds.length);okx=!!dx&&dx.every((d,i)=>d===nds[i])}if(oky){const dy=digitsAt(PA.Y,L,nds.length);oky=!!dy&&dy.every((d,i)=>d===nds[i])}
       node(ox+k.x*sc,oy+k.y*sc,k.s*sc,L+nds.length,r2,okx,oky,nds[nds.length-1],depth+1)}
     if(showLab)lab();
-    function lab(){const t=labTxt(res);g.fillStyle='rgba(235,233,228,.9)';g.font=`${Math.max(9,Math.min(16,rp*.5,rp*2.4/Math.max(2,t.length)))|0}px ${SER}`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,X,Y);g.textBaseline='alphabetic'}}
+    function lab(){const t=labTxt(res,L);if(PA.labs.length<400)PA.labs.push(t);g.fillStyle='rgba(235,233,228,.9)';g.font=`${Math.max(9,Math.min(16,rp*.5,rp*2.4/Math.max(2,t.length)))|0}px ${SER}`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,X,Y);g.textBaseline='alphabetic'}}
   node(0,0,1,PA.L0,PA.res,xin,yin,-1,0);
   const ring=(o,col,w)=>{if(!o)return;g.save();g.strokeStyle=col;g.shadowColor=col;g.shadowBlur=10;g.lineWidth=w;g.beginPath();if(sq)g.rect(o.X-o.rp,o.Y-o.rp,2*o.rp,2*o.rp);else g.arc(o.X,o.Y,o.rp,0,7);g.stroke();g.restore()};
   ring(PA.ys,C.teal,2.5);ring(PA.xs,C.yellow,3);
   if(PA.cm&&PA.common!=null&&PA.common!==Infinity){g.save();g.strokeStyle='#fff';g.setLineDash([6,4]);g.lineWidth=2;const o=PA.cm,pad=5;g.beginPath();if(sq)g.rect(o.X-o.rp-pad,o.Y-o.rp-pad,2*(o.rp+pad),2*(o.rp+pad));else g.arc(o.X,o.Y,o.rp+pad,0,7);g.stroke();g.restore()}
-  const dot=(o,col,l)=>{if(!o)return;g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=14;g.beginPath();g.arc(o.X,o.Y,Math.max(4,Math.min(8,o.rp*.35)),0,7);g.fill();g.restore();g.fillStyle=col;g.font=`italic 18px ${SER}`;g.textAlign='left';g.fillText(l,o.X+10,o.Y-10)};
+  const dot=(o,col,l)=>{if(!o)return;g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=14;g.beginPath();g.arc(o.X,o.Y,Math.max(4,Math.min(8,o.rp*.35)),0,7);g.fill();g.restore();g.font=`italic 18px ${SER}`;g.textAlign='left';const lx=Math.min(st.w-14,Math.max(4,o.X+10)),ly=Math.min(st.h-6,Math.max(18,o.Y-10));g.save();g.lineWidth=4;g.lineJoin='round';g.strokeStyle='rgba(8,9,11,.85)';g.strokeText(l,lx,ly);g.restore();g.fillStyle=col;g.fillText(l,lx,ly)};
   if(PA.ys)dot(PA.ys,C.teal,'y');
   if(PA.xs){const t=PA.xs;if(!PA.dot)PA.dot={X:t.X,Y:t.Y};const k=reduce?1:.2;PA.dot.X+=(t.X-PA.dot.X)*k;PA.dot.Y+=(t.Y-PA.dot.Y)*k;dot({X:PA.dot.X,Y:PA.dot.Y,rp:t.rp},C.yellow,'x');if(Math.hypot(t.X-PA.dot.X,t.Y-PA.dot.Y)>.5)reqP()}}
-function drawTree(g){const st=PC,p=PA.p,K=PA.k,N=p**K,small=st.w<520,cx=st.w/2,cy=st.h/2+(small?20:4),R=Math.min(st.w,st.h)*(small?.36:.43),A=.55,TH=Math.tanh(A*K);
+function drawTree(g){const st=PC,p=PA.p,K=PA.k,N=p**K,small=st.w<520,cx=st.w/2,cy=st.h/2+(small?26:14),R=Math.min(st.w,st.h)*(small?.34:.40),A=.55,TH=Math.tanh(A*K);
   /* node position: angle = center of its block of leaves, radius grows like tanh(level) so levels crowd toward the boundary circle */
   const at=(L,start,width)=>{const ang=-Math.PI/2+2*Math.PI*(start+width/2)/N,r=L===0?0:Math.tanh(A*L)/TH;return[r*Math.cos(ang),r*Math.sin(ang)]};
   const S=z=>[cx+z[0]*R,cy+z[1]*R];
@@ -1185,7 +1226,9 @@ function pdraw(){const st=PC;if(!st.w)return;const g=st.ctx;g.fillStyle='#08090b
   if(PA.view==='tree'){drawTree(g);return}
   const anim=stepTween();drawNest(g);if(anim)reqP();
   if(rerootPending){rerootPending=false;pupdate()}
-  g.fillStyle=C.dim;g.font=`italic 14px ${SER}`;g.textAlign='right';g.fillText(PA.L0?`inside the piece of numbers ending …${tail(PA.res,Math.min(PA.L0,10))} (${PA.L0} digit${PA.L0>1?'s':''} fixed)`:'tap to glide in; scroll or pinch to zoom',st.w-12,st.h-12)}
+  const tl=PA.L0?'…'+tail(PA.res,Math.min(PA.L0,10)):'',nd=`${PA.L0} digit${PA.L0>1?'s':''}`,
+    opts=PA.L0?[`inside the piece of numbers ending ${tl} (${nd} fixed)`,`numbers ending ${tl} (${nd} fixed)`,`ending ${tl} (${nd})`]:[`tap a ${PA.view==='squares'?'square':'ball'} to glide in; scroll or pinch to zoom`,`tap a ${PA.view==='squares'?'square':'ball'} to glide in`];
+  g.font=`italic 14px ${SER}`;const t=opts.find(o=>g.measureText(o).width<=st.w-24)||opts[opts.length-1];g.textAlign='right';g.save();g.lineWidth=4;g.lineJoin='round';g.strokeStyle='rgba(8,9,11,.85)';g.strokeText(t,st.w-12,st.h-12);g.restore();g.fillStyle=C.dim;g.fillText(t,st.w-12,st.h-12)}
 const bgcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
 function parseQ(s){s=(s||'').replace(/\s+/g,'').replace(/[−–]/g,'-');if(!s)return null;if(s.length>160)return undefined;const m=s.match(/^(-?\d+)(?:\/(-?\d+))?$/);if(!m)return undefined;
   let a=BigInt(m[1]),b=BigInt(m[2]||'1');if(b===0n)return undefined;if(b<0n){a=-a;b=-b}const g=bgcd(a<0n?-a:a,b);return{a:a/g,b:b/g}}
@@ -1201,7 +1244,8 @@ function pupdate(){const D=Math.max(24,PA.L0+48);const xs=parseQ($('#px').value)
   let h=PA.L0&&PA.view!=='tree'?`<small>Zoomed in ${PA.L0} digits: every number in view ends in …${tail(PA.res,PA.L0)}<sub>(${p})</sub>.</small><br>`:'';
   h+=show('x',xs,PA.X)+show('y',ys,PA.Y);
   if(xs&&ys&&!PA.X.out&&!PA.Y.out){const d={a:xs.a*ys.b-ys.a*xs.b,b:xs.b*ys.b};const v=d.a===0n?Infinity:vp(d.a,PB())-vp(d.b,PB());PA.common=v;
-    h+=`|x − y|<sub>${p}</sub> = ${ex(v)}<br><small>${v===Infinity?'x and y are the same p-adic number.':`They agree in the last ${v} digit${v===1?'':'s'}: the white mark is the smallest piece holding both.`}</small>`}else PA.common=null;
+    h+=`|x − y|<sub>${p}</sub> = ${ex(v)}<br><small>${v===Infinity?'x and y are the same p-adic number.':v===0?`Their last digits already differ, so they are as far apart as two ${p}-adic integers get: the only piece holding both is all of ℤ<sub>${p}</sub>.`:`They agree in the last ${v} digit${v===1?'':'s'}: the white mark is the smallest piece holding both.`}</small>`}else PA.common=null;
+  if(PA.msg)h=`<span style="color:${C.yellow}">${PA.msg}</span><br>`+h;
   $('#pread').innerHTML=h||'<small>Enter x and y.</small>';reqP()}
 const reqP=raf(pdraw);
 const PC=canv('#pc',()=>reqP());
@@ -1220,12 +1264,15 @@ function tapTarget(X,Y){const{R}=geomP();let[wx,wy]=s2w(X,Y),ox=0,oy=0,sc=1,L=PA
   cv.addEventListener('wheel',e=>{if(PA.view==='tree')return;e.preventDefault();PA.tw=null;const[X,Y]=pos(PC,e);zoomAtScreen(X,Y,Math.pow(1.0015,e.deltaY))},{passive:false})}
 $('#pz-out').onclick=()=>{const c=PA.cam;glide({x:c.x,y:c.y,s:c.s*PA.p**STEP()*1.2})};
 $('#pz-top').onclick=()=>{if(PA.L0===0){glide({x:0,y:0,s:1})}else{ptop();pupdate()}};
-$('#pz-x').onclick=()=>{if(!inRoot(PA.X)){ptop();pupdate();return}const t=PA.xs;if(!t)return;const[wx,wy]=s2w(t.X,t.Y),ws=t.rp*PA.cam.s/geomP().R;
+$('#pz-x').onclick=()=>{PA.msg='';if(!PA.X||PA.X.out){PA.msg=PA.X?`x is not a ${PA.p}-adic integer (|x|<sub>${PA.p}</sub> &gt; 1): it has digits after the ${PA.p}-adic point, so no ball of ℤ<sub>${PA.p}</sub> holds it. Try an integer, or a fraction whose bottom is not divisible by ${PA.p}.`:'Enter an x to glide toward.';pupdate();return}
+  if(!inRoot(PA.X)){ptop();pupdate();return}const t=PA.xs;if(!t)return;const[wx,wy]=s2w(t.X,t.Y),ws=t.rp*PA.cam.s/geomP().R;
   const ds=digitsAt(PA.X,PA.L0,1);glide(PA.cam.s>ws*1.5?{x:wx,y:wy,s:ws*1.08}:{x:wx,y:wy,s:ws/PA.p})};
 $('#pview').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;PA.view=v;for(const b of $('#pview').children)b.classList.toggle('on',b.dataset.v===v);
   sK.el.parentNode.hidden=v!=='tree';$('#pzoom').hidden=v==='tree';$('#pnote').hidden=v==='tree';
-  $('#pcap').textContent={balls:'ℤₚ as nested balls; each ball splits into p by the next digit',squares:'ℤₚ as nested squares: each square splits into p × p by the next two digits',tree:'ℤₚ as a tree in the hyperbolic disk: x and y are close when their branches split late'}[v];ptop();pupdate()});
-$('#px').addEventListener('input',pupdate);$('#py').addEventListener('input',pupdate);
+  $('#pcap').innerHTML={balls:'ℤₚ as nested balls<span class="cs">; each ball splits into p by the next digit</span>',squares:'ℤₚ as nested squares<span class="cs">: each splits into p × p by the next two digits</span>',tree:'ℤₚ as a tree in the hyperbolic disk<span class="cs">: x and y are close when their branches split late</span>'}[v];
+  /* the tree has nothing to drag, so a finger on it can scroll the page */
+  PC.cv.closest('.fig').style.touchAction=v==='tree'?'pan-y':'';PA.msg='';ptop();pupdate()});
+$('#px').addEventListener('input',()=>{PA.msg='';pupdate()});$('#py').addEventListener('input',pupdate);
 $('#pcol').addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;PA.col=c;for(const b of $('#pcol').children)b.classList.toggle('on',b.dataset.c===c);reqP()});
 function seqStop(){if(PA.seq){clearInterval(PA.seq);PA.seq=null}}
 function seqRun(gen,limit){seqStop();let n=0;const tick=()=>{if(!active('padic'))return;const[x,y]=gen(n);$('#px').value=x;$('#py').value=y;pupdate();n++;if(limit!=null&&n>limit)seqStop()};tick();PA.seq=setInterval(tick,850)}
@@ -1234,6 +1281,7 @@ $('#sq-pow').onclick=()=>seqRun(n=>[String(PB()**BigInt(n)),'0'],10);
 $('#sq-geo').onclick=()=>seqRun(n=>[String((PB()**BigInt(n+1)-1n)/BigInt(PA.p-1)),`-1/${PA.p-1}`],10);
 $('#sq-stop').onclick=seqStop;
 fixDepth();sK.el.parentNode.hidden=true;pupdate();
+window.mathExplorer=Object.assign(window.mathExplorer||{},{padic:{state:()=>({p:PA.p,k:PA.k,view:PA.view,L0:PA.L0,res:PA.res.toString(),labels:PA.labs.slice(),gliding:!!PA.tw})}});
 
 /* ================= COLLATZ ================= */
 const Z={q:3,c:1,d:2,N:1500,ae:8.6,ao:16,max:800,hl:27,orb:[],cycles:[],esc:[],depth:0,maxLen:0,raf:0,bb:null,fit:null,hlo:null,inited:false};
@@ -1446,7 +1494,7 @@ vec2 cpow(vec2 z,vec2 n){float r=length(z);if(r<1e-30)return vec2(0.);float th=a
 vec3 pal(float t){t=clamp(t,0.,1.);
   if(uPal==0){vec3 a=vec3(.03,.05,.12),b=vec3(.10,.33,.55),c=vec3(.35,.77,.87),d=vec3(.98,.86,.35);return t<.4?mix(a,b,t/.4):t<.75?mix(b,c,(t-.4)/.35):mix(c,d,(t-.75)/.25);}
   if(uPal==1){vec3 a=vec3(.05,.02,.06),b=vec3(.45,.06,.32),c=vec3(.95,.38,.18),d=vec3(1.,.9,.6);return t<.4?mix(a,b,t/.4):t<.75?mix(b,c,(t-.4)/.35):mix(c,d,(t-.75)/.25);}
-  return .5+.5*cos(6.2831*(t*1.5+vec3(0.,.33,.67)));}
+  return .5+.5*cos(6.2831*(t*1.5+vec3(.33,.67,0.)));}
 void main(){vec2 p=uCenter+(gl_FragCoord.xy-.5*uRes)*(2.*uScale/uRes.y);
   vec2 c=uC,z=uZ0,n=uN;if(uMode==0)c=p;else if(uMode==1)z=p;else n=p;
   float nr=floor(n.x+.5);bool ip=abs(n.y)<1e-5&&abs(n.x-nr)<1e-5&&nr>=1.&&nr<=12.;int ni=int(nr);
@@ -1455,7 +1503,10 @@ void main(){vec2 p=uCenter+(gl_FragCoord.xy-.5*uRes)*(2.*uScale/uRes.y);
     if(ip){vec2 w=z;for(int k=1;k<12;k++){if(k>=ni)break;w=cmul(w,z);}z=w+c;}else z=cpow(z,n)+c;}
   if(i>=uIter){o=vec4(.012,.014,.02,1.);return;}
   float ln=log(max(length(n),1.05));float sm=float(i)+1.-log(max(log(length(z)),1e-6))/ln;
-  float t=1.-abs(fract(sm/48.)*2.-1.);o=vec4(pal(t),1.);}`;
+  float t=1.-abs(fract(sm/48.)*2.-1.);vec3 col=pal(t);
+  /* Rainbow: points that fly off at once stay dark and muted, so the color gathers near the set */
+  if(uPal==2){float k=smoothstep(1.,18.,sm);col=mix(vec3(dot(col,vec3(.3,.5,.2))),col,.5+.45*k)*(.1+.9*k);}
+  o=vec4(col,1.);}`;
 const MG=glCanv('#mgl',()=>reqM()),MO=canv('#mov',()=>reqM());let MPROG=null;
 try{if(!MG.fail)MPROG=glProg(MG.gl,FS_M)}catch(e){console.error(e);MG.fail=true}
 const sMit=slider($('#mslid'),{id:'m-it',label:'Iterations',min:50,max:3000,step:50,value:300,on:v=>{MB.iter=v;reqM()}});
@@ -1463,31 +1514,50 @@ function drawM(){if(MG.fail){noGL(MO);return}if(!MG.w||MG.lost)return;const gl=M
   gl.uniform2f(MPROG.u('uRes'),MG.cv.width,MG.cv.height);gl.uniform2f(MPROG.u('uCenter'),MB.V.cx,MB.V.cy);gl.uniform1f(MPROG.u('uScale'),MB.V.s);
   gl.uniform2fv(MPROG.u('uC'),MB.P.c.v);gl.uniform2fv(MPROG.u('uZ0'),MB.P.z.v);gl.uniform2fv(MPROG.u('uN'),MB.P.n.v);gl.uniform1i(MPROG.u('uMode'),MB.mode);gl.uniform1i(MPROG.u('uIter'),MB.iter);gl.uniform1i(MPROG.u('uPal'),MB.pal);MPROG.draw();
   const g=MO.ctx;g.clearRect(0,0,MO.w,MO.h);if(MB.grid)lattice(g,MO,MB.V,{grid:'rgba(255,255,255,.14)'});
-  const z=(MB.V.s<1e-4)?'  (near the GPU single-precision floor)':'';g.fillStyle='rgba(255,255,255,.7)';g.font=`italic 14px ${SER}`;g.textAlign='right';g.fillText(`zoom ×${(MDEF[MB.mode].s/MB.V.s).toPrecision(3)}${z}`,MO.w-12,MO.h-12)}
+  const z=(MB.V.s<1e-4)?'  (near the GPU single-precision floor)':'',zt=`zoom ×${mZoomFmt(MDEF[MB.mode].s/MB.V.s)}${z}`;g.font=`italic 14px ${SER}`;g.textAlign='right';g.save();g.lineWidth=4;g.lineJoin='round';g.strokeStyle='rgba(5,6,8,.8)';g.strokeText(zt,MO.w-12,MO.h-12);g.restore();g.fillStyle='rgba(255,255,255,.88)';g.fillText(zt,MO.w-12,MO.h-12);MB.zoomText=zt}
+/* 3 significant figures; from 10⁴ up, as m × 10ᵏ */
+function mZoomFmt(v){if(!(v>0)||!fin(v))return'1.00';if(v<1e4)return v.toPrecision(3);let e=Math.floor(Math.log10(v)),m=+(v/10**e).toFixed(2);if(m>=10){m=1;e++}return`${m.toFixed(2)} × 10${sup(e)}`}
+/* the set in the c plane for the current z₀ and n (the Mandelbrot set when z₀ = 0 and n = 2), drawn once per change on the CPU at low resolution */
+function mPickSet(st,V){const z0=MB.P.z.v,n=MB.P.n.v,key=[st.w,st.h,V.cx,V.cy,V.s,z0[0],z0[1],n[0],n[1]].join(),C0=MB.pset;if(C0&&C0.key===key)return C0.cv;
+  const q=2,W=Math.max(1,Math.ceil(st.w/q)),H=Math.max(1,Math.ceil(st.h/q)),cv=C0&&C0.cv.width===W&&C0.cv.height===H?C0.cv:document.createElement('canvas');cv.width=W;cv.height=H;
+  const x=cv.getContext('2d'),im=x.createImageData(W,H),D=im.data,N=48,nr=Math.round(n[0]),ip=Math.abs(n[1])<1e-9&&Math.abs(n[0]-nr)<1e-9&&nr>=1&&nr<=12;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=p2c(V,st,(i+.5)*q,(j+.5)*q);let a=z0[0],b=z0[1],it=0;
+    for(;it<N&&a*a+b*b<16;it++){if(ip){let wa=a,wb=b;for(let k=1;k<nr;k++){const t=wa*a-wb*b;wb=wa*b+wb*a;wa=t}a=wa+c[0];b=wb+c[1]}
+      else{const r=Math.hypot(a,b);if(r<1e-30){a=c[0];b=c[1];continue}const th=Math.atan2(b,a),lr=Math.log(r),m=Math.exp(n[0]*lr-n[1]*th),B=n[1]*lr+n[0]*th;a=m*Math.cos(B)+c[0];b=m*Math.sin(B)+c[1]}}
+    const o=4*(j*W+i);if(it>=N){D[o]=150;D[o+1]=175;D[o+2]=215;D[o+3]=88}else if(it>3){D[o]=88;D[o+1]=196;D[o+2]=221;D[o+3]=Math.min(60,(it-3)*3)}}
+  x.putImageData(im,0,0);MB.pset={key,cv};return cv}
 function drawPick(k){const P=MB.P[k],st=P.st;if(!st||!st.w)return;const g=st.ctx;g.fillStyle='#050608';g.fillRect(0,0,st.w,st.h);
+  if(k==='c'&&MKEYS[MB.mode]!=='c'){g.save();g.imageSmoothingEnabled=true;g.drawImage(mPickSet(st,P.V),0,0,st.w,st.h);g.restore()}
   lattice(g,st,P.V,{grid:'rgba(220,230,255,.13)',axis:'rgba(220,230,255,.5)',fs:11,n:5});
   const u=c2p(P.V,st,[0,0]),r1=st.h/(2*P.V.s);g.strokeStyle='rgba(220,230,255,.18)';g.setLineDash([3,4]);g.beginPath();g.arc(u[0],u[1],r1,0,7);g.stroke();g.setLineDash([]);
-  g.fillStyle='#fff';g.font=`600 18px ${SER}`;g.textAlign='left';g.fillText(P.lab,10,24);
+  const tl=st.w<220?MLAB[k]:P.lab;g.fillStyle='#fff';g.font=`600 ${st.w<220?16:18}px ${SER}`;g.textAlign='left';g.fillText(tl,10,24);
   const screen=MKEYS[MB.mode]===k;
-  if(screen){g.fillStyle='rgba(5,6,8,.72)';g.fillRect(0,0,st.w,st.h);g.fillStyle=C.dim;g.font=`italic 16px ${SER}`;g.textAlign='center';g.fillText('the viewer sweeps this one',st.w/2,st.h/2);g.fillStyle='#fff';g.font=`600 18px ${SER}`;g.textAlign='left';g.fillText(P.lab,10,24);return}
+  if(screen){g.fillStyle='rgba(5,6,8,.72)';g.fillRect(0,0,st.w,st.h);g.fillStyle=C.dim;g.font=`italic 16px ${SER}`;g.textAlign='center';g.fillText('the viewer sweeps this one',st.w/2,st.h/2);g.fillStyle='#fff';g.font=`600 18px ${SER}`;g.textAlign='left';g.fillText(tl,10,24);return}
   const A=c2p(P.V,st,P.v);if(MB.drift&&MB.drift.k===k){const pr=12+5*Math.sin(performance.now()/160);g.strokeStyle=P.col;g.lineWidth=2;g.globalAlpha=.6;g.beginPath();g.arc(A[0],A[1],pr,0,7);g.stroke();g.globalAlpha=1}g.strokeStyle=P.col+'88';g.lineWidth=1;g.beginPath();g.moveTo(A[0],0);g.lineTo(A[0],st.h);g.moveTo(0,A[1]);g.lineTo(st.w,A[1]);g.stroke();
   g.save();g.fillStyle=P.col;g.shadowColor=P.col;g.shadowBlur=14;g.beginPath();g.arc(A[0],A[1],7,0,7);g.fill();g.restore();g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(A[0],A[1],7,0,7);g.stroke();
-  g.fillStyle=P.col;g.font=`italic 15px ${SER}`;g.textAlign='left';g.fillText(fmtC(P.v),10,st.h-10)}
+  g.font=`italic ${st.w<220?13:15}px ${SER}`;g.textAlign='left';g.save();g.lineWidth=4;g.lineJoin='round';g.strokeStyle='rgba(5,6,8,.85)';g.strokeText(fmtC(P.v),10,st.h-10);g.restore();g.fillStyle=P.col;g.fillText(fmtC(P.v),10,st.h-10)}
 const fmtC=z=>`${z[0]<0?'−':''}${Math.abs(z[0]).toFixed(4)} ${z[1]<0?'−':'+'} ${Math.abs(z[1]).toFixed(4)}i`;
 function mkPick(k,sel){const P=MB.P[k];const st=canv(sel+' canvas',()=>drawPick(k));P.st=st;let dn=false;
-  const set=e=>{let v=p2c(P.V,st,...pos(st,e));if(k==='n'){const r=Math.round(v[0]);if(Math.abs(v[0]-r)<.08&&Math.abs(v[1])<.08)v=[r,0]}P.v=v;MB.last=k;reqM()};
+  const set=e=>{let v=p2c(P.V,st,...pos(st,e));if(k==='n'){const r=Math.round(v[0]);if(Math.abs(v[0]-r)<.08&&Math.abs(v[1])<.08)v=[r,0]}P.v=v;MB.last=k;if(!MB.drift)$('#mdrift').textContent='Drift '+MLAB[driftKey()];reqM()};
   st.cv.addEventListener('pointerdown',e=>{if(MKEYS[MB.mode]===k)return;stopDrift();dn=true;st.cv.setPointerCapture(e.pointerId);set(e)});
   st.cv.addEventListener('pointermove',e=>{if(dn)set(e)});const up=()=>dn=false;st.cv.addEventListener('pointerup',up);st.cv.addEventListener('pointercancel',up)}
 mkPick('c','#pk-c');mkPick('z','#pk-z');mkPick('n','#pk-n');
 function readM(){const nm=['c (each pixel)','z₀ (each pixel)','n (each pixel)'][MB.mode];$('#mread').innerHTML=`viewer: ${nm}<br><small>c = ${fmtC(MB.P.c.v)}<br>z₀ = ${fmtC(MB.P.z.v)}<br>n = ${fmtC(MB.P.n.v)}${MB.P.n.v[1]!==0||MB.P.n.v[0]%1?' (non-integer n uses the principal branch of log, hence the seams)':''}<br>view center ${fmtC([MB.V.cx,MB.V.cy])}</small>`}
-const reqM=raf(()=>{drawM();MKEYS.forEach(drawPick);readM();$('#mcap').textContent=['viewer = c: the Mandelbrot set','viewer = z₀: the Julia set for this c','viewer = n: sweeping the exponent'][MB.mode]});
+function mCap(){const z=MB.P.z.v,n=MB.P.n.v,z0=z[0]===0&&z[1]===0,n2=n[0]===2&&n[1]===0,ni=n[1]===0&&Number.isInteger(n[0]);
+  if(MB.mode===0)return z0?(n2?'viewer = c: the Mandelbrot set':`viewer = c: the multibrot set for z${ni?sup(n[0]):'ⁿ'} + c`):`viewer = c: escape map for z₀ = ${fmtC(z)}`;
+  return MB.mode===1?'viewer = z₀: the Julia set for this c':'viewer = n: sweeping the exponent'}
+const reqM=raf(()=>{drawM();MKEYS.forEach(drawPick);readM();$('#mcap').textContent=mCap();MKEYS.forEach(k=>$('#pk-'+k).classList.toggle('sweep',MKEYS[MB.mode]===k))});
 panZoom(MO,MB.V,reqM,{minS:1.5e-5,maxS:12});
-$('#mmode').addEventListener('click',e=>{const m=e.target.dataset.m;if(m==null)return;MB.mode=+m;Object.assign(MB.V,MDEF[MB.mode]);stopDrift();for(const b of $('#mmode').children)b.classList.toggle('on',b.dataset.m===m);if(MKEYS[MB.mode]===MB.last)MB.last=MKEYS[(MB.mode+1)%3];stopDrift();reqM()});
+$('#mmode').addEventListener('click',e=>{const m=e.target.dataset.m;if(m==null)return;MB.mode=+m;Object.assign(MB.V,MDEF[MB.mode]);stopDrift();for(const b of $('#mmode').children)b.classList.toggle('on',b.dataset.m===m);stopDrift();reqM()});
 $('#mpal').addEventListener('click',e=>{const p=e.target.dataset.p;if(p==null)return;MB.pal=+p;for(const b of $('#mpal').children)b.classList.toggle('on',b.dataset.p===p);reqM()});
 $('#mreset').onclick=()=>{Object.assign(MB.V,MDEF[MB.mode]);reqM()};
+const MPDEF={c:[-.7269,.1889],z:[0,0],n:[2,0]};
+$('#mresetp').onclick=()=>{stopDrift();for(const k of MKEYS)MB.P[k].v=MPDEF[k].slice();MB.last='c';stopDrift();reqM()};
 $('#mgrid').onclick=e=>{MB.grid=!MB.grid;e.target.textContent='Lattice: '+(MB.grid?'on':'off');reqM()};
 const MLAB={c:'c',z:'z₀',n:'n'};function driftKey(){let k=MB.last;if(MKEYS[MB.mode]===k)k=MB.mode===0?'z':'c';return k}
 function stopDrift(){if(MB.drift){cancelAnimationFrame(MB.drift.raf);MB.drift=null}$('#mdrift').textContent='Drift '+MLAB[driftKey()]}
+window.mathExplorer=Object.assign(window.mathExplorer||{},{mandelbrot:{state:()=>({mode:MB.mode,last:MB.last,drift:MB.drift?MB.drift.k:null,c:MB.P.c.v.slice(),z:MB.P.z.v.slice(),n:MB.P.n.v.slice(),zoom:MB.zoomText||'',cap:mCap()}),
+  set:(k,v)=>{if(!MB.P[k]||!Array.isArray(v)||!v.every(fin))return false;stopDrift();MB.P[k].v=v.slice(0,2);MB.last=k;$('#mdrift').textContent='Drift '+MLAB[driftKey()];reqM();return true}}});
 $('#mdrift').onclick=()=>{if(MB.drift){stopDrift();return}const k=driftKey(),P=MB.P[k],base=P.v.slice(),r=P.V.s*(k==='n'?.12:MB.mode===0&&k==='z'?.14:.05),t0=performance.now();$('#mdrift').textContent='Stop drifting '+MLAB[k];
   let acc=0,lt=t0;const f=t=>{if(active('mandelbrot'))acc+=(t-lt)/1000;lt=t;const a=acc*.9;P.v=[base[0]+r*Math.cos(a)-r,base[1]+r*Math.sin(a)];reqM();MB.drift.raf=requestAnimationFrame(f)};MB.drift={raf:requestAnimationFrame(f),k}};
 
@@ -1897,7 +1967,10 @@ void main(){vec2 s=uCenter+(gl_FragCoord.xy-.5*uRes)*(2.*uScale/uRes.y);
   if(!(abs(lz.x)<1e30)){o=vec4(0.,0.,0.,1.);return;}
   float h=fract(lz.y/6.2831853+1.);float m=lz.x/log(2.)+.5;float fr=m-floor(m);
   o=vec4(hsv(h,.62,.26+.4*fr),1.);}`;
-const ZEt={V:cview(.5,16,12.5),s:[.5,ZEROS[0]],T:50,play:false,last:0,curve:null,CV:cview(.8,0,2.8)};
+/* the default frame: Re s from about −10 to 9 and Im s from −4 to 16.5, so the pole at 1, the trivial zeros −2, −4, …, the critical strip
+   and the first zero ½ + 14.13i are all in view, clear of the inset in the bottom right */
+const ZV0=()=>cview(-.5,6.25,10.25);
+const ZEt={V:ZV0(),s:[.5,ZEROS[0]],T:50,play:false,last:0,curve:null,CV:cview(.8,0,2.8)};
 const ZEg=glCanv('#zgl',()=>reqZ()),ZEo=canv('#zov',()=>reqZ()),ZEc=canv('#zcur',()=>reqZ());let ZPROG=null;
 try{if(!ZEg.fail)ZPROG=glProg(ZEg.gl,FS_Z)}catch(e){console.error(e);ZEg.fail=true}
 const sZT=slider($('#z-slid'),{id:'z-T',label:'Trace t from 0 to T',min:10,max:100,step:1,value:50,on:v=>{ZEt.T=v;ZEt.curve=null;sZt.el.max=v;if(ZEt.s[1]>v)setT(v);reqZ()}});
@@ -1905,26 +1978,31 @@ const sZt=slider($('#z-slid'),{id:'z-t',label:'t on the critical line (s = ½ + 
 function setT(t){ZEt.s=[.5,Math.max(0,Math.min(ZEt.T,t))];sZt.set(ZEt.s[1],true);reqZ()}
 function zCurve(){if(ZEt.curve)return ZEt.curve;const pts=[],N=Math.round(ZEt.T*40);let b=[Infinity,-Infinity,Infinity,-Infinity];for(let i=0;i<=N;i++){const t=ZEt.T*i/N,r=zetaJ(.5,t);if(!r.v)continue;pts.push([t,r.v[0],r.v[1]]);b=[Math.min(b[0],r.v[0]),Math.max(b[1],r.v[0]),Math.min(b[2],r.v[1]),Math.max(b[3],r.v[1])]}
   const hw=Math.max(b[1]-b[0],b[3]-b[2])/2*1.12+.2;ZEt.CV=cview((b[0]+b[1])/2,(b[2]+b[3])/2,hw);return ZEt.curve=pts}
-function drawZeta(){if(ZEg.fail){noGL(ZEo);}else if(ZEg.w&&!ZEg.lost){const gl=ZEg.gl;gl.viewport(0,0,ZEg.cv.width,ZEg.cv.height);gl.useProgram(ZPROG.p);
+function drawZeta(){if(!ZEg.fail&&ZEg.w&&!ZEg.lost){const gl=ZEg.gl;gl.viewport(0,0,ZEg.cv.width,ZEg.cv.height);gl.useProgram(ZPROG.p);
     const tmax=Math.min(ZMAXT,Math.abs(ZEt.V.cy)+ZEt.V.s*1.05),n=zN(tmax),w=zWeights(n),W4=new Float32Array(260);W4.set(w.slice(0,Math.min(n,260)));
     gl.uniform2f(ZPROG.u('uRes'),ZEg.cv.width,ZEg.cv.height);gl.uniform2f(ZPROG.u('uCenter'),ZEt.V.cx,ZEt.V.cy);gl.uniform1f(ZPROG.u('uScale'),ZEt.V.s);gl.uniform4fv(ZPROG.u('uW'),W4);gl.uniform1i(ZPROG.u('uN'),n);ZPROG.draw()}
   if(ZEo.w&&WP.mode){drawWarp(ZEo.ctx,ZEo,ZEt.V)}
   else if(ZEo.w){const g=ZEo.ctx,st=ZEo,V=ZEt.V;g.clearRect(0,0,st.w,st.h);const P=z=>c2p(V,st,z);
     const a=P([0,0]),b=P([1,0]);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(a[0],0,b[0]-a[0],st.h);
-    lattice(g,st,V,{grid:'rgba(255,255,255,.1)',axis:'rgba(255,255,255,.5)',fs:13});
+    lattice(g,st,V,{grid:'rgba(255,255,255,.1)',axis:'rgba(255,255,255,.5)',fs:13,n:5});
     const h=P([.5,0]);g.strokeStyle=C.yellow;g.lineWidth=1.6;g.setLineDash([7,5]);g.beginPath();g.moveTo(h[0],0);g.lineTo(h[0],st.h);g.stroke();g.setLineDash([]);
-    g.fillStyle=C.yellow;g.font=`italic 13px ${SER}`;g.textAlign='left';g.fillText('Re s = ½',h[0]+5,16);
-    const pl=P([1,0]);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(pl[0],pl[1],6,0,7);g.stroke();g.fillStyle='#fff';g.fillText('pole',pl[0]+8,pl[1]-8);
+    g.fillStyle=C.yellow;g.font=`italic 13px ${SER}`;g.textAlign='left';
+    /* halfway between two tick labels near the top, so it never sits on one */
+    {const stp=niceStep(2*V.s,5),yv=(Math.floor((V.cy+V.s)/stp)-.5)*stp,yy=Math.max(16,Math.min(st.h-40,P([0,yv])[1]+4));g.fillText('Re s = ½',h[0]+5,yy)}
+    const pl=P([1,0]),halo=(t,x,y,col)=>{g.save();g.lineWidth=4;g.lineJoin='round';g.strokeStyle='rgba(8,9,11,.85)';g.strokeText(t,x,y);g.restore();g.fillStyle=col;g.fillText(t,x,y)};g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(pl[0],pl[1],6,0,7);g.stroke();
+    /* below the ring, centered: off to the right it would run under the inset */
+    g.textAlign='center';halo('pole',pl[0],pl[1]+22,'#fff');{const q2=P([-2,0]);if(q2[0]>12&&q2[0]<st.w-12)halo('−2',q2[0],q2[1]+22,C.teal)}g.textAlign='left';
     g.fillStyle=C.teal;for(let k=-2;k>=-60;k-=2){const q=P([k,0]);if(q[0]<-10)break;if(q[0]>st.w+10)continue;g.beginPath();g.arc(q[0],q[1],3.5,0,7);g.fill()}
     g.strokeStyle='#fff';g.lineWidth=1.4;for(const t of ZEROS)for(const sg of[1,-1]){const q=P([.5,sg*t]);if(q[1]<-8||q[1]>st.h+8)continue;g.beginPath();g.arc(q[0],q[1],5,0,7);g.stroke()}
-    const q=P(ZEt.s);g.save();g.fillStyle=PINK;g.shadowColor=PINK;g.shadowBlur=14;g.beginPath();g.arc(q[0],q[1],6,0,7);g.fill();g.restore();g.fillStyle=PINK;g.font=`italic 17px ${SER}`;g.fillText('s',q[0]+9,q[1]-8)}
-  if(ZEc.w){const g=ZEc.ctx,st=ZEc,pts=zCurve(),V=ZEt.CV;g.fillStyle='#07080a';g.fillRect(0,0,st.w,st.h);lattice(g,st,V,{grid:'rgba(255,255,255,.1)',axis:'rgba(255,255,255,.45)',fs:10,n:4});
+    const q=P(ZEt.s);g.save();g.fillStyle=PINK;g.shadowColor=PINK;g.shadowBlur=14;g.beginPath();g.arc(q[0],q[1],6,0,7);g.fill();g.restore();g.fillStyle=PINK;g.font=`italic 17px ${SER}`;g.fillText('s',q[0]+9,q[1]-8);
+    if(ZEg.fail){const m='The coloring needs WebGL2, which this browser did not provide.';g.font=`italic ${st.w<520?14:17}px ${SER}`;const tw=Math.min(st.w-16,g.measureText(m).width+28);g.fillStyle='rgba(8,9,11,.85)';g.fillRect((st.w-tw)/2,st.h*.3-24,tw,40);g.fillStyle=C.ink;g.textAlign='center';g.fillText(m,st.w/2,st.h*.3,st.w-28)}}
+  if(ZEc.w){const g=ZEc.ctx,st=ZEc,pts=zCurve(),V=ZEt.CV,mini=!!st.cv.closest('.mini');g.fillStyle='#07080a';g.fillRect(0,0,st.w,st.h);lattice(g,st,V,{grid:'rgba(255,255,255,.1)',axis:'rgba(255,255,255,.45)',fs:10,n:4,labels:!mini});
     g.lineWidth=1.6;for(let i=1;i<pts.length;i++){const A=c2p(V,st,[pts[i-1][1],pts[i-1][2]]),B=c2p(V,st,[pts[i][1],pts[i][2]]);const u=pts[i][0]/ZEt.T;g.strokeStyle=`hsl(${200-150*u} 80% ${55+10*u}%)`;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
     const r=zetaJ(ZEt.s[0],ZEt.s[1]);if(r.v&&Math.abs(ZEt.s[0]-.5)<1e-9){const O=c2p(V,st,[0,0]),A=c2p(V,st,r.v);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.2;g.beginPath();g.moveTo(O[0],O[1]);g.lineTo(A[0],A[1]);g.stroke();
       g.save();g.fillStyle=PINK;g.shadowColor=PINK;g.shadowBlur=12;g.beginPath();g.arc(A[0],A[1],5,0,7);g.fill();g.restore()}
-    g.fillStyle=C.dim;g.font=`italic 12px ${SER}`;g.textAlign='right';g.fillText(`ζ(½ + it), t from 0 to ${ZEt.T}`,st.w-8,st.h-8)}}
+    if(!mini){g.font=`italic 14px ${SER}`;g.textAlign='left';const m=`ζ(½ + it), t from 0 to ${ZEt.T}`;g.save();g.lineWidth=4;g.lineJoin='round';g.strokeStyle='rgba(7,8,10,.9)';g.strokeText(m,12,st.h-12);g.restore();g.fillStyle=C.dim;g.fillText(m,12,st.h-12)}}}
 const fz2=z=>`${z[0]<0?'−':''}${Math.abs(z[0]).toFixed(6)} ${z[1]<0?'−':'+'} ${Math.abs(z[1]).toFixed(6)}i`;
-function readZ(){if(WP.mode){$('#z-read').innerHTML=`Animating ${WP.mode==='sq'?'s ↦ s²':WP.mode==='series'?'Σ n⁻ˢ, then the analytic continuation':'s ↦ ζ(s)'}<br><small>Lines are drawn where |f(s)| &lt; 60; near the pole at s = 1 they break off.</small>`;return}const s=ZEt.s,r=zetaJ(s[0],s[1]);let h=`s = ${fz2(s)}<br>`;
+function readZ(){if(WP.mode){$('#z-read').innerHTML=`Animating ${WP.mode==='sq'?'s ↦ s<sup>2</sup>':WP.mode==='series'?'Σ n<sup>−s</sup>, then the analytic continuation':'s ↦ ζ(s)'}<br><small>Lines are drawn where |f(s)| &lt; 60; near the pole at s = 1 they break off.</small>`;return}const s=ZEt.s,r=zetaJ(s[0],s[1]);let h=`s = ${fz2(s)}<br>`;
   if(r.pole)h+='ζ(s) has a pole here (it blows up at s = 1).';else if(r.out)h+=`<small>Outside the range this viewer evaluates (|Im s| ≤ ${ZMAXT}, |Re s| ≤ 60).</small>`;
   else{const m=Math.hypot(...r.v);h+=`ζ(s) = ${fz2(r.v)}<br><small>|ζ(s)| = ${m<1e-4?m.toExponential(2):m.toFixed(6)}${m<1e-4&&Math.abs(s[0]-.5)<1e-9?': a nontrivial zero on the critical line.':''}</small>`}
   $('#z-read').innerHTML=h}
@@ -1940,13 +2018,17 @@ function warpLines(f){const L=[],X0=-5,X1=7,Y=3,h=.25,ds=.025,FMAX=60;
   for(let y=-Y;y<=Y+1e-9;y+=h){const P=[];for(let x=X0;x<=X1+1e-9;x+=ds)P.push(pt(+x.toFixed(4),+y.toFixed(4)));L.push({P,vert:false,y:+y.toFixed(4),ax:Math.abs(y)<1e-9})}
   return L}
 const ease=u=>u<.5?2*u*u:1-2*(1-u)*(1-u);
+/* canvas text with real superscripts: "n^{−s}" draws −s raised and smaller (fonts render ⁻ˢ unevenly) */
+function zSupParts(t){return t.split(/(\^\{[^}]*\})/).filter(Boolean).map(x=>x[0]==='^'?[x.slice(2,-1),1]:[x,0])}
+function zSupW(g,t,F){const f0=g.font;let w=0;for(const[x,u]of zSupParts(t)){g.font=`italic ${u?Math.round(F*.68):F}px ${SER}`;w+=g.measureText(x).width}g.font=f0;return w}
+function zSupText(g,t,x,y,F){for(const[s,u]of zSupParts(t)){g.font=`italic ${u?Math.round(F*.68):F}px ${SER}`;g.fillText(s,x,u?y-F*.38:y);x+=g.measureText(s).width}}
 function drawWarp(g,st,V){g.clearRect(0,0,st.w,st.h);g.fillStyle='rgba(4,5,7,.94)';g.fillRect(0,0,st.w,st.h);
   lattice(g,st,V,{grid:'rgba(120,200,230,.14)',axis:'rgba(255,255,255,.5)',fs:13});
   const M=WP.mode,A=WA,L=warpLen(M);let u1,rev=null,label;
   if(WP.play){const now=performance.now();WP.T+=Math.min(.5,Math.max(0,(now-WP.last)/1000));WP.last=now;if(WP.T>=L){WP.T=L;warpPlay(false)}}
   WP.T=Math.min(L,Math.max(0,fin(WP.T)?WP.T:0));const T=WP.T;if(ZSCR)ZSCR.set(T/L,true);
-  if(M==='series'){u1=ease(Math.min(1,Math.max(0,(T-.5)/A)));const v=Math.min(1,Math.max(0,(T-.5-A-.6)/3.5));rev=1-(1+5)*ease(v);label=T<.5+A+.6?(st.w<520?'Re s > 1: Σ n⁻ˢ converges':'Re s > 1: the sum Σ n⁻ˢ converges here'):(st.w<520?'continuation fills the rest':'analytic continuation fills in the rest')}
-  else{u1=ease(Math.min(1,Math.max(0,(T-.5)/A)));label=M==='sq'?'warm-up: s ↦ s²':'s ↦ ζ(s)'}
+  if(M==='series'){u1=ease(Math.min(1,Math.max(0,(T-.5)/A)));const v=Math.min(1,Math.max(0,(T-.5-A-.6)/3.5));rev=1-(1+5)*ease(v);label=T<.5+A+.6?(st.w<520?'Re s > 1: Σ n^{−s} converges':'Re s > 1: the sum Σ n^{−s} converges here'):(st.w<520?'continuation fills the rest':'analytic continuation fills in the rest')}
+  else{u1=ease(Math.min(1,Math.max(0,(T-.5)/A)));label=M==='sq'?'warm-up: s ↦ s^{2}':'s ↦ ζ(s)'}
   const P=z=>c2p(V,st,z);g.lineCap='round';
   for(const ln of WP.lines){const pts=ln.P;g.lineWidth=ln.ax?2:1;g.globalAlpha=ln.ax?1:.8;let prev=null,pc=null;
     for(const q of pts){const x=q.s[0];let show=true,u=u1;
@@ -1955,28 +2037,35 @@ function drawWarp(g,st,V){g.clearRect(0,0,st.w,st.h);g.fillStyle='rgba(4,5,7,.94
       const z=u>0?[(1-u)*q.s[0]+u*q.f[0],(1-u)*q.s[1]+u*q.f[1]]:q.s,S=P(z),c=WCOL(x);
       if(prev&&Math.hypot(S[0]-prev[0],S[1]-prev[1])<st.w*.35){if(c!==pc){g.strokeStyle=c;pc=c}g.beginPath();g.moveTo(prev[0],prev[1]);g.lineTo(S[0],S[1]);g.stroke()}
       prev=S}}
-  const sm=st.w<520;g.globalAlpha=1;g.fillStyle='#fff';g.font=`italic ${sm?16:20}px ${SER}`;g.textAlign='left';g.fillText(label,12,sm?22:28);
-  if(M!=='sq'){g.font=`${sm?12:14}px Inter,sans-serif`;g.fillStyle=C.dim;if(sm){g.fillText('blue: Re s < 0 · white: 0 to 1',12,40);g.fillText('red: 1 to 3 · yellow: over 3',12,55)}else g.fillText('blue Re s < 0 · white 0 to 1 · red 1 to 3 · yellow over 3',14,50)}
+  const sm=st.w<520,F=sm?16:20,lg=M==='sq'?[]:sm?['blue: Re s < 0 · white: 0 to 1','red: 1 to 3 · yellow: over 3']:['blue Re s < 0 · white 0 to 1 · red 1 to 3 · yellow over 3'];g.globalAlpha=1;g.textAlign='left';
+  g.font=`${sm?12:14}px Inter,sans-serif`;let bw=0;for(const t of lg)bw=Math.max(bw,g.measureText(t).width);g.font=`italic ${F}px ${SER}`;bw=Math.max(bw,zSupW(g,label,F))+24;
+  g.fillStyle='rgba(4,5,7,.86)';g.fillRect(0,0,Math.min(st.w,bw),(sm?30:36)+lg.length*(sm?15:18)+(lg.length?4:0));
+  g.fillStyle='#fff';zSupText(g,label,12,sm?22:28,F);
+  g.font=`${sm?12:14}px Inter,sans-serif`;g.fillStyle=C.dim;lg.forEach((t,i)=>g.fillText(t,12,(sm?40:50)+i*15))
   if(WP.play&&!WP.raf)WP.raf=requestAnimationFrame(()=>{WP.raf=0;reqZ()})}
 function warpStart(mode){stopWarpAnim();if(ZEt.play){ZEt.play=false;$('#z-play').textContent='Play t'}
   const f=mode==='sq'?(x,y)=>[x*x-y*y,2*x*y]:(x,y)=>{const r=zetaJ(x,y);return r&&r.v?r.v:null};
   WP.lines=warpLines(f);if(!WP.mode)WP.saved={...ZEt.V};const stg=$('#zgl').closest('.stage'),zp=$('#zgl').closest('.pane');if(zp.classList.contains('mini'))stg.querySelectorAll(':scope>.pane').forEach(q=>{q.classList.toggle('full');q.classList.toggle('mini')});stg.classList.add('warping');
   $('#z-cap').textContent=mode==='sq'?'each grid point s slides to s²':'each grid point s slides to ζ(s)';Object.assign(ZEt.V,cview(1,0,mode==='sq'?6:4.2));WP.mode=mode;WP.T=0;$('#z-warp-off').hidden=false;$('#z-scrub').hidden=false;warpPlay(true);reqZ()}
 function stopWarpAnim(){if(WP.raf){cancelAnimationFrame(WP.raf);WP.raf=0}}
-function warpOff(){stopWarpAnim();if(WP.saved)Object.assign(ZEt.V,WP.saved);WP.mode=null;WP.lines=null;WP.saved=null;WP.play=false;$('#z-warp-off').hidden=true;$('#z-scrub').hidden=true;$('#zgl').closest('.stage').classList.remove('warping');$('#z-cap').textContent='ζ(s) colored by argument; drag or tap to move s';reqZ()}
+function warpOff(){stopWarpAnim();if(WP.saved)Object.assign(ZEt.V,WP.saved);WP.mode=null;WP.lines=null;WP.saved=null;WP.play=false;$('#z-warp-off').hidden=true;$('#z-scrub').hidden=true;$('#zgl').closest('.stage').classList.remove('warping');$('#z-cap').innerHTML='ζ(s) colored by argument<span class="cs">; drag or tap to move s</span>';reqZ()}
 const ZSCR=slider($('#z-scrub-sl'),{id:'z-scrub-r',label:'Transition',min:0,max:1,step:.001,value:0,fmt:v=>Math.round(v*100)+'%',on:v=>{if(!WP.mode)return;if(WP.play)warpPlay(false);WP.T=v*warpLen(WP.mode);reqZ()}});
 ZSCR.el.addEventListener('pointerdown',()=>{if(WP.play)warpPlay(false)});
 $('#z-wplay').onclick=()=>{if(!WP.mode)return;if(!WP.play&&WP.T>=warpLen(WP.mode)-1e-6)WP.T=0;warpPlay(!WP.play)};
 $('#z-warp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w==='off')warpOff();else warpStart(b.dataset.w)});
 const reqZ=raf(()=>{drawZeta();readZ()});
-panZoom(ZEo,ZEt.V,reqZ,{minS:.02,maxS:120,hit:p=>{const q=c2p(ZEt.V,ZEo,ZEt.s);return Math.hypot(q[0]-p[0],q[1]-p[1])<16?z=>{ZEt.s=z;if(Math.abs(z[0]-.5)<ZEt.V.s*.02){ZEt.s[0]=.5;sZt.set(Math.max(0,Math.min(ZEt.T,z[1])),true)}reqZ()}:null},tap:z=>{ZEt.s=z;reqZ()}});
+/* move s anywhere; near the critical line it snaps on and the t slider follows, off it the slider says so */
+function zMoveS(z){ZEt.s=[z[0],z[1]];const on=Math.abs(z[0]-.5)<ZEt.V.s*.02&&z[1]>=0&&z[1]<=ZEt.T;if(on)ZEt.s[0]=.5;sZt.set(Math.max(0,Math.min(ZEt.T,z[1])),true);if(!on)sZt.el.parentNode.querySelector('b').textContent='s is off the line';reqZ()}
+panZoom(ZEo,ZEt.V,reqZ,{minS:.02,maxS:120,hit:p=>{const q=c2p(ZEt.V,ZEo,ZEt.s);return Math.hypot(q[0]-p[0],q[1]-p[1])<16?zMoveS:null},tap:zMoveS});
 {let dn=false;const pick=e=>{const[x,y]=pos(ZEc,e),pts=zCurve();let bi=-1,bd=Infinity;for(let i=0;i<pts.length;i++){const A=c2p(ZEt.CV,ZEc,[pts[i][1],pts[i][2]]),d=Math.hypot(A[0]-x,A[1]-y)+(Math.abs(pts[i][0]-ZEt.s[1])>4?6:0);if(d<bd){bd=d;bi=i}}if(bi>=0)setT(pts[bi][0])};
   ZEc.cv.addEventListener('pointerdown',e=>{dn=true;ZEc.cv.setPointerCapture(e.pointerId);ZEt.play=false;$('#z-play').textContent='Play t';pick(e)});ZEc.cv.addEventListener('pointermove',e=>{if(dn)pick(e)});const up=()=>dn=false;ZEc.cv.addEventListener('pointerup',up);ZEc.cv.addEventListener('pointercancel',up)}
 ZEROS.forEach((t,i)=>{const b=document.createElement('button');b.textContent=`ρ${String(i+1).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])} ≈ ½ + ${t.toFixed(2)}i`;b.onclick=()=>{ZEt.play=false;$('#z-play').textContent='Play t';if(t>ZEt.T){ZEt.T=Math.ceil(t+2);sZT.set(ZEt.T,true);ZEt.curve=null;sZt.el.max=ZEt.T}setT(t);Object.assign(ZEt.V,{cx:.5,cy:t});reqZ()};$('#z-zeros').appendChild(b)});
 $('#z-play').onclick=e=>{if(WP.mode)warpOff();ZEt.play=!ZEt.play;e.currentTarget.textContent=ZEt.play?'Pause':'Play t';if(ZEt.play&&Math.abs(ZEt.s[0]-.5)>1e-9)ZEt.s=[.5,0]};
-$('#z-reset').onclick=()=>{Object.assign(ZEt.V,cview(.5,16,12.5));reqZ()};
+$('#z-reset').onclick=()=>{Object.assign(ZEt.V,ZV0());reqZ()};
 loop(t=>{if(ZEt.play&&active('zeta')){const dt=Math.min(.05,Math.max(0,(t-ZEt.last)/1000));let nt=ZEt.s[1]+dt*ZEt.T/25;if(nt>ZEt.T)nt=0;setT(nt)}ZEt.last=t});
 guardGL(ZEg,ZEo,()=>{ZPROG=glProg(ZEg.gl,FS_Z)},'Riemann zeta');
+window.mathExplorer.zetaView=(re,im)=>{const q=c2p(ZEt.V,ZEo,[re,im]),r=ZEo.cv.getBoundingClientRect(),X=r.left+q[0],Y=r.top+q[1],m=ZEo.cv.closest('.stage').querySelector('.pane.mini').getBoundingClientRect();
+  return{x:q[0],y:q[1],onView:q[0]>=4&&q[0]<=ZEo.w-4&&q[1]>=4&&q[1]<=ZEo.h-4,underInset:X>=m.left&&X<=m.right&&Y>=m.top&&Y<=m.bottom,view:{...ZEt.V}}};
 
 /* ================= HODGE CONJECTURE (toy: X = E x E) ================= */
 const HG={x:0,y:1,yaw:-.62,pitch:.3,zoom:1,spin:!reduce,drag:false,wander:false,wi:0,wph:'move',wt:0,wf:null,tw:null,last:0,t:0,hit:null,hitT:0,near:null,nd:0,dirty:true};
@@ -1991,7 +2080,9 @@ function hgPoly(p){let s=(p.a===1?'':p.a)+'τ²';if(p.b)s+=(p.b<0?' − ':' + ')
 const hgAlpha=p=>p.a===1?'τ':p.a+'τ';
 const hgEase=u=>u<.5?2*u*u:1-2*(1-u)*(1-u);
 const hgR=h=>[0,6.5,4.6,3.4,2.4][h]||0;
-function hgSet(x,y){if(!fin(x)||!fin(y))return false;HG.x=Math.max(-3,Math.min(3,x));HG.y=Math.max(.02,Math.min(4,y));hgUpdate();return true}
+/* below Im τ ≈ 0.25 the lattice ℤ + ℤτ flattens into a smear and the strip can no longer show it */
+const HGYMIN=.25;
+function hgSet(x,y){if(!fin(x)||!fin(y))return false;HG.x=Math.max(-3,Math.min(3,x));HG.y=Math.max(HGYMIN,Math.min(4,y));hgUpdate();return true}
 function hgUpdate(){let best=null,bd=Infinity,sb=null,sd=Infinity;for(const p of HGCM){const d=Math.hypot(p.x-HG.x,p.y-HG.y);if(d<bd){bd=d;best=p}if(p.h<=4&&d<sd){sd=d;sb=p}}
   const hit=bd<1e-9*Math.max(1,Math.hypot(HG.x,HG.y))?best:null;HG.near=hit||sb;HG.nd=hit?0:sd;if(hit&&HG.hit!==hit)HG.hitT=HG.t;HG.hit=hit;HG.dirty=true;reqHG()}
 function hgNormal(){const x=HG.x,y=HG.y,n=[1,-2*x,x*x+y*y],l=Math.hypot(...n);return n.map(v=>v/l)}
@@ -2011,7 +2102,7 @@ function hgLabel(g,st,X,Y,txt,fs){g.save();g.font=`600 ${fs}px ${SER}`;const w=g
   g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.beginPath();g.moveTo(X,Y);g.lineTo(lx+(lx>X?0:w),ly-fs*.35);g.stroke();
   g.fillStyle='rgba(10,12,16,.78)';g.strokeStyle='rgba(244,211,69,.7)';g.beginPath();g.roundRect?g.roundRect(lx,ly-fs-4,w,fs+12,7):g.rect(lx,ly-fs-4,w,fs+12);g.fill();g.stroke();
   g.fillStyle='#fff6d0';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(txt,lx+8,ly+2);g.restore()}
-function hgDraw3(){const st=HG3;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<360;g.globalCompositeOperation='source-over';g.globalAlpha=1;
+function hgDraw3(){const st=HG3;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<360,mini=!!st.cv.closest('.mini');g.globalCompositeOperation='source-over';g.globalAlpha=1;
   const bg=g.createRadialGradient(W/2,H*.46,0,W/2,H*.46,Math.max(W,H)*.75);bg.addColorStop(0,'#111723');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H);
   const S=Math.min(W,H)/10.6*HG.zoom,P=p=>hgP(st,S,p),n=hgNormal(),[e1,e2]=hgBasis(n),cam=hgCam(),sc=Math.sign(cam[0]*n[0]+cam[1]*n[1]+cam[2]*n[2])||1,hit=HG.hit;
   /* cube and axes */
@@ -2048,9 +2139,9 @@ function hgDraw3(){const st=HG3;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h,sm=
   if(miss&&!hit&&miss.d<.6){const[X,Y]=miss.pr;g.strokeStyle='rgba(244,211,69,.5)';g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.arc(X,Y,10,0,7);g.stroke();g.setLineDash([])}
   /* bloom on every multiple of the new class */
   if(hit){const age=HG.t-HG.hitT;let first=null;for(let k=-6;k<=6;k++){if(!k)continue;const p=[k*hit.a,k*hit.b,k*hit.c];if(Math.max(...p.map(Math.abs))>3&&Math.abs(k)>1)continue;const Q=P(p);hgBloom(g,Q[0],Q[1],Q[3]*(sm?.7:1),age,k===1);if(k===1)first=Q}
-    g.globalCompositeOperation='source-over';if(first)hgLabel(g,st,first[0],first[1],'Hodge class '+hgTri(hit),sm?13:17)}
+    g.globalCompositeOperation='source-over';if(first&&!mini)hgLabel(g,st,first[0],first[1],'Hodge class '+hgTri(hit),sm?13:17)}
   g.globalCompositeOperation='source-over';g.globalAlpha=1;g.textBaseline='alphabetic';
-  g.font=`${sm?11:13}px Inter,sans-serif`;g.textAlign='left';g.fillStyle=hit?C.yellow:C.dim;g.fillText(hit?`ρ = 4: a curve appears`:'ρ = 3',12,sm?18:22)}
+  if(mini)return;g.font=`${sm?11:13}px Inter,sans-serif`;g.textAlign='left';g.fillStyle=hit?C.yellow:C.dim;g.fillText(hit?`ρ = 4: a curve appears`:'ρ = 3',12,sm?18:22)}
 function hgPickV(st){return cview(0,1.08,Math.max(1.22,1.32*st.h/Math.max(1,st.w)))}
 function hgDrawTau(){const st=HGT;if(!st.w)return;const g=st.ctx,V=hgPickV(st),P=z=>c2p(V,st,z),k=st.h/(2*V.s),sm=st.w<360;g.globalCompositeOperation='source-over';g.globalAlpha=1;
   g.fillStyle='#06070a';g.fillRect(0,0,st.w,st.h);lattice(g,st,V,{grid:'rgba(255,255,255,.07)',axis:'rgba(255,255,255,.38)',fs:sm?10:12,n:sm?4:6});
@@ -2059,7 +2150,7 @@ function hgDrawTau(){const st=HGT;if(!st.w)return;const g=st.ctx,V=hgPickV(st),P
   g.beginPath();for(let m=-4;m<=3;m++){const x=P([m+.5,0])[0];g.moveTo(x,0);g.lineTo(x,O[1])}g.stroke();
   const xl=P([-.5,0])[0],xr=P([.5,0])[0],cn=P([-.5,Math.sqrt(3)/2]);g.beginPath();g.moveTo(xl,-4);g.lineTo(cn[0],cn[1]);g.arc(O[0],O[1],k,-2*Math.PI/3,-Math.PI/3);g.lineTo(xr,-4);g.closePath();
   const fg=g.createLinearGradient(0,0,0,O[1]);fg.addColorStop(0,'rgba(88,196,221,.02)');fg.addColorStop(1,'rgba(88,196,221,.17)');g.fillStyle=fg;g.fill();g.strokeStyle='rgba(88,196,221,.85)';g.lineWidth=1.5;g.stroke();
-  if(!sm){g.fillStyle='rgba(88,196,221,.75)';g.font=`italic 12px ${SER}`;g.textAlign='center';g.fillText('fundamental domain',O[0],P([0,1.98])[1])}
+  if(!sm){g.fillStyle='rgba(88,196,221,.75)';g.font=`italic 12px ${SER}`;g.textAlign='center';g.fillText('fundamental domain',O[0],P([0,1.76])[1])}
   g.globalCompositeOperation='lighter';for(const q of HGCM){if(q.h>4)continue;const Q=P([q.x,q.y]);if(Q[0]<-12||Q[0]>st.w+12||Q[1]<-12||Q[1]>st.h+12)continue;const r=hgR(q.h)*(sm?.75:1);
     g.globalAlpha=[0,1,.85,.7,.55][q.h];g.drawImage(HGSPR[0],Q[0]-2.6*r,Q[1]-2.6*r,5.2*r,5.2*r);g.fillStyle='#fff3c4';g.beginPath();g.arc(Q[0],Q[1],r*.5,0,7);g.fill()}
   g.globalAlpha=1;g.globalCompositeOperation='source-over';
@@ -2078,18 +2169,19 @@ function hgDrawStrip(){const st=HGS;if(!st.w||!HG.near)return;const g=st.ctx,W=s
   /* the image alpha*Lambda, as rings */
   for(let n=-6;n<=6;n++)for(let m=-6;m<=6;m++){const z=[m*al[0]+n*at[0],m*al[1]+n*at[1]],q=P(z);if(q[0]<-6||q[0]>W+6||q[1]<-6||q[1]>H+6)continue;const on=hgLatNear(z,t)[1]<1e-6;
     if(on){g.save();g.globalCompositeOperation='lighter';g.drawImage(HGSPR[0],q[0]-12,q[1]-12,24,24);g.restore()}g.strokeStyle=on?C.yellow:'rgba(255,121,198,.75)';g.lineWidth=1.4;g.beginPath();g.arc(q[0],q[1],5,0,7);g.stroke()}
+  const msg=hit?['αΛ lands on Λ: the graph of z ↦ αz closes up','into a curve, the algebraic cycle']:[`ατ misses Λ by ${gap<1e-3?gap.toExponential(1):gap.toFixed(3)}: the graph of z ↦ αz`,'never closes up, so no new class'];
+  /* dark bands behind the two text blocks, drawn under the arrows */
+  {g.font=`${sm?12:13.5}px Inter,sans-serif`;const tw=Math.max(g.measureText(msg[0]).width,g.measureText(msg[1]).width);g.font=`italic ${sm?13:16}px ${SER}`;const bw=Math.min(W,Math.max(tw,g.measureText('Λ = ℤ + ℤτ (dots) and αΛ (rings)').width)+60),gb=g.createLinearGradient(0,0,bw,0);gb.addColorStop(0,'rgba(7,8,11,.92)');gb.addColorStop((bw-40)/bw,'rgba(7,8,11,.86)');gb.addColorStop(1,'rgba(7,8,11,0)');g.fillStyle=gb;g.fillRect(0,0,bw,sm?30:38);g.fillRect(0,H-(sm?46:58),bw,sm?46:58)}
   const arrow=(z,col,lab,w)=>{const A=P([0,0]),B=P(z),an=Math.atan2(B[1]-A[1],B[0]-A[0]);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w||1.8;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
     g.beginPath();g.moveTo(B[0],B[1]);g.lineTo(B[0]-8*Math.cos(an-.4),B[1]-8*Math.sin(an-.4));g.lineTo(B[0]-8*Math.cos(an+.4),B[1]-8*Math.sin(an+.4));g.fill();
     g.font=`italic ${sm?13:15}px ${SER}`;g.textAlign='left';g.fillText(lab,B[0]+6,B[1]-7)};
-  arrow([1,0],C.blue,'1');arrow(t,C.blue,'τ');arrow(al,PINK,'α = '+hgAlpha(p),2.2);arrow(at,hit?C.yellow:PINK,'ατ',2.2);
+  arrow([1,0],C.blue,'1');arrow(t,C.blue,p.a===1?'':'τ');arrow(al,PINK,p.a===1?'α = τ':'α = '+hgAlpha(p),2.2);arrow(at,hit?C.yellow:PINK,'ατ',2.2);
   if(!hit&&gap>1e-9){const a=P(at),b=P(lp);g.strokeStyle=C.red;g.setLineDash([4,3]);g.lineWidth=1.5;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([])}
-  const msg=hit?['αΛ lands on Λ: the graph of z ↦ αz closes up','into a curve, the algebraic cycle']:[`ατ misses Λ by ${gap<1e-3?gap.toExponential(1):gap.toFixed(3)}: the graph of z ↦ αz`,'never closes up, so no new class'];
-  {const bw=Math.min(W,sm?W:W*.42),gb=g.createLinearGradient(0,0,bw,0);gb.addColorStop(0,'rgba(7,8,11,.88)');gb.addColorStop(.8,'rgba(7,8,11,.7)');gb.addColorStop(1,'rgba(7,8,11,0)');g.fillStyle=gb;g.fillRect(0,0,bw,sm?30:38);g.fillRect(0,H-(sm?46:58),bw,sm?46:58)}
   g.save();g.shadowColor='#000';g.shadowBlur=6;g.textAlign='left';g.font=`italic ${sm?13:16}px ${SER}`;g.fillStyle=C.ink;g.fillText('Λ = ℤ + ℤτ (dots) and αΛ (rings)',12,sm?20:26);
   g.font=`${sm?12:13.5}px Inter,sans-serif`;g.fillStyle=hit?C.yellow:'#ff9aa8';g.fillText(msg[0],12,H-(sm?27:34));g.fillText(msg[1],12,H-(sm?11:15));g.restore()}
 const hgC=(x,y)=>`${x<0?'−':''}${Math.abs(x).toFixed(4)} ${y<0?'−':'+'} ${Math.abs(y).toFixed(4)}i`;
 function hgRead(){const p=HG.near;if(!p)return;const d=HG.nd<1e-9?'0':HG.nd<1e-3?HG.nd.toExponential(2):HG.nd.toFixed(4);
-  let h=`τ = ${hgC(HG.x,HG.y)}<br>nearest CM point: τ₀ = ${hgC(p.x,p.y)}, a root of ${hgPoly(p)}, so (a, b, c) = ${hgTri(p)}<br><small>|τ − τ₀| = ${d}</small><br><b>ρ(E × E) = ${HG.hit?4:3}</b><br>`;
+  let h=`τ = ${hgC(HG.x,HG.y)}<br>${HG.hit?'τ is a CM point':'nearest drawn CM point'}: τ₀ = ${hgC(p.x,p.y)}, a root of ${hgPoly(p)}, so (a, b, c) = ${hgTri(p)}<br><small>|τ − τ₀| = ${d}${HG.hit?'':'. The drawn dots have coefficients up to 4; CM points are dense, so finer ones sit closer still.'}${HG.y<=HGYMIN+1e-9?` Im τ stops at ${HGYMIN}, where the lattice flattens out.`:''}</small><br><b>ρ(E × E) = ${HG.hit?4:3}</b><br>`;
   h+=HG.hit?`Lit up: Hodge class ${hgTri(p)}, the graph of z ↦ αz with α = ${hgAlpha(p)}`:'<small>Nothing lit up: no lattice point sits on the normal line, only E × 0, 0 × E and the diagonal.</small>';
   $('#hg-read').innerHTML=h}
 function hgDrawAll(){hgDraw3();hgDrawTau();hgDrawStrip();if(HG.dirty){hgRead();HG.dirty=false}}
@@ -3751,7 +3843,7 @@ const SBBOX=[{c:[0,0,0],h:[1,.1,.1],m:1,col:'#58c4dd'},{c:[0,.52,0],h:[.085,.42,
 const SBI=(()=>{let M=0,cy=0;for(const b of SBBOX){M+=b.m;cy+=b.m*b.c[1]}cy/=M;for(const b of SBBOX)b.c=[b.c[0],b.c[1]-cy,b.c[2]];
   const I=[0,0,0];for(const b of SBBOX){const[hx,hy,hz]=b.h,[x,y,z]=b.c;I[0]+=b.m*(hy*hy+hz*hz)/3+b.m*(y*y+z*z);I[1]+=b.m*(hx*hx+hz*hz)/3+b.m*(x*x+z*z);I[2]+=b.m*(hx*hx+hy*hy)/3+b.m*(x*x+y*y)}return I})();
 const SBRANK=[0,1,2].sort((a,b)=>SBI[a]-SBI[b]);/* body axes from smallest to largest I */
-const SBAXN=['crossbar','stem','across both'],SBAXC=[C.blue,C.yellow,PINK];
+const SBAXN=['crossbar','stem','across both'],SBAXP=['the crossbar','the stem','the axis across both'],SBAXC=[C.blue,C.yellow,PINK];
 const SBR={k:0,w:[0,0,0],q:[1,0,0,0],t:0,axis:SBRANK[1],rate:1,eps:.01,flips:0,sgn:1,tf:0,halfP:null,trail:[],hist:[],E0:1,L0:1};
 const sbV=(a,k)=>a.map(v=>v*k),sbAdd=(a,b)=>a.map((v,i)=>v+b[i]),sbDot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sbLen=a=>Math.hypot(a[0],a[1],a[2]);
 const sbCr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -3810,7 +3902,7 @@ function sbTReset(){const T=SBT;T.W3=2*Math.PI*T.w3;T.th=T.th0*Math.PI/180;T.thd
   const E=sbTV(T.th),d=1e-4;let b=T.th;const dir=sbTV(T.th+d)<E?1:sbTV(T.th-d)<E?-1:0;
   if(dir){let a=T.th+dir*d,st=.002;while(a>1e-3&&a<Math.PI-1e-3&&sbTV(a)<E)a+=dir*st;let lo=a-dir*st,hi=a;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(sbTV(m)<E)lo=m;else hi=m}b=Math.max(1e-3,Math.min(Math.PI-1e-3,(lo+hi)/2))}
   T.b=[Math.min(T.th,b),Math.max(T.th,b)];const st=Math.max(1e-6,Math.sin(b)),phb=(T.pphi-SBTI3*T.W3*Math.cos(b))/(SBTI1*st*st);
-  T.kind=T.b[1]>1.62?'falls':Math.abs(b-T.th)<2e-3?'steady':T.pre===0?'cusps':Math.sign(phb)===Math.sign(T.ph0)?'waves':'loops'}
+  T.kind=T.g<1e-9?(Math.abs(b-T.th)<2e-3?'standing still':'free coning'):T.b[1]>1.62?'falls':Math.abs(b-T.th)<2e-3?'steady':T.pre===0?'cusps':Math.sign(phb)===Math.sign(T.ph0)?'waves':'loops'}
 function sbTStep(Tm){const T=SBT;if(T.fell)return;const h=1/2000;let n=Math.ceil(Tm/h-1e-9);const hh=n?Tm/n:0;
   for(let k=0;n>0;n--,k++){const s=sbRK4(sbTDer,[T.th,T.thd,T.phi,T.psi],hh);[T.th,T.thd,T.phi,T.psi]=s;T.t+=hh;
     if(!fin(T.th)||T.th>1.62||T.th<0){T.th=Math.max(0,Math.min(1.62,fin(T.th)?T.th:1.62));T.fell=true;break}
@@ -3978,14 +4070,14 @@ function sbDrawTopPlot(st){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<300,T=S
 /* --- read-outs, captions, loop --- */
 const sbF=(v,d)=>(v<0?'−':'')+Math.abs(v).toFixed(d);
 const SBCAP={racket:['a T-handle spinning in free fall; drag to orbit','T-handle','angular momentum in the body frame: polhodes','polhodes'],disk:["a rolling coin, its tilt draining away; drag to orbit",'the coin','wobble rate against time left, log–log','log–log'],land:['the energy as a landscape: the state sinks into the pothole; drag to orbit','energy'],top:['a heavy top: the tip draws its path; drag to orbit','the top','the tip seen from above','from above']};
-const SBHELP={racket:'Pick an axis and spin. The middle axis turns a tiny wobble into an end-over-end flip, over and over. The other two stay put.',disk:'A coin rolling on its rim. As it tips flatter the wobble gets faster and faster, heading for infinity at a finite time. The tip of its pink normal draws a glowing wire that coils inward and down.',top:'A spinning top leans but does not fall: the axis swings round instead (precession) and bobs (nutation). The launch decides the pattern.'};
+const SBHELP={racket:'Pick an axis and spin. The middle axis turns a tiny wobble into an end-over-end flip, over and over. The other two stay put.',disk:'A coin rolling on its rim. As it tips flatter the wobble gets faster and faster, heading for infinity at a finite time. The tip of its pink normal draws a glowing wire that coils inward and down.',top:'A spinning top leans but does not fall: the axis swings around instead (precession) and bobs (nutation). The launch decides the pattern.'};
 function sbRead(){let h='';const v=SB.view;
   if(v==='racket'){const R=SBR,E=Math.abs(sbE(R.w)/R.E0-1),L=Math.abs(sbL(R.w)/R.L0-1),rk=SBRANK.indexOf(R.axis),dr=Math.max(E,L);
-    h=`spinning about the ${SBAXN[R.axis]} (axis ${rk+1}: ${['smallest','middle','largest'][rk]} I)<br>ω = (${R.w.map(x=>sbF(x,2)).join(', ')}) rad/s, body frame<br>flips so far: ${R.flips}${R.halfP?`, about ${R.halfP.toFixed(2)} s apart`:''}<br><small>I = (${SBI.map(x=>x.toFixed(3)).join(', ')}). Energy and |L| are conserved to ${dr<1e-14?'the last digit':dr.toExponential(1).replace('-','−')} by the RK4 integrator.</small>`}
+    h=`spinning about ${SBAXP[R.axis]} (axis ${rk+1}: ${['smallest','middle','largest'][rk]} I)<br>ω = (${R.w.map(x=>sbF(x,2)).join(', ')}) rad/s, body frame<br>flips so far: ${R.flips}${R.halfP?`, about ${R.halfP.toFixed(2)} s apart`:''}<br><small>I = (${SBI.map(x=>x.toFixed(3)).join(', ')}). Energy and |L| are conserved to ${dr<1e-14?'the last digit':dr.toExponential(1).replace('-','−')} by the RK4 integrator.</small>`}
   else if(v==='disk'){const D=SBD,f=sbDOm(D.al)/2/Math.PI,face=sbDOm(D.al)*(1-Math.cos(D.al))/2/Math.PI,E=sbDE(D.al),E0=sbDE(D.a0*Math.PI/180);
     h=`tilt α = ${(D.al*180/Math.PI).toFixed(2)}°, wobble Ω/2π = ${f.toFixed(1)} Hz<br>the face turns at only ${face.toFixed(3)} rev/s<br>energy E = (3/2)Mga sin α = ${(E*1e3).toFixed(1)} mJ (${(100*E/E0).toFixed(1)}% left)<br>${D.settled?`<b style="color:${C.yellow}">Settled</b> at t = ${D.t.toFixed(2)} s; the wobble had reached ${f.toFixed(0)} Hz.`:`t = ${D.t.toFixed(2)} s; it settles at about ${D.tend.toFixed(2)} s, and Ω would blow up at t₀ = ${D.tsing.toFixed(2)} s`}<br><small>${D.law==='roll'?'Rolling friction: Ω ∝ (t₀ − t)<sup>−1/3</sup>':'Air under the disk (Moffatt): Ω ∝ (t₀ − t)<sup>−1/6</sup>'}</small>`}
   else{const T=SBT,d=x=>(x*180/Math.PI).toFixed(1)+'°';
-    h=`spin ${T.w3.toFixed(1)} rev/s, tilt now ${d(T.th)}<br>the tilt swings between ${d(T.b[0])} and ${d(Math.min(T.b[1],1.62))}<br>${T.fell?'<b style="color:#ff9aa8">It fell over.</b> Too little spin to hold it up.':T.kind==='falls'?'This launch tips past horizontal: watch it fall.':`pattern: <b>${T.kind}</b>`}<br><small>${T.slow===null?'No steady precession exists at this spin: the top is too slow to be gyroscopic.':T.slow===0?'No gravity: the axis just coasts round a cone.':`steady precession would be ${T.slow.toFixed(2)} rad/s (about Mgl / I₃ω₃ = ${(T.g*SBTL/(SBTI3*T.W3)).toFixed(2)})`}</small>`}
+    h=`spin ${T.w3.toFixed(1)} rev/s, tilt now ${d(T.th)}<br>the tilt swings between ${d(T.b[0])} and ${d(Math.min(T.b[1],1.62))}<br>${T.fell?'<b style="color:#ff9aa8">It fell over.</b> Too little spin to hold it up.':T.kind==='falls'?'This launch tips past horizontal: watch it fall.':`pattern: <b>${T.kind}</b>`}<br><small>${T.slow===null?'No steady precession exists at this spin: the top is too slow to be gyroscopic.':T.slow===0?(T.kind==='standing still'?'No gravity and no push: nothing tips the axis, so it stays put.':'No gravity, so no torque: L stays fixed and the axis coasts around a cone about L.'):`steady precession would be ${T.slow.toFixed(2)} rad/s (about Mgl / I₃ω₃ = ${(T.g*SBTL/(SBTI3*T.W3)).toFixed(2)})`}</small>`}
   $('#sb-read').innerHTML=h}
 function sbDrawAll(){const st=SBM,si=SBN;if(st.w){const g=st.ctx;g.setLineDash([]);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(SB.view==='racket')sbDrawRacket(st);else if(SB.view==='disk')sbDrawDisk(st);else sbDrawTop(st)}
   if(si.w){const g=si.ctx;g.setLineDash([]);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(SB.view==='racket')sbDrawPolhode(si);else if(SB.view==='disk'){if(SB.dins==='land')sbDrawLand(si);else sbDrawDiskPlot(si)}else sbDrawTopPlot(si)}}
@@ -4006,9 +4098,9 @@ function sbTZones(){zones(sTw,v=>sbTSlow(SBT.th0*Math.PI/180,2*Math.PI*v,SBT.g)=
 function sbAxisBtns(){$('#sb-axis').innerHTML=SBRANK.map((ax,rk)=>`<button data-a="${ax}" class="${ax===SBR.axis?'on':''}">${['Smallest','Middle','Largest'][rk]} I<br><small>${SBAXN[ax]}</small></button>`).join('')}
 function sbCaps(){const v=SB.view,c=SBCAP[v],ic=v==='disk'&&SB.dins==='land'?SBCAP.land:c.slice(2);$('#sb-capf').textContent=c[0];$('#sb-capm').textContent=c[1];$('#sb-icapf').textContent=ic[0];$('#sb-icapm').textContent=ic[1]}
 function sbInset(i){if(!['land','loglog'].includes(i))return false;SB.dins=i;for(const b of $('#sb-ins').children)b.classList.toggle('on',b.dataset.i===i);$('#sb-lnote').hidden=i!=='land';sbCaps();reqSB();return true}
-function sbSetView(v){SB.view=v;for(const b of $('#sb-view').children)b.classList.toggle('on',b.dataset.v===v);for(const k of['racket','disk','top'])$('#sb-c-'+k).hidden=k!==v;
+function sbSetView(v,auto){SB.view=v;for(const b of $('#sb-view').children)b.classList.toggle('on',b.dataset.v===v);for(const k of['racket','disk','top'])$('#sb-c-'+k).hidden=k!==v;
   sTS.set(SB.ts[v],true);$('#sb-help').textContent=SBHELP[v];sbCaps();
-  Object.assign(SB,v==='racket'?{yaw:-.75,pitch:.3}:v==='disk'?{yaw:-.6,pitch:.42}:{yaw:-.6,pitch:.28});SB.zoom=1;sbRestart();SB.run=true;$('#sb-pause').textContent='Pause'}
+  Object.assign(SB,v==='racket'?{yaw:-.75,pitch:.3}:v==='disk'?{yaw:-.6,pitch:.42}:{yaw:-.6,pitch:.28});SB.zoom=1;sbRestart();SB.run=!(auto&&reduce);$('#sb-pause').textContent=SB.run?'Pause':'Play'}
 $('#sb-view').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sbSetView(b.dataset.v)});
 $('#sb-axis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SBR.axis=+b.dataset.a;sbAxisBtns();sbRReset();SB.run=true;$('#sb-pause').textContent='Pause';reqSB()});
 $('#sb-law').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SBD.law=b.dataset.l;for(const x of $('#sb-law').children)x.classList.toggle('on',x===b);sbDReset();reqSB()});
@@ -4029,7 +4121,7 @@ function sbOrbit(st,inset){const cv=st.cv,pts=new Map();let last=null,pinch=null
 sbOrbit(SBM,false);sbOrbit(SBN,true);
 loop(t=>{const dt=Math.min(.05,Math.max(0,(t-SB.last)/1000));SB.last=t;if(!active('spin'))return;
   if(SB.run){sbAdvance(dt*SB.ts[SB.view]);SB.rt+=dt;sbDrawAll();if(SB.rt>.12){SB.rt=0;sbRead()}}});
-sbAxisBtns();sbRReset();sbDReset();sbTReset();sbTZones();sbSetView('racket');
+sbAxisBtns();sbRReset();sbDReset();sbTReset();sbTZones();sbSetView('racket',true); /* reduced motion: the sim waits for Play */
 window.mathExplorer=Object.assign(window.mathExplorer||{},{spin:{
   view:v=>{if(!['racket','disk','top'].includes(v))return false;sbSetView(v);return true},
   pause:()=>{SB.run=false;$('#sb-pause').textContent='Play';return true},
