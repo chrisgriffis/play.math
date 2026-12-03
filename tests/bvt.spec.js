@@ -2471,6 +2471,19 @@ test('network: the default view; backprop matches finite differences; one animat
   expect((await bpState(page)).mode).toBe('net');
   await expect(page.locator('#bp-read')).toContainText('examples seen');
   await expect(page.locator('#bp-icapf')).toContainText('the data');
+  // defaults: 4 hidden layers of 4 at the η that depth picks, playing at 4x; Untangle also opens with 4 layers
+  const d0 = await ntApi(page, n => n.state());
+  expect(d0.layers).toBe(4);
+  expect(d0.sizes).toEqual([2, 4, 4, 4, 4, 1]);
+  expect(d0.lr).toBeCloseTo(0.05, 9);
+  expect(d0.speed).toBe(2);
+  await expect(page.locator('label[for=bp-nspd]')).toContainText('4×');
+  await expect(page.locator('label[for=bp-nk] b')).toHaveText('4');
+  await expect(page.locator('#bp-nh')).toHaveAttribute('max', '6');
+  expect(+(await page.locator('#bp-nlr').inputValue())).toBeCloseTo(Math.log10(0.05), 2);
+  expect((await page.evaluate(() => window.mathExplorer.backprop.untangle.state())).layers).toBe(4);
+  for (const d of ['spiral', 'rings', 'xor']) expect((await page.evaluate(k => window.mathExplorer.backprop.untangle.set({ data: k }).layers, d))).toBe(4);
+  await page.evaluate(() => window.mathExplorer.backprop.mode('net'));
   const g = await ntApi(page, n => {
     const out = [];
     for (const [h, k] of [[2, 1], [4, 1], [8, 2], [3, 2]]) { const st = n.set({ data: 'circle', hidden: h, layers: k, seed: 2 }); out.push({ h, k, params: st.params, sizes: st.sizes, err: n.gradCheck() }); }
@@ -2798,6 +2811,28 @@ test('network: the mini terrain is an honest, finite slice whose marble rolls as
   await expect(page.locator('#bp-c-ter')).toBeVisible();
   await expect(page.locator('#bp-capm')).toHaveText('the terrain');
   await expect(mt).toBeHidden();
+  // it opens the same slice, not another terrain: the network's marble sits at θ, at (close to) its true loss, on a finite surface
+  const yn = await page.evaluate(() => { const m = window.mathExplorer.backprop, s = m.state(), sl = m.net.slice(); m.mode('ter'); return { s, sl }; });
+  expect(yn.s.preset).toBe('mine');
+  expect(yn.s.name).toBe('Your network');
+  await expect(page.locator('#bp-pre [data-p=mine]')).toHaveClass(/on/);
+  expect(yn.s.n, 'just the network marble').toBe(1);
+  const nm = yn.s.marbles[0];
+  expect(nm.w.every(Number.isFinite) && Number.isFinite(nm.L)).toBe(true);
+  expect(Math.abs(nm.L - yn.sl.loss), 'its height is the network loss').toBeLessThan(0.02 + 0.05 * yn.sl.loss);
+  expect(Math.hypot(nm.w[0] - yn.sl.marble[0], nm.w[1] - yn.sl.marble[1]), 'at the same point of the plane').toBeLessThan(0.05 * (yn.sl.a[1] - yn.sl.a[0]) + 1e-9);
+  await expect(page.locator('#bp-read')).toContainText('Your network');
+  await expect(page.locator('#bp-read')).toContainText('white ring is the starting weights');
+  // and it rolls downhill, finite
+  await expect.poll(async () => (await bpState(page)).steps, { timeout: 15000 }).toBeGreaterThan(5);
+  const ys = await bpState(page);
+  expect(ys.marbles[0].L).toBeLessThanOrEqual(nm.L + 1e-9);
+  // the preset button rebuilds it from the current network; other presets still rain marbles
+  await page.click('#bp-pre [data-p=pot]');
+  expect((await bpState(page)).n).toBeGreaterThan(1);
+  await page.click('#bp-pre [data-p=mine]');
+  expect((await bpState(page)).preset).toBe('mine');
+  expect((await bpState(page)).n).toBe(1);
   // 'mar' still works as an old name for the view
   expect(await page.evaluate(() => { const m = window.mathExplorer.backprop; m.mode('net'); m.mode('mar'); return m.state().mode; })).toBe('ter');
   // keyboard: focus and Enter
