@@ -97,6 +97,190 @@ test('polynomials: a loop around a branch point reports a permutation', async ({
   await expect(page.locator('#lread')).toContainText('σ =', { timeout: 15_000 });
 });
 
+test('polynomials: opens on the Roots view; the Riemann surface opens on z² with two continuous sheets', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'polynomials');
+  await expect(page.locator('#lview [data-v=roots]')).toHaveClass(/on/);
+  expect(await page.evaluate(() => window.mathExplorer.polynomials.view())).toBe('roots');
+  await page.click('#lview [data-v=surface]');
+  await expect(page.locator('#lcapz')).toContainText('Riemann surface');
+  await expect(page.locator('#lread')).toContainText('2 sheets');
+  const r = await page.evaluate(() => {
+    const s = window.mathExplorer.polynomials.surface(), Z = s.z, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    let worst = 0, cutMin = Infinity, resid = 0;
+    for (let k = 0; k < s.n; k++) for (let i = 0; i <= s.NR; i++) for (let j = 0; j < s.NT; j++) {
+      const z = Z[k][i][j], c = [s.rho[i] * Math.cos(s.theta[j]), s.rho[i] * Math.sin(s.theta[j])];
+      resid = Math.max(resid, Math.hypot(z[0] * z[0] - z[1] * z[1] - c[0], 2 * z[0] * z[1] - c[1]));
+      if (i < s.NR) worst = Math.max(worst, d(z, Z[k][i + 1][j]));
+      if (i > 0) { const j2 = (j + 1) % s.NT, mid = (s.theta[j] + (j2 ? s.theta[j2] : s.theta[j2] + 2 * Math.PI)) / 2, e = d(z, Z[k][i][j2]);
+        if (Math.abs(mid - Math.PI) < 1e-9) { if (i === s.NR) cutMin = Math.min(cutMin, e) } else worst = Math.max(worst, e) }
+    }
+    return { n: s.n, sheets: Z.length, worst, cutMin, resid, cuts: s.cuts };
+  });
+  expect(r.n).toBe(2);
+  expect(r.sheets).toBe(2);
+  expect(r.resid, 'every mesh point solves z² = c').toBeLessThan(1e-9);
+  expect(r.worst, 'neighbors on a sheet are close, except across the cut').toBeLessThan(0.15);
+  expect(r.cutMin, 'across the cut, at the rim, the labels jump between the two sheets').toBeGreaterThan(1.5);
+  expect(r.cuts).toHaveLength(1);
+  expect(r.cuts[0][1][0]).toBeCloseTo(-1, 6); // the principal √: cut along the negative reals
+});
+
+test('polynomials: looping c once around the branch point of z² moves each lifted point to the other sheet', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'polynomials');
+  await page.click('#lview [data-v=surface]');
+  const r = await page.evaluate(() => { const P = window.mathExplorer.polynomials; const a = P.lift(); const l = P.loop(1); return { a, b: P.lift(), perm: l.perm } });
+  expect(r.a).toEqual([0, 1]);
+  expect(r.b).toEqual([1, 0]);
+  expect(r.perm).toEqual([1, 0]);
+  await page.locator('#lbtns button').first().click(); // animated, the second time around: both come home
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.polynomials.lift()), { timeout: 20_000 }).toEqual([0, 1]);
+  await expect(page.locator('#lread')).toContainText('climbed', { timeout: 20_000 });
+});
+
+test('polynomials: commutator walks: degree 2 always comes home, degree 5 never runs out', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'polynomials');
+  await page.click('#lview [data-v=walk]');
+  await expect(page.locator('#lview [data-v=walk]')).toHaveClass(/on/);
+  const two = await page.evaluate(() => window.mathExplorer.polynomials.walk({ degree: 2, depth: 1 }));
+  expect(two.res.identity).toBe(true);
+  expect(two.res.ok).toBe(true);
+  expect(two.series).toEqual([2, 1]);
+  // the animated walk, through the button
+  await page.click('#lwgo');
+  await expect.poll(() => page.evaluate(() => { const w = window.mathExplorer.polynomials.state().walk; return w.res && !w.walking ? w.res.identity : null }), { timeout: 30_000 }).toBe(true);
+  await expect(page.locator('#lread')).toContainText('identity');
+  // degree 3 and 4: the commutator series reaches 1 after 2 and 3 steps (Cardano, the quartic formula)
+  const s34 = await page.evaluate(() => { const P = window.mathExplorer.polynomials; return [P.walk({ degree: 3 }).series, P.walk({ degree: 4 }).series] });
+  expect(s34[0]).toEqual([6, 3, 1]);
+  expect(s34[1]).toEqual([24, 12, 4, 1]);
+  const five = await page.evaluate(() => {
+    const P = window.mathExplorer.polynomials; P.set({ degree: 5 }); const m = P.state().branch.length, out = [];
+    for (let a = 1; a <= m; a++) for (let b = a + 1; b <= m; b++) { const w = P.walk({ alpha: a, beta: b, depth: 2 }); out.push({ a, b, id: w.res.identity, ok: w.res.ok, series: w.series }) }
+    return out;
+  });
+  expect(five.length).toBeGreaterThan(0);
+  expect(five.every(w => w.ok), 'tracked walks agree with the product of the loops').toBe(true);
+  expect(five.some(w => !w.id), 'some depth-2 nested commutator still permutes the roots').toBe(true);
+  expect(five[0].series).toEqual([120, 60, 60]);
+  // Nest deeper from the default pair: depth 3 still moves something
+  const d3 = await page.evaluate(() => { const P = window.mathExplorer.polynomials; P.walk({ depth: 1 }); P.nest(); P.nest(); return P.walk({}) });
+  expect(d3.depth).toBe(3);
+  expect(d3.res.identity).toBe(false);
+  expect(d3.res.ok).toBe(true);
+  await expect(page.locator('#lread')).toContainText('Depth 3');
+});
+
+test('polynomials sad paths: rapid view switching and degree changes mid-walk, junk input, clamped c', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'polynomials');
+  await page.click('#lview [data-v=walk]');
+  await page.click('#lwnest');
+  await expect(page.locator('#lread')).toContainText('Depth 2');
+  await page.click('#lwgo');
+  for (let i = 0; i < 4; i++) for (const v of ['roots', 'surface', 'walk']) await page.click(`#lview [data-v=${v}]`);
+  await page.click('#lwgo');
+  await setRange(page, 'l-n', 6);
+  await setRange(page, 'l-n', 3);
+  await page.click('#lwgo');
+  await page.click('#lview [data-v=surface]');
+  await setRange(page, 'l-n', 7);
+  await page.locator('#lbtns button').first().click();
+  await page.click('#lview [data-v=roots]');
+  const st = await page.evaluate(() => {
+    const P = window.mathExplorer.polynomials;
+    P.set({ degree: 'abc', c: [NaN, Infinity], roots: 'x' }); P.set(null); P.set({ roots: [[1, 2], 'q', [NaN, 1]] });
+    const v = P.view('bogus'), l0 = P.loop(0), l1 = P.loop('x'), w = P.walk({ alpha: 99, beta: -1, depth: 1e9, speed: 'fast' });
+    P.set({ c: [1e9, -1e9] }); const s = P.state();
+    return { v, l0, l1, depth: w.depth, s, sf: P.surface().maxErr };
+  });
+  expect(st.v).toBe('roots');
+  expect(st.l0).toBeNull();
+  expect(st.l1).toBeNull();
+  expect(st.depth).toBeLessThanOrEqual(4);
+  expect(st.s.n).toBe(7);
+  expect(Math.hypot(...st.s.c)).toBeLessThanOrEqual(st.s.Rd * 1.0001);
+  expect([...st.s.c, ...st.s.roots.flat(), st.s.Rd, st.sf].every(Number.isFinite)).toBe(true);
+  // dragging c far past the c-plane keeps it on the disc
+  await page.click('#polynomials .swap');
+  const box = await page.locator('#wc').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 2, box.y + 2, { steps: 4 });
+  await page.mouse.up();
+  const c = await page.evaluate(() => { const s = window.mathExplorer.polynomials.state(); return Math.hypot(...s.c) / s.Rd });
+  expect(c).toBeLessThanOrEqual(1.0001);
+  expect(c).toBeGreaterThan(0.5);
+});
+
+test('polynomials: the degree slider turns red at 5 and up, with a tooltip and a hint (and back at 4)', async ({ page }) => {
+  await go(page, 'polynomials');
+  const look = () => page.evaluate(() => { const i = document.getElementById('l-n'), row = i.closest('.row'), h = document.getElementById('ldeg-hint');
+    return { hot: row.classList.contains('hot'), hint: h.hidden ? null : h.textContent, title: i.getAttribute('title'), desc: i.getAttribute('aria-describedby'),
+      trk: getComputedStyle(i).getPropertyValue('--trk').trim(), val: getComputedStyle(row.querySelector('label b')).color }; });
+  await setRange(page, 'l-n', 4);
+  let r = await look();
+  expect(r.hot).toBe(false);
+  expect(r.hint).toBeNull();
+  expect(r.title).toBeNull();
+  expect(r.desc).toBeNull();
+  expect(r.val).not.toBe('rgb(252, 98, 85)');
+  await setRange(page, 'l-n', 5);
+  r = await look();
+  expect(r.hot).toBe(true);
+  expect(r.hint).toContain('no general formula in radicals');
+  expect(r.hint).toContain('Abel–Ruffini');
+  expect(r.title).toBe(r.hint);
+  expect(r.desc).toBe('ldeg-hint');
+  expect(r.trk).toBe('#fc6255');
+  expect(r.val).toBe('rgb(252, 98, 85)');
+  await expect(page.locator('#ldeg-hint')).toBeVisible();
+  await setRange(page, 'l-n', 7);
+  expect((await look()).hot).toBe(true);
+  await setRange(page, 'l-n', 4);
+  r = await look();
+  expect(r.hot).toBe(false);
+  expect(r.desc).toBeNull();
+  await expect(page.locator('#ldeg-hint')).toBeHidden();
+  // presets and the API move the slider too
+  await page.click('#lview [data-v=walk]');
+  expect(await page.evaluate(() => window.mathExplorer.polynomials.state().n)).toBe(4);
+  await page.evaluate(() => window.mathExplorer.polynomials.set({ degree: 6 }));
+  expect((await look()).hot).toBe(true);
+  await page.click('#lsq');
+  expect((await look()).hot).toBe(false);
+});
+
+test('polynomials: a loop pauses while the tab is hidden, and a numbered root can be dragged', async ({ page }) => {
+  await go(page, 'polynomials');
+  await page.locator('#lbtns button').first().click();
+  await page.evaluate(() => { location.hash = 'times' });
+  await expect(page.locator('#times')).toHaveClass(/on/);
+  const c0 = await page.evaluate(() => window.mathExplorer.polynomials.state().c);
+  await page.waitForTimeout(1500);
+  const s1 = await page.evaluate(() => window.mathExplorer.polynomials.state());
+  expect(s1.animating).toBe(true);
+  expect(s1.c).toEqual(c0);
+  await page.evaluate(() => { location.hash = 'polynomials' });
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.polynomials.state().animating), { timeout: 20_000 }).toBe(false);
+  // drag root 1 (moved off its ring first): c follows as f(z)
+  await page.evaluate(() => window.mathExplorer.polynomials.set({ c: [0.3, 0.2] }));
+  const before = await page.evaluate(() => window.mathExplorer.polynomials.state());
+  const p = await page.evaluate(() => { const s = window.mathExplorer.polynomials.state(); return s.roots[0] });
+  const scr = await page.evaluate(z => window.mathExplorer.polynomials.zScreen(z), p);
+  await page.mouse.move(scr[0], scr[1]);
+  await page.mouse.down();
+  await page.mouse.move(scr[0] + 25, scr[1] + 15, { steps: 5 });
+  await page.mouse.up();
+  const after = await page.evaluate(() => window.mathExplorer.polynomials.state());
+  expect(Math.hypot(after.c[0] - before.c[0], after.c[1] - before.c[1])).toBeGreaterThan(1e-3);
+  expect(after.base, 'dragging a solution moves c, not the polynomial').toEqual(before.base);
+});
+
 test('mandelbrot: opens on the Julia viewer (c is live) and switches to the Mandelbrot viewer', async ({ page }) => {
   await go(page, 'mandelbrot');
   await expect(page.locator('#mcap')).toContainText('Julia');

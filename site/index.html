@@ -206,6 +206,9 @@ footer.homage a:hover{color:var(--blue)}
 #stokes .stage.sk-cells #sk-cap{display:none}
 #du-capa{color:#e9ebee;background:rgba(8,9,11,.72);padding:1px 8px 2px;border-radius:6px;left:8px;bottom:7px}.stage .pane.mini #du-capa{bottom:auto;left:8px;top:6px;padding:0 4px}
 #sk-scrub>button{min-width:62px;padding-left:10px;padding-right:10px}
+#polynomials .stage .pane.mini{width:min(34%,320px)}#polynomials .stage .pane.mini .cap{white-space:nowrap;font-size:12px}#polynomials .swap{right:calc(min(34%,320px) + 18px)}
+#lview button{line-height:1.2;padding:6px 6px}#lslid .row.hot input{--trk:#fc6255}#lslid .row.hot input::-webkit-slider-thumb{background:#fc6255;box-shadow:0 0 0 1px #fc6255}#lslid .row.hot input::-moz-range-thumb{background:#fc6255}#lslid .row.hot label b{color:#fc6255}.lhint{font-size:13px;line-height:1.45;color:#f39a90;margin:0 0 6px;padding:6px 10px;border-left:2px solid #fc6255;background:rgba(252,98,85,.08);border-radius:0 6px 6px 0}.lpk{display:flex;align-items:center;gap:10px}.lpk>span{font:italic 19px "STIX Two Text",serif;color:var(--dim);width:14px}.lpk .seg{flex:1;margin:4px 0}.lpk .seg button{min-height:38px;padding:4px 0}
+@media(max-width:600px){#polynomials .figs{--fig-ar:1.3}#polynomials .stage .pane.mini{width:46%}#polynomials .swap{right:calc(46% + 12px)}#polynomials .cap .cx{display:none}}
 #backprop .pane.full .cap.bot{right:31%}@media(max-width:600px){#bp-cap{display:none}}
 #bp-pre{display:grid;grid-template-columns:repeat(3,1fr)}#bp-pre button{padding:8px 3px;font-size:13.5px}#bp-pre button:nth-child(n+4){border-top:1px solid var(--line)}#bp-pre button:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
 .bp-grp{border-top:1px solid var(--line);margin-top:12px;padding-top:2px}.bp-grp h3{margin:8px 0 4px}.bp-grp .gn{color:var(--ink);font-weight:600}.bp-grp .gw{color:var(--dim)}.bp-grp .btns{margin:6px 0}
@@ -344,29 +347,58 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 
 <section id="polynomials">
   <div class="figs"><div class="fig wide stage">
-    <div class="pane full"><canvas id="rc"></canvas><div class="cap">z-plane: roots of f(z) = c</div></div>
-    <div class="pane mini"><canvas id="wc"></canvas><div class="cap">c-plane: drag c; ★ = branch points</div></div>
+    <div class="pane full"><canvas id="rc"></canvas><div class="cap" id="lcapz"><span class="cf">z-plane: roots of f(z) = c</span><span class="cm">z-plane</span></div></div>
+    <div class="pane mini"><canvas id="wc"></canvas><div class="cap" id="lcapw"><span class="cf">c-plane: drag c<span class="cx">; ★ = branch points</span></span><span class="cm">c-plane · drag c</span></div></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
   </div></div>
   <aside class="ctl">
-    <h2>Roots, branch points, monodromy</h2>
-    <p>f(z) = (z − r₁)⋯(z − rₙ). Rings ○ are the rᵢ (drag them). As you move c, the n solutions of f(z) = c move continuously. Two roots collide only when c hits a critical value f(ζ) where f′(ζ) = 0: those are the branch points ★. Carry c once around a ★ and two roots trade places. The n roots are the n sheets of the Riemann surface of f⁻¹ over c.</p>
+    <h2 id="lh2">Roots, branch points, monodromy</h2>
+    <div class="seg" id="lview"><button data-v="roots" class="on">Roots</button><button data-v="surface">Riemann surface</button><button data-v="walk">Commutator walk</button></div>
+    <p data-lv="roots">f(z) = (z − r₁)⋯(z − rₙ). Rings ○ are the rᵢ (drag them). As you move c, the n solutions of f(z) = c move continuously (drag c, or drag a numbered root and c follows). Two roots collide only when c hits a critical value f(ζ) where f′(ζ) = 0: those are the branch points ★. Carry c once around a ★ and two roots trade places. The n roots are the n sheets of the Riemann surface of f⁻¹ over c.</p>
+    <p data-lv="surface" hidden>Stack the n solutions of f(z) = c above each c in a disc, at height Re z, and you get n sheets glued at the branch points ★. It opens on √, where f(z) = z². Drag a dot to move c and its n lifts ride the surface; loop c around a ★ and a lift climbs onto another sheet. Drag elsewhere to orbit; scroll or pinch to zoom.</p>
+    <p data-lv="walk" hidden>A commutator [α, β] walks c around loop α, then β, then α backwards, then β backwards. Pick α and β, walk, and see where the roots end up. Then nest deeper: commutators of commutators. For degree 5 something always moves, at every depth, and that is why there is no quintic formula.</p>
     <div id="lslid"></div>
-    <h3>Monodromy loops</h3>
-    <div class="btns" id="lbtns"></div>
-    <div class="btns"><button id="lall">Loop around all ★</button><button id="lzero">c → 0</button><button id="lclr">Clear trails</button><button id="lrand">New roots</button><button id="ldc">Domain color: on</button></div>
+    <p class="lhint" id="ldeg-hint" hidden></p>
+    <div class="btns"><button id="lsq">√: f(z) = z²</button><button id="lpow">z⁴</button><button id="lrand">New roots</button></div>
+    <div data-lv="surface" hidden>
+      <div class="seg" id="lhgt"><button data-h="re" class="on">Height Re z</button><button data-h="im">Height Im z</button></div>
+      <div class="seg" id="lcol"><button data-c="sheet" class="on">Color by sheet</button><button data-c="arg">Color by arg z</button></div>
+    </div>
+    <div data-lv="roots surface">
+      <h3>Monodromy loops</h3>
+      <div class="btns" id="lbtns"></div>
+      <div class="btns"><button id="lall">Loop around all ★</button><button id="lzero">c → 0</button></div>
+    </div>
+    <div data-lv="walk" hidden>
+      <h3>Pick two loops, or tap a ★ in the c-plane</h3>
+      <div class="lpk"><span>α</span><div class="seg" id="lwa"></div></div>
+      <div class="lpk"><span>β</span><div class="seg" id="lwb"></div></div>
+      <div id="lwslid"></div>
+      <div class="btns"><button class="pri" id="lwgo">Walk [α, β]</button><button id="lwnest">Nest deeper</button><button id="lwback">Back to depth 1</button><button id="lwskip">Skip to the end</button></div>
+    </div>
+    <div class="btns"><button id="lclr">Clear trails</button><button id="ldc" data-lv="roots walk">Domain color: on</button><button id="lsview" data-lv="surface" hidden>Reset view</button></div>
     <div class="read" id="lread"></div>
-    <p class="note">The background colors f(z) − c by its argument (hue) with brightness bands for each doubling of |f(z) − c|. All hues meet at every root. Looping around all branch points is a loop around ∞, where f behaves like zⁿ, so it cycles all n roots.</p>
+    <p class="note" data-lv="roots">The background colors f(z) − c by its argument (hue) with brightness bands for each doubling of |f(z) − c|. All hues meet at every root. Looping around all branch points is a loop around ∞, where f behaves like zⁿ, so it cycles all n roots.</p>
+    <p class="note" data-lv="surface" hidden>The mesh is a polar grid over the disc. Each sheet is followed by numerical continuation from a base point near 0, straight out along each ray, so a sheet's label only changes across a dashed cut running out from a ★. The surface itself has no seam there: near each ★ the two meeting sheets are fanned in to the double root.</p>
+    <p class="note" data-lv="walk" hidden>Each loop runs straight from the base point (where c starts) to its ★, once around counterclockwise (clockwise for α⁻¹), and back. Each basic loop's shuffle is measured once by tracking the roots, and every walk's result is checked against the product of those shuffles. Nesting stops at depth 4 here; the group count in the readout covers every depth.</p>
   </aside>
   <aside class="plq" aria-label="About Roots, branch points and monodromy"><h2>Roots, branch points and monodromy</h2><div class="by">Why "the" square root doesn't really exist</div><h3>Start with √</h3>
 <p>Every nonzero number c has two square roots. Fine, so just always pick "the positive one". But in the complex plane, positive stops meaning anything. Try to choose a root continuously as c moves: walk c once around 0, and its square root only gets halfway around. You come back to where you started, but holding the other root. The two roots have swapped.</p>
 <p>So √ isn't a function on the plane. It is a function on a two-story spiral staircase where going once around 0 takes you up a floor and twice brings you home. That staircase is a Riemann surface.</p>
 <h3>General polynomials</h3>
 <p>The equation f(z) = c has n solutions, and as c moves they slide around smoothly. They only crash into each other at special values of c, the branch points ★, where f flattens out (f′ = 0). Loop c around a branch point and two roots trade places. Loop around everything and all n roots rotate one step, like the n-th roots of a number. That's monodromy: what a round trip does to the roots.</p>
+<h3>Seeing the surface</h3>
+<p>The Riemann surface view draws every pair (c, z) with f(z) = c: c across the floor, Re z (or Im z) as height. Over a typical c there are n points, one per sheet. Over a branch point two sheets meet. To give sheets names you have to cut the surface somewhere (the dashed rays). Cross a cut and the names change, but the surface carries straight on, which is why a dot riding it can circle a ★ and arrive on a different sheet.</p>
 <h3>Why anyone cares</h3>
-<p>Collect every shuffle you can make with loops and you get a group: a fingerprint of how tangled the roots are. Galois showed that a formula with nested roots like √ and ∛ exists only when that tangle can be undone in simple layers. For degree 5 and up it generally can't, which is why the quadratic formula has no quintic cousin. Vladimir Arnold proved exactly this by braiding roots around branch points, which is what this playground lets you do.</p>
+<p>Collect every shuffle you can make with loops and you get a group: a fingerprint of how tangled the roots are. Galois showed that a formula with nested roots like √ and ∛ exists only when that tangle can be undone in simple layers. For degree 5 and up it generally can't, which is why the quadratic formula has no quintic cousin. Vladimir Arnold found a proof you can almost walk, by carrying c around branch points. The commutator walk view acts it out.</p>
+<h3>Commutators</h3>
+<p>Do loop α, then β, then α backwards, then β backwards. That is the commutator [α, β] = αβα⁻¹β⁻¹. If the order of loops didn't matter, it would undo itself. Whatever shuffle it leaves measures how much α and β fail to commute.</p>
+<h3>Radicals can't keep up</h3>
+<p>Take one radical ᵏ√g(c), where g has no radicals inside. Carrying c around a loop multiplies its value by a k-th root of 1, and multiplying numbers doesn't care about order. So after any commutator walk, ᵏ√g(c) is back where it started. Put that radical inside another one. Along a commutator walk the inside comes home, so along a commutator of commutators the outside does too. By induction, an expression with radicals nested d deep comes home along every walk nested d deep.</p>
+<p>The roots don't always come home. In degree 2, every commutator brings both roots home, and one √ is enough. In degree 3, commutators can cycle the roots, but commutators of commutators can't: that matches Cardano's ∛ of something with √ inside. Degree 4 needs three levels. For a typical quintic the loops make all 120 shuffles of 5 roots (S₅), commutators make the 60 even ones (A₅), and the commutators of those are A₅ again: A₅ is "perfect". So at every depth some walk still moves the roots, and no formula with finitely many nested radicals can follow them. That is Arnold's proof that there is no quintic formula.</p>
+<p>Making this airtight takes some care. The pieces of a formula can have branch points of their own, and the loops have to be steered around them. Goldmakher's notes below fill in the details.</p>
 <h3>Reading the colors</h3>
-<p>Each point z is colored by the direction of f(z) − c: red is one way, cyan the opposite. Every root is a point where all colors meet.</p><div><a href="https://en.wikipedia.org/wiki/Monodromy" target="_blank" rel="noopener">Monodromy on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Riemann_surface" target="_blank" rel="noopener">Riemann surfaces &rarr;</a><a href="https://en.wikipedia.org/wiki/Abel%E2%80%93Ruffini_theorem" target="_blank" rel="noopener">Abel–Ruffini theorem &rarr;</a></div></aside>
+<p>Each point z is colored by the direction of f(z) − c: red is one way, cyan the opposite. Every root is a point where all colors meet.</p><div><a href="https://en.wikipedia.org/wiki/Monodromy" target="_blank" rel="noopener">Monodromy on Wikipedia &rarr;</a><a href="https://en.wikipedia.org/wiki/Riemann_surface" target="_blank" rel="noopener">Riemann surfaces &rarr;</a><a href="https://en.wikipedia.org/wiki/Abel%E2%80%93Ruffini_theorem" target="_blank" rel="noopener">Abel–Ruffini theorem &rarr;</a><a href="https://web.williams.edu/Mathematics/lg5/394/ArnoldQuintic.pdf" target="_blank" rel="noopener">Arnold's proof, by Leo Goldmakher (PDF) &rarr;</a></div></aside>
 </section>
 <section id="mandelbrot">
   <div class="figs"><div class="fig wide"><canvas id="mgl"></canvas><canvas id="mov"></canvas><div class="cap" id="mcap">viewer = z₀: the Julia set for this c</div></div></div>
@@ -1363,81 +1395,391 @@ $('#zn').addEventListener('input',()=>{zhl();zover();zchart()});
 $('#zgrow').onclick=()=>zrender('user');
 
 /* ================= POLYNOMIALS ================= */
+/* One polynomial f and three views of the equation f(z) = c: the n roots in the z-plane, the Riemann surface of f⁻¹ over a disc of c,
+   and Arnold's commutator walk. Roots are carried by step-controlled continuation (Euler predictor, Newton corrector), so labels never jump. */
 const RC=[C.blue,C.yellow,C.red,C.green,C.purple,C.teal,C.orange];
-const PL={n:4,base:[],roots:[],c:[0,0],Rz:2.2,Rw:2,crit:[],cv:[],trails:[],ctrail:[],dcOn:true,anim:null,start:null,msg:''};
-const sDeg=slider($('#lslid'),{id:'l-n',label:'Degree n',min:2,max:7,step:1,value:4,on:v=>{PL.n=v;initRoots(false)}});
-const fz=z=>{let r=1,i=0;for(const b of PL.base){const ar=z[0]-b[0],ai=z[1]-b[1],t=r*ar-i*ai;i=r*ai+i*ar;r=t}return[r,i]};
+const PL={n:4,base:[],co:[[1,0]],dco:[[0,0]],roots:[],c:[0,0],Rz:2.2,Rw:2,Rd:1.8,p0:[0,0],R0:[],crit:[],cv:[],trails:[],ctrail:[],dcOn:true,anim:null,start:null,msg:'',
+  view:'roots',touched:false,seenS:false,seenW:false,dirty:true,sf:null,hgt:'re',col:'sheet',yaw:-.62,pitch:.52,zoom:1,hit:[],lift:null,rdrag:false,
+  wk:{a:0,b:1,user:false,depth:1,gs:[],gens:null,base:null,Rb:null,grp:null,bfs:null,res:null,arm:0,cur:-1,word:null,slots:null}};
+const PW=PL.wk,PLMAXD=4,SUBD='₀₁₂₃₄₅₆₇₈₉',plSub=n=>String(n).replace(/\d/g,d=>SUBD[d]);
+const sDeg=slider($('#lslid'),{id:'l-n',label:'Degree n',min:2,max:7,step:1,value:4,on:v=>{PL.touched=true;PL.n=v;initRoots(false)}});
+const sWsp=slider($('#lwslid'),{id:'l-sp',label:'Walk speed',min:-1,max:5,step:1,value:0,fmt:v=>'×'+(v<0?'½':2**v)});
+const fz=z=>horner(PL.co,z),dfz=z=>horner(PL.dco,z),cdist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function expand(R){let a=[[1,0]];for(const r of R){const b=Array.from({length:a.length+1},()=>[0,0]);for(let k=0;k<a.length;k++){b[k+1][0]+=a[k][0];b[k+1][1]+=a[k][1];b[k][0]-=r[0]*a[k][0]-r[1]*a[k][1];b[k][1]-=r[0]*a[k][1]+r[1]*a[k][0]}a=b}return a}
 function horner(c,z){let r=0,i=0;for(let k=c.length-1;k>=0;k--){const t=r*z[0]-i*z[1]+c[k][0];i=r*z[1]+i*z[0]+c[k][1];r=t}return[r,i]}
 function polyRoots(c){const m=c.length-1;if(m<1)return[];if(m===1)return[[-c[0][0],-c[0][1]]];const z=[];let w=[1,0];for(let k=0;k<m;k++){z.push([w[0],w[1]]);w=[w[0]*.4-w[1]*.9,w[0]*.9+w[1]*.4]}
   for(let it=0;it<300;it++){let mx=0;for(let i=0;i<m;i++){const p=horner(c,z[i]);let dr=1,di=0;for(let j=0;j<m;j++){if(j===i)continue;const ar=z[i][0]-z[j][0],ai=z[i][1]-z[j][1],t=dr*ar-di*ai;di=dr*ai+di*ar;dr=t}
     const den=dr*dr+di*di||1e-30,qr=(p[0]*dr+p[1]*di)/den,qi=(p[1]*dr-p[0]*di)/den;z[i][0]-=qr;z[i][1]-=qi;mx=Math.max(mx,Math.abs(qr)+Math.abs(qi))}if(mx<1e-14)break}return z}
-function dk(R,c,iters){const n=R.length;for(let it=0;it<iters;it++){let mx=0;for(let i=0;i<n;i++){const z=R[i],f=fz(z);const gr=f[0]-c[0],gi=f[1]-c[1];let dr=1,di=0;
-  for(let j=0;j<n;j++){if(j===i)continue;const ar=z[0]-R[j][0],ai=z[1]-R[j][1],t=dr*ar-di*ai;di=dr*ai+di*ar;dr=t}const den=dr*dr+di*di||1e-30,qr=(gr*dr+gi*di)/den,qi=(gi*dr-gr*di)/den;z[0]-=qr;z[1]-=qi;mx=Math.max(mx,Math.abs(qr)+Math.abs(qi))}if(mx<1e-13)break}}
-function track(t,rec){if(!fin(t[0])||!fin(t[1]))return;const c0=PL.c.slice(),dx=t[0]-c0[0],dy=t[1]-c0[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(PL.Rw*.004)));
-  for(let k=1;k<=n;k++){PL.c=[c0[0]+dx*k/n,c0[1]+dy*k/n];dk(PL.roots,PL.c,14);if(rec&&(k===n||k%3===0)){PL.roots.forEach((r,i)=>{const T=PL.trails[i];T.push([r[0],r[1]]);if(T.length>2500)T.shift()});PL.ctrail.push(PL.c.slice());if(PL.ctrail.length>2500)PL.ctrail.shift()}}
-  PL.c=[t[0],t[1]];PL.dirty=true;if(!PL.roots.every(r=>fin(r[0])&&fin(r[1]))){PL.roots=PL.base.map(r=>r.slice());const c=PL.c;PL.c=[0,0];if(fin(c[0])&&fin(c[1]))track(c,false)}}
-function resetRoots(){const tgt=PL.c.slice();PL.roots=PL.base.map(r=>[r[0],r[1]]);PL.c=[0,0];track(tgt,false);PL.trails=PL.roots.map(()=>[]);PL.ctrail=[]}
-function prebuild(grow){const a=expand(PL.base),n=PL.n,b=[];for(let k=0;k<n;k++)b.push([a[k+1][0]*(k+1)/n,a[k+1][1]*(k+1)/n]);
-  PL.crit=polyRoots(b).filter(z=>fin(z[0])&&fin(z[1]));PL.cv=PL.crit.map(fz).filter(z=>fin(z[0])&&fin(z[1]));const m=Math.max(1,...PL.cv.map(v=>Math.hypot(v[0],v[1])),Math.hypot(...PL.c));const want=m*1.7;PL.Rw=grow?Math.max(PL.Rw,want):want;
-  resetRoots();buildLoops();PL.dirty=true;reqL()}
+function plRootsAt(c){const co=PL.co.map(a=>a.slice());co[0][0]-=c[0];co[0][1]-=c[1];return polyRoots(co)}
+/* greedy nearest matching: m[i] is the index in B paired with A[i] (a bijection) */
+function plMatchIdx(A,B){const n=A.length,P=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)P.push([cdist(A[i],B[j]),i,j]);P.sort((p,q)=>p[0]-q[0]);
+  const m=Array(n).fill(-1),used=Array(n).fill(false);let left=n;for(const[,i,j]of P){if(m[i]<0&&!used[j]){m[i]=j;used[j]=true;if(!--left)break}}return m}
+function plMatch(A,B){return plMatchIdx(A,B).map(j=>B[j].slice())}
+function plUniq(L,tol){const out=[];for(const z of L)if(!out.some(o=>cdist(o,z)<=tol))out.push(z);return out}
+/* carry the roots R of f(z) = a to f(z) = b along the segment, in place. A step may move c by at most a quarter of
+   (distance to the nearest other root) × |f′(z)| for every root, and is halved until each root lands nearer its own old place than any other's. */
+function plStep(R,a,b){const n=R.length,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(!n||!(L>0))return;let t=0,h=1,guard=0;const T=R.map(()=>[0,0]);
+  while(t<1&&guard++<4000){let lim=Infinity;
+    if(n>1)for(let i=0;i<n;i++){let s=Infinity;for(let j=0;j<n;j++)if(j!==i)s=Math.min(s,cdist(R[i],R[j]));const d=dfz(R[i]);lim=Math.min(lim,.25*s*Math.hypot(d[0],d[1]))}
+    let dt=Math.min(1-t,h,lim/L),ok=false;if(!(dt>1e-7))dt=Math.min(1-t,1e-7);
+    for(let tr=0;tr<24&&!ok;tr++){const tt=t+dt>=1-1e-12?1:t+dt,c=[a[0]+dx*tt,a[1]+dy*tt],sc=1+Math.hypot(c[0],c[1]);ok=true;
+      for(let i=0;i<n&&ok;i++){const z=[R[i][0],R[i][1]];let d=dfz(z),dd=d[0]*d[0]+d[1]*d[1];
+        if(dd>0){const ur=dx*dt,ui=dy*dt;z[0]+=(ur*d[0]+ui*d[1])/dd;z[1]+=(ui*d[0]-ur*d[1])/dd}
+        let r=Infinity;for(let it=0;it<12;it++){const f=fz(z),er=f[0]-c[0],ei=f[1]-c[1];r=Math.hypot(er,ei);if(r<1e-13*sc)break;d=dfz(z);dd=d[0]*d[0]+d[1]*d[1];if(!(dd>0))break;z[0]-=(er*d[0]+ei*d[1])/dd;z[1]-=(ei*d[0]-er*d[1])/dd}
+        if(!(r<1e-7*sc)||!fin(z[0])||!fin(z[1]))ok=false;T[i][0]=z[0];T[i][1]=z[1]}
+      if(ok&&n>1)for(let i=0;i<n&&ok;i++){const mv=cdist(T[i],R[i]);for(let j=0;j<n;j++)if(j!==i&&cdist(T[i],R[j])<mv){ok=false;break}}
+      if(!ok)dt/=2}
+    if(!ok){/* only at an exact collision, where any labeling is continuous: fresh roots, matched to the old ones */
+      const tt=Math.min(1,t+dt),F=plMatch(R,plRootsAt([a[0]+dx*tt,a[1]+dy*tt]));for(let i=0;i<n;i++){T[i][0]=F[i][0];T[i][1]=F[i][1]}dt=tt-t}
+    for(let i=0;i<n;i++){R[i][0]=T[i][0];R[i][1]=T[i][1]}t=t+dt>=1-1e-12?1:t+dt;h=Math.min(1,dt*2)}
+  if(t<1){const F=plMatch(R,plRootsAt(b));for(let i=0;i<n;i++){R[i][0]=F[i][0];R[i][1]=F[i][1]}}}
+/* c lives in the disc |c| ≤ Rd and never sits exactly on a branch point */
+function plSafe(c){let x=c&&+c[0],y=c&&+c[1];if(!fin(x)||!fin(y))return PL.c.slice();const r=Math.hypot(x,y),R=PL.Rd;if(r>R){x*=R/r;y*=R/r}
+  const e=2e-3*R;for(const b of PL.cv){const dx=x-b[0],dy=y-b[1],d=Math.hypot(dx,dy);if(d<e){if(d>0){x=b[0]+dx*e/d;y=b[1]+dy*e/d}else{x=b[0]+e;y=b[1]}}}return[x,y]}
+function track(t,rec){t=plSafe(t);const c0=PL.c.slice(),dx=t[0]-c0[0],dy=t[1]-c0[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(PL.Rw*.004)));let p=c0;
+  for(let k=1;k<=n;k++){const q=k===n?t:[c0[0]+dx*k/n,c0[1]+dy*k/n];plStep(PL.roots,p,q);p=q;
+    if(rec&&(k===n||k%3===0)){PL.roots.forEach((r,i)=>{const T=PL.trails[i];if(!T)return;T.push([r[0],r[1]]);if(T.length>2500)T.shift()});PL.ctrail.push(q.slice());if(PL.ctrail.length>2500)PL.ctrail.shift()}}
+  PL.c=[t[0],t[1]];PL.dirty=true;PL.lift=null;if(!PL.roots.every(r=>fin(r[0])&&fin(r[1]))){PL.roots=PL.R0.map(r=>r.slice());PL.c=PL.p0.slice()}}
+/* sheets are labeled by continuation from the base point p0 (0 unless a branch point sits there; for z² it is just right of 0, giving the principal √) */
+function plBase(){let p=[0,0];const e=.03*PL.Rd;for(const b of PL.cv){const r=Math.hypot(b[0],b[1]);if(r<e){p=r>1e-9*PL.Rd?[b[0]-e*b[0]/r,b[1]-e*b[1]/r]:[e,0];break}}
+  PL.p0=p;if(!p[0]&&!p[1]){PL.R0=PL.base.map(r=>r.slice());return}const R=plRootsAt(p);R.sort((u,v)=>v[0]-u[0]||v[1]-u[1]);PL.R0=plMatch(PL.base,R)}
+function resetRoots(){const tgt=plSafe(PL.c);PL.roots=PL.R0.map(r=>r.slice());PL.c=PL.p0.slice();track(tgt,false);PL.trails=PL.roots.map(()=>[]);PL.ctrail=[];PL.start=null;PW.slots=null}
+const plArg=z=>Math.hypot(z[0],z[1])<1e-12?-1:(Math.atan2(z[1],z[0])+2*Math.PI)%(2*Math.PI);
+/* degree 5 and up: no general formula in radicals. Red slider, a tooltip, and the same words in a hint for touch */
+const PLHOT='Degree 5 and up: there is no general formula in radicals (Abel–Ruffini). Particular equations, like z⁵ = c, can still be solvable. The commutator walk shows why the general one isn’t.';
+function plDegHot(){const n=+sDeg.v,hot=n>=5,inp=sDeg.el,row=inp.closest('.row'),hint=$('#ldeg-hint');row.classList.toggle('hot',hot);hint.hidden=!hot;
+  if(hot){hint.textContent=PLHOT;inp.title=PLHOT;row.title=PLHOT;inp.setAttribute('aria-describedby','ldeg-hint')}else{hint.textContent='';inp.removeAttribute('title');row.removeAttribute('title');inp.removeAttribute('aria-describedby')}}
+function prebuild(grow){const n=PL.n;plDegHot();PL.co=expand(PL.base);PL.dco=PL.co.slice(1).map((a,k)=>[a[0]*(k+1),a[1]*(k+1)]);
+  const cr=polyRoots(PL.dco.map(a=>[a[0]/n,a[1]/n])).filter(z=>fin(z[0])&&fin(z[1]));PL.crit=plUniq(cr,1e-5);
+  const vals=PL.crit.map(fz);let m=0;for(const v of vals)m=Math.max(m,Math.hypot(v[0],v[1]));
+  PL.cv=plUniq(vals,1e-7*Math.max(1,m)).sort((u,v)=>plArg(u)-plArg(v)||Math.hypot(u[0],u[1])-Math.hypot(v[0],v[1]));
+  const want=m<1e-6?1:1.3*m;PL.Rd=grow?Math.max(PL.Rd,want):want;PL.Rw=1.1*PL.Rd;
+  plBase();resetRoots();buildLoops();PL.sf=null;Object.assign(PW,{gens:null,grp:null,bfs:null,res:null,cur:-1,depth:1,gs:[],word:null,slots:null});PL.dirty=true;reqL()}
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function cand(R){const n=PL.n,B=[];for(let k=0;k<n;k++){const a=2*Math.PI*(k+.15+(R()-.5)*.7)/n,r=.55+R()*1.05;B.push([r*Math.cos(a),r*Math.sin(a)])}return B}
-function spread(B){const old=PL.base;PL.base=B;const a=expand(B),n=PL.n,b=[];for(let k=0;k<n;k++)b.push([a[k+1][0]*(k+1)/n,a[k+1][1]*(k+1)/n]);const cv=polyRoots(b).map(fz);PL.base=old;
+function spread(B){const co=expand(B),n=B.length,b=[];for(let k=0;k<n;k++)b.push([co[k+1][0]*(k+1)/n,co[k+1][1]*(k+1)/n]);const cv=polyRoots(b).map(z=>horner(co,z));
   if(cv.length<2)return 1;let mn=Infinity,mx=1e-9;cv.forEach((u,i)=>{mx=Math.max(mx,Math.hypot(...u));cv.forEach((w,j)=>{if(j>i)mn=Math.min(mn,Math.hypot(u[0]-w[0],u[1]-w[1]))})});return mn/mx}
 function initRoots(rand){stopLoop();let best=null,bs=-1;for(let t=0;t<40;t++){const B=cand(rng(rand?(Math.random()*1e9|0):PL.n*97+t));const s=spread(B);if(s>bs){bs=s;best=B}}
-  PL.base=best;PL.c=[0,0];PL.msg='';prebuild(false)}
-function buildLoops(){const el=$('#lbtns');el.innerHTML='';PL.cv.forEach((b,k)=>{const bt=document.createElement('button');bt.textContent='Loop ★'+(k+1);bt.onclick=()=>{let dmin=Infinity;PL.cv.forEach((o,j)=>{if(j!==k)dmin=Math.min(dmin,Math.hypot(o[0]-b[0],o[1]-b[1]))});const rho=Math.min(isFinite(dmin)?dmin*.4:PL.Rw*.3,PL.Rw*.3);startLoop(b,Math.max(rho,1e-3),'★'+(k+1))};el.appendChild(bt)})}
-function stopLoop(){if(PL.anim){cancelAnimationFrame(PL.anim.raf);PL.anim=null}}
-function startLoop(b,rho,name){stopLoop();const c=PL.c.slice();let dx=c[0]-b[0],dy=c[1]-b[1],L=Math.hypot(dx,dy);if(L<1e-9){dx=1;dy=0;L=1}
-  const s=[b[0]+rho*dx/L,b[1]+rho*dy/L],a0=Math.atan2(dy,dx),pts=[];const seg=(A,B)=>{const k=Math.max(2,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/(PL.Rw*.012)));for(let i=1;i<=k;i++)pts.push([A[0]+(B[0]-A[0])*i/k,A[1]+(B[1]-A[1])*i/k])};
-  seg(c,s);for(let i=1;i<=360;i++){const a=a0+2*Math.PI*i/360;pts.push([b[0]+rho*Math.cos(a),b[1]+rho*Math.sin(a)])}seg(s,c);
-  PL.start=PL.roots.map(r=>r.slice());PL.trails=PL.roots.map(()=>[]);PL.ctrail=[];PL.msg=`Looping c around ${name}…`;
-  const t0=performance.now(),dur=reduce?10:5200;PL.anim={pts,i:0,name};const fr=t=>{const A=PL.anim;if(!A)return;const tgt=Math.min(pts.length,Math.floor((t-t0)/dur*pts.length)+1);while(A.i<tgt){track(pts[A.i],true);A.i++}
-    if(A.i>=pts.length){PL.anim=null;PL.msg=`After one loop around ${name}: σ = ${perm()}`}else A.raf=requestAnimationFrame(fr);reqL()};PL.anim.raf=requestAnimationFrame(fr)}
-function perm(){const S=PL.start,n=S.length;const sig=PL.roots.map(r=>{let bj=0,bd=Infinity;S.forEach((s,j)=>{const d=Math.hypot(r[0]-s[0],r[1]-s[1]);if(d<bd){bd=d;bj=j}});return bj});
-  const seen=Array(n).fill(false),cy=[];for(let i=0;i<n;i++){if(seen[i])continue;const c=[];let j=i;while(!seen[j]){seen[j]=true;c.push(j);j=sig[j]}if(c.length>1)cy.push(c)}
+  PL.base=best;PL.c=[0,0];PL.msg='';PW.user=false;prebuild(false)}
+/* presets: √ is f(z) = z²; zⁿ has a single branch point with every root on one cycle */
+function plPreset(k){stopLoop();if(k==='sq'){PL.n=2;sDeg.set(2,true)}PL.base=Array.from({length:PL.n},()=>[0,0]);PL.c=[.45,.3];PL.msg='';PW.user=false;prebuild(false)}
+function buildLoops(){const el=$('#lbtns');el.innerHTML='';PL.cv.forEach((b,k)=>{const bt=document.createElement('button');bt.textContent='Loop ★'+(k+1);bt.onclick=()=>plLoop(k,false);el.appendChild(bt)});
+  $('#lpow').textContent='z'+sup(PL.n);plBuildPick()}
+function plBuildPick(){const m=PL.cv.length;for(const[id,key]of[['#lwa','a'],['#lwb','b']]){const el=$(id);el.innerHTML='';for(let k=0;k<m;k++){const bt=document.createElement('button');bt.textContent='★'+(k+1);bt.dataset.k=k;bt.classList.toggle('on',PW[key]===k);el.appendChild(bt)}}
+  const go=$('#lwgo'),walking=!!(PL.anim&&PL.anim.kind==='walk');go.textContent=walking?'Stop':PW.depth===1?'Walk [α, β]':'Walk depth '+PW.depth;
+  $('#lwnest').disabled=PW.depth>=PLMAXD;$('#lwskip').disabled=!walking;$('#lwback').disabled=PW.depth===1}
+/* the radius of the little circle around ★k: clear of the other branch points and inside the disc */
+function plRho(k){const b=PL.cv[k];let dmin=Infinity;PL.cv.forEach((o,j)=>{if(j!==k)dmin=Math.min(dmin,cdist(o,b))});return Math.max(1e-3*PL.Rd,Math.min(.4*dmin,.32*PL.Rd,.97*PL.Rd-Math.hypot(b[0],b[1])))}
+/* a loop around ★k from `from`: straight in, once around (dir = 1 counterclockwise, −1 clockwise), straight back */
+function plLoopPts(k,from,dir,walk,sc){const b=PL.cv[k];let rho=plRho(k);let dx=from[0]-b[0],dy=from[1]-b[1],L=Math.hypot(dx,dy);if(walk&&L>1e-9)rho=Math.min(rho,.7*L);if(L<1e-9){dx=1;dy=0;L=1}rho*=sc||1;
+  const s=[b[0]+rho*dx/L,b[1]+rho*dy/L],a0=Math.atan2(dy,dx),pts=[];const seg=(A,B)=>{const q=Math.max(2,Math.ceil(cdist(A,B)/(PL.Rw*.012)));for(let i=1;i<=q;i++)pts.push([A[0]+(B[0]-A[0])*i/q,A[1]+(B[1]-A[1])*i/q])};
+  seg(from,s);for(let i=1;i<=120;i++){const a=a0+dir*2*Math.PI*i/120;pts.push([b[0]+rho*Math.cos(a),b[1]+rho*Math.sin(a)])}seg(s,from);return pts}
+function stopLoop(){if(PL.anim){cancelAnimationFrame(PL.anim.raf);PL.anim=null;PW.cur=-1;PL.dirty=true;plBuildPick()}}
+const plSpeed=()=>Math.pow(2,sWsp.v)*(reduce?4:1)/.9;
+/* wall-clock animation along a list of c points; pauses while the tab is hidden; frames are capped at half a second */
+function plAnim(o){stopLoop();PL.start=PL.roots.map(r=>r.slice());PL.trails=PL.roots.map(()=>[]);PL.ctrail=[];const A=Object.assign({i:0,u:0,last:null},o);PL.anim=A;
+  const fr=t=>{if(PL.anim!==A)return;A.raf=requestAnimationFrame(fr);const dt=A.last===null?0:Math.min(.5,Math.max(0,(t-A.last)/1000));A.last=t;if(!active('polynomials'))return;
+    try{let tgt;if(A.ls){A.u+=dt*plSpeed();const nl=A.ls.length-1,li=Math.floor(A.u);if(li>=nl)tgt=A.pts.length;else{tgt=A.ls[li]+Math.floor((A.u-li)*(A.ls[li+1]-A.ls[li]));PW.cur=li}}
+      else{A.u+=dt/A.dur;tgt=A.u>=1?A.pts.length:Math.floor(A.u*A.pts.length)}
+      while(A.i<tgt){track(A.pts[A.i],true);A.i++}
+      if(A.i>=A.pts.length){cancelAnimationFrame(A.raf);PL.anim=null;PW.cur=-1;A.done();plBuildPick()}}catch(e){stopLoop();report(e)}reqL()};
+  A.raf=requestAnimationFrame(fr);plBuildPick()}
+/* σ(i) = j: root i ended where root j started */
+function plSigOf(S,E){return plMatchIdx(E,S)}
+function plSig(){return PL.start?plSigOf(PL.start,PL.roots):PL.roots.map((_,i)=>i)}
+function plCyc(sig){const n=sig.length,seen=Array(n).fill(false),cy=[];for(let i=0;i<n;i++){if(seen[i])continue;const c=[];let j=i;while(!seen[j]){seen[j]=true;c.push(j);j=sig[j]}if(c.length>1)cy.push(c)}
   return cy.length?cy.map(c=>'('+c.map(i=>`<b style="color:${RC[i]}">${i+1}</b>`).join(' ')+')').join(''):'identity: every root came home'}
+const plCycTxt=sig=>plCyc(sig).replace(/<[^>]+>/g,'');
+function plLoop(k,instant){if(!(k>=0&&k<PL.cv.length))return null;const pts=plLoopPts(k,PL.c,1,false),name='★'+(k+1),before=plLiftK().slice();
+  const done=()=>{const sig=plSig();PL.msg=`After one loop around ${name}: σ = ${plCyc(sig)}`+plClimb(before);PL.dirty=true;reqL();return sig};
+  if(instant){stopLoop();PL.start=PL.roots.map(r=>r.slice());PL.trails=PL.roots.map(()=>[]);PL.ctrail=[];for(const p of pts)track(p,true);const sig=done();return{perm:sig,before,after:plLiftK().slice()}}
+  plAnim({pts,kind:'loop',k,dur:reduce?.8:5.2,done});PL.msg=`Looping c around ${name}…`;reqL();return{started:true}}
+function plClimb(before){if(PL.view!=='surface')return'';const K=plLiftK(),out=[];K.forEach((s,i)=>{if(s!==before[i])out.push(`root ${i+1} climbed from sheet ${before[i]+1} to sheet ${s+1}`)});
+  return'<br><small>'+(out.length?out.join('; ')+'.':'Every lifted point is back on the sheet it started on.')+'</small>'}
+
+/* ---- the Riemann surface: a polar mesh over |c| ≤ Rd, one copy of the mesh per sheet ---- */
+function rsfGrid(n){return{NR:[0,0,22,20,18,16,15,14][n]||14,NT:[0,0,72,60,52,46,42,40][n]||40}}
+const rsfR1=()=>PL.Rd*Math.pow(1/rsfGrid(PL.n).NR,1.5);
+/* the values of the n sheets over c: continue from p0 to the first ring, then straight out along the ray to c */
+function plSheetsAt(c){const R=PL.R0.map(r=>r.slice()),r=Math.hypot(c[0],c[1]),r1=rsfR1();if(r<=r1)plStep(R,PL.p0,c);else{const q=[c[0]*r1/r,c[1]*r1/r];plStep(R,PL.p0,q);plStep(R,q,c)}return R}
+function plLiftK(){if(!PL.lift)PL.lift=plMatchIdx(PL.roots,plSheetsAt(PL.c));return PL.lift}
+/* the cuts: where the labeling path runs into a branch point, the sheet labels change. Each is a ray from ★ to the rim */
+function plCuts(){const r1=rsfR1(),Rd=PL.Rd;return PL.cv.filter(b=>Math.hypot(b[0],b[1])<Rd).map(b=>{const r=Math.hypot(b[0],b[1]);let u=r>r1?[b[0]/r,b[1]/r]:[b[0]-PL.p0[0],b[1]-PL.p0[1]];const L=Math.hypot(u[0],u[1])||1;u=[u[0]/L,u[1]/L];
+  const bu=b[0]*u[0]+b[1]*u[1],t=-bu+Math.sqrt(Math.max(0,bu*bu-(r*r-Rd*Rd)));return[b.slice(),[b[0]+t*u[0],b[1]+t*u[1]]]})}
+function rsfBuild(){const n=PL.n,{NR,NT}=rsfGrid(n),Rd=PL.Rd,rho=[],th=[];for(let i=0;i<=NR;i++)rho.push(Rd*Math.pow(i/NR,1.5));for(let j=0;j<NT;j++)th.push(2*Math.PI*(j+.5)/NT);
+  const Z=[];for(let k=0;k<n;k++){Z.push([]);for(let i=0;i<=NR;i++)Z[k].push(new Array(NT))}let maxErr=0;
+  for(let j=0;j<NT;j++){const R=PL.R0.map(r=>r.slice()),u=[Math.cos(th[j]),Math.sin(th[j])];let p=PL.p0;
+    for(let i=1;i<=NR;i++){const q=[rho[i]*u[0],rho[i]*u[1]];plStep(R,p,q);p=q;for(let k=0;k<n;k++){Z[k][i][j]=[R[k][0],R[k][1]];const f=fz(R[k]);maxErr=Math.max(maxErr,Math.hypot(f[0]-q[0],f[1]-q[1]))}}
+    for(let k=0;k<n;k++){let best=PL.base[0],bd=Infinity;for(const b of PL.base){const d=cdist(b,Z[k][1][j]);if(d<bd){bd=d;best=b}}Z[k][0][j]=[best[0],best[1]]}}
+  /* which sheet continues which across each chord between neighboring rays: identity except across a cut */
+  const M=[],idn=[...Array(n).keys()];for(let i=0;i<=NR;i++){M.push([]);for(let j=0;j<NT;j++){const j2=(j+1)%NT;if(!i){M[0].push(idn.slice());continue}
+    const R=Z.map(s=>s[i][j].slice());plStep(R,[rho[i]*Math.cos(th[j]),rho[i]*Math.sin(th[j])],[rho[i]*Math.cos(th[j2]),rho[i]*Math.sin(th[j2])]);M[i].push(plMatchIdx(R,Z.map(s=>s[i][j2])))}}
+  PL.sf={n,NR,NT,rho,th,Z,M,maxErr,faces:null};return PL.sf}
+const rsfH=z=>PL.hgt==='im'?z[1]:z[0];
+const plRGB=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+function rsfFaces(){const sf=PL.sf;if(sf.faces&&sf.fk===PL.hgt+PL.col)return sf.faces;const{n,NR,NT,rho,th,Z,M}=sf,Rd=PL.Rd;let lo=Infinity,hi=-Infinity;
+  for(const S of Z)for(const r of S)for(const z of r){const h=rsfH(z);if(h<lo)lo=h;if(h>hi)hi=h}if(!(hi-lo>1e-9)){lo-=1;hi+=1}sf.mid=(lo+hi)/2;sf.hs=.82/((hi-lo)/2);
+  const W=(c,z)=>[c[0]/Rd,c[1]/Rd,(rsfH(z)-sf.mid)*sf.hs],cp=(i,j)=>[rho[i]*Math.cos(th[j]),rho[i]*Math.sin(th[j])],kt=Math.max(1,Math.round(NT/24)),teal=[92,208,179];
+  const base=(k,zs)=>{if(PL.col==='arg'){let x=0,y=0;for(const z of zs){x+=z[0];y+=z[1]}const c=hsv((Math.atan2(y,x)/(2*Math.PI)+1)%1,.62,.95);return c.map(v=>v*255)}const c=plRGB(RC[k]);return c.map((v,i)=>v*.7+teal[i]*.3)};
+  const nrm=p=>{const a=p.length===4?[p[2][0]-p[0][0],p[2][1]-p[0][1],p[2][2]-p[0][2]]:[p[1][0]-p[0][0],p[1][1]-p[0][1],p[1][2]-p[0][2]],b=p.length===4?[p[3][0]-p[1][0],p[3][1]-p[1][1],p[3][2]-p[1][2]]:[p[2][0]-p[0][0],p[2][1]-p[0][1],p[2][2]-p[0][2]];
+    const x=a[1]*b[2]-a[2]*b[1],y=a[2]*b[0]-a[0]*b[2],z=a[0]*b[1]-a[1]*b[0],l=Math.hypot(x,y,z);return l>1e-14?[x/l,y/l,z/l]:[0,0,1]};
+  const F=[],add=(p,k,zs,ln)=>F.push({p,k,n:nrm(p),rgb:base(k,zs),ln});
+  const Minv=M.map(row=>row.map(m=>{const r=[];m.forEach((v,i)=>r[v]=i);return r}));
+  for(let i=0;i<NR;i++)for(let j=0;j<NT;j++){const j2=(j+1)%NT,c00=cp(i,j),c10=cp(i+1,j),c11=cp(i+1,j2),c01=cp(i,j2),ray=j%kt===0,rim=i+1===NR,rng2=i>0&&i%2===0;
+    for(let k=0;k<n;k++){const kD=M[i][j][k],kC=M[i+1][j][k],A=Z[k][i][j],B=Z[k][i+1][j],Cz=Z[kC][i+1][j2];
+      if(i===0){const ln=[];if(ray)ln.push([0,1]);if(rim)ln.push([1,2]);add([W(c00,A),W(c10,B),W(c11,Cz)],k,[A,B,Cz],ln);continue}
+      const D=Z[kC][i][j2];
+      if(kD===kC){const ln=[];if(ray)ln.push([0,1]);if(rng2)ln.push([0,3]);if(rim)ln.push([1,2]);add([W(c00,A),W(c10,B),W(c11,Cz),W(c01,D)],k,[A,B,Cz,D],ln);continue}
+      /* a branch point lies in this cell: fan the sheets around it, so the two colliding roots meet at the double root */
+      const A2=Z[Minv[i][j][kC]][i][j],mid=[(c00[0]+c11[0])/2,(c00[1]+c11[1])/2],dia=cdist(c00,c11)+cdist(c10,c01);let bp=null,bd=Infinity;
+      for(const b of PL.cv){const d=cdist(b,mid);if(d<bd){bd=d;bp=b}}
+      if(bp&&bd<dia){const av=[(A[0]+B[0]+Cz[0]+D[0])/4,(A[1]+B[1]+Cz[1]+D[1])/4];let zc=null,zd=Infinity;for(const r of plRootsAt(bp)){const d=cdist(r,av);if(d<zd){zd=d;zc=r}}
+        const O=W(bp,zc);add([O,W(c00,A),W(c10,B)],k,[zc,A,B],[]);add([O,W(c10,B),W(c11,Cz)],k,[zc,B,Cz],rim?[[1,2]]:[]);add([O,W(c11,Cz),W(c01,D)],kC,[zc,Cz,D],[]);add([O,W(c01,D),W(c00,A2)],kC,[zc,D,A2],[])}
+      else{add([W(c00,A),W(c10,B),W(c11,Cz)],k,[A,B,Cz],[]);add([W(c00,A),W(c11,Cz),W(c01,D)],k,[A,Cz,D],[])}}}
+  sf.faces=F;sf.fk=PL.hgt+PL.col;return F}
+function rsfProj(st){const full=!!st.cv.closest('.pane.full'),Wd=st.w,Ht=st.h,S=Math.min(Wd,Ht)/(full?(Math.abs(Wd-Ht)<Ht*.05?3.6:3.25):2.95)*PL.zoom,cy=Math.cos(PL.yaw),sy=Math.sin(PL.yaw),cp=Math.cos(PL.pitch),sp=Math.sin(PL.pitch);
+  let ox=Wd/2,oy=Ht/2;if(full){if(Wd>Ht*1.05)ox=Math.min(Wd/2,Ht/2+(Wd-Ht)*.2);else if(Ht>Wd*1.05)oy=Math.min(Ht/2,Wd/2+10);else{ox-=.07*Wd;oy-=.06*Ht}}oy+=S*.06;
+  const P=p=>{const x=p[0],y=p[1],z=p[2]+.12,x1=x*cy-y*sy,y1=x*sy+y*cy,y2=y1*cp-z*sp,z2=y1*sp+z*cp,f=7/(7+y2);return[ox+S*f*x1,oy-S*f*z2,y2,f]};P.tc=[-sy*cp,-cy*cp,sp];P.rt=[cy,-sy,0];return P}
+function plDot(g,x,y,r,col,txt){g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=10;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore();g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=1.5;g.beginPath();g.arc(x,y,r,0,7);g.stroke();
+  if(txt){g.fillStyle='#0b0c0e';g.font=`600 ${Math.round(r*1.45)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y+.5);g.textBaseline='alphabetic'}}
+function rsfDraw(){const st=RS;if(!st.w)return;const g=st.ctx,Wd=st.w,Ht=st.h,sm=Math.min(Wd,Ht)<420,mini=Wd<300;if(!PL.sf)rsfBuild();const sf=PL.sf,F=rsfFaces(),P=rsfProj(st),tc=P.tc,Rd=PL.Rd,ZF=-1.06;
+  g.setLineDash([]);g.globalAlpha=1;g.lineCap='butt';const bg=g.createRadialGradient(Wd*.5,Ht*.42,0,Wd*.5,Ht*.42,Math.max(Wd,Ht)*.8);bg.addColorStop(0,'#111823');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,Wd,Ht);
+  const Wz=(c,z)=>[c[0]/Rd,c[1]/Rd,(rsfH(z)-sf.mid)*sf.hs],Fl=c=>P([c[0]/Rd,c[1]/Rd,ZF]);
+  const path=Q=>{g.beginPath();Q.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]))},ring=r=>{const Q=[];for(let k=0;k<=96;k++){const a=k*Math.PI/48;Q.push(P([r*Math.cos(a),r*Math.sin(a),ZF]))}return Q};
+  /* the floor: the disc of c values */
+  path(ring(1));g.closePath();g.fillStyle='rgba(88,196,221,.07)';g.fill();g.strokeStyle='rgba(88,196,221,.5)';g.lineWidth=1.2;g.stroke();
+  g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;path(ring(.5));g.stroke();g.beginPath();for(let k=0;k<12;k++){if(k%3===0)continue;const a=k*Math.PI/6,A=P([0,0,ZF]),B=P([Math.cos(a),Math.sin(a),ZF]);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke();
+  const fs=mini?11:sm?13:15;g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1.2;g.beginPath();for(const e of[[1,0],[0,1]]){const A=P([-1.12*e[0],-1.12*e[1],ZF]),B=P([1.12*e[0],1.12*e[1],ZF]);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke();
+  if(!mini){g.font=`italic ${fs}px ${SER}`;g.textAlign='center';g.fillStyle='rgba(232,230,225,.75)';for(const[e,t]of[[[1.26,0],'Re c'],[[0,1.26],'Im c']]){const q=P([e[0],e[1],ZF]);g.fillText(t,q[0],q[1]+4)}}
+  g.save();g.setLineDash([5,5]);g.strokeStyle='rgba(244,211,69,.75)';g.lineWidth=1.4;for(const[a,b]of plCuts()){const A=Fl(a),B=Fl(b);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}g.restore();
+  PL.cv.forEach((b,k)=>{if(Math.hypot(b[0],b[1])>Rd)return;const q=Fl(b);star(g,q[0],q[1],mini?5:7,C.yellow)});
+  if(PL.ctrail.length>1){g.strokeStyle='rgba(252,98,85,.85)';g.lineWidth=1.6;path(PL.ctrail.map(Fl));g.stroke()}
+  const cF=Fl(PL.c);g.lineWidth=2;g.strokeStyle=C.red;g.fillStyle='rgba(252,98,85,.3)';g.beginPath();g.arc(cF[0],cF[1],mini?5:7,0,7);g.fill();g.stroke();
+  /* the surface and everything that can hide behind it, in one painter's list */
+  const items=[],Lr=[tc[0]*.55-P.rt[0]*.45,tc[1]*.55-P.rt[1]*.45,tc[2]*.55+.75],Ll=Math.hypot(...Lr),Lv=Lr.map(x=>x/Ll),Hh=[Lv[0]+tc[0],Lv[1]+tc[1],Lv[2]+tc[2]],Hl=Math.hypot(...Hh),Hv=Hh.map(x=>x/Hl);
+  const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  for(const f of F){const Q=f.p.map(P);let d=0;for(const q of Q)d+=q[2];d/=Q.length;const fc=dot3(f.n,tc),front=fc>=0,nn=front?f.n:f.n.map(x=>-x),dif=Math.max(0,dot3(nn,Lv)),spc=Math.pow(Math.max(0,dot3(nn,Hv)),16)*.35,kk=.22+.78*dif,m=front?.16+.76*kk:.12+.26*kk;
+    const col=`rgb(${Math.min(255,f.rgb[0]*m+255*spc*(front?1:.3))|0},${Math.min(255,f.rgb[1]*m+255*spc*(front?1:.3))|0},${Math.min(255,f.rgb[2]*m+255*spc*(front?1:.3))|0})`;
+    items.push({d,f(){g.fillStyle=col;g.strokeStyle=col;g.lineWidth=.6;path(Q);g.closePath();g.fill();g.stroke();
+      if(f.ln.length){g.beginPath();for(const[a,b]of f.ln){g.moveTo(Q[a][0],Q[a][1]);g.lineTo(Q[b][0],Q[b][1])}g.strokeStyle='rgba(5,7,10,.5)';g.lineWidth=2.1;g.stroke();g.strokeStyle=front?'rgba(235,250,255,.5)':'rgba(200,220,240,.2)';g.lineWidth=.85;g.stroke()}}})}
+  /* the ramification points: where two sheets meet, over each ★ */
+  for(const z of PL.crit){const b=fz(z);if(Math.hypot(b[0],b[1])>Rd*1.001)continue;const q=P(Wz(b,z));items.push({d:q[2]-.01,f(){star(g,q[0],q[1],mini?4:6,C.yellow)}})}
+  /* trails of the lifted points */
+  const CT=PL.ctrail;PL.trails.forEach((T,i)=>{const L=Math.min(T.length,CT.length);if(L<2)return;const s=Math.max(1,Math.ceil(L/360)),Q=[];for(let t=0;t<L;t+=s)Q.push(P(Wz(CT[t],T[t])));Q.push(P(Wz(CT[L-1],T[L-1])));
+    for(let a=0;a<Q.length-1;a+=6){const seg=Q.slice(a,a+7);let d=0;for(const q of seg)d+=q[2];d/=seg.length;items.push({d:d-.005,f(){g.lineCap='round';g.lineJoin='round';path(seg);g.strokeStyle='rgba(5,7,10,.55)';g.lineWidth=4.2;g.stroke();g.strokeStyle=RC[i];g.lineWidth=2.2;g.stroke();g.lineCap='butt';g.lineJoin='miter'}})}});
+  /* c's lifted points and the stem above c */
+  const lifts=PL.roots.map((z,i)=>{const w=Wz(PL.c,z);return{i,w,q:P(w)}});let top=ZF;for(const L of lifts)top=Math.max(top,L.w[2]);const X=PL.c[0]/Rd,Y=PL.c[1]/Rd;
+  for(let k=0;k<14;k++){const A=P([X,Y,ZF+(top-ZF)*k/14]),B=P([X,Y,ZF+(top-ZF)*(k+.55)/14]);items.push({d:(A[2]+B[2])/2,f(){g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}})}
+  if(!mini)items.push({d:cF[2]-.03,f(){g.font=`italic ${fs+2}px ${SER}`;g.textAlign='left';g.lineWidth=3;g.strokeStyle='rgba(5,7,10,.85)';g.strokeText('c',cF[0]+10,cF[1]+5);g.fillStyle='#fff';g.fillText('c',cF[0]+10,cF[1]+5)}});
+  const dr=mini?5:sm?7:8;for(const L of lifts)items.push({d:L.q[2]-.02,f(){plDot(g,L.q[0],L.q[1],dr,RC[L.i],mini?'':String(L.i+1))}});
+  items.sort((a,b)=>b.d-a.d);for(const it of items)it.f();
+  /* lifted points stay findable when a sheet hides them */
+  g.globalAlpha=.42;for(const L of lifts)plDot(g,L.q[0],L.q[1],dr,RC[L.i],'');g.globalAlpha=1;
+  PL.hit=[{x:cF[0],y:cF[1],z:ZF},...lifts.map(L=>({x:L.q[0],y:L.q[1],z:L.w[2]}))]}
+
+/* ---- the commutator walk: permutations, words of loops, and the group they generate ---- */
+const plMul=(p,q)=>p.map(x=>q[x]),plInv=p=>{const r=[];p.forEach((x,i)=>r[x]=i);return r},plIsId=p=>p.every((x,i)=>x===i),plKey=p=>{let k=0;for(let i=p.length-1;i>=0;i--)k=k*8+p[i];return k};
+const plComm=(a,b)=>plMul(plMul(plMul(a,b),plInv(a)),plInv(b));
+const plWinv=w=>w.slice().reverse().map(x=>-x),plWmul=(u,v)=>{const r=u.slice();for(const x of v){if(r.length&&r[r.length-1]===-x)r.pop();else r.push(x)}return r},plWcomm=(u,v)=>plWmul(plWmul(plWmul(u,v),plWinv(u)),plWinv(v));
+function plClose(G,n){const id=[...Array(n).keys()],S=new Map([[plKey(id),id]]),q=[id];while(q.length){const x=q.pop();for(const g of G){const y=plMul(x,g),k=plKey(y);if(!S.has(k)){S.set(k,y);q.push(y)}}}return S}
+/* generators of the commutator subgroup [G, G]: the normal closure of the commutators of generators */
+function plDerived(G,n){const H=[];for(const a of G)for(const b of G){const c=plComm(a,b);if(!plIsId(c)&&!H.some(h=>plKey(h)===plKey(c)))H.push(c)}let S=plClose(H,n);
+  for(let pass=0;pass<30;pass++){let add=false;for(const g of G){const gi=plInv(g);for(const h of H.slice()){const c=plMul(plMul(gi,h),g);if(!S.has(plKey(c))){H.push(c);S=plClose(H,n);add=true}}}if(!add)break}return H}
+function plSeries(G,n){const out=[];G=G.filter(g=>!plIsId(g));for(let d=0;d<8;d++){const s=plClose(G,n).size;out.push(s);if(s===1||(d&&s===out[d-1]))break;G=plDerived(G,n)}return out}
+function plSegD(o,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L>0?Math.max(0,Math.min(1,((o[0]-a[0])*dx+(o[1]-a[1])*dy)/L)):0;return Math.hypot(o[0]-a[0]-t*dx,o[1]-a[1]-t*dy)}
+/* a base point whose loops stay well clear of the other ★: c itself when it is safe */
+function plSafeBase(){const ok=p=>{let s=Infinity;PL.cv.forEach((b,k)=>{s=Math.min(s,cdist(p,b)/plRho(k)/1.6);PL.cv.forEach((o,j)=>{if(j!==k)s=Math.min(s,plSegD(o,p,b)/plRho(j)/1.15)})});return s};
+  if(ok(PL.c)>=1)return PL.c.slice();let best=PL.c.slice(),bs=ok(best);for(const r of[.86,.62,.38])for(let a=0;a<24;a++){const p=[PL.Rd*r*Math.cos(a*Math.PI/12-Math.PI/2),PL.Rd*r*Math.sin(a*Math.PI/12-Math.PI/2)],s=ok(p);if(s>bs+1e-9){bs=s;best=p}}return best}
+/* measure each basic loop's permutation of the roots at the base point by tracking it, then the group and its commutator series */
+function plAB(){const m=PL.cv.length;if(PW.a>=m)PW.a=0;if(PW.b>=m)PW.b=Math.min(1,m-1)}
+function plWalkPrep(){const m=PL.cv.length;if(!m)return false;plAB();if(PW.gens)return true;const base=plSafeBase(),R=PL.roots.map(r=>r.slice());plStep(R,PL.c,base);
+  PW.base=base;PW.Rb=R;PW.gens=[];for(let k=0;k<m;k++){const Q=R.map(r=>r.slice());let p=base;for(const q of plLoopPts(k,base,1,true)){plStep(Q,p,q);p=q}PW.gens.push(plSigOf(R,Q))}
+  PW.grp=plSeries(PW.gens,PL.n);PW.bfs=null;
+  if(!PW.user||PW.a>=m||PW.b>=m){let pr=[0,Math.min(1,m-1)];out:for(let a=0;a<m;a++)for(let b=a+1;b<m;b++)if(!plIsId(plComm(PW.gens[a],PW.gens[b]))){pr=[a,b];break out}PW.a=pr[0];PW.b=pr[1]}
+  const d=PW.depth;PW.depth=1;PW.gs=[];while(PW.depth<d)plNest(true);plBuildPick();return true}
+function plWord(d){let W=plWcomm([PW.a+1],[PW.b+1]);for(let l=1;l<d;l++){const g=PW.gs[l-1]||[];W=plWcomm(W,plWmul(plWmul(g,W),plWinv(g)))}return W}
+function plPermW(W){let p=PL.roots.map((_,i)=>i);for(const x of W){const s=PW.gens[Math.abs(x)-1];p=plMul(p,x>0?s:plInv(s))}return p}
+/* every group element with a shortest word for it, nearest first */
+function plBFS(){if(PW.bfs)return PW.bfs;const n=PL.n,id=[...Array(n).keys()],seen=new Set([plKey(id)]),L=[{p:id,w:[]}],lets=[];PW.gens.forEach((s,k)=>{lets.push([k+1,s]);lets.push([-(k+1),plInv(s)])});
+  for(let q=0;q<L.length&&L.length<6000;q++){const x=L[q];for(const[l,s]of lets){const y=plMul(x.p,s),k=plKey(y);if(!seen.has(k)){seen.add(k);L.push({p:y,w:x.w.concat([l])})}}}return PW.bfs=L}
+/* next level: W′ = [W, g W g⁻¹], with the shortest detour g that keeps it from collapsing to the identity (if any does) */
+function plNest(quiet){if(PW.depth>=PLMAXD)return;if(!quiet){stopLoop();if(!plWalkPrep())return}const P=plPermW(plWord(PW.depth)),L=plBFS();let g=L[1]?L[1].w:[];
+  for(let i=1;i<L.length;i++){const G=L[i].p,Y=plMul(plMul(G,P),plInv(G));if(!plIsId(plComm(P,Y))){g=L[i].w;break}}
+  PW.gs[PW.depth-1]=g;PW.depth++;PW.res=null;PW.slots=null;if(!quiet){PL.msg='';plBuildPick();plCaps();reqL()}}
+function plSetDepth(d){stopLoop();if(!plWalkPrep())return;PW.depth=1;PW.gs=[];PW.res=null;PW.slots=null;while(PW.depth<d)plNest(true);plBuildPick();plCaps();reqL()}
+function plWalk(instant){stopLoop();if(!plWalkPrep())return null;const base=PW.base;if(cdist(base,PL.c)>1e-12){track(base,false);PL.trails=PL.roots.map(()=>[]);PL.ctrail=[]}
+  const W=plWord(PW.depth),pts=[],ls=[];for(const x of W){ls.push(pts.length);for(const q of plLoopPts(Math.abs(x)-1,base,x>0?1:-1,true))pts.push(q)}ls.push(pts.length);
+  /* the predicted result, in the current labels: root i sits in slot π(i) of the base fiber */
+  const pi=plSigOf(PW.Rb,PL.roots),P=plPermW(W),piv=plInv(pi),exp=pi.map(s=>piv[P[s]]);PW.word=W;PW.res=null;PW.slots=PL.roots.map(r=>r.slice());
+  const done=()=>{const sig=plSig();PW.res={sig,exp,ok:sig.every((v,i)=>v===exp[i]),depth:PW.depth,len:W.length};PW.cur=-1;PL.msg='';PL.dirty=true;reqL();return PW.res};
+  if(!W.length||instant){PL.start=PL.roots.map(r=>r.slice());PL.trails=PL.roots.map(()=>[]);PL.ctrail=[];for(const q of pts)track(q,true);return done()}
+  plAnim({pts,ls,kind:'walk',exp,base,done});return{started:true}}
+function plSkip(){const A=PL.anim;if(!A||A.kind!=='walk')return;cancelAnimationFrame(A.raf);PL.anim=null;PL.roots=PL.start.map((_,i)=>PL.start[A.exp[i]].slice());PL.c=A.base.slice();PL.dirty=true;PL.lift=null;A.done();plBuildPick()}
+function plWalkState(){const r=PW.res;return{depth:PW.depth,alpha:PW.a+1,beta:PW.b+1,length:PW.gens?plWord(PW.depth).length:0,walking:!!(PL.anim&&PL.anim.kind==='walk'),base:PW.base?PW.base.slice():null,
+  series:PW.grp?PW.grp.slice():null,res:r?{perm:r.sig.slice(),expected:r.exp.slice(),identity:plIsId(r.sig),ok:r.ok,cycles:plCycTxt(r.sig),depth:r.depth,length:r.len}:null}}
+const plFact=n=>n<2?1:n*plFact(n-1),plLet=x=>'★'+Math.abs(x)+(x<0?'⁻¹':'');
+function plGroupText(){const s=PW.grp;if(!s)return'';const n=PL.n,f=plFact(n),last=s[s.length-1];
+  let h=`Shuffles the loops can make: ${s[0]}${s[0]===f?` (all of S${plSub(n)})`:''}`;for(let d=1;d<s.length;d++)h+=` → depth ${d}: ${s[d]}`;
+  if(last===1){const d=s.length-1;h+=d<=1?'. The loops commute, so every commutator walk brings every root home: one radical is enough'+(n===2&&s[0]===2?' (√ for degree 2).':'.')
+    :`. Every depth-${d} walk brings every root home, as it would for a formula with radicals nested ${d} deep${n===3&&s[0]===6?' (Cardano: ∛ of something with √ inside)':n===4&&s[0]===24?' (the quartic formula: √ of the roots of a cubic)':''}.`}
+  else h+=` → … never 1: this group of ${last} shuffles${last===f/2&&n>=5?` (A${plSub(n)})`:''} is its own commutator group (it is perfect), so some walk at every depth still moves the roots. No finite tower of radicals can follow them.`;
+  return h}
+function plWalkHTML(){if(!PL.cv.length)return'No branch points.';if(!PW.gens&&!PL.rdrag&&!PL.anim)plWalkPrep();if(!PW.gens)return'<small>Release to measure the loops.</small>';
+  const d=PW.depth,W=PL.anim&&PW.word?PW.word:plWord(d),nm=d===1?'[α, β]':d===2?'[[α, β], [α′, β′]]':`W${plSub(d)} = [W${plSub(d-1)}, W${plSub(d-1)}′]`,g=PW.gs[d-2];
+  let h=`<b>Depth ${d}</b> · ${nm} · ${W.length} loop${W.length===1?'':'s'}<br><small>α = loop around ★${PW.a+1}, β = loop around ★${PW.b+1}.${d>1?` A prime ′ means the same walk with a detour: first g = ${g&&g.length?g.map(plLet).join(' · '):'nothing'}, then the walk, then g undone.`:''}</small>`;
+  if(PL.anim&&PL.anim.kind==='walk'&&PW.cur>=0&&W[PW.cur]){const x=W[PW.cur];h+=`<br>Walking loop ${PW.cur+1} of ${W.length}: around ★${Math.abs(x)}, ${x>0?'counterclockwise':'clockwise'}`}
+  else if(PW.res){const r=PW.res;h+=`<br>σ = ${plCyc(r.sig)}${plIsId(r.sig)?'':': <b>not</b> the identity'}${r.ok?'':' <small>(tracking disagreed with the product of the loops)</small>'}`}
+  else h+=`<br><small>Press Walk: c goes around α, then β, then α backwards, then β backwards${d>1?', nested':''}.</small>`;
+  return h+'<br><small>'+plGroupText()+'</small>'}
+
+/* ---- drawing ---- */
 const fmtc=z=>`${z[0].toFixed(2)} ${z[1]<0?'−':'+'} ${Math.abs(z[1]).toFixed(2)}<i>i</i>`;
 function hsv(h,s,v){const k=h*6,i=Math.floor(k),f=k-i,p=v*(1-s),q=v*(1-s*f),t=v*(1-s*(1-f));switch(i%6){case 0:return[v,t,p];case 1:return[q,v,p];case 2:return[p,v,t];case 3:return[p,q,v];case 4:return[t,p,v];default:return[v,p,q]}}
-function domain(){const st=RS,W=Math.max(1,Math.round(st.w/2)),H=Math.max(1,Math.round(st.h/2));const oc=PL.dc||(PL.dc=document.createElement('canvas'));
-  if(oc.width!==W||oc.height!==H){oc.width=W;oc.height=H;PL.img=oc.getContext('2d').createImageData(W,H)}const d=PL.img.data,s=Math.min(st.w,st.h)/(2*PL.Rz),B=PL.base,c=PL.c;let o=0;
-  for(let j=0;j<H;j++){const zy=-((2*j+1)-st.h/2)/s;for(let i=0;i<W;i++){const zx=((2*i+1)-st.w/2)/s;let gr=1,gi=0;for(const r of B){const ar=zx-r[0],ai=zy-r[1],t=gr*ar-gi*ai;gi=gr*ai+gi*ar;gr=t}gr-=c[0];gi-=c[1];
+/* plane geometry: the main view sits a little toward the corner away from the inset */
+function plGeo(st,R){const w=st.w,h=st.h,s=Math.min(w,h)/(2*R);let cx=w/2,cy=h/2;if(st.cv.closest('.pane.full')){if(w>h*1.05)cx=Math.min(w/2,h/2+(w-h)*.2);else if(h>w*1.05)cy=Math.min(h/2,w/2+10);else{cx-=.06*w;cy-=.05*h}}return{s,cx,cy}}
+function domain(){const st=RS,q=PL.anim?.75:1,W=Math.max(1,Math.round(st.w*q)),H=Math.max(1,Math.round(st.h*q)),G=plGeo(st,PL.Rz);const oc=PL.dc||(PL.dc=document.createElement('canvas'));
+  if(oc.width!==W||oc.height!==H){oc.width=W;oc.height=H;PL.img=oc.getContext('2d').createImageData(W,H)}const d=PL.img.data,B=PL.base,c=PL.c;let o=0;
+  for(let j=0;j<H;j++){const zy=-((j+.5)/q-G.cy)/G.s;for(let i=0;i<W;i++){const zx=((i+.5)/q-G.cx)/G.s;let gr=1,gi=0;for(const r of B){const ar=zx-r[0],ai=zy-r[1],t=gr*ar-gi*ai;gi=gr*ai+gi*ar;gr=t}gr-=c[0];gi-=c[1];
     const h=(Math.atan2(gi,gr)/(2*Math.PI)+1)%1,m=Math.log2(gr*gr+gi*gi+1e-300)*.5,fr=m-Math.floor(m);const rgb=hsv(h,.62,.26+.4*fr);d[o++]=rgb[0]*255;d[o++]=rgb[1]*255;d[o++]=rgb[2]*255;d[o++]=255}}
   oc.getContext('2d').putImageData(PL.img,0,0);PL.dirty=false}
-function plane(st,R,g){const s=Math.min(st.w,st.h)/(2*R),cx=st.w/2,cy=st.h/2;const S=z=>[cx+z[0]*s,cy-z[1]*s];const step=Math.pow(10,Math.floor(Math.log10(R)))/2;
-  g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.07)';g.beginPath();for(let v=-Math.ceil(R*1.6/step)*step;v<=R*1.6;v+=step){const a=S([v,0]),b=S([0,v]);g.moveTo(a[0],0);g.lineTo(a[0],st.h);g.moveTo(0,b[1]);g.lineTo(st.w,b[1])}g.stroke();
+function plane(st,R,g){const G=plGeo(st,R),s=G.s,cx=G.cx,cy=G.cy;const S=z=>[cx+z[0]*s,cy-z[1]*s];const step=Math.pow(10,Math.floor(Math.log10(R)))/2,ext=Math.max(st.w,st.h)/s;
+  g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.07)';g.beginPath();for(let v=-Math.ceil(ext/step)*step;v<=ext;v+=step){const x=cx+v*s,y=cy-v*s;g.moveTo(x,0);g.lineTo(x,st.h);g.moveTo(0,y);g.lineTo(st.w,y)}g.stroke();
   g.strokeStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(0,cy);g.lineTo(st.w,cy);g.moveTo(cx,0);g.lineTo(cx,st.h);g.stroke();return S}
 function star(g,x,y,r,col){g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=12;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;g.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a))}g.closePath();g.fill();g.restore()}
 function line(g,pts,S,col,w){if(pts.length<2)return;g.strokeStyle=col;g.lineWidth=w;g.beginPath();pts.forEach((p,i)=>{const A=S(p);i?g.lineTo(A[0],A[1]):g.moveTo(A[0],A[1])});g.stroke()}
-function drawW(){const st=WS;if(!st.w)return;const g=st.ctx;g.clearRect(0,0,st.w,st.h);const S=plane(st,PL.Rw,g);
-  if(PL.anim){g.setLineDash([4,5]);line(g,PL.anim.pts,S,'rgba(252,98,85,.35)',1.2);g.setLineDash([])}
+function plHead(g,x,y,an,h,col){g.fillStyle=col;g.beginPath();g.moveTo(x+h*Math.cos(an),y+h*Math.sin(an));g.lineTo(x-h*.7*Math.cos(an-.55),y-h*.7*Math.sin(an-.55));g.lineTo(x-h*.7*Math.cos(an+.55),y-h*.7*Math.sin(an+.55));g.closePath();g.fill()}
+/* place small labels beside their marks, clear of every mark, every other label and the edges */
+function plLabels(g,L,avoid,W,H,pre){const boxes=(pre||[]).slice(),dirs=[-45,0,-90,-135,45,180,135,90].map(a=>a*Math.PI/180);g.textAlign='center';g.textBaseline='middle';
+  for(const o of L){g.font=o.font;const tw=g.measureText(o.t).width+4,th=o.fs+2;let best=null,bs=Infinity;
+    dirs.forEach((an,a)=>{const ux=Math.cos(an),uy=Math.sin(an),d=o.r+2,cx=o.x+ux*(d+tw/2),cy=o.y+uy*(d+th/2),bx=[cx-tw/2,cy-th/2,tw,th];let sc=a*.6;
+      if(bx[0]<2||bx[1]<2||bx[0]+tw>W-2||bx[1]+th>H-2)sc+=1000;
+      for(const v of avoid){if(v===o.self)continue;const qx=Math.max(bx[0],Math.min(v.x,bx[0]+tw)),qy=Math.max(bx[1],Math.min(v.y,bx[1]+th)),dd=Math.hypot(v.x-qx,v.y-qy);if(dd<v.r+2)sc+=60+300*(v.r+2-dd)/(v.r+2)}
+      for(const b of boxes){const ox=Math.min(bx[0]+tw,b[0]+b[2])-Math.max(bx[0],b[0]),oy=Math.min(bx[1]+th,b[1]+b[3])-Math.max(bx[1],b[1]);if(ox>0&&oy>0)sc+=200+ox*oy}
+      if(sc<bs){bs=sc;best=bx}});
+    if(o.opt&&bs>=60)continue;boxes.push(best);const x=best[0]+best[2]/2,y=best[1]+best[3]/2+.5;g.lineWidth=3;g.strokeStyle='rgba(8,9,11,.85)';g.strokeText(o.t,x,y);g.fillStyle=o.col;g.fillText(o.t,x,y)}
+  g.textBaseline='alphabetic'}
+const plLoopCol=k=>k===PW.a?C.orange:k===PW.b?C.purple:C.teal;
+function plDrawLoopW(g,S,G,k,dir,col,w,scale){const pts=plLoopPts(k,PL.anim&&PW.base?PW.base:PL.c,dir,true,scale);
+  g.save();g.lineCap='round';line(g,pts,S,'rgba(5,7,10,.7)',w+2.5);line(g,pts,S,col,w);const i=Math.floor(pts.length/2),A=S(pts[i]),B=S(pts[i+2]);plHead(g,B[0],B[1],Math.atan2(B[1]-A[1],B[0]-A[0]),w*4+3,col);g.restore();
+  const b=PL.cv[k],base=PL.anim&&PW.base?PW.base:PL.c,dx=b[0]-base[0],dy=b[1]-base[1],L=Math.hypot(dx,dy)||1,rh=Math.min(plRho(k),.7*L)*scale;return S([b[0]+dx/L*rh,b[1]+dy/L*rh])}
+function drawW(){const st=WS;if(!st.w)return;const g=st.ctx,full=!!st.cv.closest('.pane.full'),G=plGeo(st,PL.Rw),mini=!full;g.clearRect(0,0,st.w,st.h);const S=plane(st,PL.Rw,g),O=S([0,0]),sr=mini?7:9,cr=mini?8:10;
+  g.save();g.strokeStyle='rgba(88,196,221,.4)';g.setLineDash([4,5]);g.lineWidth=1.2;g.beginPath();g.arc(O[0],O[1],PL.Rd*G.s,0,7);g.stroke();g.restore();
+  const labs=[];
+  if(PL.view==='surface'){g.save();g.setLineDash([5,5]);g.strokeStyle='rgba(244,211,69,.7)';g.lineWidth=1.4;for(const[a,b]of plCuts()){const A=S(a),B=S(b);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}g.restore()}
+  if(PL.view==='walk'&&PL.cv.length){const fs=mini?13:16;if(!PW.gens&&!PL.rdrag&&!PL.anim)plWalkPrep();plAB();
+    if(PL.anim&&PL.anim.kind==='walk'&&PW.cur>=0&&PW.word&&PW.word[PW.cur]){const x=PW.word[PW.cur],k=Math.abs(x)-1;plDrawLoopW(g,S,G,k,x>0?1:-1,plLoopCol(k),2.4,1)}
+    else if(!PL.anim){const pa=plDrawLoopW(g,S,G,PW.a,1,C.orange,2,1),pb=plDrawLoopW(g,S,G,PW.b,1,C.purple,2,PW.a===PW.b?.72:1);
+      labs.push({x:pa[0],y:pa[1],r:4,t:'α',font:`italic ${fs}px ${SER}`,fs,col:C.orange},{x:pb[0],y:pb[1],r:4,t:'β',font:`italic ${fs}px ${SER}`,fs,col:C.purple})}}
+  if(PL.anim&&PL.anim.kind==='loop'){g.setLineDash([4,5]);line(g,PL.anim.pts,S,'rgba(252,98,85,.4)',1.2);g.setLineDash([])}
   line(g,PL.ctrail,S,C.red,2);
-  g.font=`italic 15px ${SER}`;g.textAlign='left';PL.cv.forEach((v,k)=>{const A=S(v);star(g,A[0],A[1],9,C.yellow);g.fillStyle=C.yellow;g.fillText('★'+(k+1),A[0]+10,A[1]-10)});
-  const O=S([0,0]);g.fillStyle=C.dim;g.fillText('0',O[0]+5,O[1]+16);
-  const A=S(PL.c);g.save();g.fillStyle=C.red;g.shadowColor=C.red;g.shadowBlur=14;g.beginPath();g.arc(A[0],A[1],8,0,7);g.fill();g.restore();g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(A[0],A[1],8,0,7);g.stroke();
-  g.fillStyle='#fff';g.font=`italic 18px ${SER}`;g.fillText('c',A[0]+12,A[1]+18)}
-function drawZ(){const st=RS;if(!st.w)return;const g=st.ctx;g.clearRect(0,0,st.w,st.h);if(PL.dcOn){if(PL.dirty)domain();g.imageSmoothingEnabled=true;g.drawImage(PL.dc,0,0,st.w,st.h)}
-  const S=plane(st,PL.Rz,g);g.strokeStyle=C.yellow;g.lineWidth=2;PL.crit.forEach(z=>{const A=S(z);g.beginPath();g.moveTo(A[0]-5,A[1]-5);g.lineTo(A[0]+5,A[1]+5);g.moveTo(A[0]+5,A[1]-5);g.lineTo(A[0]-5,A[1]+5);g.stroke()});
-  PL.base.forEach(r=>{const A=S(r);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;g.beginPath();g.arc(A[0],A[1],9,0,7);g.stroke()});
-  PL.trails.forEach((T,i)=>line(g,T,S,RC[i],2.2));
-  g.font=`600 12px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';
-  PL.roots.forEach((r,i)=>{const A=S(r);g.save();g.fillStyle=RC[i];g.shadowColor=RC[i];g.shadowBlur=12;g.beginPath();g.arc(A[0],A[1],8,0,7);g.fill();g.restore();g.fillStyle='#0b0c0e';g.fillText(i+1,A[0],A[1]+.5)});g.textBaseline='alphabetic'}
-function readL(){$('#lread').innerHTML=`c = ${fmtc(PL.c)}<br><small>${PL.n} roots, ${PL.cv.length} branch points ★ (critical values f(ζ), marked × at ζ in the z-plane).</small>${PL.msg?'<br>'+PL.msg:''}`}
-const reqL=raf(()=>{drawW();drawZ();readL()});
+  const av=[],SP=PL.cv.map(v=>S(v));SP.forEach(A=>{av.push({x:A[0],y:A[1],r:sr+1});star(g,A[0],A[1],sr,C.yellow)});
+  const A=S(PL.c);g.save();g.lineWidth=3.5;g.strokeStyle='rgba(8,9,11,.8)';g.beginPath();g.arc(A[0],A[1],cr,0,7);g.stroke();g.fillStyle='rgba(252,98,85,.22)';g.fill();g.lineWidth=2;g.strokeStyle=C.red;g.shadowColor=C.red;g.shadowBlur=10;g.stroke();g.restore();
+  g.fillStyle=C.red;g.beginPath();g.arc(A[0],A[1],2,0,7);g.fill();const cA={x:A[0],y:A[1],r:cr+1};av.push(cA);
+  const ofs=mini?12:13;SP.forEach((P,k)=>labs.unshift({x:P[0],y:P[1],r:sr,t:String(k+1),font:`600 ${ofs}px Inter,sans-serif`,fs:ofs,col:C.yellow,self:av[k]}));
+  labs.push({x:A[0],y:A[1],r:cr,t:'c',font:`italic ${mini?15:18}px ${SER}`,fs:mini?15:18,col:'#fff',self:cA},{x:O[0],y:O[1],r:2,t:'0',font:`italic ${mini?12:14}px ${SER}`,fs:mini?12:14,col:C.dim,opt:true});
+  const cb=$('#lcapw').getBoundingClientRect(),vb=st.cv.getBoundingClientRect(),pre=cb.width?[[cb.left-vb.left-2,cb.top-vb.top-2,cb.width+4,cb.height+4]]:[];plLabels(g,labs,av,st.w,st.h,pre)}
+function drawZ(){const st=RS;if(!st.w)return;const g=st.ctx,mini=!st.cv.closest('.pane.full'),walk=PL.view==='walk';g.clearRect(0,0,st.w,st.h);
+  if(PL.dcOn){if(PL.dirty||!PL.dc)domain();g.imageSmoothingEnabled=true;g.drawImage(PL.dc,0,0,st.w,st.h);if(walk){g.fillStyle='rgba(8,9,11,.38)';g.fillRect(0,0,st.w,st.h)}}else{g.fillStyle='#08090b';g.fillRect(0,0,st.w,st.h);PL.dirty=false}
+  const S=plane(st,PL.Rz,g),dr=mini?6.5:8;g.strokeStyle=C.yellow;g.lineWidth=2;PL.crit.forEach(z=>{const A=S(z);g.beginPath();g.moveTo(A[0]-5,A[1]-5);g.lineTo(A[0]+5,A[1]+5);g.moveTo(A[0]+5,A[1]-5);g.lineTo(A[0]-5,A[1]+5);g.stroke()});
+  PL.base.forEach(r=>{const A=S(r);g.strokeStyle=walk?'rgba(255,255,255,.35)':'rgba(255,255,255,.9)';g.lineWidth=2;g.beginPath();g.arc(A[0],A[1],dr+1,0,7);g.stroke()});
+  if(walk&&PW.slots){g.save();g.setLineDash([3,3]);PW.slots.forEach((s,i)=>{const A=S(s);g.lineWidth=3.5;g.strokeStyle='rgba(8,9,11,.7)';g.beginPath();g.arc(A[0],A[1],dr+5,0,7);g.stroke();g.lineWidth=1.8;g.strokeStyle=RC[i];g.stroke()});g.restore()}
+  if(walk){PL.trails.forEach((T,i)=>{const L=T.length,ch=Math.max(8,Math.ceil(L/12));for(let a=0;a<L-1;a+=ch){const seg=T.slice(a,Math.min(L,a+ch+1));g.globalAlpha=.18+.82*Math.pow((a+ch)/L,1.6);line(g,seg,S,RC[i],2.2)}g.globalAlpha=1})}
+  else PL.trails.forEach((T,i)=>line(g,T,S,RC[i],2.2));
+  if(walk&&PW.res&&!PL.anim&&PW.slots){const sig=PW.res.sig;g.save();g.lineCap='round';sig.forEach((j,i)=>{if(j===i)return;const A=S(PW.slots[i]),B=S(PW.slots[j]),dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy);if(L<4)return;
+      const cx=(A[0]+B[0])/2+dy*.22,cy=(A[1]+B[1])/2-dx*.22,bz=t=>[(1-t)*(1-t)*A[0]+2*(1-t)*t*cx+t*t*B[0],(1-t)*(1-t)*A[1]+2*(1-t)*t*cy+t*t*B[1]],tB=1-(dr+6)/Math.max(L,dr+8),Q=bz(tB),Q0=bz(tB-.05),qx=Q[0],qy=Q[1],an=Math.atan2(Q[1]-Q0[1],Q[0]-Q0[0]);
+      const curve=()=>{g.beginPath();g.moveTo(A[0],A[1]);for(let k=1;k<=24;k++){const q=bz(tB*k/24);g.lineTo(q[0],q[1])}};
+      curve();g.strokeStyle='rgba(5,7,10,.75)';g.lineWidth=5.5;g.stroke();curve();g.strokeStyle=RC[i];g.lineWidth=2.6;g.stroke();plHead(g,qx,qy,an,13,'rgba(5,7,10,.75)');plHead(g,qx,qy,an,10,RC[i])});g.restore()}
+  g.font=`600 ${mini?10:12}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  PL.roots.forEach((r,i)=>{const A=S(r);g.save();g.fillStyle=RC[i];g.shadowColor=RC[i];g.shadowBlur=12;g.beginPath();g.arc(A[0],A[1],dr,0,7);g.fill();g.restore();g.fillStyle='#0b0c0e';g.fillText(i+1,A[0],A[1]+.5)});g.textBaseline='alphabetic'}
+function readL(){const m=PL.cv.length,v=PL.view;let h=`c = ${fmtc(PL.c)}`;
+  if(v==='walk'){$('#lread').innerHTML=plWalkHTML();return}
+  if(v==='surface'){if(!PL.sf)rsfBuild();const K=plLiftK(),sf=PL.sf,ex=Math.max(-15,Math.ceil(Math.log10(Math.max(sf.maxErr,1e-300))));
+    h+=`<br><small>root → sheet:</small> `+PL.roots.map((_,i)=>`<span style="white-space:nowrap"><span class="sw" style="background:${RC[i]}"></span>${i+1} → ${PL.col==='sheet'?`<b style="color:${RC[K[i]]}">${K[i]+1}</b>`:K[i]+1}</span>`).join(' &nbsp;');
+    if(PL.msg)h+='<br>'+PL.msg;h+=`<br><small>${sf.n} sheets over the disc |c| ≤ ${+PL.Rd.toFixed(2)}, ${sf.NR} rings × ${sf.NT} rays each; every mesh point solves f(z) = c to within 10${sup(ex)}. Dashed rays: the cuts, where sheet labels change.</small>`}
+  else h+=`<br><small>${PL.n} roots, ${m} branch point${m===1?'':'s'} ★ (critical value${m===1?'':'s'} f(ζ), marked × at ζ in the z-plane).</small>${PL.msg?'<br>'+PL.msg:''}`;
+  $('#lread').innerHTML=h}
+const reqL=raf(()=>{drawW();if(PL.view==='surface')rsfDraw();else drawZ();readL()});
 const WS=canv('#wc',reqL),RS=canv('#rc',()=>{PL.dirty=true;reqL()});
-const toPlane=(st,R,e)=>{const[x,y]=pos(st,e),s=Math.min(st.w,st.h)/(2*R);return[(x-st.w/2)/s,-(y-st.h/2)/s]};
-{let drag=false;WS.cv.addEventListener('pointerdown',e=>{stopLoop();PL.msg='';drag=true;WS.cv.setPointerCapture(e.pointerId);track(toPlane(WS,PL.Rw,e),true);reqL()});
-  WS.cv.addEventListener('pointermove',e=>{if(!drag)return;track(toPlane(WS,PL.Rw,e),true);reqL()});const up=()=>drag=false;WS.cv.addEventListener('pointerup',up);WS.cv.addEventListener('pointercancel',up)}
-{let di=-1;RS.cv.addEventListener('pointerdown',e=>{const[x,y]=pos(RS,e),s=Math.min(RS.w,RS.h)/(2*PL.Rz);di=-1;let best=22;PL.base.forEach((r,i)=>{const d=Math.hypot(RS.w/2+r[0]*s-x,RS.h/2-r[1]*s-y);if(d<best){best=d;di=i}});
-  if(di>=0){stopLoop();PL.msg='';RS.cv.setPointerCapture(e.pointerId)}});
-  RS.cv.addEventListener('pointermove',e=>{if(di<0)return;PL.base[di]=toPlane(RS,PL.Rz,e);prebuild(true)});const up=()=>{if(di>=0){di=-1;prebuild(false)}};RS.cv.addEventListener('pointerup',up);RS.cv.addEventListener('pointercancel',up)}
-$('#lall').onclick=()=>{const n=PL.cv.length||1;const ctr=PL.cv.reduce((a,v)=>[a[0]+v[0]/n,a[1]+v[1]/n],[0,0]);const R=Math.max(...PL.cv.map(v=>Math.hypot(v[0]-ctr[0],v[1]-ctr[1])),.1)+.25*PL.Rw;startLoop(ctr,R,'all branch points')};
+const toPlane=(st,R,e)=>{const[x,y]=pos(st,e),G=plGeo(st,R);return[(x-G.cx)/G.s,-(y-G.cy)/G.s]};
+function plCaps(){const v=PL.view,hz=PL.hgt==='im'?'Im':'Re';
+  $('#lcapz').innerHTML=v==='surface'?`<span class="cf">Riemann surface of f⁻¹<span class="cx">: height ${hz} z over the disc of c</span></span><span class="cm">surface</span>`:v==='walk'?`<span class="cf">z-plane · depth ${PW.depth} walk</span><span class="cm">z-plane</span>`:'<span class="cf">z-plane: roots of f(z) = c</span><span class="cm">z-plane</span>';
+  $('#lcapw').innerHTML=v==='walk'?'<span class="cf">c-plane: tap a ★ to pick α, β<span class="cx">; drag c to move the base</span></span><span class="cm">c-plane · tap ★</span>':'<span class="cf">c-plane: drag c<span class="cx">; ★ = branch points</span></span><span class="cm">c-plane · drag c</span>';
+  for(const[id,cap]of[['#rc','#lcapz'],['#wc','#lcapw']]){const cf=$(cap+' .cf');$(id).setAttribute('aria-label',`${LVH[v]}: ${(cf||$(cap)).textContent.replace(/\s+/g,' ').trim()}`)}}
+const LVH={roots:'Roots, branch points, monodromy',surface:'The Riemann surface',walk:'Arnold’s commutator walk'};
+function plView(v){v=v==='surf'||v==='riemann'?'surface':v;if(!['roots','surface','walk'].includes(v))return PL.view;if(v===PL.view)return v;stopLoop();PL.view=v;PL.msg='';
+  for(const b of $('#lview').children)b.classList.toggle('on',b.dataset.v===v);document.querySelectorAll('#polynomials [data-lv]').forEach(e=>e.hidden=!e.dataset.lv.split(' ').includes(v));$('#lh2').textContent=LVH[v];
+  if(v==='surface'&&!PL.seenS){PL.seenS=true;if(!PL.touched)plPreset('sq')}
+  if(v==='walk'&&!PL.seenW){PL.seenW=true;if(!PL.touched){PL.n=5;sDeg.set(5,true);initRoots(false)}}
+  plCaps();plBuildPick();PL.dirty=true;reqL();return v}
+/* c-plane: drag c (clamped to the disc); in the walk view, tap a ★ to make it α or β */
+{let drag=false;WS.cv.addEventListener('pointerdown',e=>{const p=pos(WS,e),G=plGeo(WS,PL.Rw),rr=e.pointerType==='touch'?24:15;
+    if(PL.view==='walk'){let bk=-1,bd=rr;PL.cv.forEach((v,k)=>{const d=Math.hypot(G.cx+v[0]*G.s-p[0],G.cy-v[1]*G.s-p[1]);if(d<bd){bd=d;bk=k}});
+      if(bk>=0){stopLoop();PW.user=true;if(PW.arm===0)PW.a=bk;else PW.b=bk;PW.arm=1-PW.arm;plSetDepth(1);return}}
+    stopLoop();PL.msg='';drag=true;WS.cv.setPointerCapture(e.pointerId);track(toPlane(WS,PL.Rw,e),true);if(PL.view==='walk'){PW.gens=null;PW.res=null;PW.slots=null}reqL()});
+  WS.cv.addEventListener('pointermove',e=>{if(!drag)return;track(toPlane(WS,PL.Rw,e),true);if(PL.view==='walk'){PW.gens=null;PW.res=null;PW.slots=null}reqL()});const up=()=>drag=false;WS.cv.addEventListener('pointerup',up);WS.cv.addEventListener('pointercancel',up)}
+/* z-plane: drag a ring ○ to move a root of f, or a numbered root to move that solution (c follows as f(z)) */
+{let di=-1,dr=-1;RS.cv.addEventListener('pointerdown',e=>{if(PL.view==='surface')return;const p=pos(RS,e),G=plGeo(RS,PL.Rz),rr=e.pointerType==='touch'?26:16,Sx=z=>[G.cx+z[0]*G.s,G.cy-z[1]*G.s];
+    let bi=-1,bd=rr,ri=-1,rd=rr;PL.base.forEach((r,i)=>{const A=Sx(r),d=Math.hypot(A[0]-p[0],A[1]-p[1]);if(d<bd){bd=d;bi=i}});PL.roots.forEach((r,i)=>{const A=Sx(r),d=Math.hypot(A[0]-p[0],A[1]-p[1]);if(d<rd){rd=d;ri=i}});
+    di=-1;dr=-1;if(ri>=0&&(bi<0||rd<bd-2))dr=ri;else if(bi>=0)di=bi;if(di<0&&dr<0)return;stopLoop();PL.msg='';RS.cv.setPointerCapture(e.pointerId)});
+  RS.cv.addEventListener('pointermove',e=>{if(di>=0){const z=toPlane(RS,PL.Rz,e),r=Math.hypot(z[0],z[1]),L=PL.Rz*.95;if(r>L){z[0]*=L/r;z[1]*=L/r}PL.touched=true;PL.rdrag=true;PL.base[di]=z;prebuild(true)}
+    else if(dr>=0){const z=toPlane(RS,PL.Rz,e),z0=PL.roots[dr].slice(),K=Math.max(1,Math.ceil(cdist(z,z0)/(PL.Rz*.01)));for(let k=1;k<=K;k++)track(fz([z0[0]+(z[0]-z0[0])*k/K,z0[1]+(z[1]-z0[1])*k/K]),true);if(PL.view==='walk'){PW.gens=null;PW.res=null;PW.slots=null}reqL()}});
+  const up=()=>{if(di>=0){di=-1;PL.rdrag=false;prebuild(false)}dr=-1};RS.cv.addEventListener('pointerup',up);RS.cv.addEventListener('pointercancel',up)}
+/* surface: drag a lifted point (or c on the floor) to move c; drag elsewhere to orbit; pinch or scroll to zoom */
+{const cv=RS.cv,pts=new Map();let mode=null,last=null,pin=null,hz=0;
+  cv.addEventListener('pointerdown',e=>{if(PL.view!=='surface')return;cv.setPointerCapture(e.pointerId);const p=pos(RS,e);pts.set(e.pointerId,p);
+    if(pts.size===2){const[a,b]=[...pts.values()];pin={d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),z:PL.zoom};mode='pinch';return}
+    const rr=e.pointerType==='touch'?26:15;let best=null,bd=rr;for(const h of PL.hit){const d=Math.hypot(h.x-p[0],h.y-p[1]);if(d<bd){bd=d;best=h}}
+    if(best){mode='c';hz=best.z;stopLoop();PL.msg=''}else mode='orbit';last=p});
+  cv.addEventListener('pointermove',e=>{if(PL.view!=='surface'||!pts.has(e.pointerId))return;const p=pos(RS,e);pts.set(e.pointerId,p);
+    if(mode==='pinch'&&pts.size===2){const[a,b]=[...pts.values()];PL.zoom=Math.max(.5,Math.min(3.5,pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pin.d));reqL();return}
+    if(mode==='orbit'){PL.yaw+=(p[0]-last[0])*.01;PL.pitch=Math.max(.05,Math.min(1.45,PL.pitch+(p[1]-last[1])*.01));last=p;reqL()}
+    else if(mode==='c'){const P=rsfProj(RS),X=PL.c[0]/PL.Rd,Y=PL.c[1]/PL.Rd,o=P([X,Y,hz]),ex=P([X+.01,Y,hz]),ey=P([X,Y+.01,hz]),a=(ex[0]-o[0])/.01,b=(ey[0]-o[0])/.01,c=(ex[1]-o[1])/.01,d=(ey[1]-o[1])/.01,det=a*d-b*c,dx=p[0]-last[0],dy=p[1]-last[1];last=p;
+      if(Math.abs(det)>1e-6){const wx=(d*dx-b*dy)/det,wy=(-c*dx+a*dy)/det;track([PL.c[0]+wx*PL.Rd,PL.c[1]+wy*PL.Rd],true);reqL()}}});
+  const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(!pts.size)mode=null;else if(mode==='pinch')mode=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{if(PL.view!=='surface')return;e.preventDefault();PL.zoom=Math.max(.5,Math.min(3.5,PL.zoom*Math.pow(.999,e.deltaY)));reqL()},{passive:false})}
+$('#lview').addEventListener('click',e=>{const b=e.target.closest('button');if(b)plView(b.dataset.v)});
+$('#lhgt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PL.hgt=b.dataset.h;for(const x of $('#lhgt').children)x.classList.toggle('on',x===b);plCaps();reqL()});
+$('#lcol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PL.col=b.dataset.c;for(const x of $('#lcol').children)x.classList.toggle('on',x===b);reqL()});
+$('#lsview').onclick=()=>{Object.assign(PL,{yaw:-.62,pitch:.52,zoom:1});reqL()};
+$('#lall').onclick=()=>{const mx=Math.max(0,...PL.cv.map(v=>Math.hypot(v[0],v[1])));const R=Math.min(.94*PL.Rd,mx+.6*(PL.Rd-mx));PL.msg='';
+  const c=PL.c.slice(),r=Math.hypot(c[0],c[1]),u=r>1e-9?[c[0]/r,c[1]/r]:[1,0],s=[R*u[0],R*u[1]],a0=Math.atan2(u[1],u[0]),pts=[],seg=(A,B)=>{const q=Math.max(2,Math.ceil(cdist(A,B)/(PL.Rw*.012)));for(let i=1;i<=q;i++)pts.push([A[0]+(B[0]-A[0])*i/q,A[1]+(B[1]-A[1])*i/q])};
+  seg(c,s);for(let i=1;i<=240;i++){const a=a0+2*Math.PI*i/240;pts.push([R*Math.cos(a),R*Math.sin(a)])}seg(s,c);const before=plLiftK().slice();
+  plAnim({pts,kind:'loop',k:-1,dur:reduce?.8:6,done:()=>{PL.msg=`After one loop around all branch points: σ = ${plCyc(plSig())}`+plClimb(before);reqL()}});PL.msg='Looping c around all branch points…';reqL()};
 $('#lzero').onclick=()=>{stopLoop();PL.msg='';track([0,0],true);reqL()};
 $('#lclr').onclick=()=>{PL.trails=PL.roots.map(()=>[]);PL.ctrail=[];reqL()};
-$('#lrand').onclick=()=>initRoots(true);
+$('#lrand').onclick=()=>{PL.touched=true;initRoots(true)};
+$('#lsq').onclick=()=>{PL.touched=true;plPreset('sq')};
+$('#lpow').onclick=()=>{PL.touched=true;plPreset('pow')};
 $('#ldc').onclick=e=>{PL.dcOn=!PL.dcOn;e.target.textContent='Domain color: '+(PL.dcOn?'on':'off');PL.dirty=true;reqL()};
-initRoots(false);
+for(const[id,key]of[['#lwa','a'],['#lwb','b']])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PW[key]=+b.dataset.k;PW.user=true;PW.arm=key==='a'?1:0;plSetDepth(1)});
+$('#lwgo').onclick=()=>{if(PL.anim&&PL.anim.kind==='walk'){stopLoop();reqL();return}plWalk(false);plBuildPick();reqL()};
+$('#lwnest').onclick=()=>plNest(false);
+$('#lwback').onclick=()=>plSetDepth(1);
+$('#lwskip').onclick=()=>plSkip();
+initRoots(false);plCaps();
+window.mathExplorer=Object.assign(window.mathExplorer||{},{polynomials:{
+  view:v=>v===undefined?PL.view:plView(String(v)),
+  state:()=>({view:PL.view,n:PL.n,c:PL.c.slice(),roots:PL.roots.map(r=>r.slice()),base:PL.base.map(r=>r.slice()),branch:PL.cv.map(r=>r.slice()),Rd:PL.Rd,p0:PL.p0.slice(),animating:!!PL.anim,kind:PL.anim?PL.anim.kind:null,msg:$('#lread').textContent,walk:plWalkState()}),
+  set:o=>{o=o&&typeof o==='object'?o:{};stopLoop();
+    if(o.preset==='sq'||o.preset==='z2'){PL.touched=true;plPreset('sq')}else if(o.preset==='power'){PL.touched=true;plPreset('pow')}
+    else if(o.degree!==undefined){const d=Math.round(+o.degree);if(fin(d)){PL.touched=true;PL.n=Math.max(2,Math.min(7,d));sDeg.set(PL.n,true);initRoots(false)}}
+    if(Array.isArray(o.roots)){const R=o.roots.slice(0,7).map(z=>Array.isArray(z)?[+z[0],+z[1]]:[NaN,NaN]).filter(z=>fin(z[0])&&fin(z[1])).map(z=>{const r=Math.hypot(z[0],z[1]),L=PL.Rz*.95;return r>L?[z[0]*L/r,z[1]*L/r]:z});
+      if(R.length>=2){PL.touched=true;PL.n=R.length;sDeg.set(PL.n,true);PL.base=R;PL.c=[0,0];PW.user=false;prebuild(false)}}
+    if(Array.isArray(o.c)){track([+o.c[0],+o.c[1]],false);PW.gens=null}
+    reqL();return window.mathExplorer.polynomials.state()},
+  surface:()=>{if(!PL.sf)rsfBuild();const s=PL.sf;return{n:s.n,sheets:s.n,NR:s.NR,NT:s.NT,R:PL.Rd,rho:s.rho.slice(),theta:s.th.slice(),z:s.Z.map(S=>S.map(r=>r.map(z=>[z[0],z[1]]))),cuts:plCuts(),maxErr:s.maxErr,height:PL.hgt,color:PL.col,p0:PL.p0.slice()}},
+  lift:()=>plLiftK().slice(),
+  loop:(k,o)=>{k=Math.round(+k);o=o&&typeof o==='object'?o:{};if(!fin(k)||k<1||k>PL.cv.length)return null;return plLoop(k-1,o.instant!==false)},
+  walk:o=>{o=o&&typeof o==='object'?o:{};stopLoop();if(o.degree!==undefined){const d=Math.round(+o.degree);if(fin(d)){PL.touched=true;PL.n=Math.max(2,Math.min(7,d));sDeg.set(PL.n,true);initRoots(false)}}
+    if(!plWalkPrep())return null;const m=PL.cv.length,ix=v=>{v=Math.round(+v);return fin(v)&&v>=1&&v<=m?v-1:null},a=ix(o.alpha),b=ix(o.beta);
+    if(a!==null){PW.a=a;PW.user=true}if(b!==null){PW.b=b;PW.user=true}
+    if(o.speed!==undefined){const s=+o.speed;if(fin(s)&&s>0)sWsp.set(Math.max(-1,Math.min(5,Math.round(Math.log2(s)))),true)}
+    let d=o.depth===undefined?PW.depth:Math.round(+o.depth);if(!fin(d))d=1;plSetDepth(Math.max(1,Math.min(PLMAXD,d)));
+    plWalk(!o.animate);plBuildPick();reqL();return plWalkState()},
+  nest:()=>{plNest(false);return plWalkState()},
+  skip:()=>{plSkip();return plWalkState()},
+  stop:()=>{stopLoop();reqL();return window.mathExplorer.polynomials.state()},
+  zScreen:z=>{const G=plGeo(RS,PL.Rz),r=RS.cv.getBoundingClientRect();return Array.isArray(z)&&fin(+z[0])&&fin(+z[1])?[r.left+G.cx+z[0]*G.s,r.top+G.cy-z[1]*G.s]:null}}});
 
 /* ================= SHARED: complex views, WebGL, slider zones ================= */
 const cview=(cx,cy,s)=>({cx,cy,s});
