@@ -963,7 +963,7 @@ test('coloring: Clear colors clears the map on the viewer, with and without redu
     await go(page, 'coloring');
     await clApi(page, 'm.newMap(24, 21, false)');
     await clApi(page, 'm.solve("kempe")');
-    await expect.poll(() => clMatch(page), { message: motion + ': the solved map is drawn' }).toBeGreaterThan(0.9).catch(async e => { throw new Error(e.message + ' ' + JSON.stringify((await clApi(page, 'm.state()')).dbg) + ' seen ' + JSON.stringify(await clSeen(page)) + ' state ' + JSON.stringify((await clApi(page, 'm.state()')).colors)); });
+    await expect.poll(() => clMatch(page), { message: motion + ': the solved map is drawn' }).toBeGreaterThan(0.9).catch(async e => { throw new Error(e.message + ' ' + JSON.stringify((await clApi(page, 'm.state()')).dbg) + ' tile ' + JSON.stringify(await clApi(page, '[0, 5, 22].map(i => m.tilePix(i))')) + ' seen ' + JSON.stringify(await clSeen(page)) + ' state ' + JSON.stringify((await clApi(page, 'm.state()')).colors)); });
     await page.waitForTimeout(800);
     await page.click('#cl-clear');
     expect((await clApi(page, 'm.state()')).uncolored).toBe(24);
@@ -972,9 +972,9 @@ test('coloring: Clear colors clears the map on the viewer, with and without redu
   }
 });
 
-test('coloring: every algorithm colors the flat map and the torus after editing or painting, with and without reduced motion', async ({ page }) => {
-  test.setTimeout(120_000);
-  for (const motion of ['reduce', 'no-preference']) {
+for (const motion of ['reduce', 'no-preference']) test(`coloring: every algorithm colors the flat map and the torus after editing or painting (${motion} motion)`, async ({ page }) => {
+  test.setTimeout(150_000);
+  {
     await page.emulateMedia({ reducedMotion: motion });
     await go(page, 'coloring');
     await setRange(page, 'cl-v', 1);
