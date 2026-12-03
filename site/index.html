@@ -256,13 +256,13 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 
 <section id="quaternions">
   <div class="figs"><div class="fig wide stage">
-    <div class="pane full"><canvas id="qc2"></canvas><div class="cap bot" id="qcap2">the 3-sphere, projected from −1</div></div>
+    <div class="pane full"><canvas id="qc2"></canvas><div class="cap bot" id="qcap2">every point p moved, then projected</div></div>
     <div class="pane mini"><canvas id="qc1"></canvas><div class="cap" id="qcap1"><span class="cf">v ↦ q v q⁻¹ acting on ℝ³</span><span class="cm">q v q⁻¹ on ℝ³</span></div></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
   </div></div>
   <aside class="ctl">
     <h2>Hamilton's quaternions</h2>
-    <div class="seg" id="qscene"><button data-s="rotate" class="on">Rotate</button><button data-s="multiply">Multiply</button><button data-s="slice">Slice S³</button></div>
+    <div class="seg" id="qscene"><button data-s="rotate">Rotate</button><button data-s="multiply" class="on">Multiply</button><button data-s="slice">Slice S³</button></div>
     <p id="qhelp"></p>
     <div id="qrotctl">
       <div class="seg" id="qact" hidden><button data-a="left" class="on">q · p</button><button data-a="right">p · q</button><button data-a="conj">q p q⁻¹</button></div>
@@ -271,7 +271,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
       <div class="btns"><button class="pri" id="qspin">Spin 0° → 720°</button><button id="qneg">q → −q</button><button id="qlock">Drag q: free</button></div>
     </div>
     <div id="qslctl" hidden><div class="btns"><button class="pri" id="qpass">Pass S³ through our space</button></div></div>
-    <div class="btns" style="margin-top:0"><button id="qview">Reset view</button></div>
+    <div class="btns" style="margin-top:0"><button id="qplay" title="Gentle autoplay: q sweeps slowly on its own until you take over">Pause</button><button id="qview">Reset view</button></div>
     <div class="read" id="qread"></div>
   </aside>
   <aside class="plq" aria-label="About Quaternions"><h2>Quaternions</h2><div class="by">Numbers that rotate 3D space, and secretly live in 4D</div><h3>The number ladder</h3>
@@ -287,6 +287,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 </ul>
 <h3>The 4D part</h3>
 <p>A quaternion has 4 coordinates. The ones of length 1 form a 3-sphere, a "sphere" one dimension up from a ball's surface, curving through 4D. You can't see it, so the main view flattens it into our space, the way a world map flattens the globe. The number 1 is the center, ±<i>i</i>, ±<i>j</i>, ±<i>k</i> sit on the ordinary sphere, and −1 is pushed out to infinity.</p>
+<p>The tab opens on Multiply, playing slowly by itself: q sweeps around, every point of the 3-sphere moves, and the picture opens out through −1 at infinity and folds back. Grab anything to take over, and press Play to let it run again. The striped tubes work like barber poles. Multiplying by q slides the points near the yellow line along it and twists them around it at the same rate, a screw. Every point travels along its own great circle, and these circles never meet: they are Clifford parallels, like the dashed circle.</p>
 <p>Each point on that 3-sphere is a rotation of everyday space, but every rotation appears twice, as q and −q. Spin 360° and the cube is back, yet q is at −1. Only at 720° does q return. Hold a plate flat on your palm and turn it two full turns without dropping it: your arm untwists only on the second turn. That's the same fact.</p>
 <h3>Why anyone cares: gimbal lock</h3>
 <p>The obvious way to store an orientation is three angles: yaw, pitch, roll. It breaks. Pitch straight up and yaw and roll become the same motion, so one way to turn is lost. A spacecraft's gyroscopes can then jam. Apollo 11's guidance platform had a warning zone for exactly this, and Michael Collins joked about asking for a fourth gimbal for Christmas. Quaternions have no such blind spot, and they blend between two orientations smoothly. That's why game engines, phones, drones and spacecraft all use them.</p><div><a href="https://eater.net/quaternions" target="_blank" rel="noopener">Interactive explorable (3Blue1Brown & Ben Eater) &rarr;</a><a href="https://en.wikipedia.org/wiki/Gimbal_lock" target="_blank" rel="noopener">Gimbal lock &rarr;</a><a href="https://en.wikipedia.org/wiki/Quaternion" target="_blank" rel="noopener">Quaternions on Wikipedia &rarr;</a></div></aside>
@@ -984,7 +985,8 @@ function active(id){return !!BGS[id]||(!document.hidden&&document.getElementById
 function pos(st,e){const r=st.cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 
 /* ================= QUATERNIONS ================= */
-const Q={scene:'rotate',mode:'axis',act:'left',yaw:-0.8,pitch:0.36,raw:[1,0,0,0],spin:null,w:-0.2};
+/* auto: the gentle autoplay is on (ambient at load unless reduced motion; autoUser once the user presses Play); fr: a frame vector carried along as the axis moves, so stripes never jump */
+const Q={scene:'multiply',mode:'axis',act:'left',yaw:-0.8,pitch:0.36,raw:[1,0,0,0],spin:null,w:-0.2,auto:!reduce,autoUser:false,autoT:0,last:0,rdT:0,elPh:0,fr:null};
 const IC=[C.green,C.red,C.blue],PINK='#ff79c6',deg=v=>Math.round(v)+'°',ONE=[1,0,0,0],EB=[[0,1,0,0],[0,0,1,0],[0,0,0,1]];
 /* a signed decimal with a true minus sign, and never "−0.00" */
 const qfx=(v,d)=>{const s=Math.abs(v).toFixed(d);return(v<0&&+s!==0?'−':'')+s};
@@ -999,19 +1001,44 @@ $('#qslctl').prepend(sW.el.parentNode);
 const qmul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
 const qconj=q=>[q[0],-q[1],-q[2],-q[3]],pq=v=>[0,v[0],v[1],v[2]];
 function qrot(q,v){const r=qmul(qmul(q,pq(v)),qconj(q));return[r[1],r[2],r[3]]}
-function axisVec(){const az=sAz.v*Math.PI/180,el=sEl.v*Math.PI/180;return[Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)]}
+/* the axis sliders step by 1°, too coarse for a slow sweep: while autoplay runs, Q.fine holds the exact values and the sliders show them rounded */
+const vTh=()=>Q.fine?Q.fine.th:sTh.v,vAz=()=>Q.fine?Q.fine.az:sAz.v,vEl=()=>Q.fine?Q.fine.el:sEl.v;
+function axisVec(){const az=vAz()*Math.PI/180,el=vEl()*Math.PI/180;return[Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)]}
 function qAt(th){const a=axisVec(),h=th*Math.PI/360,s=Math.sin(h);return[Math.cos(h),s*a[0],s*a[1],s*a[2]]}
-function getQ(){if(Q.mode==='axis')return qAt(sTh.v);const r=Q.raw,n=Math.hypot(...r);return n<1e-9?[1,0,0,0]:r.map(v=>v/n)}
+function getQ(){if(Q.mode==='axis')return qAt(vTh());const r=Q.raw,n=Math.hypot(...r);return n<1e-9?[1,0,0,0]:r.map(v=>v/n)}
 /* θ of a unit q, measured about the axis the sliders hold when q's vector part lies along it (either way), so θ runs on through 0°–720°
    and switching Axis ↔ Components, or q → −q, never makes it jump; otherwise about q's own axis (0°–360°) */
 function qAlong(q){const a=axisVec(),v=Math.hypot(q[1],q[2],q[3]),d=q[1]*a[0]+q[2]*a[1]+q[3]*a[2];return{a,v,d,par:v<1e-6||Math.abs(d)>v*.9999}}
 function thetaOf(q){const o=qAlong(q);return o.par?((2*Math.atan2(o.d,q[0])*180/Math.PI)%720+720)%720:2*Math.atan2(o.v,q[0])*180/Math.PI}
-function halfAngle(){return Q.mode==='axis'?sTh.v/2:thetaOf(getQ())/2}
+/* where the stripes stand, measured by acting on a marker point. S³ tube: a point near 1, off the line in direction e1, is moved by the action
+   (left multiplication in Rotate, as the white spokes show); slide is how far it went along the circle through 1 and q, twist how far it turned around it.
+   Cube: the angle e1 turns through about the axis, which is θ */
+function qPoles(q){const u=qAxis(q),[e1,e2]=qFrame(u),U=pq(u),E1=pq(e1),E2=pq(e2),c=Math.cos(.3),sn=Math.sin(.3),x0=[c,sn*E1[1],sn*E1[2],sn*E1[3]];
+  const a=Q.scene==='multiply'?Q.act:'left',m=a==='left'?qmul(q,x0):a==='right'?qmul(x0,q):qmul(qmul(q,x0),qconj(q)),d=(x,y)=>x[0]*y[0]+x[1]*y[1]+x[2]*y[2]+x[3]*y[3],r=qrot(q,e1);
+  return{slide:Math.atan2(d(m,U),m[0]),twist:Math.atan2(d(m,E2),d(m,E1)),cube:Math.atan2(r[0]*e2[0]+r[1]*e2[1]+r[2]*e2[2],r[0]*e1[0]+r[1]*e1[1]+r[2]*e1[2])}}
+function halfAngle(){return Q.mode==='axis'?vTh()/2:thetaOf(getQ())/2}
 function qAxis(q){if(Q.mode==='axis')return axisVec();const o=qAlong(q);return o.par?o.a:[q[1]/o.v,q[2]/o.v,q[3]/o.v]}
 /* point the axis sliders along q (unless they already are) and set θ to match */
 function qAxisSet(q){const o=qAlong(q);if(!o.par){sAz.set((Math.atan2(q[2],q[1])*180/Math.PI+360)%360,true);sEl.set(Math.asin(Math.max(-1,Math.min(1,q[3]/o.v)))*180/Math.PI,true)}sTh.set(thetaOf(q),true)}
 function perp(u){const h=Math.abs(u[1])<.9?[0,1,0]:[0,0,1],d=h[0]*u[0]+h[1]*u[1]+h[2]*u[2];let e=[h[0]-d*u[0],h[1]-d*u[1],h[2]-d*u[2]];const n=Math.hypot(...e);e=e.map(x=>x/n);
   return[e,[u[1]*e[2]-u[2]*e[1],u[2]*e[0]-u[0]*e[2],u[0]*e[1]-u[1]*e[0]]]}
+/* like perp(u), but the first vector is carried over from the last call (re-squared against the new u), so a slowly moving axis gets a frame that never flips */
+function qFrame(u){const f=Q.fr;let e=null;if(f){const d=f[0]*u[0]+f[1]*u[1]+f[2]*u[2],v=[f[0]-d*u[0],f[1]-d*u[1],f[2]-d*u[2]],n=Math.hypot(...v);if(n>.3)e=v.map(x=>x/n)}
+  if(!e)e=perp(u)[0];Q.fr=e;return[e,[u[1]*e[2]-u[2]*e[1],u[2]*e[0]-u[0]*e[2],u[0]*e[1]-u[1]*e[0]]]}
+/* a barber pole along the straight line through 0 in direction u: a thin tube with helical stripes. o.R(s) places parameter s on the line,
+   o.rad(s) is the tube radius, o.fade(s) its opacity. A stripe sits at angle turn·(s − slide) + twist + 2πb/bands around the line (frame e1, e2),
+   so sliding and twisting the material shows exactly how the rotation acts on the points near the line */
+function barber(T,u,e1,e2,o){const{g,P}=T,N=o.n||160,B=o.bands||2,rgb=o.rgb||'244,211,69',ln=o.lw||2.2;
+  const vd=view2world([0,1,0]);let w=[u[1]*vd[2]-u[2]*vd[1],u[2]*vd[0]-u[0]*vd[2],u[0]*vd[1]-u[1]*vd[0]];const wn=Math.hypot(...w);w=wn<1e-6?e1:w.map(x=>x/wn);
+  const S=[];for(let k=0;k<=N;k++){const s=o.s0+(o.s1-o.s0)*k/N,R=o.R(s),c=u.map(x=>x*R),r=o.rad(s),A=P(c);S.push({s,c,r,A,a:o.fade(s)})}
+  const seg=(front)=>{for(let b=0;b<B;b++){let pr=null;for(const x of S){const f=o.turn*(x.s-o.slide)+o.twist+2*Math.PI*b/B,cf=Math.cos(f),sf=Math.sin(f);
+      const p=[x.c[0]+x.r*(cf*e1[0]+sf*e2[0]),x.c[1]+x.r*(cf*e1[1]+sf*e2[1]),x.c[2]+x.r*(cf*e1[2]+sf*e2[2])],Ap=P(p),fr=Ap[2]<x.A[2],cur={Ap,fr,a:x.a};
+      if(pr&&pr.fr===front&&fr===front&&x.a>.01){g.globalAlpha=x.a*(front?.95:.3);g.beginPath();g.moveTo(pr.Ap[0],pr.Ap[1]);g.lineTo(Ap[0],Ap[1]);g.stroke()}pr=cur}}};
+  g.save();g.lineCap='round';g.strokeStyle=`rgba(${rgb},1)`;g.lineWidth=ln*.8;seg(false);
+  /* the tube's body: a soft translucent band as wide as the tube looks */
+  g.lineCap='butt';g.strokeStyle=`rgba(${rgb},.2)`;for(let k=1;k<S.length;k++){const a=S[k-1],b=S[k];if(b.a<.01)continue;const m=a.c.map((x,i)=>(x+b.c[i])/2),r=(a.r+b.r)/2,
+    W1=P(m.map((x,i)=>x+r*w[i])),W2=P(m.map((x,i)=>x-r*w[i]));g.globalAlpha=b.a;g.lineWidth=Math.max(1,Math.hypot(W1[0]-W2[0],W1[1]-W2[1]));g.beginPath();g.moveTo(a.A[0],a.A[1]);g.lineTo(b.A[0],b.A[1]);g.stroke()}
+  g.lineCap='round';g.strokeStyle=o.stripe||'#fff6c8';g.shadowColor=`rgb(${rgb})`;g.shadowBlur=8;g.lineWidth=ln;seg(true);g.restore()}
 const stereo=q=>{const d=1+q[0];return d<1e-6?null:[q[1]/d,q[2]/d,q[3]/d]};
 const sp=p=>{const s=stereo(p);return s&&Math.hypot(...s)<9?s:null};
 function xf(p){if(Q.scene!=='multiply')return p;const q=getQ();return Q.act==='left'?qmul(q,p):Q.act==='right'?qmul(p,q):qmul(qmul(q,p),qconj(q))}
@@ -1038,11 +1065,15 @@ function surface(T,grid,NI,NJ,alpha){const{g,P}=T,V=[];for(let i=0;i<=NI;i++){co
     g.beginPath();q.pts.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();g.stroke()}}
 const sphereGrid=(r,map)=>(i,j)=>{const th=Math.PI*i/16,ph=2*Math.PI*j/32,v=[r*Math.sin(th)*Math.cos(ph),r*Math.sin(th)*Math.sin(ph),r*Math.cos(th)];return map?map(v):v};
 function dashed(T,pts){const{g,P}=T;g.lineWidth=2.4;for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];if(!a||!b||Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])>1.5)continue;const A=P(a),B=P(b);g.strokeStyle=k%2?'#ffffff':C.red;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}}
+/* a polyline whose points alternate bright and faint every k samples: material stripes that ride along when the points move */
+function stripes(T,pts,k){const{g,P}=T;g.lineWidth=1.2;for(const on of[0,1]){g.strokeStyle=on?'rgba(255,255,255,.62)':'rgba(255,255,255,.2)';g.beginPath();let open=false;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(!a||!b||Math.floor((i-1)/k)%2!==on||Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])>=2.2){open=false;continue}
+    if(!open){const A=P(a);g.moveTo(A[0],A[1]);open=true}const B=P(b);g.lineTo(B[0],B[1])}g.stroke()}}
 function ticks(T){const{g,P}=T;g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1;[[1,0,0],[0,1,0],[0,0,1]].forEach(e=>{for(const t of[-3,-2,-1,1,2,3]){const A=P(e.map(v=>v*t)),B=P(e.map(v=>v*(t+.02)));let dx=B[0]-A[0],dy=B[1]-A[1];const n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;g.beginPath();g.moveTo(A[0]-dy*5,A[1]+dx*5);g.lineTo(A[0]+dy*5,A[1]-dx*5);g.stroke()}})}
 function labels(T){const out=(p,k)=>p&&Math.hypot(...p)>.05?p.map(v=>v*(1+k/Math.hypot(...p))):p;
   EB.forEach((e,i)=>{const n='ijk'[i];T.T(out(sp(xf(e)),.16),n,'#fff',20);T.T(out(sp(xf(e.map(v=>-v))),.2),'−'+n,'#fff',18)})}
 function readoutCanvas(g,st,q){const f=v=>(v<0?'−':'+')+Math.abs(v).toFixed(2);const parts=[[(q[0]<0?'−':'')+Math.abs(q[0]).toFixed(2),C.yellow],[' '+f(q[1]),C.green],['i',C.green],[' '+f(q[2]),C.red],['j',C.red],[' '+f(q[3]),C.blue],['k',C.blue]];
-  const sz=st.w<420?16:20;g.font=`${sz}px ${SER}`;let W=0;const ws=parts.map(([t],k)=>{g.font=`${k%2===0&&k?'italic ':''}${sz}px ${SER}`;g.font=(t==='i'||t==='j'||t==='k')?`italic ${sz}px ${SER}`:`${sz}px ${SER}`;const m=g.measureText(t).width;W+=m;return m});
+  const sz=st.w<420?16:20;g.font=`${sz}px ${SER}`;g.textAlign='left';let W=0;const ws=parts.map(([t],k)=>{g.font=`${k%2===0&&k?'italic ':''}${sz}px ${SER}`;g.font=(t==='i'||t==='j'||t==='k')?`italic ${sz}px ${SER}`:`${sz}px ${SER}`;const m=g.measureText(t).width;W+=m;return m});
   let x=st.w-14-W;g.textBaseline='top';parts.forEach(([t,c],k)=>{g.font=(t==='i'||t==='j'||t==='k')?`italic ${sz}px ${SER}`:`${sz}px ${SER}`;g.fillStyle=c;g.fillText(t,x,12);x+=ws[k]});g.textBaseline='alphabetic'}
 function inset(g,st,hdeg){const s=Math.round(Math.min(150,st.w*.3)),x0=10,y0=10,cx=x0+s/2,cy=y0+s/2,u=s/5.4,h=hdeg*Math.PI/180;g.save();
   g.fillStyle='rgba(0,0,0,.88)';g.fillRect(x0,y0,s,s);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.strokeRect(x0+.5,y0+.5,s,s);g.beginPath();g.rect(x0,y0,s,s);g.clip();
@@ -1058,11 +1089,13 @@ function inset(g,st,hdeg){const s=Math.round(Math.min(150,st.w*.3)),x0=10,y0=10,
 function drawCube(){const st=Q1;st.mini=qMini(st);st.oy=st.h*(st.mini?.07:.03);const S=S1(),{g,P,L,poly,T}=tools(st,S);g.clearRect(0,0,st.w,st.h);const q=getQ();
   for(let i=-2;i<=2;i++){L([i,-2,0],[i,2,0],'rgba(255,255,255,.06)');L([-2,i,0],[2,i,0],'rgba(255,255,255,.06)')}
   [[1,0,0],[0,1,0],[0,0,1]].forEach((e,i)=>L([0,0,0],e.map(v=>v*1.9),IC[i]+'77',1,[3,5]));
-  const ax=qAxis(q);L(ax.map(v=>-v*2.3),ax.map(v=>v*2.3),C.yellow,1.6,[7,5]);
+  const ax=qAxis(q),[f1,f2]=qFrame(ax),pl=qPoles(q);L(ax.map(v=>-v*2.3),ax.map(v=>v*2.3),C.yellow+'aa',1.2);
+  /* the axis as a barber pole: its stripes turn with space, by the full angle θ */
+  barber({g,P},ax,f1,f2,{s0:-2.3,s1:2.3,n:150,R:s=>s,rad:()=>.055,fade:s=>Math.min(1,(2.3-Math.abs(s))/.5),turn:-11,bands:2,slide:0,twist:pl.cube,lw:st.mini?1.6:2.2});
   const s=.68,V=[];for(const x of[-s,s])for(const y of[-s,s])for(const z of[-s,s])V.push(P(qrot(q,[x,y,z])));
   const F=[[0,1,3,2,0],[4,5,7,6,0],[0,1,5,4,1],[2,3,7,6,1],[0,2,6,4,2],[1,3,7,5,2]];
   F.map(f=>({f,d:f.slice(0,4).reduce((a,k)=>a+V[k][2],0)})).sort((a,b)=>b.d-a.d).forEach(({f})=>{g.beginPath();f.slice(0,4).forEach((k,j)=>j?g.lineTo(V[k][0],V[k][1]):g.moveTo(V[k][0],V[k][1]));g.closePath();g.fillStyle=IC[f[4]]+'38';g.fill();g.strokeStyle=IC[f[4]]+'dd';g.lineWidth=1.3;g.stroke()});
-  if(Q.mode==='axis'){const pts=[];for(let k=0;k<=120;k++)pts.push(qrot(qAt(sTh.v*k/120),[1.45,0,0]));poly(pts,C.yellow,2)}
+  if(Q.mode==='axis'){const pts=[];for(let k=0;k<=120;k++)pts.push(qrot(qAt(vTh()*k/120),[1.45,0,0]));poly(pts,C.yellow,2)}
   [[1,0,0],[0,1,0],[0,0,1]].forEach((e,i)=>{const t=qrot(q,e.map(v=>v*1.45));L([0,0,0],t,IC[i],2.6);T.call?0:0;const A=P(t);g.fillStyle=IC[i];g.beginPath();g.arc(A[0],A[1],4,0,7);g.fill();T(qrot(q,e.map(v=>v*1.72)),'ijk'[i],IC[i],19)})}
 function drawSliceLeft(){const st=Q1;st.mini=qMini(st);st.oy=st.h*(st.mini?.07:.05);const S=Math.min(st.w,st.h)*(st.mini?.2:.24),TT=tools(st,S),{g,L,T}=TT;g.clearRect(0,0,st.w,st.h);const w=Q.w,r=Math.sqrt(Math.max(0,1-w*w));
   [[1,0,0],[0,1,0],[0,0,1]].forEach((e,i)=>{L(e.map(v=>-v*1.7),e.map(v=>v*1.7),IC[i]+'99',1);T(e.map(v=>v*1.88),'ijk'[i],IC[i],st.mini?14:18)});
@@ -1083,7 +1116,8 @@ function qFlat(g,x0,y0,s){const w=Q.w,r=Math.sqrt(Math.max(0,1-w*w)),hh=s*.55,R=
   g.fillStyle=C.dim;g.font=`italic 11px ${SER}`;g.textAlign='center';g.fillText('side view',cx,y0+hh-5);g.fillText('Flatland sees',fx,y0+hh-5);g.restore()}
 function drawS3(){const st=Q2;st.mini=qMini(st);st.oy=0;const S=Math.min(st.w,st.h)*.2,TT=tools(st,S),{g,P,L,poly,T}=TT;g.clearRect(0,0,st.w,st.h);const q=getQ();
   const bg=g.createRadialGradient(st.w/2,st.h/2,10,st.w/2,st.h/2,Math.max(st.w,st.h)*.7);bg.addColorStop(0,'#13161a');bg.addColorStop(1,'#050607');g.fillStyle=bg;g.fillRect(0,0,st.w,st.h);
-  EB.forEach(e=>poly(arc4(ONE,e,360),'rgba(255,255,255,.55)',1.1));
+  /* the 1–i, 1–j, 1–k circles (lines through 1 here), striped by the points they carry so their motion under multiplication shows */
+  if(Q.scene==='slice')EB.forEach(e=>poly(arc4(ONE,e,360),'rgba(255,255,255,.55)',1.1));else EB.forEach(e=>stripes(TT,arc4(ONE,e,360),6));
   if(Q.scene!=='multiply')ticks(TT);
   if(Q.scene==='slice'){const w=Q.w,rho=w<=-.9999?Infinity:Math.sqrt(Math.max(0,(1-w)/(1+w)));
     poly(Array.from({length:97},(_,k)=>{const a=k/96*2*Math.PI;return[Math.cos(a),Math.sin(a),0]}),'rgba(255,255,255,.18)',1,[3,4]);
@@ -1093,9 +1127,14 @@ function drawS3(){const st=Q2;st.mini=qMini(st);st.oy=0;const S=Math.min(st.w,st
     qText(g,rho>=4.6?'swelling out toward ∞':`projected radius ${rho.toFixed(3)}`,st.w-14,50,C.dim);g.restore();
     /* the caption is bottom left and the inset bottom right here, so Flatland goes top left */
     qFlat(g,10,10,qFlatSize(st));return}
-  const u=qAxis(q),[e1,e2]=perp(u);
+  const u=qAxis(q),[e1,e2]=qFrame(u),pl=qPoles(q);
   surface(TT,sphereGrid(1,v=>sp(xf(pq(v)))),16,32,.26);
   g.save();g.shadowColor=C.yellow;g.shadowBlur=12;poly(arc4(ONE,pq(u),480),C.yellow,3.2);g.restore();
+  /* the circle through 1 and q is the line along u here. Wrap it in a thin striped tube of points of S³: the action slides them along it and twists them around it,
+     a screw motion (q·p and p·q twist opposite ways, q p q⁻¹ only twists). Line position tan(s/2) is exact stereographic projection; the radius is eased */
+  {const Rm=Math.min(4.2,Math.max(st.w,st.h)/(2*S)),sm=2*Math.atan(Rm);
+    barber(TT,u,e1,e2,{s0:-sm,s1:sm,n:st.mini?140:260,R:s=>Math.tan(s/2),rad:s=>{const R=Math.tan(s/2);return Math.min(.16,.05*(1+.3*R*R))},fade:s=>{const R=Math.abs(Math.tan(s/2));return Math.max(0,Math.min(1,(Rm-R)/(.35*Rm)))},
+      turn:-10,bands:2,slide:pl.slide,twist:pl.twist,lw:st.mini?1.5:2.2})}
   dashed(TT,arc4(pq(e1),pq(e2),72));
   if(Q.scene==='rotate'){for(const e of[e1,e2]){const r=sp(qmul(q,pq(e)));if(r){L([0,0,0],r,'#fff',2.2);TT.dot(r,'#fff',3)}}}
   labels(TT);
@@ -1103,8 +1142,8 @@ function drawS3(){const st=Q2;st.mini=qMini(st);st.oy=0;const S=Math.min(st.w,st
   const d=Q.scene==='rotate'?sp(q):one;if(d){TT.dot(d,PINK,6);const A=P(d);g.fillStyle=PINK;g.font=`italic 18px ${SER}`;const rt=A[0]>st.w-90;g.textAlign=rt?'right':'left';g.fillText(Q.scene==='rotate'?'q':Q.act==='conj'?'1 (fixed)':Q.act==='left'?'q·1':'1·q',A[0]+(rt?-10:10),A[1]-10)}
   else if(!st.mini){qHalo(g);g.font=`italic 15px ${SER}`;g.textAlign='left';qText(g,'q = −1 is at infinity',12,st.h-40,PINK);g.restore()}
   if(st.mini)return;readoutCanvas(g,st,q);inset(g,st,halfAngle())}
-const HELP={rotate:'Grab things: drag the cube to turn it, drag the pink q anywhere to pick any rotation (its direction is the axis, its distance the angle), drag the dashed circle to spin it, and drag empty space to orbit. Inset: the rotation v ↦ q v q⁻¹ applied to a cube. Main view: where q itself sits on the 3-sphere, squashed into 3D by stereographic projection, with 1 at the center and −1 at infinity. The yellow line is the great circle through 1 and q. Left-multiplying by q slides 1 along it to q, and spins the dashed circle by the same angle θ/2 (white spokes). The small square shows the complex-number version of that angle. Swap the two views with ⇄.',
- multiply:'Now every point p of the 3-sphere moves. Drag the pink point or the cube to steer q directly. Drag θ: under q·p, the yellow circle slides along itself, the dashed circle turns, and the whole mesh is dragged through the projection, labels and all. At θ = 360°, q = −1 sends everything to its antipode. Switch to q p q⁻¹: now 1 stays put and the sphere of i, j, k turns rigidly. That is the cube’s rotation in the inset.',
+const HELP={rotate:'Grab things: drag the cube to turn it, drag the pink q anywhere to pick any rotation (its direction is the axis, its distance the angle), drag the dashed circle to spin it, and drag empty space to orbit. Inset: the rotation v ↦ q v q⁻¹ applied to a cube. Main view: where q itself sits on the 3-sphere, squashed into 3D by stereographic projection, with 1 at the center and −1 at infinity. The yellow line is the great circle through 1 and q. Left-multiplying by q slides 1 along it to q, and spins the dashed circle by the same angle θ/2 (white spokes); the stripes on the yellow tube screw along with it. The cube’s axis is striped too, and turns with the cube. The small square shows the complex-number version of that angle. Swap the two views with ⇄.',
+ multiply:'Every point p of the 3-sphere moves now. It plays by itself at first: q sweeps slowly, and the sphere opens out through −1 at infinity, then closes again. Any drag, slider or button takes over; Play resumes. Drag the pink point or the cube to steer q. Under q·p the yellow circle slides along itself and the whole mesh is dragged through the projection, labels and all. The striped tube around the yellow line works like a barber pole: its points slide along the line and twist around it at once, a screw. The dashed circle, a Clifford parallel of the yellow one, slides just as fast. Under p·q the tube twists the other way. At θ = 360°, q = −1 sends everything to its antipode. Under q p q⁻¹, 1 stays put, the tube only spins, and the sphere of i, j, k turns rigidly: the cube’s rotation in the inset, whose striped axis turns by θ.',
  slice:'We can only see the 3-sphere one slice at a time. Cut it where the real part is w: the slice is an ordinary sphere of radius √(1 − w²). Sweep w and a ball appears from a point, swells, shrinks and vanishes, the way a ball passing through Flatland looks to a Flatlander (the small box). Inset: the slice itself. Main view: the same slices after projection. Starting from the point 1 they swell outward, and at w = −1 they reach infinity.'};
 function setScene(s){Q.scene=s;stopSpin();for(const b of $('#qscene').children)b.classList.toggle('on',b.dataset.s===s);$('#qhelp').textContent=HELP[s];
   $('#qrotctl').hidden=s==='slice';$('#qslctl').hidden=s!=='slice';$('#qact').hidden=s!=='multiply';
@@ -1121,7 +1160,8 @@ function qSays(th){const t=Math.round(th),c=Math.round(th%360)%360,h=Math.round(
 function qRawNote(){if(Q.mode!=='raw')return'';const n=Math.hypot(...Q.raw);
   return n<1e-9?' All four parts are 0, and 0 has no direction, so it is no rotation: showing q = 1 until a part is nonzero.':Math.abs(n-1)<5e-4?' |q| = 1 already.':` Raw |q| = ${n.toFixed(3)}; q is divided by it to land on the 3-sphere.`}
 function qchg(){reqQ()}
-const reqQ=raf(()=>{if(Q1.w){Q.scene==='slice'?drawSliceLeft():drawCube()}if(Q2.w)drawS3();readQ()});
+/* while autoplay runs the readout is refreshed a few times a second, not every frame, and marked busy so screen readers wait for it to settle */
+const reqQ=raf(()=>{if(Q1.w){Q.scene==='slice'?drawSliceLeft():drawCube()}if(Q2.w)drawS3();const t=performance.now();if(!Q.auto||t-Q.rdT>200){Q.rdT=t;readQ()}});
 const Q1=canv('#qc1',reqQ),Q2=canv('#qc2',reqQ);
 function unproj(st,S,X,Y,depth){const cy=Math.cos(Q.yaw),sy=Math.sin(Q.yaw),cp=Math.cos(Q.pitch),spp=Math.sin(Q.pitch),f=11/(11+depth);
   const x1=(X-st.w/2)/(S*f),z2=-(Y-qcy(st))/(S*f),y2=depth;const y1=y2*cp+z2*spp,z1=-y2*spp+z2*cp;return[x1*cy+y1*sy,-x1*sy+y1*cy,z1]}
@@ -1172,8 +1212,23 @@ $('#qpass').onclick=e=>{if(Q.spin){stopSpin();return}const b=e.currentTarget,t0=
 $('#qneg').onclick=()=>{stopSpin();if(Q.mode==='axis')sTh.set((sTh.v+360)%720.0001,true);else{Q.raw=Q.raw.map(v=>-v);sR.forEach((s,i)=>s.set(Q.raw[i],true))}reqQ()};
 $('#qlock').onclick=e=>{Q.lockAxis=!Q.lockAxis;e.target.textContent='Drag q: '+(Q.lockAxis?'along the line':'free')};
 $('#qview').onclick=()=>{Q.yaw=-.8;Q.pitch=.36;reqQ()};
-setScene('rotate');
-window.mathExplorer=Object.assign(window.mathExplorer||{},{quaternions:{state:()=>({scene:Q.scene,mode:Q.mode,act:Q.act,spinning:!!Q.spin,theta:Q.mode==='axis'?sTh.v:thetaOf(getQ()),q:getQ(),w:Q.w})}});
+/* gentle autoplay, like the inscribed rectangle's slow turn: q sweeps θ through 0°–720° while its axis drifts, so the 3-sphere opens out through −1 and closes again.
+   Ambient at load, but not under reduced motion; once the user presses Play it runs anyway (faster under reduced motion). Any drag, slider or button takes over at once */
+function setAuto(on,user){Q.auto=!!on;Q.fine=null;Q.autoUser=!!(on&&user);const b=$('#qplay');b.textContent=on?'Pause':'Play';b.setAttribute('aria-pressed',on?'true':'false');$('#qread').setAttribute('aria-busy',on?'true':'false');
+  if(on){stopSpin();if(Q.scene!=='slice'&&Q.mode!=='axis')setMode('axis');Q.elPh=Math.asin(Math.max(-1,Math.min(1,sEl.v/32)));Q.wph=Math.acos(Math.max(-1,Math.min(1,-Q.w)))}reqQ()}
+$('#qplay').onclick=()=>setAuto(!Q.auto,true);
+{const sec=$('#quaternions'),take=e=>{if(!Q.auto)return;const t=e.target;if(!t.closest||!t.closest('canvas,button,input')||t.closest('#qplay,.swap,#qview,.plq'))return;setAuto(false)};
+  for(const ev of['pointerdown','click','input'])sec.addEventListener(ev,take,true)}
+try{RMQ.addEventListener('change',e=>{if(e.matches&&Q.auto&&!Q.autoUser)setAuto(false)})}catch(e){}
+loop(t=>{const dt=Math.min(.5,Math.max(0,(t-(Q.last||t))/1000));Q.last=t;if(!Q.auto||Q.spin||!active('quaternions'))return;
+  const k=dt*(reduce?3:1);Q.autoT+=k;
+  if(Q.scene==='slice'){Q.wph+=k*2*Math.PI/30;Q.w=-Math.cos(Q.wph);sW.set(Q.w,true)}
+  else{if(Q.mode!=='axis')setMode('axis');const F=Q.fine||(Q.fine={th:sTh.v,az:sAz.v,el:sEl.v});Q.elPh+=k*2*Math.PI/90;
+    F.th=(F.th+k*15)%720;F.az=(F.az+k*4)%360;F.el=Math.max(-89,Math.min(89,F.el+(32*Math.sin(Q.elPh)-F.el)*Math.min(1,k*.6)));sTh.set(F.th,true);sAz.set(F.az,true);sEl.set(F.el,true)}
+  reqQ()});
+setScene('multiply');setAuto(Q.auto,false);
+window.mathExplorer=Object.assign(window.mathExplorer||{},{quaternions:{state:()=>({scene:Q.scene,mode:Q.mode,act:Q.act,spinning:!!Q.spin,theta:Q.mode==='axis'?vTh():thetaOf(getQ()),q:getQ(),w:Q.w,
+  auto:Q.auto,autoUser:Q.autoUser,playing:Q.auto&&!Q.spin&&active('quaternions'),autoT:Q.autoT,speed:Q.auto?(reduce?3:1):0,poles:Q.scene==='slice'?null:qPoles(getQ())})}});
 
 /* ================= P-ADIC ================= */
 const PR=[2,3,5,7,11,13],MAXL=64;
