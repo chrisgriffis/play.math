@@ -2212,6 +2212,153 @@ test('spin: views switch, the sims run on their own, drag orbits and swap works'
   await expect(page.locator('#spin .pane.full canvas')).toHaveId('sb-inset');
 });
 
+test('spin: the first view is the Dzhanibekov effect and opens on its polhodes, with the T-handle in the inset', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'spin');
+  /* the label */
+  await expect(page.locator('#sb-view [data-v=racket]')).toHaveText('Dzhanibekov effect');
+  await expect(page.locator('#sb-view [data-v=racket]')).toHaveClass(/\bon\b/);
+  await expect(page.locator('#sb-view')).not.toContainText(/tennis/i);
+  await expect(page.locator('#sb-help')).toContainText('Dzhanibekov effect');
+  /* the polhodes fill the viewer; the 3D T-handle is the inset */
+  await expect(page.locator('#spin .pane.full canvas')).toHaveId('sb-inset');
+  await expect(page.locator('#spin .pane.mini canvas')).toHaveId('sb-main');
+  await expect(page.locator('#sb-icapf')).toBeVisible();
+  await expect(page.locator('#sb-icapf')).toContainText('Dzhanibekov effect');
+  await expect(page.locator('#sb-icapf')).toContainText('polhodes');
+  await expect(page.locator('#sb-capm')).toBeVisible();
+  await expect(page.locator('#sb-capm')).toHaveText('T-handle');
+  await expect(page.locator('#sb-capf')).toContainText('Dzhanibekov effect');
+  const fig = await page.locator('#spin .fig').first().boundingBox();
+  await expect.poll(async () => (await page.locator('#sb-inset').boundingBox()).width / fig.width, { timeout: 20_000 }).toBeGreaterThan(0.9);
+  await expect.poll(async () => (await page.locator('#sb-main').boundingBox()).width / fig.width, { timeout: 20_000 }).toBeLessThan(0.5);
+  const s = await sbState(page);
+  expect(s.view).toBe('racket');
+  expect(s.running, 'reduced motion: the opening sim waits for Play').toBe(false);
+  expect(s.layout).toEqual({ big: 'sb-inset', small: 'sb-main', main: 'T-handle', inset: 'polhodes' });
+  /* the sphere is turned so the labeled ends of 1, 2 and 3 face the viewer, and the glowing L starts at 2 (the middle axis) */
+  expect(s.cam.iyaw).toBeCloseTo(-2.75, 9);
+  expect(s.cam.ipitch).toBeCloseTo(0.42, 9);
+  expect(s.racket.axis).toBe(s.rank[1]);
+  const front = await sbRun(page, () => { const s = window.mathExplorer.spin.state(), cy = Math.cos(s.cam.iyaw), sy = Math.sin(s.cam.iyaw), cp = Math.cos(s.cam.ipitch), sp = Math.sin(s.cam.ipitch);
+    return [0, 1, 2].map(ax => { const v = [0, 0, 0]; v[ax] = 1; return (v[0] * sy + v[1] * cy) * cp - v[2] * sp < 0; }); });
+  expect(front, 'the +1, +2 and +3 poles are on the near side').toEqual([true, true, true]);
+  /* dragging the big view turns the sphere, not the T-handle's camera */
+  const box = await page.locator('#sb-inset').boundingBox();
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.4);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5, { steps: 2 });
+  await page.mouse.up();
+  await expect.poll(async () => (await sbState(page)).cam.iyaw, { timeout: 20_000 }).not.toBeCloseTo(-2.75, 3);
+  expect((await sbState(page)).cam.yaw).toBeCloseTo(-0.75, 9);
+  await page.click('#sb-reset');
+  await expect.poll(async () => (await sbState(page)).cam.iyaw, { timeout: 20_000 }).toBeCloseTo(-2.75, 9);
+  /* Play runs it, and the point leaves 2 */
+  await page.click('#sb-pause');
+  await expect.poll(async () => (await sbState(page)).racket.t, { timeout: 20_000 }).toBeGreaterThan(0.05);
+  const png = await page.locator('#spin .fig').first().screenshot();
+  expect(png.length).toBeGreaterThan(6000);
+  /* the plaque keeps the other name */
+  const txt = await page.locator('#spin .plq').innerText();
+  expect(txt).toContain('The Dzhanibekov effect');
+  expect(txt).toContain('tennis racket theorem');
+});
+
+test('spin: swap still works in the Dzhanibekov view, and each view remembers its own way around', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'spin');
+  const big = () => page.locator('#spin .pane.full canvas');
+  await expect(big()).toHaveId('sb-inset');
+  await page.click('#spin .swap');
+  await expect(big()).toHaveId('sb-main');
+  await expect(page.locator('#sb-capf')).toBeVisible();
+  await expect(page.locator('#sb-capf')).toContainText('a T-handle spinning in free fall');
+  await expect(page.locator('#sb-icapm')).toBeVisible();
+  await expect(page.locator('#sb-icapm')).toHaveText('polhodes');
+  await expect.poll(async () => (await sbState(page)).layout.big, { timeout: 20_000 }).toBe('sb-main');
+  /* the other views open with their 3D view big */
+  await page.click('#sb-view [data-v=disk]');
+  await expect(big()).toHaveId('sb-main');
+  await page.click('#sb-view [data-v=top]');
+  await expect(big()).toHaveId('sb-main');
+  /* coming back keeps the Dzhanibekov view the way it was left */
+  await page.click('#sb-view [data-v=racket]');
+  await expect(big()).toHaveId('sb-main');
+  await page.click('#spin .swap');
+  await expect(big()).toHaveId('sb-inset');
+  await page.click('#sb-view [data-v=top]');
+  await expect(big()).toHaveId('sb-main');
+  await page.click('#spin .swap');
+  await expect(big()).toHaveId('sb-inset');
+  await expect(page.locator('#sb-capm')).toHaveText('the top');
+  await page.click('#sb-view [data-v=racket]');
+  await expect(big()).toHaveId('sb-inset');
+  await page.click('#sb-view [data-v=top]');
+  await expect(big()).toHaveId('sb-inset');
+  await page.click('#spin .swap');
+  await expect(big()).toHaveId('sb-main');
+  const png = await page.locator('#spin .fig').first().screenshot();
+  expect(png.length).toBeGreaterThan(6000);
+});
+
+test('spin: the top opens tilted well over, seen from the side, its tip drawing a crown of about seven loops', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'spin');
+  await page.click('#sb-view [data-v=top]');
+  await expect(page.locator('#sb-c-top')).toBeVisible();
+  await expect.poll(async () => (await sbState(page)).running, { timeout: 20_000 }).toBe(true);
+  await page.evaluate(() => window.mathExplorer.spin.pause());
+  const s = await sbState(page);
+  /* the 3D top is the big view, the path from above the inset */
+  await expect(page.locator('#spin .pane.full canvas')).toHaveId('sb-main');
+  expect(s.layout).toEqual({ big: 'sb-main', small: 'sb-inset', main: 'top', inset: 'from above' });
+  await expect(page.locator('#sb-icapm')).toHaveText('from above');
+  /* the camera: from the side, a little above */
+  expect(s.cam).toMatchObject({ zoom: 1 });
+  expect(s.cam.yaw).toBeCloseTo(-0.6, 9);
+  expect(s.cam.pitch).toBeCloseTo(0.34, 9);
+  expect(s.camDefault).toEqual({ yaw: -0.6, pitch: 0.34 });
+  /* the launch: 7.3 rev/s, tilted 50 degrees, pushed backward (Loops), in slow motion */
+  expect(s.top).toMatchObject({ w3: 7.3, th0: 50, pre: -1, kind: 'loops', fell: false });
+  expect(s.top.g).toBeCloseTo(9.81, 9);
+  expect(s.timeScale).toBeCloseTo(0.35, 9);
+  await expect(page.locator('#sb-w3')).toHaveValue('7.3');
+  await expect(page.locator('#sb-th0')).toHaveValue('50');
+  await expect(page.locator('#sb-pre')).toHaveValue('-1');
+  const deg = x => x * 180 / Math.PI;
+  expect(deg(s.top.bounds[0])).toBeCloseTo(50, 6);
+  expect(deg(s.top.bounds[1]), 'tilted well over, but the tip stays above the floor').toBeGreaterThan(70);
+  expect(deg(s.top.bounds[1])).toBeLessThan(82);
+  await expect(page.locator('#sb-read')).toContainText('pattern: loops');
+  /* count the loops: one per bob of the tilt; a crown is how many fit in one turn of the axis */
+  const r = await sbRun(page, () => {
+    const S = window.mathExplorer.spin; S.restart(); const mins = []; let a = S.state().top.theta, b = a;
+    for (let i = 0; i < 3000; i++) { S.advance(0.002); const t = S.state().top; if (b < a && b < t.theta) mins.push(t.phi); a = b; b = t.theta; }
+    return { mins, top: S.state().top };
+  });
+  expect(r.top.fell).toBe(false);
+  expect(r.mins.length).toBeGreaterThan(10);
+  const n = r.mins.length - 1, perLoop = Math.abs(r.mins[n] - r.mins[0]) / n, loops = 2 * Math.PI / perLoop;
+  expect(loops, 'loops in one turn of the crown').toBeGreaterThan(6);
+  expect(loops).toBeLessThan(8);
+  expect(Math.abs(loops - Math.round(loops)), 'whole number of loops, so each turn retraces the crown').toBeLessThan(0.1);
+  /* orbit, then Reset view brings the opening camera back */
+  await page.locator('#sb-main').scrollIntoViewIfNeeded();
+  const box = await page.locator('#sb-main').boundingBox();
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.4);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.6, { steps: 2 });
+  await page.mouse.up();
+  await expect.poll(async () => (await sbState(page)).cam.pitch, { timeout: 20_000 }).not.toBeCloseTo(0.34, 3);
+  await page.click('#sb-reset');
+  await expect.poll(async () => { const c = (await sbState(page)).cam; return [c.yaw, c.pitch, c.zoom]; }, { timeout: 20_000 }).toEqual([-0.6, 0.34, 1]);
+  const png = await page.locator('#spin .fig').first().screenshot();
+  expect(png.length).toBeGreaterThan(6000);
+});
+
 /* ---------- sad paths ---------- */
 test('spin: no spin, no gravity, extreme settings and junk input stay finite', async ({ page }) => {
   test.setTimeout(150000);

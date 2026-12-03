@@ -97,13 +97,18 @@ Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/)
   inset lifts the seeds onto z = x^2 + y^2. Globe <-> plane: stereographic projection, roll, lift
   or slide the ball and the shadows move by the Moebius map shown in the readout. Tangent <-> normal:
   covectors drawn as sheets of df, normals carried by the inverse transpose, and a ^ b <-> a x b.
-- Spinning bodies: three views. Tennis racket theorem: a T-handle (three boxes, principal moments
-  computed) integrated with Euler's equations + orientation quaternion (RK4); the middle axis flips,
-  the other two stay; inset shows polhodes on the angular-momentum sphere with the separatrix.
+- Spinning bodies: three views. Dzhanibekov effect (the tennis racket theorem): a T-handle (three
+  boxes, principal moments computed) integrated with Euler's equations + orientation quaternion (RK4);
+  the middle axis flips, the other two stay. It opens on the polhodes on the angular-momentum sphere
+  (poles 1, 2, 3, the separatrix, the glowing L starting beside 2), with the 3D T-handle in the inset;
+  the swap button trades them, and each view remembers which way around it was.
   Euler's disk: a reduced quasi-steady rolling model (Omega^2 sin(alpha) = 4g/a) whose tilt drains by
   rolling friction (Omega ~ (t0 - t)^(-1/3)) or Moffatt's air law (^(-1/6)); log-log inset.
   Heavy symmetric top: Lagrange top in Euler angles; the tip traces waves, loops or cusps between
-  the computed turning circles; the spin slider grays out speeds with no steady precession.
+  the computed turning circles; the spin slider grays out speeds with no steady precession. It opens
+  tilted 50 degrees at 7.3 rev/s with a backward push (Loops): a crown of 7 loops per turn, seen from
+  the side and a little above, with the path from above in the inset. The sims advance on wall-clock
+  time, at most 0.5 s per frame.
 - Backpropagation: three views. Network (the default): a 2-input, 1-5 hidden layer (2-8 units,
   at most 24 hidden units in all, so 4 per layer at depth 5), 1-output tanh/sigmoid network trained by SGD one example at a time, animated in four beats:
   forward pulses, the error y-hat - y, pink backward pulses carrying each edge's dL/dw, and the
