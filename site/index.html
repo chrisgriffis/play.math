@@ -1551,7 +1551,8 @@ $('#zreset').onclick=zResetView;
    under reduced motion too (three times faster); it advances on wall-clock time and pauses while the tab is hidden */
 const sZn=slider($('#ztbslid'),{id:'z-n0',label:'Start n',min:1,max:2000,step:1,value:27,on:v=>{$('#zn').value=v;zPick()}});
 const sZr=slider($('#ztbslid'),{id:'z-tr',label:'Tumble speed (steps per second)',min:1,max:60,step:1,value:15});
-function zTbBtn(){const T=Z.tb,b=$('#ztb');if(b)b.textContent=T.play?'Pause':T.done&&T.played?'Replay':'Play'}
+/* only touch the label when it changes: a needless text change re-lays out the page */
+function zTbBtn(){const T=Z.tb,b=$('#ztb'),t=T.play?'Pause':T.done&&T.played?'Replay':'Play';if(b&&b.textContent!==t)b.textContent=t}
 function zTbGo(){const T=Z.tb;if(!Z.hlo){T.play=false;T.done=true}else{T.i=0;T.play=true;T.done=false;T.played=true}zTbBtn();zover();zchart()}
 function zPick(){Z.tb.play=true;zhl();const n=Z.hlo&&Z.hlo.n;if(n&&n<=+sZn.el.max)sZn.set(n,true);zTbGo()}
 $('#zn').addEventListener('input',zPick);
