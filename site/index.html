@@ -4197,7 +4197,7 @@ loop(t=>{const dt=Math.min(.05,Math.max(0,(t-BP.last)/1000));BP.last=t;if(!BP.in
   if(BP.mode==='net'){const ch=ntFrame(dt)||BP.dirty;BP.dirty=false;if(ch){ntDraw(BPC);ntDrawPlane(BPI)}if(ch&&t-BP.readT>150){BP.readT=t;ntRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;ntRead()}return}
   if(BP.mode==='unt'){const ch=utFrame(dt)||BP.dirty;BP.dirty=false;if(ch){utDraw();utDrawCurves(BPI)}if(ch&&t-BP.readT>150){BP.readT=t;utRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;utRead()}return}
   let ch=BP.dirty;BP.dirty=false;BP.t+=dt;
-  if(BP.fT!==null){const d=BP.fT-BP.f,s=Math.min(.1,dt)*(reduce?1.7:.85);if(Math.abs(d)<=s){BP.f=BP.fT;BP.fT=null;bpFlatBtn()}else BP.f+=Math.sign(d)*s;sBPf.set(+BP.f.toFixed(2),true);ch=true}
+  if(BP.fT!==null){const d=BP.fT-BP.f,s=Math.min(.5,dt)*(reduce?1.7:.85);if(Math.abs(d)<=s){BP.f=BP.fT;BP.fT=null;bpFlatBtn()}else BP.f+=Math.sign(d)*s;sBPf.set(+BP.f.toFixed(2),true);ch=true}
   if(BP.run&&BP.M.some(m=>m.st==='roll')){BP.acc+=dt*bpRate();const n=Math.floor(BP.acc),t1=performance.now();BP.acc-=n;for(let i=0;i<n;i++){bpStepAll();if(performance.now()-t1>10){BP.acc=0;break}}ch=true}
   for(const m of BP.M)if(m.st==='div'&&m.fade>0){m.fade=Math.max(0,m.fade-dt/1.6);ch=true}
   if(ch){bpDraw();bpDrawInset()}else if(BP.pre==='nn'&&!reduce)bpDrawInset();
