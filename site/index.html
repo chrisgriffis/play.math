@@ -170,7 +170,21 @@ footer.homage a:hover{color:var(--blue)}
 @media(max-width:600px){#sandpile .fig.wide{aspect-ratio:1/1.36}#sandpile .stage .pane.mini{width:35%}}
 #sandpile .legend{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
 #coloring .stage.cl-grid .pane.mini,#coloring .stage.cl-grid .swap{display:none}
-.cl-pal{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.cl-pal button{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;border:2px solid #0b0c0e;box-shadow:0 0 10px rgba(0,0,0,.5)}.cl-pal button.on{outline:3px solid #fff;outline-offset:2px}.cl-pal button.er{background:repeating-linear-gradient(45deg,#2a2e36 0 6px,#16181d 6px 12px);font-size:12px;color:var(--dim)}
+#coloring .figs>.fig.wide,#coloring .cl-bar{width:min(100%,max(320px,calc((100vh - 300px)*4/3)))}
+#coloring .cl-bar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px 4px}
+#coloring .cl-bar .read{margin:0 0 8px;padding:8px 12px;font-size:15.5px;line-height:1.45;min-height:84px}@media(max-width:600px){#coloring .cl-bar .read{min-height:104px}}
+#cl-read .ok{color:#83c167}#cl-read .bad{color:#fc6255}#cl-read .sub{display:block;font:13px/1.45 Inter,sans-serif;color:var(--dim);margin-top:2px}
+.cl-prog{height:4px;border-radius:2px;background:#23272f;margin:7px 0 2px;overflow:hidden}.cl-prog i{display:block;height:100%;background:var(--blue);border-radius:2px}
+.cl-help{font-size:13.5px;line-height:1.45;color:var(--dim);margin:6px 0 8px}.cl-help b{color:var(--ink);font-weight:500}
+.cl-algs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}.cl-algs button{padding:8px 6px}.cl-algs button.on{background:var(--blue);color:#0b0c0e;border-color:var(--blue)}
+.cl-algs.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.cl-algs{grid-template-columns:repeat(2,minmax(0,1fr))}#coloring .fig.wide{aspect-ratio:1/.92}}
+.cl-tapl{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--dim);margin:6px 0}.cl-tapl .seg{flex:1 1 220px;margin:0}
+.cl-run{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}.cl-run>#cl-spd{flex:1 1 180px}.cl-run .btns{margin:6px 0}
+.cl-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--dim);margin:8px 0 4px}.cl-legend span{display:flex;align-items:center;gap:6px}.cl-legend i{width:13px;height:13px;border-radius:3px;flex:none}
+.cl-legend .ramp{flex:1 1 100%}.cl-legend .ramp i{flex:1;height:9px;border-radius:5px;width:auto}
+#cl-mode.nudge{animation:clnudge 1.4s ease}@keyframes clnudge{0%,100%{box-shadow:0 0 0 0 rgba(244,211,69,0)}15%,55%{box-shadow:0 0 0 3px rgba(244,211,69,.95)}}
+.cl-pal{display:flex;gap:6px;margin:8px 0 6px}.cl-pal button{flex:1 1 0;max-width:46px;aspect-ratio:1;height:auto;min-height:0;padding:0;border-radius:50%;border:2px solid #0b0c0e;box-shadow:0 0 10px rgba(0,0,0,.5)}.cl-pal button.on{outline:3px solid #fff;outline-offset:2px}.cl-pal button.er{background:repeating-linear-gradient(45deg,#2a2e36 0 6px,#16181d 6px 12px);font-size:11px;color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:#3a1d22;color:#ffd9dd;border:1px solid #fc6255;border-radius:10px;padding:10px 14px;max-width:min(560px,92vw);font-size:14px}
 .note{font-size:13px;color:var(--dim);margin:12px 0 0}
 #sk-scrub>button{min-width:62px;padding-left:10px;padding-right:10px}
@@ -206,7 +220,7 @@ footer.homage a:hover{color:var(--blue)}
 <div id="toast" role="status" hidden></div>
 <nav id="gallery" aria-label="Playgrounds"></nav>
 <main>
-<section id="home"><p class="lede">Eighteen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg?v=4d00c6d8e6" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg?v=22d1b01629" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#backprop"><img src="thumbs/backprop.jpg?v=665f38b59e" alt="" loading="lazy" decoding="async"><div class="t"><h2>Backpropagation</h2><p>Rain marbles on a loss landscape and watch them roll into potholes. Then flatten it into a map of downhill arrows.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg?v=3ef1bcb433" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg?v=4fe88f07c1" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg?v=6f025de3c6" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg?v=539bf4d305" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#duality"><img src="thumbs/duality.jpg?v=c246a603dd" alt="" loading="lazy" decoding="async"><div class="t"><h2>Duality</h2><p>Voronoi cells and Delaunay triangles, a globe and its shadow, tangent planes and normals: one picture, read two ways.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg?v=9055ce6cc1" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg?v=a3658525a6" alt="" loading="lazy" decoding="async"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg?v=cb71379204" alt="" loading="lazy" decoding="async"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg?v=af6a32b640" alt="" loading="lazy" decoding="async"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg?v=d829fc22b4" alt="" loading="lazy" decoding="async"><div class="t"><h2>Map coloring</h2><p>Four colors for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg?v=fae0b4171d" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#spin"><img src="thumbs/spin.jpg?v=d76d135dc8" alt="" loading="lazy" decoding="async"><div class="t"><h2>Spinning bodies</h2><p>A T-handle that flips forever, a coin that whirs to infinity, a top that will not fall.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg?v=5592cdb7d3" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg?v=bc444dc98c" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg?v=e8e2107976" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a></div></section>
+<section id="home"><p class="lede">Eighteen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg?v=4d00c6d8e6" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg?v=22d1b01629" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#backprop"><img src="thumbs/backprop.jpg?v=665f38b59e" alt="" loading="lazy" decoding="async"><div class="t"><h2>Backpropagation</h2><p>Rain marbles on a loss landscape and watch them roll into potholes. Then flatten it into a map of downhill arrows.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg?v=3ef1bcb433" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg?v=4fe88f07c1" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg?v=6f025de3c6" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg?v=539bf4d305" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#duality"><img src="thumbs/duality.jpg?v=c246a603dd" alt="" loading="lazy" decoding="async"><div class="t"><h2>Duality</h2><p>Voronoi cells and Delaunay triangles, a globe and its shadow, tangent planes and normals: one picture, read two ways.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg?v=9055ce6cc1" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg?v=a3658525a6" alt="" loading="lazy" decoding="async"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg?v=cb71379204" alt="" loading="lazy" decoding="async"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg?v=af6a32b640" alt="" loading="lazy" decoding="async"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg?v=2d28715e39" alt="" loading="lazy" decoding="async"><div class="t"><h2>Map coloring</h2><p>Four colors for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg?v=fae0b4171d" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#spin"><img src="thumbs/spin.jpg?v=d76d135dc8" alt="" loading="lazy" decoding="async"><div class="t"><h2>Spinning bodies</h2><p>A T-handle that flips forever, a coin that whirs to infinity, a top that will not fall.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg?v=5592cdb7d3" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg?v=bc444dc98c" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg?v=e8e2107976" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a></div></section>
 
 
 <section id="quaternions">
@@ -631,35 +645,45 @@ footer.homage a:hover{color:var(--blue)}
 </section>
 <section id="coloring">
   <div class="figs"><div class="fig wide stage" id="cl-stage">
-    <div class="pane full"><canvas id="cl-c" aria-label="The map: tap to add a country or to paint one"></canvas></div>
+    <div class="pane full"><canvas id="cl-c" aria-label="The map"></canvas></div>
     <div class="pane mini"><canvas id="cl-g"></canvas><div class="cap">borders as chords</div></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
+  </div>
+  <div class="cl-bar" id="cl-bar">
+    <div class="read" id="cl-read"></div>
+    <div id="cl-mapbar">
+      <div class="seg" id="cl-mode" role="group" aria-label="How to color the map"><button data-m="auto" class="on">Auto-color</button><button data-m="paint">Paint</button><button data-m="seeds">Edit map</button></div>
+      <p class="cl-help" id="cl-help"></p>
+      <div class="cl-algs" id="cl-algs"><button data-a="greedy">Greedy</button><button data-a="dsatur">DSATUR</button><button data-a="kempe">Kempe chains</button><button data-a="backtrack">Backtracking</button></div>
+      <div class="cl-pal" id="cl-pal" hidden></div>
+    </div>
+    <div id="cl-gridbar" hidden>
+      <p class="cl-help">Each square is a vertex, joined by an edge to each open neighbor. The search spreads out from S one step at a time; a square’s color is its distance from S.</p>
+      <div class="cl-algs two" id="cl-floods"><button data-f="bfs">Run BFS</button><button data-f="dij">Run Dijkstra</button></div>
+      <div class="cl-tapl">Tap a square to move <div class="seg" id="cl-tap"><button data-t="src" class="on">the start S</button><button data-t="dst">the goal G</button></div></div>
+      <div class="cl-legend" id="cl-legend"></div>
+    </div>
+    <div class="cl-run"><div id="cl-spd"></div><div class="btns"><button class="pri" id="cl-skip" hidden>Skip to the end</button><button id="cl-clear">Clear colors</button></div></div>
   </div></div>
   <aside class="ctl">
     <h2>Map coloring</h2>
-    <p>Color every country so that two countries sharing a border never get the same color. On a flat map, four colors are always enough.</p>
+    <p id="cl-intro"></p>
     <div class="seg" id="cl-view"><button data-v="map" class="on">Map</button><button data-v="grid">Grid graph</button></div>
     <div id="cl-mapctl">
+      <h3>The map</h3>
       <div class="seg" id="cl-surf"><button data-s="plane" class="on">Flat map</button><button data-s="torus">Torus</button></div>
-      <div class="seg" id="cl-mode"><button data-m="seeds" class="on">Edit countries</button><button data-m="paint">Paint</button></div>
-      <div class="cl-pal" id="cl-pal" hidden></div>
-      <p class="note" id="cl-help" style="margin:0 0 6px"></p>
-      <div class="btns"><button class="pri" id="cl-new">New map</button><button id="cl-clear">Clear colors</button><button id="cl-irr" class="pri">Irregular borders: on</button><button id="cl-dual">Dual graph: off</button></div>
-      <h3>Color it for me</h3>
-      <div class="btns" id="cl-algs"><button data-a="greedy">Greedy</button><button data-a="dsatur">DSATUR</button><button data-a="kempe">Kempe chains</button><button data-a="backtrack">Backtracking</button></div>
-      <div class="btns"><button id="cl-k7">Seven countries on a torus</button></div>
       <div id="cl-slid"></div>
+      <div class="btns"><button id="cl-new">New map</button><button id="cl-k7">Seven countries on a torus</button></div>
+      <h3>Show</h3>
+      <div class="btns"><button id="cl-irr" class="pri">Irregular borders: on</button><button id="cl-dual">Dual graph: off</button></div>
     </div>
     <div id="cl-gridctl" hidden>
-      <div class="btns" id="cl-floods"><button class="pri" data-f="bfs">BFS flood</button><button data-f="dij">Dijkstra flood</button></div>
-      <div class="btns"><button id="cl-maze">Make a maze</button><button id="cl-solve">Solve</button><button id="cl-open">Open grid</button></div>
-      <div class="seg" id="cl-tap"><button data-t="src" class="on">Tap sets the start</button><button data-t="dst">Tap sets the goal</button></div>
+      <h3>The grid</h3>
       <div id="cl-gslid"></div>
-      <p class="note" style="margin:0 0 6px">Tap a square to move the start or the goal. Each square is a vertex joined to its open neighbors. Dijkstra pays for terrain: lighter squares are hills that cost up to 9 steps to cross.</p>
+      <div class="btns"><button id="cl-maze">Make a maze</button><button id="cl-open">Open grid</button></div>
+      <p class="note">Make a maze carves a random spanning tree, so exactly one route joins any two squares. Dijkstra pays for terrain: lighter squares are hills that cost up to 9 to cross.</p>
     </div>
-    <div id="cl-spd"></div>
     <label class="bgopt"><input type="checkbox" data-bg="coloring" id="bg-coloring"> Keep running when I leave this tab</label>
-    <div class="read" id="cl-read"></div>
   </aside>
   <aside class="plq" aria-label="About map coloring"><h2>Map coloring</h2><div class="by">How many crayons does any map need?</div>
 <h3>The question</h3>
@@ -2886,50 +2910,69 @@ const clMix=(h,t,k)=>{const a=clRGB(h),b=clRGB(t);return`rgb(${a.map((v,i)=>Math
 const CLRAMP=['#3d7be0','#58c4dd','#5cd0b3','#83c167','#f4d345','#ff8a3d','#ff79c6','#b189c6'].map(clRGB);
 function clRamp(u){u=Math.max(0,Math.min(1,u))*(CLRAMP.length-1);const i=Math.min(CLRAMP.length-2,Math.floor(u)),f=u-i,a=CLRAMP[i],b=CLRAMP[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
 const clSmall=matchMedia('(max-width:600px)').matches;
-const CL={view:'map',torus:false,irr:true,wseed:2024,warp:null,mode:'seeds',seeds:[],col:[],vor:null,A:4/3,brush:0,dual:false,play:null,flash:new Map(),chain:null,msg:'',tileDirty:true,dirty:true,t:0,last:0,inited:false,tile:null,X:null};
-const CLRATE=[2,4,8,15,30,60,120,240,480,1000];
-const sCLn=slider($('#cl-slid'),{id:'cl-n',label:'Countries in a new map',min:2,max:200,step:1,value:clSmall?44:80,on:v=>{clStop();clNewMap(v)}});
-const sCLv=slider($('#cl-spd'),{id:'cl-v',label:'Animation speed',min:1,max:10,step:1,value:5,fmt:v=>CLRATE[v-1]+' steps a second'});
-const sCLg=slider($('#cl-gslid'),{id:'cl-gc',label:'Grid width',min:6,max:64,step:1,value:clSmall?18:32,fmt:v=>v+' squares',on:v=>clGridInit(v)});
-{const el=$('#cl-pal');for(let c=0;c<7;c++){const b=document.createElement('button');b.dataset.c=c;b.style.background=CLPAL[c];b.setAttribute('aria-label','Paint color '+(c+1));if(!c)b.classList.add('on');el.appendChild(b)}
+const CL={view:'map',torus:false,irr:true,wseed:2024,warp:null,mode:'auto',seeds:[],col:[],vor:null,A:4/3,brush:0,dual:false,play:null,flash:new Map(),chain:null,cur:-1,stuck:-1,done:null,msg:'',tileDirty:true,dirty:true,t:0,last:0,inited:false,tile:null,X:null,spd:{map:5,grid:6},rate:8};
+/* one step = one event of the algorithm (a country colored, uncolored, a chain found or swapped) or, on the grid, one unit of distance */
+const CLRATE=[1,2,3,5,8,12,20,30,60,120];
+const CLNAME=['blue','yellow','pink','green','orange','purple','red','ice','white','gray'],CLALG={greedy:'Greedy',dsatur:'DSATUR',kempe:'Kempe chains',backtrack:'Backtracking'};
+const sCLn=slider($('#cl-slid'),{id:'cl-n',label:'Countries in a new map',min:2,max:200,step:1,value:clSmall?24:40,on:v=>{clStop();clNewMap(v);CL.done=null}});
+const sCLv=slider($('#cl-spd'),{id:'cl-v',label:'Speed',min:1,max:10,step:1,value:5,fmt:v=>CLRATE[v-1]+(v>1?' steps a second':' step a second'),on:v=>{if(CL.inited&&active('coloring'))clAdvance(clClock());CL.spd[CL.view]=v;CL.rate=CLRATE[v-1]}});
+const sCLg=slider($('#cl-gslid'),{id:'cl-gc',label:'Grid width',min:6,max:64,step:1,value:clSmall?14:20,fmt:v=>v+' squares',on:v=>{clGridInit(v);clFlood(GR.kind)}});
+{const el=$('#cl-pal');for(let c=0;c<7;c++){const b=document.createElement('button');b.dataset.c=c;b.style.background=CLPAL[c];b.setAttribute('aria-label','Paint '+CLNAME[c]);if(!c)b.classList.add('on');el.appendChild(b)}
   const e=document.createElement('button');e.dataset.c=-1;e.className='er';e.textContent='erase';e.setAttribute('aria-label','Eraser');el.appendChild(e);
-  el.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;CL.brush=+b.dataset.c;for(const x of el.children)x.classList.toggle('on',x===b)})}
+  el.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;CL.brush=+b.dataset.c;for(const x of el.children)x.classList.toggle('on',x===b);clHelp()})}
 const clMod=v=>((v%1)+1)%1;
+/* every change that should reach the viewer goes through here: the loop only redraws when something is dirty */
+function clTouch(){CL.tileDirty=true;CL.dirty=true}
+/* a phone (or a GPU reset) can drop a canvas's pixels: when that happens, draw everything again, the cached map included */
+function clLost(){CL.lost=(CL.lost||0)+1;CL.lostT=true;CL.tcol=null;clTouch()}
 /* seeds live in [0,1]^2; the flat map is [0,A] x [0,1] */
 function clDomain(){return CL.seeds.map(([u,v])=>CL.torus?[u,v]:[u*CL.A,v])}
-function clRebuild(){const n=CL.seeds.length,D=clDomain(),wk=CL.wseed+'|'+CL.torus+'|'+CL.A;if(CL.wk!==wk){CL.warp=clWarpMake(CL.wseed,CL.torus,CL.A);CL.wk=wk}CL.vor=clShape(clVoronoi(D,CL.A,CL.torus),D,CL.irr,CL.warp);CL.tileGeo=true;while(CL.col.length<n)CL.col.push(-1);CL.col.length=n;CL.tileDirty=true;CL.dirty=true}
+function clRebuild(){const n=CL.seeds.length,D=clDomain(),wk=CL.wseed+'|'+CL.torus+'|'+CL.A;if(CL.wk!==wk){CL.warp=clWarpMake(CL.wseed,CL.torus,CL.A);CL.wk=wk}CL.vor=clShape(clVoronoi(D,CL.A,CL.torus),D,CL.irr,CL.warp);CL.tileGeo=true;while(CL.col.length<n)CL.col.push(-1);CL.col.length=n;clTouch()}
 function clSetSeeds(pts,torus){if(!Array.isArray(pts))return false;const ok=pts.filter(p=>Array.isArray(p)&&fin(p[0])&&fin(p[1])&&p[0]>=0&&p[0]<=1&&p[1]>=0&&p[1]<=1);if(!ok.length)return false;
-  const d=clDedupe(ok),dup=ok.length-d.length;clStop();if(torus!==undefined)clSurface(!!torus,true);CL.seeds=d;CL.col=[];CL.K7=false;clRebuild();
+  const d=clDedupe(ok),dup=ok.length-d.length;clStop();if(torus!==undefined)clSurface(!!torus,true);CL.seeds=d;CL.col=[];CL.K7=false;CL.done=null;clRebuild();
   CL.msg=dup?`${dup} repeated point${dup>1?'s were':' was'} merged: two countries can't share a capital.`:'';return d.length}
 function clNewMap(n,seed){const R=seed!=null?clRng(seed):Math.random;CL.wseed=seed!=null?seed:(Math.random()*1e9|0);n=Math.max(1,Math.min(400,n|0));let S=[];for(let i=0;i<n;i++)S.push([R(),R()]);
   for(let it=0;it<2;it++){const V=clVoronoi(S.map(([u,v])=>CL.torus?[u,v]:[u*CL.A,v]),CL.A,CL.torus);S=V.cells.map((c,i)=>{const u=CL.torus?clMod(c.c[0]):Math.min(1,Math.max(0,c.c[0]/CL.A)),v=CL.torus?clMod(c.c[1]):Math.min(1,Math.max(0,c.c[1]));return fin(u)&&fin(v)?[u,v]:S[i]})}
-  CL.seeds=clDedupe(S);CL.col=[];CL.K7=false;CL.msg='';clRebuild();return CL.seeds.length}
-function clSurface(t,quiet){CL.torus=t;for(const b of $('#cl-surf').children)b.classList.toggle('on',(b.dataset.s==='torus')===t);if(!quiet){clStop();CL.col=[];CL.K7=false;clRebuild();CL.msg=t?'The same capitals, now on a torus. Leave through any edge and you come back through the opposite one.':''}}
-function clK7(){clStop();clSurface(true,true);CL.wseed=7;const S=[];for(let k=0;k<7;k++)S.push([(k+.5)/7,((3*k)%7+.5)/7]);CL.seeds=S;CL.col=[];clRebuild();CL.K7=true;
+  CL.seeds=clDedupe(S);CL.col=[];CL.K7=false;CL.msg='';CL.done=null;clRebuild();return CL.seeds.length}
+function clSurface(t,quiet){CL.torus=t;for(const b of $('#cl-surf').children)b.classList.toggle('on',(b.dataset.s==='torus')===t);if(!quiet){clStop();CL.col=[];CL.K7=false;CL.done=null;clRebuild();CL.msg=t?'The same capitals, now on a torus. Leave through any edge and you come back through the opposite one.':''}}
+function clK7(){clStop();clSurface(true,true);if(CL.mode==='seeds')clSetMode('auto');CL.wseed=7;const S=[];for(let k=0;k<7;k++)S.push([(k+.5)/7,((3*k)%7+.5)/7]);CL.seeds=S;CL.col=[];CL.done=null;clRebuild();CL.K7=true;
   CL.msg='Seven countries, and each one borders all six others, so they need seven different colors. Try Backtracking, or paint it yourself.'}
 const clEdges=()=>{const V=CL.vor;if(!V)return 0;let e=0;for(const a of V.adj)e+=a.length;return e/2};
 function clStats(){const col=CL.col,V=CL.vor,used=new Set();let conf=0,unc=0;col.forEach(c=>{if(c>=0)used.add(c);else unc++});if(V)V.adj.forEach((a,i)=>{for(const j of a)if(j>i&&col[i]>=0&&col[i]===col[j])conf++});return{used:used.size,conf,unc}}
-/* ---- animation of an algorithm's events ---- */
-function clStop(){CL.play=null;CL.chain=null}
-function clRun(name,r,msg){clStop();CL.col=CL.col.map(()=>-1);CL.tileDirty=true;const ev=r.ev.slice();CL.msg='';
-  if(reduce){clApplyAll(ev);CL.msg=msg;return}CL.play={ev,i:0,acc:0,name,msg,wait:0}}
-function clApply(e){if(e[0]==='set'){CL.col[e[1]]=e[2];CL.flash.set(e[1],{t:CL.t,k:'set'})}else if(e[0]==='unset'){CL.col[e[1]]=-1;CL.flash.set(e[1],{t:CL.t,k:'back'})}
-  else if(e[0]==='chain'){CL.chain={L:new Set(e[1]),a:e[2],b:e[3],t:CL.t}}else if(e[0]==='swap'){for(const[v,c]of e[1]){CL.col[v]=c;CL.flash.set(v,{t:CL.t,k:'set'})}}
-  CL.tileDirty=true}
-function clApplyAll(ev){for(const e of ev)if(e[0]!=='chain')clApply(e);CL.flash.clear();CL.chain=null}
-function clStep(dt){const P=CL.play;if(!P)return;const rate=Math.max(CLRATE[sCLv.v-1],P.ev.length/14);if(P.wait>0){P.wait-=dt;return}P.acc+=dt*rate;
-  while(P.acc>=1&&P.i<P.ev.length){const e=P.ev[P.i++];P.acc-=1;clApply(e);if(e[0]==='chain'){P.wait=Math.max(.15,Math.min(.9,24/rate));P.acc=0;break}if(e[0]==='swap')CL.chain=null}
-  if(P.i>=P.ev.length){CL.msg=P.msg;CL.play=null;CL.chain=null}CL.dirty=true}
-function clAlgo(a,anim){const V=CL.vor;if(!V)return null;const adj=V.adj,n=adj.length;let r,msg;
+/* ---- animation of an algorithm's events, at exactly the chosen number of steps a second ---- */
+function clStop(){CL.play=null;CL.chain=null;CL.cur=-1;CL.stuck=-1;CL.dirty=true;clBtns()}
+function clRun(name,r,msg,instant){clStop();CL.col=CL.col.map(()=>-1);CL.flash.clear();CL.msg='';CL.done=null;clTouch();
+  CL.play={ev:r.ev.slice(),i:0,acc:0,name,msg,wait:0,sub:''};if(instant)clFinish();else{if(CL.inited)CL.t+=clClock();clBtns()}}
+function clApply(e){const P=CL.play;
+  if(e[0]==='set'){CL.col[e[1]]=e[2];CL.flash.set(e[1],{t:CL.t,k:'set'});CL.cur=e[1]}
+  else if(e[0]==='unset'){CL.col[e[1]]=-1;CL.flash.set(e[1],{t:CL.t,k:'back'});CL.cur=e[1]}
+  else if(e[0]==='chain'){CL.chain={L:new Set(e[1]),a:e[2],b:e[3],t:CL.t}}
+  else if(e[0]==='swap'){for(const[v,c]of e[1]){CL.col[v]=c;CL.flash.set(v,{t:CL.t,k:'set'})}CL.chain=null}
+  else if(e[0]==='stuck'){CL.stuck=e[1];CL.cur=-1}
+  else if(e[0]==='reset'){CL.col=CL.col.map(()=>-1);CL.stuck=-1;CL.cur=-1;if(P)P.sub=e[1]||''}
+  clTouch()}
+/* apply whatever is left, as if the animation had run to the end */
+function clFinish(){const P=CL.play;if(!P)return;while(P.i<P.ev.length){const e=P.ev[P.i++];if(e[0]!=='chain')clApply(e)}
+  CL.msg=P.msg;CL.done={name:P.name,t:CL.t};CL.play=null;CL.chain=null;CL.cur=-1;CL.stuck=-1;CL.flash.clear();clTouch();clBtns()}
+function clStep(dt){const P=CL.play;if(!P)return;const rate=CL.rate;CL.dirty=true;
+  if(P.wait>0){P.wait-=dt;if(P.wait>0)return;dt=-P.wait;P.wait=0}
+  P.acc+=dt*rate;
+  while(P.acc>=1&&P.i<P.ev.length){const e=P.ev[P.i++];P.acc-=1;clApply(e);
+    /* hold a found chain, or the stuck country, long enough to see even at high speed (the step count does not move meanwhile) */
+    if(e[0]==='chain'||e[0]==='stuck'){P.wait=Math.max(0,(e[0]==='stuck'?1.2:.45)-1/rate);P.acc=Math.min(P.acc,0);break}}
+  if(P.i>=P.ev.length&&P.acc>=1)clFinish()}
+/* backtracking with k = lo, lo+1, ... colors until one works */
+function clBestK(adj,lo,hi,seed){const tried=[];let b=null;for(let k=lo;k<=hi;k++){b=clSolveK(adj,k,8000,60,seed);if(b.ok)break;tried.push(k+(b.capped?' (gave up)':' (impossible)'))}return{b,tried}}
+function clAlgo(a,anim){const V=CL.vor;if(!V)return null;const adj=V.adj;let r,msg;
   if(a==='greedy'){const ord=[...adj.keys()].sort((p,q)=>V.cells[p].lp[0]-V.cells[q].lp[0]);r=clGreedy(adj,ord);msg=`Greedy, sweeping left to right, used ${clUsed(r.col)} colors.`}
   else if(a==='dsatur'){r=clDsatur(adj);msg=`DSATUR used ${clUsed(r.col)} colors.`}
   else if(a==='kempe'){r=clKempe(adj);const sw=r.swaps;
     if(r.ok)msg=`Kempe chains: 4 colors, with ${sw} chain swap${sw===1?'':'s'}.`;
-    else{const b=clSolveK(adj,CL.torus?7:4,8000,60,7);r={ev:r.ev.concat([['clear']]),col:b.col,ok:b.ok};r.ev=r.ev.filter(e=>e[0]!=='clear').concat(b.col.map((c,v)=>['set',v,c]));
-      msg=CL.torus?'Kempe’s trick got stuck: on a torus four colors may not be enough. Finished with as many as needed.':'Kempe’s trick got stuck here, which is exactly the kind of gap Heawood found. Finished by backtracking instead.'}}
-  else{const tried=[];let b=null;for(let k=CL.torus?4:4;k<=(CL.torus?7:4);k++){b=clSolveK(adj,k,8000,60,11);if(b.ok)break;tried.push(k+(b.capped?' (gave up)':' (impossible)'))}
+    else{const{b}=clBestK(adj,4,CL.torus?7:4,7);r={ev:r.ev.concat([['reset','Starting over by backtracking']],b.ev),col:b.col,ok:b.ok};
+      msg=CL.torus?`Kempe’s trick got stuck: on a torus four colors may not be enough. Backtracking finished with ${clUsed(b.col)} colors.`:'Kempe’s trick got stuck here, which is exactly the kind of gap Heawood found. Finished by backtracking instead.'}}
+  else{const{b,tried}=clBestK(adj,4,CL.torus?7:4,11);
     r=b;msg=b.ok?`Backtracking: ${clUsed(b.col)} colors after ${spFmt(b.ev.length)} steps${b.restarts?`, ${b.restarts} restart${b.restarts>1?'s':''}`:''}.${tried.length?' Ruled out first: '+tried.join(', ')+'.':''}`:'Backtracking gave up.'}
-  if(anim)clRun(a,r,msg);else{clStop();CL.col=r.col.slice();CL.tileDirty=true;CL.msg=msg}return r}
+  clRun(a,r,msg,!anim);return r}
 const clUsed=col=>new Set(col.filter(c=>c>=0)).size;
 /* ---- geometry on the viewer ---- */
 function clXf(st){const w=st.w,h=st.h;if(CL.torus){const s=Math.min(w,h)*(Math.min(w,h)<420?.84:.8);return{s,ox:(w-s)/2,oy:(h-s)/2,W:s,H:s}}
@@ -2938,7 +2981,7 @@ function clTiles(st,X){if(!CL.torus)return[[0,0]];const o=[];for(let i=Math.floo
 function clPolyPath(g,P,X,tx,ty){g.beginPath();P.forEach((p,k)=>{const x=X.ox+(p[0]+tx)*X.s,y=X.oy+(p[1]+ty)*X.s;k?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}
 /* the map, one period, rendered to an offscreen canvas */
 function clTileCell(g,c,i,tx,ty,X,bw,dpr){const k=CL.col[i],rgb=k>=0?clRGB(CLPAL[k%CLPAL.length]):[150,162,182],cs=a=>`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`,b=c.bb,m=40*bw,Y={s:X.s,ox:0,oy:0};
-  clPolyPath(g,c.W,Y,tx,ty);g.fillStyle=cs(k>=0?.3:.06);g.fill();g.save();g.clip();
+  clPolyPath(g,c.W,Y,tx,ty);g.fillStyle=cs(k>=0?.5:.1);g.fill();g.save();g.clip();
   /* inner glow: the shadow of everything outside the country, seen only inside it */
   const ring=()=>{g.beginPath();g.rect((b[0]+tx)*X.s-m,(b[1]+ty)*X.s-m,(b[2]-b[0])*X.s+2*m,(b[3]-b[1])*X.s+2*m);c.W.forEach((p,q)=>{const x=(p[0]+tx)*X.s,y=(p[1]+ty)*X.s;q?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()};
   g.fillStyle=cs(1);g.shadowOffsetX=0;g.shadowOffsetY=0;for(const[bl,al]of[[11,k>=0?.9:.45],[3.2,k>=0?.85:.4]]){g.shadowColor=cs(al);g.shadowBlur=bl*bw*dpr;ring();g.fill('evenodd')}
@@ -2949,7 +2992,8 @@ function clTileBorder(g,X,vis,bw){g.beginPath();for(const[c,,tx,ty]of vis){c.W.f
   g.strokeStyle='rgba(4,7,14,.9)';g.lineWidth=Math.max(1.1,bw*.75);g.stroke();g.strokeStyle='rgba(235,242,255,.32)';g.lineWidth=Math.max(.5,bw*.22);g.stroke()}
 /* the map, one period, rendered to an offscreen canvas: a dark sea, each country a translucent wash with a glow of its color
    that is strongest at the border, like a political globe. When only colors change, only those countries are redrawn */
-function clRenderTile(st,X,full){const dpr=st.dpr,tw=Math.ceil(X.W*dpr),th=Math.ceil(X.H*dpr);let T=CL.tile;if(!T){T=CL.tile=document.createElement('canvas');CL.tg=T.getContext('2d')}
+function clRenderTile(st,X,full){const dpr=st.dpr,tw=Math.ceil(X.W*dpr),th=Math.ceil(X.H*dpr);let T=CL.tile;if(!T){T=CL.tile=document.createElement('canvas');CL.tg=T.getContext('2d',{willReadFrequently:true});T.addEventListener('contextlost',clLost);T.addEventListener('contextrestored',clLost)}
+  if(CL.tg.isContextLost&&CL.tg.isContextLost())return;if(CL.lostT){CL.lostT=false;full=true}
   if(T.width!==tw||T.height!==th){T.width=tw;T.height=th;full=true}const g=CL.tg,V=CL.vor,n=V.cells.length;g.setTransform(dpr,0,0,dpr,0,0);
   const offs=CL.torus?[[-1,-1],[-1,0],[-1,1],[0,-1],[0,0],[0,1],[1,-1],[1,0],[1,1]]:[[0,0]],bw=Math.max(1.05,Math.min(3.4,X.s*.0042)),vis=[];g.lineJoin='round';g.lineCap='round';
   const ch=[];if(!full&&CL.tcol&&CL.tcol.length===n){for(let i=0;i<n;i++)if(CL.tcol[i]!==CL.col[i])ch.push(i);if(ch.length>n/3)full=true}else full=true;
@@ -2957,19 +3001,19 @@ function clRenderTile(st,X,full){const dpr=st.dpr,tw=Math.ceil(X.W*dpr),th=Math.
   if(full){g.clearRect(0,0,X.W,X.H);clTileBase(g,X);for(const[c,i,tx,ty]of vis)clTileCell(g,c,i,tx,ty,X,bw,dpr);clTileGrat(g,X);clTileBorder(g,X,vis,bw)}
   else if(ch.length){const set=new Set(ch),mine=vis.filter(v=>set.has(v[1])),Y={s:X.s,ox:0,oy:0};
     for(const v of mine){const[c,i,tx,ty]=v;g.save();clPolyPath(g,c.W,Y,tx,ty);g.clip();clTileBase(g,X);clTileCell(g,c,i,tx,ty,X,bw,dpr);clTileGrat(g,X);clTileBorder(g,X,[v],bw);g.restore()}}
-  CL.tcol=CL.col.slice();CL.tileDirty=false;CL.tileGeo=false}
+  CL.tcol=CL.col.slice();CL.tileDirty=false;CL.tileGeo=false;CL.renders=(CL.renders||0)+1}
 /* a dual-graph link: a smooth curve from one country's dot through the middle of their shared border to the other's */
 function clLink(g,X,L,a,b){const[i,j,ox,oy,m]=L,p=CL.vor.cells[i].lp,q=CL.vor.cells[j].lp,P=x=>X.ox+(x+a)*X.s,Q=y=>X.oy+(y+b)*X.s,qx=q[0]+ox,qy=q[1]+oy;
   g.moveTo(P(p[0]),Q(p[1]));g.quadraticCurveTo(P(2*m[0]-(p[0]+qx)/2),Q(2*m[1]-(p[1]+qy)/2),P(qx),Q(qy))}
 function clDrawMap(){const st=CLC;if(!st.w||!CL.vor)return;const g=st.ctx,full=st.cv.parentNode.classList.contains('full');
   if(full&&!CL.torus){const A=Math.max(.4,Math.min(3,(st.w-12)/(st.h-12)));if(Math.abs(A-CL.A)/CL.A>.01){CL.A=A;clRebuild()}}
-  const X=clXf(st);{const geo=!CL.X||CL.X.s!==X.s||CL.X.W!==X.W||CL.tileGeo;if(geo||CL.tileDirty)clRenderTile(st,X,geo)}CL.X=X;const V=CL.vor,tiles=clTiles(st,X),t=CL.t;
+  const X=clXf(st);{const geo=!CL.X||CL.X.s!==X.s||CL.X.W!==X.W||CL.tileGeo||(CL.tg&&CL.tg.getImageData(0,0,1,1).data[3]===0);if(geo||CL.tileDirty)clRenderTile(st,X,geo)}CL.X=X;const V=CL.vor,tiles=clTiles(st,X),t=CL.t;
   g.globalCompositeOperation='source-over';g.globalAlpha=1;g.setLineDash([]);g.fillStyle='#07080b';g.fillRect(0,0,st.w,st.h);
   for(const[i,j]of tiles)g.drawImage(CL.tile,X.ox+i*X.s,X.oy+j*X.s,X.W,X.H);
   {const sh=g.createRadialGradient(X.ox+X.W*.32,X.oy+X.H*.22,0,X.ox+X.W*.32,X.oy+X.H*.22,Math.max(X.W,X.H)*1.05);sh.addColorStop(0,'rgba(255,255,255,.08)');sh.addColorStop(.55,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(0,0,8,.28)');g.fillStyle=sh;g.fillRect(X.ox,X.oy,X.W,X.H)}
   const each=f=>{for(const[i,j]of tiles)f(i,j)};
   /* flashes */
-  for(const[v,f]of CL.flash){const age=t-f.t;if(age>.5){CL.flash.delete(v);continue}const c=V.cells[v];if(!c)continue;g.fillStyle=f.k==='back'?`rgba(252,98,85,${(.6*(1-age/.5)).toFixed(3)})`:`rgba(255,255,255,${(.55*(1-age/.5)).toFixed(3)})`;each((i,j)=>{clPolyPath(g,c.W,X,i,j);g.fill()})}
+  for(const[v,f]of CL.flash){const age=t-f.t;if(age>.5){CL.flash.delete(v);continue}const c=V.cells[v];if(!c)continue;const fk=CL.col[v],fr=fk>=0?clRGB(CLPAL[fk%CLPAL.length]):[255,255,255];g.fillStyle=f.k==='back'?`rgba(252,98,85,${(.6*(1-age/.5)).toFixed(3)})`:`rgba(${fr.join(',')},${(.55*(1-age/.5)).toFixed(3)})`;each((i,j)=>{clPolyPath(g,c.W,X,i,j);g.fill()})}
   /* conflicts glow red along the shared border */
   const col=CL.col,pul=.65+.35*Math.sin(t*6);g.save();g.lineCap='round';g.strokeStyle=`rgba(255,70,70,${pul.toFixed(3)})`;g.shadowColor='#ff3b3b';g.shadowBlur=18;g.lineWidth=Math.max(4.5,X.s*.016);g.beginPath();let anyC=false;
   V.cells.forEach((c,i)=>{if(col[i]<0)return;for(const e of c.E){if(e.lab<0||e.j<=i||col[e.j]!==col[i])continue;anyC=true;const P=e.pts;
@@ -2978,13 +3022,15 @@ function clDrawMap(){const st=CLC;if(!st.w||!CL.vor)return;const g=st.ctx,full=s
   if(CL.chain){const ch=CL.chain,a=.5+.5*Math.sin((t-ch.t)*14);g.save();g.strokeStyle=`rgba(255,255,255,${(.55+.45*a).toFixed(3)})`;g.shadowColor='#fff';g.shadowBlur=16;g.lineWidth=3;
     for(const v of ch.L){const c=V.cells[v];each((i,j)=>{clPolyPath(g,c.W,X,i,j);g.stroke()})}
     g.lineWidth=2.4;g.beginPath();for(const L of V.dl){if(!ch.L.has(L[0])||!ch.L.has(L[1]))continue;each((a2,b2)=>clLink(g,X,L,a2,b2))}g.stroke();g.restore()}
+  /* while an algorithm runs: the country it just colored, or the one it is stuck on */
+  if(CL.play)for(const[v,cc,lw]of[[CL.cur,'#ffffff',3],[CL.stuck,'#ff4b4b',5]]){const c=V.cells[v];if(!(v>=0)||!c)continue;const st2=v===CL.stuck;g.save();g.lineJoin='round';g.strokeStyle=cc;g.shadowColor=cc;g.shadowBlur=16;g.lineWidth=lw;g.fillStyle=`rgba(255,75,75,${(.25+.12*Math.sin(t*7)).toFixed(3)})`;each((i,j)=>{clPolyPath(g,c.W,X,i,j);if(st2)g.fill();g.stroke()});g.restore()}
   /* dual graph */
   if(CL.dual){g.save();g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.4;g.beginPath();for(const L of V.dl)each((a,b)=>clLink(g,X,L,a,b));g.stroke();
     const r=Math.max(3,Math.min(7,X.s*.012));V.cells.forEach((c,i)=>{const k=col[i];g.fillStyle=k>=0?CLPAL[k%CLPAL.length]:'#9aa0a8';g.shadowColor=g.fillStyle;g.shadowBlur=10;
       each((a,b)=>{g.beginPath();g.arc(X.ox+(c.lp[0]+a)*X.s,X.oy+(c.lp[1]+b)*X.s,r,0,7);g.fill()})});g.shadowBlur=0;g.strokeStyle='#07080b';g.lineWidth=1.5;
     V.cells.forEach(c=>each((a,b)=>{g.beginPath();g.arc(X.ox+(c.lp[0]+a)*X.s,X.oy+(c.lp[1]+b)*X.s,r,0,7);g.stroke()}));g.restore()}
   /* capitals (seeds) while editing */
-  if(CL.mode==='seeds'&&!CL.dual){const D=V.cells.map(c=>c.cap),r=Math.max(2,Math.min(3.5,X.s*.006));g.fillStyle='rgba(255,255,255,.85)';g.strokeStyle='rgba(7,8,11,.7)';g.lineWidth=1.2;for(const p of D)each((a,b)=>{const x=X.ox+(p[0]+a)*X.s,y=X.oy+(p[1]+b)*X.s;if(x<-9||y<-9||x>st.w+9||y>st.h+9)return;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke()})}
+  if(CL.mode==='seeds'&&!CL.dual){const D=V.cells.map(c=>c.cap),r=Math.max(3,Math.min(5,X.s*.009));g.fillStyle='rgba(255,255,255,.92)';g.strokeStyle='rgba(7,8,11,.7)';g.lineWidth=1.2;for(const p of D)each((a,b)=>{const x=X.ox+(p[0]+a)*X.s,y=X.oy+(p[1]+b)*X.s;if(x<-9||y<-9||x>st.w+9||y>st.h+9)return;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke()})}
   /* torus: dim the copies, mark the glued edges */
   if(CL.torus){g.save();g.fillStyle='rgba(5,6,9,.58)';g.beginPath();g.rect(0,0,st.w,st.h);g.rect(X.ox+X.s,X.oy,-X.s,X.s);g.fill('evenodd');
     g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.5;g.strokeRect(X.ox,X.oy,X.s,X.s);
@@ -2999,63 +3045,90 @@ function clDrawChord(){const st=CLG;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h
     g.beginPath();g.moveTo(p[0],p[1]);g.quadraticCurveTo(cx+((p[0]+q[0])/2-cx)*.25,cy+((p[1]+q[1])/2-cy)*.25,q[0],q[1]);g.stroke();g.lineWidth=sm?.6:1}
   const r=Math.max(1.6,Math.min(sm?3:5,Math.PI*R/Math.max(1,n)*.7));for(let v=0;v<n;v++){const p=pos[v];g.fillStyle=col[v]>=0?CLPAL[col[v]%CLPAL.length]:'#5b616b';g.beginPath();g.arc(p[0],p[1],r,0,7);g.fill()}
   const u=clUsed(col);g.fillStyle=C.ink;g.textAlign='center';g.textBaseline='middle';g.font=`600 ${sm?22:40}px ${SER}`;g.fillText(String(u),cx,cy-(sm?4:8));g.font=`${sm?9:13}px Inter,sans-serif`;g.fillStyle=C.dim;g.fillText(u===1?'color':'colors',cx,cy+(sm?12:20));g.textBaseline='alphabetic'}
-function clRead(){let h;if(CL.view==='grid'){const N=GR.C*GR.R,F=GR.flood;h=`${GR.C} × ${GR.R} grid · ${spFmt(GR.npass)} open passages${GR.mazed?' (a spanning tree: '+spFmt(N)+' squares, '+spFmt(N-1)+' passages)':''}`;
-    if(F)h+=`<br>${F.kind==='bfs'?'BFS':'Dijkstra'} from the start: reached ${spFmt(F.reached)} of ${spFmt(N)} squares · farthest ${F.kind==='bfs'?spFmt(F.max)+' steps':'cost '+spFmt(F.max)}`;
-    if(GR.path)h+=`<br>Route to the goal: ${spFmt(GR.path.length-1)} steps${F&&F.kind==='dij'?`, cost ${spFmt(F.dist[GR.dst])}`:''}`;else if(GR.noPath)h+='<br>No route: the goal is walled off from the start.';
-    if(GR.msg)h+='<br><small>'+GR.msg+'</small>'}
-  else{const s=clStats();h=`${CL.seeds.length} countr${CL.seeds.length===1?'y':'ies'} · ${clEdges()} borders${CL.torus?' · on a torus':''}<br>colors used: <b>${s.used}</b> · conflicts: <b style="color:${s.conf?'#fc6255':'inherit'}">${s.conf}</b>${s.unc?` · ${s.unc} uncolored`:''}`;
-    if(CL.play)h+=`<br><small>${CL.play.name==='kempe'?'Kempe chains':CL.play.name==='dsatur'?'DSATUR':CL.play.name==='greedy'?'Greedy':'Backtracking'}: step ${spFmt(CL.play.i)} of ${spFmt(CL.play.ev.length)}</small>`;else if(CL.msg)h+='<br>'+CL.msg;
-    if(!CL.play&&!s.unc&&!s.conf&&s.used)h+=`<br><small>A proper coloring with ${s.used} colors.</small>`}
+const clBar=(i,n)=>`<div class="cl-prog"><i style="width:${(100*Math.max(0,Math.min(1,i/Math.max(1,n)))).toFixed(1)}%"></i></div>`;
+function clRead(){let h;
+  if(CL.view==='grid'){const N=GR.C*GR.R,F=GR.flood,dij=F&&F.kind==='dij',nm=dij?'Dijkstra':'BFS';
+    if(F&&clGRunning()){const k=Math.min(F.max,Math.floor(F.step+1e-9));h=`<b>${nm}</b> · step ${spFmt(k)} of ${spFmt(F.max)}${clBar(k,F.max)}<span class="sub">${spFmt(GR.fr.reached)} of ${spFmt(N)} squares ${dij?'settled':'reached'} · frontier ${spFmt(GR.fr.frontier)}</span>`}
+    else if(F){h=GR.path?`<span class="ok">✓</span> Route to the goal: <b>${spFmt(GR.path.length-1)} steps</b>${dij?`, cost <b>${spFmt(F.dist[GR.dst])}</b>`:''}`:'<span class="bad">No route:</span> the goal is walled off from the start.';
+      h+=`<span class="sub">${nm} reached ${spFmt(F.reached)} of ${spFmt(N)} squares; the farthest is ${dij?'cost '+spFmt(F.max):spFmt(F.max)+' steps'} from S.</span>`}
+    else h='Press Run BFS to start a search from S.';
+    if(GR.msg)h+=`<span class="sub">${GR.msg}</span>`;
+    h+=`<span class="sub">${GR.C} × ${GR.R} grid · ${spFmt(GR.npass)} open passages${GR.mazed?' (a spanning tree: '+spFmt(N)+' squares, '+spFmt(N-1)+' passages)':''}</span>`}
+  else{const s=clStats(),P=CL.play,n=CL.seeds.length,cn=c=>`<i class="sw" style="background:${CLPAL[c%CLPAL.length]}"></i>${CLNAME[c%CLNAME.length]}`;
+    if(P){const ch=CL.chain;h=`<b>${CLALG[P.name]}</b> · step ${spFmt(P.i)} of ${spFmt(P.ev.length)}${clBar(P.i,P.ev.length)}<span class="sub">${ch?`Swapping ${cn(ch.a)} and ${cn(ch.b)} along a chain of ${ch.L.size} countr${ch.L.size===1?'y':'ies'}`:CL.stuck>=0?'Stuck: all four colors are already used by neighbors of the country outlined in red':P.sub?P.sub:`${s.used} color${s.used===1?'':'s'} so far · ${spFmt(s.unc)} countr${s.unc===1?'y':'ies'} to go`}</span>`}
+    else if(n&&!s.unc&&!s.conf)h=`<span class="ok">✓</span> Done: <b>${s.used} color${s.used===1?'':'s'}</b>, and no two neighbors match.`;
+    else if(s.conf)h=`<span class="bad">${s.conf} conflict${s.conf>1?'s':''}:</span> neighbors that share a color have a red border.`;
+    else if(!s.used)h=CL.mode==='paint'?'Uncolored. Pick a color, then tap a country.':CL.mode==='seeds'?'Uncolored. Shape the map, then color it.':'Uncolored. Pick an algorithm to color it.';
+    else h=`${spFmt(s.unc)} countr${s.unc===1?'y':'ies'} still uncolored.`;
+    if(!P&&CL.msg)h+=`<span class="sub">${CL.msg}</span>`;
+    if(!P)h+=`<span class="sub">${n} countr${n===1?'y':'ies'} · ${clEdges()} borders${CL.torus?' · on a torus':''} · colors used: ${s.used} · conflicts: ${s.conf}${s.unc?` · ${s.unc} uncolored`:''}</span>`}
   const el=$('#cl-read');if(el.innerHTML!==h)el.innerHTML=h}
 /* ---- grid graph: BFS, Dijkstra, maze ---- */
-const GR={C:0,R:0,pass:null,w:null,src:0,dst:0,flood:null,path:null,pathT:0,carve:null,mazed:false,tap:'src',npass:0,msg:'',noPath:false};
+const GR={C:0,R:0,pass:null,w:null,src:0,dst:0,flood:null,path:null,pathT:-9,carve:null,mazed:false,tap:'src',npass:0,msg:'',noPath:false,kind:'bfs',fr:{reached:0,frontier:0}};
 function clGridInit(Cn){const st=CLC,asp=st.w&&st.h?st.h/st.w:.75;const R=Math.max(4,Math.min(64,Math.round(Cn*asp)));Object.assign(GR,{C:Cn,R,flood:null,path:null,carve:null,mazed:false,msg:'',noPath:false});
   const N=Cn*R;GR.pass=new Uint8Array(N);GR.w=new Uint8Array(N);const Rr=clRng(Cn*7919+R),gx=6,gy=6,L=[];for(let i=0;i<(gx+1)*(gy+1);i++)L.push(Rr());
   for(let y=0;y<R;y++)for(let x=0;x<Cn;x++){const fx=x/Math.max(1,Cn-1)*gx,fy=y/Math.max(1,R-1)*gy,ix=Math.min(gx-1,Math.floor(fx)),iy=Math.min(gy-1,Math.floor(fy)),u=fx-ix,v=fy-iy,s=t=>t*t*(3-2*t),
     a=L[iy*(gx+1)+ix],b=L[iy*(gx+1)+ix+1],c=L[(iy+1)*(gx+1)+ix],d=L[(iy+1)*(gx+1)+ix+1],h=(a+(b-a)*s(u))+((c+(d-c)*s(u))-(a+(b-a)*s(u)))*s(v);GR.w[y*Cn+x]=1+Math.round(8*Math.pow(h,1.6))}
   GR.src=Math.floor(R/2)*Cn+Math.floor(Cn/6);GR.dst=Math.floor(R/2)*Cn+Cn-1-Math.floor(Cn/6);clGridOpen();CL.dirty=true}
-function clGridOpen(){const{C:Cn,R}=GR;let k=0;for(let y=0;y<R;y++)for(let x=0;x<Cn;x++){let b=0;if(x<Cn-1){b|=1;k++}if(y<R-1){b|=2;k++}GR.pass[y*Cn+x]=b}GR.npass=k;GR.mazed=false;GR.carve=null;GR.flood=null;GR.path=null;GR.noPath=false;CL.dirty=true}
+function clGridOpen(){const{C:Cn,R}=GR;let k=0;for(let y=0;y<R;y++)for(let x=0;x<Cn;x++){let b=0;if(x<Cn-1){b|=1;k++}if(y<R-1){b|=2;k++}GR.pass[y*Cn+x]=b}GR.npass=k;GR.mazed=false;GR.carve=null;GR.flood=null;GR.path=null;GR.noPath=false;GR.msg='';CL.dirty=true}
 function clNb(i,f){const Cn=GR.C,x=i%Cn,p=GR.pass;if(p[i]&1)f(i+1);if(p[i]&2)f(i+Cn);if(x>0&&p[i-1]&1)f(i-1);if(i>=Cn&&p[i-Cn]&2)f(i-Cn)}
 function clFloodCalc(kind){const N=GR.C*GR.R,dist=new Float64Array(N).fill(Infinity),par=new Int32Array(N).fill(-1),s=GR.src;dist[s]=0;
   if(kind==='bfs'){const q=new Int32Array(N);let h=0,t=0;q[t++]=s;while(h<t){const v=q[h++];clNb(v,u=>{if(dist[u]===Infinity){dist[u]=dist[v]+1;par[u]=v;q[t++]=u}})}}
   else{const hp=[[0,s]],done=new Uint8Array(N);const push=e=>{hp.push(e);let i=hp.length-1;while(i>0){const p=(i-1)>>1;if(hp[p][0]<=hp[i][0])break;[hp[p],hp[i]]=[hp[i],hp[p]];i=p}};
     const pop=()=>{const top=hp[0],l=hp.pop();if(hp.length){hp[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<hp.length&&hp[a][0]<hp[m][0])m=a;if(b<hp.length&&hp[b][0]<hp[m][0])m=b;if(m===i)break;[hp[m],hp[i]]=[hp[i],hp[m]];i=m}}return top};
     while(hp.length){const[d,v]=pop();if(done[v])continue;done[v]=1;clNb(v,u=>{const nd=d+GR.w[u];if(nd<dist[u]){dist[u]=nd;par[u]=v;push([nd,u])}})}}
-  let max=0,reached=0;for(let i=0;i<N;i++)if(dist[i]<Infinity){reached++;if(dist[i]>max)max=dist[i]}return{kind,dist,par,max,reached,t0:CL.t}}
-function clFlood(kind){GR.carve=null;GR.path=null;GR.noPath=false;GR.flood=clFloodCalc(kind);GR.msg='';for(const b of $('#cl-floods').children)b.classList.toggle('pri',b.dataset.f===kind);CL.dirty=true}
-const clDur=()=>reduce?0:[8,6,4.5,3.5,2.6,2,1.4,1,.6,.3][sCLv.v-1];
-function clMaze(){const{C:Cn,R}=GR,N=Cn*R,Rr=Math.random,seen=new Uint8Array(N),st=[Math.floor(Rr()*N)],ev=[];seen[st[0]]=1;
+  let max=0,reached=0;for(let i=0;i<N;i++)if(dist[i]<Infinity){reached++;if(dist[i]>max)max=dist[i]}return{kind,dist,par,max,reached,step:0}}
+const clGRunning=()=>!!GR.flood&&GR.flood.step<GR.flood.max;
+function clRoute(){const F=GR.flood;GR.path=null;GR.noPath=false;if(!F)return;if(F.dist[GR.dst]===Infinity){GR.noPath=true;return}const p=[];for(let v=GR.dst;v>=0;v=F.par[v])p.push(v);GR.path=p.reverse()}
+/* run a search from S; it advances one unit of distance per step, at the chosen speed, then traces the route to G */
+function clFlood(kind,instant){GR.kind=kind==='dij'?'dij':'bfs';if(!GR.pass)return;if(!instant&&CL.inited)CL.t+=clClock();const F=clFloodCalc(GR.kind);F.step=instant?F.max:0;GR.flood=F;clRoute();GR.pathT=instant?CL.t-9:CL.t;GR.msg='';clLegend();clBtns();CL.dirty=true}
+function clMaze(){const{C:Cn,R}=GR,N=Cn*R,Rr=Math.random,seen=new Uint8Array(N),st=[Math.floor(Rr()*N)];seen[st[0]]=1;GR.pass.fill(0);GR.npass=0;
   while(st.length){const v=st[st.length-1],x=v%Cn,y=(v/Cn)|0,nb=[];if(x>0&&!seen[v-1])nb.push(v-1);if(x<Cn-1&&!seen[v+1])nb.push(v+1);if(y>0&&!seen[v-Cn])nb.push(v-Cn);if(y<R-1&&!seen[v+Cn])nb.push(v+Cn);
-    if(!nb.length){st.pop();continue}const u=nb[Math.floor(Rr()*nb.length)];seen[u]=1;ev.push([v,u]);st.push(u)}
-  GR.pass.fill(0);GR.npass=0;GR.flood=null;GR.path=null;GR.noPath=false;GR.mazed=true;GR.msg='';GR.carve={ev,i:0,acc:0,lit:new Uint8Array(N)};GR.carve.lit[ev.length?ev[0][0]:0]=1;if(reduce)clCarve(1e9);CL.dirty=true}
-function clCarve(k){const c=GR.carve;if(!c)return;const Cn=GR.C;for(let m=0;m<k&&c.i<c.ev.length;m++){const[a,b]=c.ev[c.i++],lo=Math.min(a,b),hi=Math.max(a,b);GR.pass[lo]|=hi-lo===1?1:2;GR.npass++;c.lit[a]=c.lit[b]=1;c.head=b}
-  if(c.i>=c.ev.length){GR.carve=null;GR.msg='Carved a random spanning tree. Flood it, then Solve.'}CL.dirty=true}
-function clSolve(){if(GR.carve)clCarve(1e9);const F=GR.flood&&GR.flood.kind==='dij'?clFloodCalc('dij'):clFloodCalc('bfs');if(!GR.flood||GR.flood.kind!==F.kind){GR.flood=F;GR.flood.t0=CL.t-99}
-  if(F.dist[GR.dst]===Infinity){GR.path=null;GR.noPath=true;return}const p=[];for(let v=GR.dst;v>=0;v=F.par[v])p.push(v);GR.path=p.reverse();GR.noPath=false;GR.pathT=CL.t;CL.dirty=true}
+    if(!nb.length){st.pop();continue}const u=nb[Math.floor(Rr()*nb.length)],lo=Math.min(v,u),hi=Math.max(v,u);seen[u]=1;GR.pass[lo]|=hi-lo===1?1:2;GR.npass++;st.push(u)}
+  GR.mazed=true;GR.carve=null;clFlood(GR.kind)}
+function clLegend(){const stops=CLRAMP.map(c=>`rgb(${c.map(Math.round).join(',')})`).join(',');
+  $('#cl-legend').innerHTML=`<span class="ramp">near S<i style="background:linear-gradient(90deg,${stops})"></i>far</span><span><i style="background:${C.yellow};border-radius:50%"></i>start S</span><span><i style="background:${PINK};border-radius:50%"></i>goal G</span><span><i style="background:#262a33;box-shadow:inset 0 0 0 2px #fff"></i>frontier</span><span><i style="background:#fff;height:4px"></i>shortest route</span>`+(GR.kind==='dij'?'<span><i style="background:linear-gradient(90deg,rgb(34,40,50),rgb(94,92,86))"></i>flat to hill: costs 1 to 9</span>':'')}
 function clGridGeom(st){const p=8,cs=Math.min((st.w-2*p)/GR.C,(st.h-2*p)/GR.R);return{cs,ox:(st.w-cs*GR.C)/2,oy:(st.h-cs*GR.R)/2}}
-function clDrawGrid(){const st=CLC;if(!st.w||!GR.pass)return;const g=st.ctx,{cs,ox,oy}=clGridGeom(st),Cn=GR.C,R=GR.R,N=Cn*R,F=GR.flood,gap=Math.max(1,cs*.16),dij=F&&F.kind==='dij',t=CL.t;
+function clDrawGrid(){const st=CLC;if(!st.w||!GR.pass)return;const g=st.ctx,{cs,ox,oy}=clGridGeom(st),Cn=GR.C,R=GR.R,N=Cn*R,F=GR.flood,gap=Math.max(1,cs*.14),dij=GR.kind==='dij',t=CL.t,run=clGRunning();
   g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#07080b';g.fillRect(0,0,st.w,st.h);
-  const front=F?(clDur()?F.max*Math.min(1,(t-F.t0)/clDur()):F.max)+1e-9:0,band=F?Math.max(1,F.max/16):1,cols=new Array(N);
+  const front=F?Math.floor(F.step+1e-9):-1,cols=new Array(N),fr=new Uint8Array(N);let reached=0,nf=0;
+  if(F)for(let i=0;i<N;i++)if(F.dist[i]<=front){reached++;clNb(i,u=>{if(F.dist[u]>front&&F.dist[u]<Infinity&&!fr[u]){fr[u]=1;nf++}})}
+  GR.fr={reached,frontier:nf};
   for(let i=0;i<N;i++){const w=(GR.w[i]-1)/8;let c;
-    if(F&&F.dist[i]<=front){const rgb=clRamp(F.dist[i]/Math.max(1,F.max)),dk=dij?1-.3*w:1,fr=Math.max(0,1-(front-F.dist[i])/band)*(front<F.max?1:0);c=rgb.map(v=>Math.round(v*dk+(255-v*dk)*fr*.55))}
-    else if(GR.carve&&!GR.carve.lit[i])c=[10,11,14];
-    else c=dij||(F&&F.kind==='dij')?[34+w*60,40+w*52,50+w*36]:[30,34,42];
+    if(F&&F.dist[i]<=front){const rgb=clRamp(F.dist[i]/Math.max(1,F.max)),dk=dij?1-.28*w:1,nw=run&&F.dist[i]>front-1?.5:0;c=rgb.map(v=>v*dk+(255-v*dk)*nw)}
+    else c=dij?[34+w*60,40+w*52,50+w*36]:[32,36,45];
     cols[i]=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`}
   for(let y=0;y<R;y++)for(let x=0;x<Cn;x++){const i=y*Cn+x,X0=ox+x*cs,Y0=oy+y*cs;g.fillStyle=cols[i];g.fillRect(X0+gap/2,Y0+gap/2,cs-gap,cs-gap);
     if(GR.pass[i]&1)g.fillRect(X0+cs-gap/2,Y0+gap/2,gap,cs-gap);if(GR.pass[i]&2)g.fillRect(X0+gap/2,Y0+cs-gap/2,cs-gap,gap)}
-  if(GR.carve&&GR.carve.head!=null){const h=GR.carve.head;g.save();g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=14;g.fillRect(ox+(h%Cn)*cs+gap/2,oy+((h/Cn)|0)*cs+gap/2,cs-gap,cs-gap);g.restore()}
+  /* the frontier: squares discovered but not yet reached, outlined */
+  if(run&&nf){g.save();g.strokeStyle='rgba(255,255,255,.92)';const lw=Math.max(1.2,cs*.09),ins=gap/2+lw/2;g.lineWidth=lw;g.beginPath();for(let i=0;i<N;i++)if(fr[i])g.rect(ox+(i%Cn)*cs+ins,oy+((i/Cn)|0)*cs+ins,cs-2*ins,cs-2*ins);g.stroke();g.restore()}
   const ctr=i=>[ox+(i%Cn+.5)*cs,oy+(((i/Cn)|0)+.5)*cs];
-  if(GR.path){const P=GR.path,u=reduce?1:Math.min(1,(t-GR.pathT)/1.2),m=Math.max(1,Math.floor(u*(P.length-1))+1);g.save();g.lineJoin='round';g.lineCap='round';g.shadowColor='#fff';g.shadowBlur=12;g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=Math.max(2,cs*.28);
+  if(GR.path&&!run){const P=GR.path,u=reduce?1:Math.min(1,(t-GR.pathT)/.9),m=Math.max(1,Math.floor(u*(P.length-1))+1);g.save();g.lineJoin='round';g.lineCap='round';g.shadowColor='#fff';g.shadowBlur=12;g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=Math.max(2,cs*.26);
     g.beginPath();for(let k=0;k<m;k++){const q=ctr(P[k]);k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke();g.restore()}
-  for(const[i,col,lab]of[[GR.src,C.yellow,'S'],[GR.dst,PINK,'G']]){const q=ctr(i),r=Math.max(5,cs*.36);g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=14;g.beginPath();g.arc(q[0],q[1],r,0,7);g.fill();g.restore();
-    if(r>=7){g.fillStyle='#0b0c0e';g.font=`600 ${Math.round(r*1.1)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(lab,q[0],q[1]+.5);g.textBaseline='alphabetic'}}}
+  for(const[i,col,lab]of[[GR.src,C.yellow,'S'],[GR.dst,PINK,'G']]){const q=ctr(i),r=Math.max(8,cs*.4);g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=14;g.beginPath();g.arc(q[0],q[1],r,0,7);g.fill();g.restore();
+    g.lineWidth=2;g.strokeStyle='#0b0c0e';g.beginPath();g.arc(q[0],q[1],r,0,7);g.stroke();g.fillStyle='#0b0c0e';g.font=`700 ${Math.round(r*1.15)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(lab,q[0],q[1]+.5);g.textBaseline='alphabetic'}}
 const reqCL=raf(()=>{CL.view==='grid'?clDrawGrid():clDrawMap();clDrawChord();clRead()});
-const CLC=canv('#cl-c',()=>{if(CL.view==='grid'&&GR.pass&&!GR.flood&&!GR.mazed){const asp=CLC.h/CLC.w,R=Math.max(4,Math.min(64,Math.round(GR.C*asp)));if(R!==GR.R)clGridInit(GR.C)}reqCL()}),CLG=canv('#cl-g',()=>reqCL());
-function clSetView(v){CL.view=v;for(const b of $('#cl-view').children)b.classList.toggle('on',b.dataset.v===v);$('#cl-mapctl').hidden=v!=='map';$('#cl-gridctl').hidden=v!=='grid';const sg=$('#cl-stage');sg.classList.toggle('cl-grid',v==='grid');
-  if(v==='grid'){const pf=CLC.cv.parentNode;if(!pf.classList.contains('full'))sg.querySelectorAll(':scope>.pane').forEach(p=>{p.classList.toggle('full');p.classList.toggle('mini')});clStop();requestAnimationFrame(()=>{if(!GR.pass||GR.C!==sCLg.v){clGridInit(sCLg.v);clFlood('bfs')}CL.dirty=true})}
-  CL.X=null;CL.dirty=true}
-function clSetMode(m){CL.mode=m;for(const b of $('#cl-mode').children)b.classList.toggle('on',b.dataset.m===m);$('#cl-pal').hidden=m!=='paint';
-  $('#cl-help').textContent=m==='paint'?'Pick a color, then tap countries. Borders between two countries of the same color glow red.':'Tap empty ground to found a country, drag a white dot to move its capital, tap a dot to remove it. Each country is everything closer to its capital than to any other: a Voronoi map.'+(CL.irr?' Irregular borders then roughen and bend every border, like rivers and ridges, without changing who borders whom.':'');CL.dirty=true}
+/* the map's canvases draw on the CPU: their soft glows are cheap there, and a busy or reset GPU can neither stall them nor drop their pixels */
+for(const id of['#cl-c','#cl-g'])$(id).getContext('2d',{willReadFrequently:true});
+const CLC=canv('#cl-c',()=>{if(CL.view==='grid'&&GR.pass&&!GR.mazed){const asp=CLC.h/CLC.w,R=Math.max(4,Math.min(64,Math.round(GR.C*asp)));if(R!==GR.R){clGridInit(GR.C);clFlood(GR.kind,true)}}reqCL()}),CLG=canv('#cl-g',()=>reqCL());
+for(const c of[CLC.cv,CLG.cv]){c.addEventListener('contextlost',clLost);c.addEventListener('contextrestored',clLost)}
+function clBtns(){const P=CL.play,F=GR.flood,grid=CL.view==='grid',last=P?P.name:CL.done&&CL.done.name;
+  $('#cl-skip').hidden=!(grid?clGRunning():!!P);$('#cl-clear').hidden=grid;
+  for(const b of $('#cl-algs').children)b.classList.toggle('on',b.dataset.a===last);
+  for(const b of $('#cl-floods').children)b.classList.toggle('on',!!F&&b.dataset.f===F.kind)}
+function clSetView(v){if(v!=='grid'&&v!=='map')return;CL.view=v;const g=v==='grid';for(const b of $('#cl-view').children)b.classList.toggle('on',b.dataset.v===v);
+  sCLv.set(CL.spd[v],true);CL.rate=CLRATE[CL.spd[v]-1];$('#cl-mapctl').hidden=g;$('#cl-gridctl').hidden=!g;$('#cl-mapbar').hidden=g;$('#cl-gridbar').hidden=!g;const sg=$('#cl-stage');sg.classList.toggle('cl-grid',g);
+  $('#cl-intro').textContent=g?'A grid is a graph too. Breadth-first search finds the route from S to G with the fewest steps; Dijkstra’s algorithm finds the cheapest one when some squares cost more to cross.':'Color every country so that two countries sharing a border never get the same color. On a flat map, four colors are always enough.';
+  if(g){const pf=CLC.cv.parentNode;if(!pf.classList.contains('full'))sg.querySelectorAll(':scope>.pane').forEach(p=>{p.classList.toggle('full');p.classList.toggle('mini')});if(CL.play)clFinish();
+    requestAnimationFrame(()=>{if(!GR.pass||GR.C!==sCLg.v){clGridInit(sCLg.v);clFlood(GR.kind,reduce)}CL.dirty=true})}
+  clTouchAction();clSpdShow();clBtns();CL.X=null;CL.dirty=true}
+function clSpdShow(){$('#cl-spd').hidden=CL.view==='map'&&CL.mode!=='auto'}
+function clHelp(){const m=CL.mode;$('#cl-help').innerHTML=m==='paint'?`Tap a country to paint it <b>${CL.brush<0?'blank':CLNAME[CL.brush]}</b>. Neighbors that share a color get a red border.`:
+  m==='seeds'?'Tap empty ground to add a country. Drag a white dot (a capital) to move it, or tap it to remove the country. Each country is the land nearest its capital.':'Pick an algorithm and watch it color the map, step by step.';CL.dirty=true}
+/* when taps do nothing on the map, let a finger scroll the page through it */
+function clTouchAction(){$('#cl-stage').style.touchAction=CL.view==='map'&&CL.mode==='auto'?'pan-y':''}
+function clSetMode(m){if(m!=='auto'&&m!=='paint'&&m!=='seeds')return;if(m!=='auto'&&CL.play)clFinish();CL.mode=m;for(const b of $('#cl-mode').children)b.classList.toggle('on',b.dataset.m===m);
+  $('#cl-pal').hidden=m!=='paint';$('#cl-algs').hidden=m!=='auto';clSpdShow();clHelp();clTouchAction();CL.dirty=true}
 /* ---- pointer ---- */
 function clToDomain(p){const X=CL.X;if(!X)return null;const x=(p[0]-X.ox)/X.s,y=(p[1]-X.oy)/X.s;if(CL.torus)return[clMod(x),clMod(y)];if(x<0||y<0||x>CL.A||y>1)return null;return[x,y]}
 /* which drawn country contains domain point d (torus copies included); falls back to the nearest capital before warping */
@@ -3064,56 +3137,72 @@ function clHit(d){const V=CL.vor;if(!V||!d)return -1;const sh=CL.torus?CLOFF:[[0
 function clCount(d){const V=CL.vor;let n=0;const sh=CL.torus?CLOFF:[[0,0]];for(const c of V.cells)for(const[a,e]of sh)if(clInPoly(c.W,d[0]+a,d[1]+e))n++;return n}
 function clUnwarpD(d){if(!CL.irr||!CL.warp)return d;const u=clUnwarp(CL.warp,d);return CL.torus?[clMod(u[0]),clMod(u[1])]:[Math.min(CL.A,Math.max(0,u[0])),Math.min(1,Math.max(0,u[1]))]}
 function clNearest(d,plain){const D=plain||!CL.vor?clDomain():CL.vor.cells.map(c=>c.cap);let b=-1,bd=Infinity;D.forEach((q,i)=>{let dx=Math.abs(q[0]-d[0]),dy=Math.abs(q[1]-d[1]);if(CL.torus){dx=Math.min(dx,1-dx);dy=Math.min(dy,1-dy)}const e=dx*dx+dy*dy;if(e<bd){bd=e;b=i}});return[b,Math.sqrt(bd)]}
-function clPaint(i,c){if(!(i>=0&&i<CL.seeds.length)||!Number.isInteger(c)||c<-1||c>=CLPAL.length)return false;if(CL.col[i]!==c){CL.col[i]=c;CL.flash.set(i,{t:CL.t,k:'set'});CL.tileDirty=true;CL.dirty=true;CL.msg=''}return true}
+function clPaint(i,c){if(!(i>=0&&i<CL.seeds.length)||!Number.isInteger(c)||c<-1||c>=CLPAL.length)return false;if(CL.col[i]!==c){CL.col[i]=c;CL.flash.set(i,{t:CL.t,k:'set'});CL.done=null;CL.msg='';clTouch();clBtns()}return true}
+function clNudge(){const el=$('#cl-mode');el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge');CL.msg='To color countries yourself, switch to Paint.';CL.dirty=true}
 {const cv=CLC.cv;let dr=null;
-  cv.addEventListener('pointerdown',e=>{if(!CL.inited)return;cv.setPointerCapture(e.pointerId);const p=pos(CLC,e);
-    if(CL.view==='grid'){clGridTap(p);dr={grid:true};return}
-    if(!cv.parentNode.classList.contains('full'))return;clStop();const d=clToDomain(p);if(!d){dr=null;return}
+  cv.addEventListener('pointerdown',e=>{if(!CL.inited)return;const p=pos(CLC,e);
+    if(CL.view==='grid'){cv.setPointerCapture(e.pointerId);dr={grid:true};clGridTap(p,true);return}
+    if(!cv.parentNode.classList.contains('full')){dr=null;return}
+    if(CL.mode==='auto'){dr={auto:true,p};return}
+    cv.setPointerCapture(e.pointerId);const d=clToDomain(p);if(!d){dr=null;return}if(CL.play)clFinish();
     if(CL.mode==='paint'){dr={paint:true};clPaint(clHit(d),CL.brush);return}
-    const[i,dist]=clNearest(d);dr=i>=0&&dist*CL.X.s<18?{i,p,moved:false}:{add:d,p,moved:false}});
+    const[i,dist]=clNearest(d);dr=i>=0&&dist*CL.X.s<(e.pointerType==='touch'?22:16)?{i,p,moved:false}:{add:d,p,moved:false}});
   cv.addEventListener('pointermove',e=>{if(!dr)return;const p=pos(CLC,e);
-    if(dr.grid){clGridTap(p);return}
+    if(dr.grid){clGridTap(p,false);return}
+    if(dr.auto){if(Math.hypot(p[0]-dr.p[0],p[1]-dr.p[1])>8)dr=null;return}
     if(dr.paint){const d=clToDomain(p);if(d)clPaint(clHit(d),CL.brush);return}
     if(Math.hypot(p[0]-dr.p[0],p[1]-dr.p[1])>5)dr.moved=true;
     if(dr.i!=null&&dr.moved){const X=CL.X;let u=(p[0]-X.ox)/X.s,v=(p[1]-X.oy)/X.s;if(CL.torus){u=clMod(u);v=clMod(v)}else{u=Math.min(CL.A,Math.max(0,u));v=Math.min(1,Math.max(0,v))}[u,v]=clUnwarpD([u,v]);if(!CL.torus)u=Math.min(1,Math.max(0,u/CL.A));
-      const S=CL.seeds.slice();S[dr.i]=[u,v];if(!S.some((q,k)=>k!==dr.i&&Math.hypot(q[0]-u,q[1]-v)<1e-6)){CL.seeds=S;clRebuild()}}});
-  const up=e=>{if(!dr)return;const d=dr;dr=null;if(d.grid||d.paint)return;
-    if(d.add&&!d.moved){const a=clUnwarpD(d.add),u=CL.torus?a[0]:a[0]/CL.A,v=a[1];if(CL.seeds.length<400&&!CL.seeds.some(q=>Math.hypot(q[0]-u,q[1]-v)<1e-6)){CL.seeds.push([u,v]);CL.K7=false;clRebuild();CL.msg=''}}
-    else if(d.i!=null&&!d.moved&&CL.seeds.length>2){CL.seeds.splice(d.i,1);CL.col.splice(d.i,1);CL.K7=false;clRebuild();CL.msg=''}};
+      const S=CL.seeds.slice();S[dr.i]=[u,v];if(!S.some((q,k)=>k!==dr.i&&Math.hypot(q[0]-u,q[1]-v)<1e-6)){CL.seeds=S;CL.done=null;clRebuild()}}});
+  const up=e=>{if(!dr)return;const d=dr;dr=null;if(d.grid||d.paint)return;if(d.auto){clNudge();return}
+    if(d.add&&!d.moved){const a=clUnwarpD(d.add),u=CL.torus?a[0]:a[0]/CL.A,v=a[1];
+      if(CL.seeds.length>=400)CL.msg='This map holds at most 400 countries.';
+      else if(!CL.seeds.some(q=>Math.hypot(q[0]-u,q[1]-v)<1e-6)){CL.seeds.push([u,v]);CL.K7=false;CL.done=null;clRebuild();CL.msg=''}}
+    else if(d.i!=null&&!d.moved){if(CL.seeds.length>2){CL.seeds.splice(d.i,1);CL.col.splice(d.i,1);CL.K7=false;CL.done=null;clRebuild();CL.msg=''}else CL.msg='A map needs at least two countries.'}
+    CL.dirty=true};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{dr=null});
   /* no wheel zoom here, and the global double-tap zoom (a synthetic wheel) is ignored too: quick taps paint */
   cv.addEventListener('wheel',e=>{if(!e.isTrusted)e.preventDefault()},{passive:false})}
-function clGridTap(p){const{cs,ox,oy}=clGridGeom(CLC),x=Math.floor((p[0]-ox)/cs),y=Math.floor((p[1]-oy)/cs);if(x<0||y<0||x>=GR.C||y>=GR.R)return;const i=y*GR.C+x;
-  if(GR.tap==='src'){if(GR.src===i||i===GR.dst)return;GR.src=i;if(GR.flood){GR.flood=clFloodCalc(GR.flood.kind);GR.flood.t0=CL.t-99}}else{if(GR.dst===i||i===GR.src)return;GR.dst=i}
-  if(GR.path)clSolve();CL.dirty=true}
+/* a tap moves S (and runs the search again from there) or G (and traces the new route); a drag shows results at once */
+function clGridTap(p,first){const{cs,ox,oy}=clGridGeom(CLC),x=Math.floor((p[0]-ox)/cs),y=Math.floor((p[1]-oy)/cs);if(x<0||y<0||x>=GR.C||y>=GR.R)return;const i=y*GR.C+x;
+  if(GR.tap==='src'){if(GR.src===i||i===GR.dst)return;GR.src=i;clFlood(GR.kind,!first)}
+  else{if(GR.dst===i||i===GR.src)return;GR.dst=i;clRoute();GR.pathT=first?CL.t:CL.t-9}
+  CL.dirty=true}
 $('#cl-view').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clSetView(b.dataset.v)});
 $('#cl-surf').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.dataset.s==='torus')!==CL.torus)clSurface(b.dataset.s==='torus')});
 $('#cl-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clSetMode(b.dataset.m)});
-$('#cl-new').onclick=()=>{clStop();clNewMap(sCLn.v);CL.msg='A fresh map. Color it yourself (Paint), or let an algorithm try.'};
-$('#cl-clear').onclick=()=>{clStop();CL.col=CL.col.map(()=>-1);CL.tileDirty=true;CL.msg=''};
-$('#cl-dual').onclick=e=>{CL.dual=!CL.dual;e.currentTarget.textContent='Dual graph: '+(CL.dual?'on':'off');CL.dirty=true};
-function clIrr(on){CL.irr=!!on;const b=$('#cl-irr');b.textContent='Irregular borders: '+(CL.irr?'on':'off');b.classList.toggle('pri',CL.irr);if(CL.vor)clRebuild();clSetMode(CL.mode);return CL.irr}
+$('#cl-new').onclick=()=>{clStop();clNewMap(sCLn.v);CL.msg='A fresh map. Pick an algorithm, or switch to Paint and color it yourself.'};
+$('#cl-clear').onclick=()=>{clStop();CL.col=CL.col.map(()=>-1);CL.flash.clear();CL.done=null;CL.msg='';clTouch();clBtns()};
+$('#cl-skip').onclick=()=>{if(CL.view==='grid'){const F=GR.flood;if(F&&F.step<F.max){F.step=F.max;GR.pathT=CL.t}}else clFinish();clBtns();CL.dirty=true};
+$('#cl-dual').onclick=e=>{CL.dual=!CL.dual;e.currentTarget.textContent='Dual graph: '+(CL.dual?'on':'off');e.currentTarget.classList.toggle('pri',CL.dual);CL.dirty=true};
+function clIrr(on){CL.irr=!!on;const b=$('#cl-irr');b.textContent='Irregular borders: '+(CL.irr?'on':'off');b.classList.toggle('pri',CL.irr);if(CL.vor)clRebuild();clHelp();return CL.irr}
 $('#cl-irr').onclick=()=>clIrr(!CL.irr);
 $('#cl-algs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clAlgo(b.dataset.a,true)});
 $('#cl-k7').onclick=()=>clK7();
 $('#cl-floods').addEventListener('click',e=>{const b=e.target.closest('button');if(b)clFlood(b.dataset.f)});
-$('#cl-maze').onclick=()=>clMaze();$('#cl-solve').onclick=()=>clSolve();$('#cl-open').onclick=()=>{clGridOpen();GR.msg=''};
+$('#cl-maze').onclick=()=>clMaze();$('#cl-open').onclick=()=>{clGridOpen();clFlood(GR.kind)};
 $('#cl-tap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;GR.tap=b.dataset.t;for(const x of $('#cl-tap').children)x.classList.toggle('on',x===b);CL.dirty=true});
-loop(t=>{const dt=Math.min(.1,Math.max(0,(t-CL.last)/1000));CL.last=t;
-  if(!CL.inited){if(!$('#coloring').classList.contains('on')||!CLC.w)return;CL.inited=true;clSetMode('seeds');CL.A=Math.max(.4,Math.min(3,(CLC.w-12)/(CLC.h-12)));clNewMap(sCLn.v,1);clAlgo('kempe',true)}
-  if(!active('coloring'))return;CL.t+=dt;let any=CL.dirty||CL.flash.size>0||!!CL.chain;
-  if(CL.play){clStep(dt);any=true}
-  if(CL.view==='map'&&clStats().conf)any=true;
-  if(CL.view==='grid'){if(GR.carve){const c=GR.carve,rate=c.ev.length/Math.max(.5,clDur()*1.6);c.acc+=dt*rate;const k=Math.floor(c.acc);c.acc-=k;if(k)clCarve(k);any=true}
-    if(GR.flood&&CL.t-GR.flood.t0<clDur()+.2)any=true;if(GR.path&&CL.t-GR.pathT<1.3)any=true}
+loop(t=>{const dt=Math.min(1,Math.max(0,(t-CL.last)/1000));CL.last=t;CL.frames=(CL.frames||0)+1;
+  if(!CL.inited){if(!$('#coloring').classList.contains('on')||!CLC.w)return;CL.inited=true;clSetMode('auto');clSetView('map');CL.A=Math.max(.4,Math.min(3,(CLC.w-12)/(CLC.h-12)));clNewMap(sCLn.v,1);clAlgo('kempe',!reduce)}
+  if(!active('coloring'))return;let any=clAdvance(dt)||CL.dirty||CL.flash.size>0||!!CL.chain||CL.stuck>=0;
+  if(CL.view==='map'&&clStats().conf)any=true;if(CL.view==='grid'&&GR.path&&CL.t-GR.pathT<1)any=true;
   if(any){CL.dirty=false;reqCL()}});
+/* move time forward by dt seconds at the current rate: the run in the current view advances exactly rate × dt steps */
+function clAdvance(dt){CL.t+=dt;
+  if(CL.view==='map'){if(CL.play){clStep(dt);return true}return false}
+  const F=GR.flood;if(F&&F.step<F.max){F.step=Math.min(F.max,F.step+dt*CL.rate);if(F.step>=F.max){GR.pathT=CL.t;clBtns()}return true}return false}
+/* the time since the last frame, taken now: a new run, or a new speed, starts its clock here, so earlier time is not counted at the new rate */
+function clClock(){const now=performance.now(),dt=Math.min(1,Math.max(0,(now-CL.last)/1000));CL.last=now;return dt}
 window.mathExplorer=Object.assign(window.mathExplorer||{},{coloring:{
-  state:()=>{const s=clStats(),V=CL.vor;return{view:CL.view,torus:CL.torus,n:CL.seeds.length,borders:clEdges(),colors:CL.col.slice(),used:s.used,conflicts:s.conf,uncolored:s.unc,playing:!!CL.play,irregular:CL.irr,adj:V?V.adj.map(a=>a.slice()):[],areas:V?V.cells.map(c=>c.Wa):[],voronoiAreas:V?V.cells.map(c=>c.area):[]}},
+  state:()=>{const s=clStats(),V=CL.vor,P=CL.play;return{view:CL.view,mode:CL.mode,torus:CL.torus,n:CL.seeds.length,borders:clEdges(),colors:CL.col.slice(),used:s.used,conflicts:s.conf,uncolored:s.unc,playing:!!P,alg:P?P.name:CL.done?CL.done.name:null,step:P?P.i:0,steps:P?P.ev.length:0,rate:CL.rate,irregular:CL.irr,dbg:{renders:CL.renders||0,lost:CL.lost||0,frames:CL.frames||0,inited:CL.inited,t:+CL.t.toFixed(2),w:CLC.w,h:CLC.h,active:active('coloring'),hidden:document.hidden,reduce,play:P?{i:P.i,acc:+P.acc.toFixed(2),wait:+P.wait.toFixed(2),n:P.ev.length}:null},adj:V?V.adj.map(a=>a.slice()):[],areas:V?V.cells.map(c=>c.Wa):[],voronoiAreas:V?V.cells.map(c=>c.area):[]}},
   irregular:on=>clIrr(on),geom:()=>{const V=CL.vor;return V?V.cells.map(c=>({W:c.W.map(p=>p.slice()),cap:c.cap.slice(),lp:c.lp.slice(),E:c.E.map(e=>({j:e.j,o:CLOFF[e.o],lab:e.lab,pts:e.pts.map(p=>p.slice())}))})):[]},
-  pick:(x,y)=>clHit([x,y]),cover:(x,y)=>clCount([x,y]),
+  pick:(x,y)=>clHit([x,y]),cover:(x,y)=>clCount([x,y]),palette:()=>CLPAL.slice(),
   setSeeds:(pts,torus)=>clSetSeeds(pts,torus),newMap:(n,seed,torus)=>{clStop();if(torus!==undefined)clSurface(!!torus,true);return clNewMap(n,seed)},
-  solve:a=>{const r=clAlgo(a,false);return r?CL.col.slice():null},paint:(i,c)=>{clStop();return clPaint(i,c)},screen:(i,capital)=>{const X=CL.X,V=CL.vor;if(!X||!V||!V.cells[i])return null;let[x,y]=capital?V.cells[i].cap:V.cells[i].lp;if(CL.torus){x=clMod(x);y=clMod(y)}const r=CLC.cv.getBoundingClientRect();return[r.left+X.ox+x*X.s,r.top+X.oy+y*X.s]},k7:()=>{clK7();return CL.seeds.length},
-  grid:()=>{const F=GR.flood;return{C:GR.C,R:GR.R,passages:GR.npass,mazed:GR.mazed,carving:!!GR.carve,reached:F?F.reached:0,max:F?F.max:0,kind:F?F.kind:null,path:GR.path?GR.path.slice():null,src:GR.src,dst:GR.dst}}}});
+  solve:a=>{const r=clAlgo(a,false);return r?CL.col.slice():null},run:a=>!!clAlgo(a,true),skip:()=>{$('#cl-skip').onclick();return true},paint:(i,c)=>{clStop();return clPaint(i,c)},
+  screen:(i,capital)=>{const X=CL.X,V=CL.vor;if(!X||!V||!V.cells[i])return null;let[x,y]=capital?V.cells[i].cap:V.cells[i].lp;if(CL.torus){x=clMod(x);y=clMod(y)}const r=CLC.cv.getBoundingClientRect();return[r.left+X.ox+x*X.s,r.top+X.oy+y*X.s]},k7:()=>{clK7();return CL.seeds.length},
+  tilePix:i=>{const V=CL.vor,X=CL.X;if(!CL.tg||!V||!X||!V.cells[i])return null;const p=V.cells[i].lp,d=CLC.dpr;return[...CL.tg.getImageData(Math.round(p[0]*X.s*d),Math.round(p[1]*X.s*d),1,1).data]},
+  flood:(kind,instant)=>{clFlood(kind,!!instant);return GR.flood?GR.flood.max:0},
+  grid:()=>{const F=GR.flood;return{C:GR.C,R:GR.R,passages:GR.npass,mazed:GR.mazed,carving:!!GR.carve,reached:F?F.reached:0,max:F?F.max:0,kind:F?F.kind:null,step:F?Math.floor(F.step+1e-9):0,running:clGRunning(),frontier:GR.fr.frontier,path:GR.path?GR.path.slice():null,src:GR.src,dst:GR.dst}}}});
 /* ================= DUALITY ================= */
 const DU={view:'vor',sub:'pp',seeds:[],vel:[],geo:null,tp:[.12,.08],sel:-1,tap:'add',cells:true,del:true,allc:false,drift:false,V:cview(0,0,1.08),dup:0,ly:.62,lp:.6,
   q:[1,0,0,0],h:0,sx:0,sy:0,gyaw:.6,gpitch:.38,gz:1,spin:false,probe:[.9,.55],PV:cview(0,0,3.4),
