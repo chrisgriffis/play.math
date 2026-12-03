@@ -44,7 +44,11 @@ Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/)
   re-rooting to 64 digits. Trace x and y, see |x - y|_p, animate sequences.
 - Collatz family: T(n) = n/d if d | n else q*n + c. Seaweed tree per cycle, cycle census,
   orbit chart (steps counted to the cycle's smallest member, so 27 reaches 1 after 111 steps). Slider
-  stretches where most orbits escape are grayed out.
+  stretches where most orbits escape are grayed out. The tree zooms and pans (wheel about the cursor, pinch,
+  drag; double-tap, double-click or Reset view to fit); labels stay at screen size, and Regrow replays the
+  growth at the current view. Tumble: pick a start (field, slider or 27 / 97 / 871) and its orbit plays step by
+  step on the chart and as a marker on the tree, under the current rule, ending in a named cycle, at 10^15 or at
+  the step limit. User-started, so it plays under reduced motion too (faster); Play / Pause / Replay and a speed slider.
 - Polynomial roots: three views of f(z) = c. Roots: drag c (or a root) around branch points and watch
   roots permute (monodromy). Riemann surface: the n roots stacked over a disc of c (height Re z or Im z,
   colored by sheet or arg), built by step-controlled continuation on a polar mesh, cut along rays from the
@@ -58,8 +62,12 @@ Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/)
 - Newton fractal: draggable roots, relaxed step a (unstable region grayed), seed tracing.
 - Times tables: N points on a circle, join k to m*k mod N. The readout names the envelope (cardioid, nephroid,
   epicycloid with m - 1 cusps) only while m is small compared with N, and explains the moire otherwise.
-- Game of Life: paint, stamp patterns (glider, gun, pulsar, ...), random fill with density. Hard edges by default
-  (on the wrapped torus the Gosper gun's own gliders come back and wreck it); Wrap edges is one tap away.
+  Opening the tab starts Play m on its own, easing in from the current m (not under reduced motion); it pauses
+  off-tab and resumes on return, and any touch of the multiplier stops it. A user's Play runs under reduced motion too, faster.
+- Game of Life: paint, stamp patterns (glider, gun, pulsar, ...), random fill with density. Opens on a random soup
+  (35% alive, 100 cells wide) on wrapped edges, so it stays lively, and runs on its own when the tab opens (not under
+  reduced motion; a user's Run always runs); it pauses off-tab. Hard edges is one tap away, for the Gosper gun
+  (on the torus the gun's own gliders come back and wreck it).
   Mega demos (HashLife): Life in Life (OTCA metapixel galaxy, from Golly, GPL-2.0) and
   Lisp in Life (Hikaru Ikuta, MIT), vendored in site/patterns/ with credits and licenses.
   A second "Fast engine (HashLife)" runs an infinite plane, skipping 2^j generations per
