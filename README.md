@@ -95,14 +95,16 @@ Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/)
   recomputed every few steps; the marble is theta at its true loss, the trail earlier weights.
   Terrain: glowing marbles run gradient descent (learning rate,
   momentum) on a shaded 3D loss terrain with contours (Gaussian potholes with saddles and a ridge,
-  Rosenbrock's banana, a saddle, the real loss of the tiny net y = w2 tanh(w1 x), and Your net: the
-  Network view's mini-terrain slice, opened full size with the network's marble at its weights); tap to drop,
+  Rosenbrock's banana, a saddle, and the real loss of the tiny net y = w2 tanh(w1 x)); tap to drop,
   Rain for a swarm, readout counts marbles per minimum. Random (a preset) scatters 1-24 potholes
   (the Potholes slider), kept apart so each holds its own minimum. Animation speed is in steps per
   second (frame-rate independent, with marbles gliding between steps). Flatten to 2D morphs the terrain into the
   top-down contour map with -grad L arrows while the camera turns to look straight down. Inset: the
   tiny net's forward values and chain-rule gradients (checked against finite differences), or
-  loss-per-step curves. The Network view opens with 4 hidden layers of 4 at 4x speed; Untangle opens with 4 layers. Untangle: a tanh network trained live by backprop on spirals, rings or XOR;
+  loss-per-step curves. The Network view opens with 4 hidden layers of 4 at 4x speed and has three views in three places:
+  the network, the data and the loss slice (a live 2D slice of its loss landscape through the starting and current
+  weights) each fill the main view or one of two insets; each inset's swap button trades it with the main view, and
+  the controls regroup to match. Untangle opens with 4 layers. Untangle: a tanh network trained live by backprop on spirals, rings or XOR;
   the plane and a grid are deformed layer by layer ((1 - t) x + t layer(x)) until a line splits
   the classes. Rings stay stuck at width 2; "Width 3 (lift)" separates them with a plane.
 

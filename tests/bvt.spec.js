@@ -2943,15 +2943,15 @@ test('network: deep nets learn XOR, the circle and the spiral at the η their de
   await expect(page.locator('#bp-read')).not.toContainText('1 examples');
 });
 
-test('network: the mini terrain is an honest, finite slice whose marble rolls as the net trains; tapping it opens the Terrain view', async ({ page }) => {
+test('network: the loss slice is an honest, finite slice whose marble rolls as the net trains, and it never covers the network', async ({ page }) => {
   test.setTimeout(120000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await go(page, 'backprop');
   await ntApi(page, n => n.set({ data: 'xor', layers: 3, hidden: 4, seed: 2, running: false }));
-  const mt = page.locator('#bp-mt');
+  const mt = page.locator('#bp-slp');
   await expect(mt).toBeVisible();
-  await expect(mt).toHaveAttribute('aria-label', /2D slice of the loss landscape/);
-  expect(await mt.evaluate(e => getComputedStyle(e).cursor)).toBe('pointer');
+  await expect(mt).toHaveClass(/top/);
+  await expect(page.locator('#bp-mtc')).toHaveAttribute('aria-label', /2D slice of the network's loss landscape/);
   const r = await ntApi(page, n => { const s0 = n.slice(true); n.train(400); const s1 = n.slice(true); n.train(1500); const s2 = n.slice(true); return { s0, s1, s2 }; });
   for (const s of [r.s0, r.s1, r.s2]) {
     expect(s.n).toBe(21);
@@ -2978,54 +2978,79 @@ test('network: the mini terrain is an honest, finite slice whose marble rolls as
     const over = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
     expect(box.x >= fig.x && box.y >= fig.y && box.x + box.width <= fig.x + fig.width + 0.5 && box.y + box.height <= fig.y + fig.height + 0.5, 'inside the viewer').toBe(true);
     expect(over(box, ins), 'clear of the inset').toBe(false);
-    expect(over(box, sw), 'clear of the swap button').toBe(false);
+    expect(over(box, sw), 'clear of the bottom swap button').toBe(false);
     const pts = await ntApi(page, n => { const S = n.state().sizes, out = []; for (let l = 1; l < S.length; l++) for (let j = 0; j < S[l]; j++) for (let i = 0; i < S[l - 1]; i++) out.push(n.edgeScreen(l, j, i, 0), n.edgeScreen(l, j, i, 1)); return out; });
     expect(pts.length).toBe(2 * st.params - 2 * st.sizes.slice(1).reduce((a, b) => a + b, 0));
     for (const q of pts) expect(hit(box, q[0], q[1], 12), `${k}×${h}: no node under the mini terrain`).toBe(false);
   }
-  // hidden when the network is in the small pane
-  await page.click('#backprop .swap');
-  await expect(mt).toBeHidden();
-  await page.click('#backprop .swap');
-  await expect(mt).toBeVisible();
-  await mt.click();
-  await expect.poll(() => page.evaluate(() => window.mathExplorer.backprop.state().mode)).toBe('ter');
-  await expect(page.locator('#bp-mode [data-m=ter]')).toHaveClass(/on/);
-  await expect(page.locator('#bp-mode [data-m=ter]')).toHaveText('Terrain');
-  await expect(page.locator('#bp-mode')).not.toContainText('Marbles');
+});
+
+test('network: three views in three places: each swap trades the main view with its inset, the slice stays live wherever it is, and Terrain keeps its own marbles', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  const slots = () => ntApi(page, n => n.slots());
+  const ids = () => page.$$eval('#bp-ngrps > .bp-grp', a => a.map(e => e.id));
+  await ntApi(page, n => n.set({ data: 'xor', layers: 2, hidden: 4, seed: 3, running: false }));
+  expect(await slots()).toEqual({ main: 'net', bottom: 'data', top: 'slice' });
+  await expect(page.locator('#bp-stage .swap-t:visible')).toHaveCount(1);
+  // top ⇄: the slice becomes the main view, the network the top inset
+  await page.locator('#bp-stage .pane.top .swap-t').click();
+  await expect.poll(slots).toEqual({ main: 'slice', bottom: 'data', top: 'net' });
+  await expect.poll(ids).toEqual(['bp-g-sl', 'bp-g-tr', 'bp-g-net', 'bp-g-data']);
+  await expect(page.locator('#bp-g-sl h3')).toContainText('main view');
+  await expect(page.locator('#bp-g-net h3')).toContainText('top inset');
+  await expect(page.locator('#bp-g-data h3')).toContainText('bottom inset');
+  for (const p of await page.$$('#bp-stage > .pane')) {
+    const st = await p.evaluate(e => [e.className, e.style.left, e.style.width]);
+    if (!/top/.test(st[0])) expect(st.slice(1), 'only the top inset keeps a placed position').toEqual(['', '']);
+  }
+  // the big slice is the finer grid and stays in lockstep: training moves its marble and re-slices
+  await expect.poll(async () => (await ntApi(page, n => n.slice())).n, { timeout: 10000 }).toBe(33);
+  const k0 = await ntApi(page, n => n.slice());
+  await ntApi(page, n => { n.train(600); return true; });
+  await expect.poll(async () => (await ntApi(page, n => n.slice())).key, { timeout: 10000 }).not.toBe(k0.key);
+  const k1 = await ntApi(page, n => n.slice());
+  expect(k1.finite).toBe(true);
+  expect(Math.hypot(k1.marble[0] - k0.marble[0], k1.marble[1] - k0.marble[1]), 'the marble moved with the weights').toBeGreaterThan(1e-3);
+  // drag orbits it and Reset view restores it
+  const cb = await page.locator('#bp-mtc').boundingBox(), v0 = await ntApi(page, n => n.sliceView());
+  await page.mouse.move(cb.x + cb.width * .4, cb.y + cb.height * .5); await page.mouse.down(); await page.mouse.move(cb.x + cb.width * .4 + 90, cb.y + cb.height * .5 + 30, { steps: 6 }); await page.mouse.up();
+  const v1 = await ntApi(page, n => n.sliceView());
+  expect(v1.yaw).not.toBeCloseTo(v0.yaw, 3);
+  await page.click('#bp-slreset');
+  expect((await ntApi(page, n => n.sliceView())).yaw).toBeCloseTo(v0.yaw, 9);
+  // bottom ⇄ then trades the slice with the data; top ⇄ brings the network back over the data
+  await page.click('#bp-stage > .swap');
+  await expect.poll(slots).toEqual({ main: 'data', bottom: 'slice', top: 'net' });
+  await expect.poll(ids).toEqual(['bp-g-data', 'bp-g-tr', 'bp-g-net', 'bp-g-sl']);
+  await expect.poll(async () => (await ntApi(page, n => n.slice())).n, { timeout: 10000 }).toBe(21);
+  await page.locator('#bp-stage .pane.top .swap-t').click();
+  await expect.poll(slots).toEqual({ main: 'net', bottom: 'slice', top: 'data' });
+  // the data in the main view keeps clear of both insets
+  await page.click('#bp-stage > .swap');
+  await expect.poll(slots).toEqual({ main: 'slice', bottom: 'net', top: 'data' });
+  await page.locator('#bp-stage .pane.top .swap-t').click();
+  await expect.poll(slots).toEqual({ main: 'data', bottom: 'net', top: 'slice' });
+  await page.waitForTimeout(300);
+  const pl = await ntApi(page, n => [n.planeScreen(-1.45, 1.45), n.planeScreen(1.45, 1.45), n.planeScreen(1.45, -1.45), n.planeScreen(-1.45, -1.45)]);
+  for (const sel of ['#bp-stage > .pane.top', '#bp-stage > .pane.mini']) {
+    const r = await page.locator(sel).boundingBox();
+    for (const q of pl) expect(q[0] > r.x && q[0] < r.x + r.width && q[1] > r.y && q[1] < r.y + r.height, `${sel} covers a corner of the data plane`).toBe(false);
+  }
+  // the slice belongs to the Network view: Terrain opens on its own marbles, the slice hidden, and coming back restores the layout
+  await page.click('#bp-mode [data-m=ter]');
+  const ts = await bpState(page);
+  expect(ts.preset).toBe('pot');
+  expect(ts.n).toBeGreaterThan(1);
+  await expect(page.locator('#bp-pre button')).toHaveCount(5);
+  await expect(page.locator('#bp-slp')).toBeHidden();
   await expect(page.locator('#bp-c-ter')).toBeVisible();
-  await expect(page.locator('#bp-capm')).toHaveText('the terrain');
-  await expect(mt).toBeHidden();
-  // it opens the same slice, not another terrain (re-opened here in one task, before the marble rolls): the network's marble sits at θ, at (close to) its true loss, on a finite surface
-  const yn = await page.evaluate(() => { const m = window.mathExplorer.backprop; m.mode('net'); document.querySelector('#bp-mt').click(); const s = m.state(), sl = m.net.slice(); m.mode('ter'); return { s, sl }; });
-  expect(yn.s.preset).toBe('mine');
-  expect(yn.s.name).toBe('Your network');
-  await expect(page.locator('#bp-pre [data-p=mine]')).toHaveClass(/on/);
-  expect(yn.s.n, 'just the network marble').toBe(1);
-  const nm = yn.s.marbles[0];
-  expect(nm.w.every(Number.isFinite) && Number.isFinite(nm.L)).toBe(true);
-  expect(Math.abs(nm.L - yn.sl.loss), 'its height is the network loss').toBeLessThan(0.02 + 0.05 * yn.sl.loss);
-  expect(Math.hypot(nm.w[0] - yn.sl.marble[0], nm.w[1] - yn.sl.marble[1]), 'at the same point of the plane').toBeLessThan(0.05 * (yn.sl.a[1] - yn.sl.a[0]) + 1e-9);
-  await expect(page.locator('#bp-read')).toContainText('Your network');
-  await expect(page.locator('#bp-read')).toContainText('white ring is the starting weights');
-  // and it rolls downhill, finite
-  await expect.poll(async () => (await bpState(page)).steps, { timeout: 15000 }).toBeGreaterThan(5);
-  const ys = await bpState(page);
-  expect(ys.marbles[0].L).toBeLessThanOrEqual(nm.L + 1e-9);
-  // the preset button rebuilds it from the current network; other presets still rain marbles
-  await page.click('#bp-pre [data-p=pot]');
-  expect((await bpState(page)).n).toBeGreaterThan(1);
-  await page.click('#bp-pre [data-p=mine]');
-  expect((await bpState(page)).preset).toBe('mine');
-  expect((await bpState(page)).n).toBe(1);
-  // 'mar' still works as an old name for the view
+  await page.click('#bp-mode [data-m=net]');
+  await expect.poll(slots).toEqual({ main: 'data', bottom: 'net', top: 'slice' });
+  await expect(page.locator('#bp-slp')).toBeVisible();
+  // 'mar' still works as an old name for the Terrain view
   expect(await page.evaluate(() => { const m = window.mathExplorer.backprop; m.mode('net'); m.mode('mar'); return m.state().mode; })).toBe('ter');
-  // keyboard: focus and Enter
-  await page.evaluate(() => window.mathExplorer.backprop.mode('net'));
-  await expect(mt).toBeVisible();
-  await mt.focus();
-  await page.keyboard.press('Enter');
-  await expect.poll(() => page.evaluate(() => window.mathExplorer.backprop.state().mode)).toBe('ter');
 });
 
 test('network: rapid slider changes, the deepest and widest nets, and extreme η never give NaN', async ({ page }) => {
@@ -3107,29 +3132,30 @@ test('terrain: η label matches the readout after presets; a stale "flew off" no
   for (const q of mins) expect(q.s[0] > ins.x - 6 && q.s[0] < ins.x + ins.width + 6 && q.s[1] > ins.y - 6 && q.s[1] < ins.y + ins.height + 6, `minimum ${q.lab} is not under the inset`).toBe(false);
 });
 
-test('network: the controls come in Network, Training and Data groups that follow the swap', async ({ page }) => {
+test('network: the controls come in Network, Training, Loss slice and Data groups that follow the swaps', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await go(page, 'backprop');
   const ids = () => page.$$eval('#bp-ngrps > .bp-grp', a => a.map(e => e.id));
   const heads = () => page.$$eval('#bp-ngrps > .bp-grp h3 .gn', a => a.map(e => e.textContent));
-  expect(await ids(), 'the network fills the viewer, so its group comes first').toEqual(['bp-g-net', 'bp-g-tr', 'bp-g-data']);
-  expect(await heads()).toEqual(['Network', 'Training', 'Data']);
+  expect(await ids(), 'the network fills the viewer, so its group comes first; then the top inset, then the bottom one').toEqual(['bp-g-net', 'bp-g-tr', 'bp-g-sl', 'bp-g-data']);
+  expect(await heads()).toEqual(['Network', 'Training', 'Loss slice', 'Data']);
   await expect(page.locator('#bp-g-net h3')).toContainText('main view');
-  await expect(page.locator('#bp-g-data h3')).toContainText('inset');
-  for (const [g, sel] of [['net', '#bp-nk'], ['net', '#bp-nh'], ['net', '#bp-nlr'], ['net', '#bp-nshuf'], ['tr', '#bp-nff'], ['tr', '#bp-npause'], ['tr', '#bp-nstep'], ['tr', '#bp-nspd'], ['data', '#bp-nd'], ['data', '#bp-ncls'], ['data', '#bp-nclr']])
+  await expect(page.locator('#bp-g-data h3')).toContainText('bottom inset');
+  await expect(page.locator('#bp-g-sl h3')).toContainText('top inset');
+  for (const [g, sel] of [['net', '#bp-nk'], ['net', '#bp-nh'], ['net', '#bp-nlr'], ['net', '#bp-nshuf'], ['tr', '#bp-nff'], ['tr', '#bp-npause'], ['tr', '#bp-nstep'], ['tr', '#bp-nspd'], ['data', '#bp-nd'], ['data', '#bp-ncls'], ['data', '#bp-nclr'], ['sl', '#bp-slreset']])
     await expect(page.locator(`#bp-g-${g} ${sel}`), `${sel} belongs to ${g}`).toHaveCount(1);
   await page.click('#backprop .swap');
-  await expect.poll(ids, 'the data plane fills the viewer, so Data comes first').toEqual(['bp-g-data', 'bp-g-tr', 'bp-g-net']);
-  expect(await heads()).toEqual(['Data', 'Training', 'Network']);
+  await expect.poll(ids, 'the data plane fills the viewer, so Data comes first').toEqual(['bp-g-data', 'bp-g-tr', 'bp-g-sl', 'bp-g-net']);
+  expect(await heads()).toEqual(['Data', 'Training', 'Loss slice', 'Network']);
   await expect(page.locator('#bp-g-data h3')).toContainText('main view');
-  await expect(page.locator('#bp-g-net h3')).toContainText('inset');
+  await expect(page.locator('#bp-g-net h3')).toContainText('bottom inset');
   for (const id of ['bp-nk', 'bp-nh', 'bp-nd', 'bp-nff', 'bp-nspd', 'bp-ncls']) await expect(page.locator('#' + id), 'moved, not copied').toHaveCount(1);
   await page.click('#bp-nd [data-d=circle]');
   expect((await ntApi(page, n => n.state())).data).toBe('circle');
   await setRange(page, 'bp-nk', 3);
   expect((await ntApi(page, n => n.state())).layers).toBe(3);
   await page.click('#backprop .swap');
-  await expect.poll(ids).toEqual(['bp-g-net', 'bp-g-tr', 'bp-g-data']);
+  await expect.poll(ids).toEqual(['bp-g-net', 'bp-g-tr', 'bp-g-sl', 'bp-g-data']);
   await expect(page.locator('#bp-g-net h3')).toContainText('main view');
 });
 
