@@ -2992,7 +2992,7 @@ function clTileBorder(g,X,vis,bw){g.beginPath();for(const[c,,tx,ty]of vis){c.W.f
   g.strokeStyle='rgba(4,7,14,.9)';g.lineWidth=Math.max(1.1,bw*.75);g.stroke();g.strokeStyle='rgba(235,242,255,.32)';g.lineWidth=Math.max(.5,bw*.22);g.stroke()}
 /* the map, one period, rendered to an offscreen canvas: a dark sea, each country a translucent wash with a glow of its color
    that is strongest at the border, like a political globe. When only colors change, only those countries are redrawn */
-function clRenderTile(st,X,full){const dpr=st.dpr,tw=Math.ceil(X.W*dpr),th=Math.ceil(X.H*dpr);let T=CL.tile;if(!T){T=CL.tile=document.createElement('canvas');CL.tg=T.getContext('2d');T.addEventListener('contextlost',clLost);T.addEventListener('contextrestored',clLost)}
+function clRenderTile(st,X,full){const dpr=st.dpr,tw=Math.ceil(X.W*dpr),th=Math.ceil(X.H*dpr);let T=CL.tile;if(!T){T=CL.tile=document.createElement('canvas');CL.tg=T.getContext('2d',{willReadFrequently:true});T.addEventListener('contextlost',clLost);T.addEventListener('contextrestored',clLost)}
   if(CL.tg.isContextLost&&CL.tg.isContextLost())return;if(CL.lostT){CL.lostT=false;full=true}
   if(T.width!==tw||T.height!==th){T.width=tw;T.height=th;full=true}const g=CL.tg,V=CL.vor,n=V.cells.length;g.setTransform(dpr,0,0,dpr,0,0);
   const offs=CL.torus?[[-1,-1],[-1,0],[-1,1],[0,-1],[0,0],[0,1],[1,-1],[1,0],[1,1]]:[[0,0]],bw=Math.max(1.05,Math.min(3.4,X.s*.0042)),vis=[];g.lineJoin='round';g.lineCap='round';
@@ -3007,7 +3007,7 @@ function clLink(g,X,L,a,b){const[i,j,ox,oy,m]=L,p=CL.vor.cells[i].lp,q=CL.vor.ce
   g.moveTo(P(p[0]),Q(p[1]));g.quadraticCurveTo(P(2*m[0]-(p[0]+qx)/2),Q(2*m[1]-(p[1]+qy)/2),P(qx),Q(qy))}
 function clDrawMap(){const st=CLC;if(!st.w||!CL.vor)return;const g=st.ctx,full=st.cv.parentNode.classList.contains('full');
   if(full&&!CL.torus){const A=Math.max(.4,Math.min(3,(st.w-12)/(st.h-12)));if(Math.abs(A-CL.A)/CL.A>.01){CL.A=A;clRebuild()}}
-  const X=clXf(st);{const geo=!CL.X||CL.X.s!==X.s||CL.X.W!==X.W||CL.tileGeo;if(geo||CL.tileDirty)clRenderTile(st,X,geo)}CL.X=X;const V=CL.vor,tiles=clTiles(st,X),t=CL.t;
+  const X=clXf(st);{const geo=!CL.X||CL.X.s!==X.s||CL.X.W!==X.W||CL.tileGeo||(CL.tg&&CL.tg.getImageData(0,0,1,1).data[3]===0);if(geo||CL.tileDirty)clRenderTile(st,X,geo)}CL.X=X;const V=CL.vor,tiles=clTiles(st,X),t=CL.t;
   g.globalCompositeOperation='source-over';g.globalAlpha=1;g.setLineDash([]);g.fillStyle='#07080b';g.fillRect(0,0,st.w,st.h);
   for(const[i,j]of tiles)g.drawImage(CL.tile,X.ox+i*X.s,X.oy+j*X.s,X.W,X.H);
   {const sh=g.createRadialGradient(X.ox+X.W*.32,X.oy+X.H*.22,0,X.ox+X.W*.32,X.oy+X.H*.22,Math.max(X.W,X.H)*1.05);sh.addColorStop(0,'rgba(255,255,255,.08)');sh.addColorStop(.55,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(0,0,8,.28)');g.fillStyle=sh;g.fillRect(X.ox,X.oy,X.W,X.H)}
@@ -3108,6 +3108,8 @@ function clDrawGrid(){const st=CLC;if(!st.w||!GR.pass)return;const g=st.ctx,{cs,
   for(const[i,col,lab]of[[GR.src,C.yellow,'S'],[GR.dst,PINK,'G']]){const q=ctr(i),r=Math.max(8,cs*.4);g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=14;g.beginPath();g.arc(q[0],q[1],r,0,7);g.fill();g.restore();
     g.lineWidth=2;g.strokeStyle='#0b0c0e';g.beginPath();g.arc(q[0],q[1],r,0,7);g.stroke();g.fillStyle='#0b0c0e';g.font=`700 ${Math.round(r*1.15)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(lab,q[0],q[1]+.5);g.textBaseline='alphabetic'}}
 const reqCL=raf(()=>{CL.view==='grid'?clDrawGrid():clDrawMap();clDrawChord();clRead()});
+/* the map's canvases draw on the CPU: their soft glows are cheap there, and a busy or reset GPU can neither stall them nor drop their pixels */
+for(const id of['#cl-c','#cl-g'])$(id).getContext('2d',{willReadFrequently:true});
 const CLC=canv('#cl-c',()=>{if(CL.view==='grid'&&GR.pass&&!GR.mazed){const asp=CLC.h/CLC.w,R=Math.max(4,Math.min(64,Math.round(GR.C*asp)));if(R!==GR.R){clGridInit(GR.C);clFlood(GR.kind,true)}}reqCL()}),CLG=canv('#cl-g',()=>reqCL());
 for(const c of[CLC.cv,CLG.cv]){c.addEventListener('contextlost',clLost);c.addEventListener('contextrestored',clLost)}
 function clBtns(){const P=CL.play,F=GR.flood,grid=CL.view==='grid',last=P?P.name:CL.done&&CL.done.name;
