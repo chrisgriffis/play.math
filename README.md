@@ -74,23 +74,28 @@ Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/)
   rolling friction (Omega ~ (t0 - t)^(-1/3)) or Moffatt's air law (^(-1/6)); log-log inset.
   Heavy symmetric top: Lagrange top in Euler angles; the tip traces waves, loops or cusps between
   the computed turning circles; the spin slider grays out speeds with no steady precession.
-- Backpropagation: three views. Network (the default): a 2-input, 1-2 hidden layer (2-8 units),
-  1-output tanh/sigmoid network trained by SGD one example at a time, animated in four beats:
+- Backpropagation: three views. Network (the default): a 2-input, 1-5 hidden layer (2-8 units,
+  at most 24 hidden units in all, so 4 per layer at depth 5), 1-output tanh/sigmoid network trained by SGD one example at a time, animated in four beats:
   forward pulses, the error y-hat - y, pink backward pulses carrying each edge's dL/dw, and the
-  update w <- w - eta dL/dw (edge thickness |w|, color its sign). Fast-forward trains 600 examples
-  quickly. Inset: the data (blobs, XOR, circle, spiral; tap to add points) over the live decision
-  heatmap. Tap an edge to see dL/dw = delta * a with its numbers.
-  Marbles: glowing marbles run gradient descent (learning rate,
+  update w <- w - eta dL/dw (edge thickness |w|, color its sign). Changing the depth picks a
+  gentler eta for deeper nets (the eta slider grays out where a net that deep usually stalls).
+  Fast-forward trains 600 examples per hidden layer quickly. Inset: the data (blobs, XOR, circle, spiral; tap to add points) over the live decision
+  heatmap. Tap an edge to see dL/dw = delta * a with its numbers (and, for hidden units, how delta
+  came back: (sum of w delta) (1 - h^2)). Mini terrain (top right; tap it for the Terrain view): the
+  real loss on a 21 x 21 grid over a 2D slice through the starting weights theta0 and the current
+  weights theta, d1 = theta - theta0 and d2 a random filter-normalized direction (Li et al. 2018),
+  recomputed every few steps; the marble is theta at its true loss, the trail earlier weights.
+  Terrain: glowing marbles run gradient descent (learning rate,
   momentum) on a shaded 3D loss terrain with contours (Gaussian potholes with saddles and a ridge,
   Rosenbrock's banana, a saddle, and the real loss of the tiny net y = w2 tanh(w1 x)); tap to drop,
-  Rain for a swarm, readout counts marbles per minimum. Random terrain scatters 1-24 potholes
+  Rain for a swarm, readout counts marbles per minimum. Random (a preset) scatters 1-24 potholes
   (the Potholes slider), kept apart so each holds its own minimum. Animation speed is in steps per
   second (frame-rate independent, with marbles gliding between steps). Flatten to 2D morphs the terrain into the
   top-down contour map with -grad L arrows while the camera turns to look straight down. Inset: the
   tiny net's forward values and chain-rule gradients (checked against finite differences), or
   loss-per-step curves. Untangle: a tanh network trained live by backprop on spirals, rings or XOR;
   the plane and a grid are deformed layer by layer ((1 - t) x + t layer(x)) until a line splits
-  the classes. Rings stay stuck at width 2; "Lift to 3D" (width 3) separates them with a plane.
+  the classes. Rings stay stuck at width 2; "Width 3 (lift)" separates them with a plane.
 
 On desktop a slim strip of tile thumbnails down the left edge switches playgrounds.
 

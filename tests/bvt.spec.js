@@ -2215,8 +2215,8 @@ test('backprop: Rain, tap to drop, drag to orbit, presets, pause and swap', asyn
   test.setTimeout(90000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await go(page, 'backprop');
-  await page.click('#bp-mode [data-m=mar]');
-  await expect(page.locator('#bp-c-mar')).toBeVisible();
+  await page.click('#bp-mode [data-m=ter]');
+  await expect(page.locator('#bp-c-ter')).toBeVisible();
   await expect.poll(async () => (await bpState(page)).n).toBeGreaterThan(0);
   await page.click('#bp-clear');
   expect((await bpState(page)).n).toBe(0);
@@ -2467,7 +2467,7 @@ test('network: the default view; backprop matches finite differences; one animat
   await expect(page.locator('#bp-mode [data-m=net]')).toHaveClass(/on/);
   await expect(page.locator('#bp-mode button').first()).toHaveText('Network');
   await expect(page.locator('#bp-c-net')).toBeVisible();
-  await expect(page.locator('#bp-c-mar')).toBeHidden();
+  await expect(page.locator('#bp-c-ter')).toBeHidden();
   expect((await bpState(page)).mode).toBe('net');
   await expect(page.locator('#bp-read')).toContainText('examples seen');
   await expect(page.locator('#bp-icapf')).toContainText('the data');
@@ -2610,7 +2610,7 @@ test('network: tapping an edge pins its chain rule; tapping the plane adds point
   await page.click('#bp-npause');
   await expect(page.locator('#bp-npause')).toHaveText('Pause');
   // the other views still work and come back
-  await page.click('#bp-mode [data-m=mar]');
+  await page.click('#bp-mode [data-m=ter]');
   await expect(page.locator('#bp-flat')).toHaveText('Flatten to 2D');
   await page.click('#bp-mode [data-m=net]');
   await expect(page.locator('#bp-c-net')).toBeVisible();
@@ -2648,7 +2648,8 @@ test('network: no points, one class, extreme learning rates and junk input stay 
   expect(r.high).toBe(10);
   expect(r.bad).toEqual([false, false, false, false, false, false, false, false, false, null, null]);
   expect(r.junk.data).toBe('circle');
-  expect(r.junk.layers).toBe(2);
+  expect(r.junk.layers, 'at most 5 hidden layers').toBe(5);
+  expect(r.junk.hidden, 'and at most 24 hidden units in all').toBe(4);
   expect(r.junk.speed).toBe(0);
   expect(r.small.hidden).toBe(2);
   expect(r.small.layers).toBe(1);
@@ -2656,6 +2657,260 @@ test('network: no points, one class, extreme learning rates and junk input stay 
   expect(r.farSt.n).toBe(71);
   expect(finite(r.end)).toBe(true);
   await expect(page.locator('#bp-read')).toContainText('accuracy');
+});
+
+test('network: the Hidden layers slider takes 1 to 5 (taps and drags), units shrink to fit, deep backprop matches finite differences', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  await ntApi(page, n => n.set({ data: 'xor', layers: 1, hidden: 4, seed: 1, running: false }));
+  await expect(page.locator('#bp-nk')).toHaveAttribute('max', '5');
+  // the slider answers to real taps along its track, not only at its far end
+  const el = page.locator('#bp-nk');
+  await el.scrollIntoViewIfNeeded();
+  const bx = await el.boundingBox();
+  for (const [f, want] of [[0.27, 2], [0.5, 3], [0.75, 4], [0.99, 5], [0.02, 1]]) {
+    const x = bx.x + bx.width * f, y = bx.y + bx.height / 2;
+    if (test.info().project.name === 'phone') await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+    await expect.poll(async () => (await ntApi(page, n => n.state())).layers, `a tap at ${Math.round(f * 100)}% of the track`).toBe(want);
+  }
+  for (const k of [1, 2, 3, 4, 5]) {
+    await setRange(page, 'bp-nk', k);
+    const st = await ntApi(page, n => n.state());
+    expect(st.layers).toBe(k);
+    expect(st.sizes.length, `${k} hidden layers`).toBe(k + 2);
+    expect(st.sizes.slice(1, -1).reduce((a, b) => a + b, 0), 'at most 24 hidden units').toBeLessThanOrEqual(24);
+    await expect(page.locator('label[for=bp-nk] b')).toHaveText(String(k));
+    expect(+(await page.locator('#bp-nh').getAttribute('max'))).toBe(Math.min(8, Math.floor(24 / k)));
+  }
+  // at 5 layers the units slider ends at 4: asking for 8 gives 4
+  await setRange(page, 'bp-nh', 8);
+  expect((await ntApi(page, n => n.state())).sizes).toEqual([2, 4, 4, 4, 4, 4, 1]);
+  await expect(page.locator('label[for=bp-nh]')).toContainText('at most 4');
+  const g = await ntApi(page, n => {
+    const out = [];
+    for (const [h, k] of [[4, 5], [6, 4], [8, 3], [3, 5]]) {
+      const st = n.set({ data: 'circle', layers: k, hidden: h, seed: 3, running: false }), ph = [];
+      for (let i = 0; i < 3; i++) ph.push(n.phase().phase);
+      const s = n.state();
+      out.push({ h, k, sizes: st.sizes, err: n.gradCheck(), lr: st.lr, fwd: st.phases.fwd, ph, deltas: s.deltas, grad: s.grad });
+    }
+    return out;
+  });
+  for (const q of g) {
+    expect(q.sizes).toEqual([2, ...Array(q.k).fill(q.h), 1]);
+    expect(q.err, `${q.h}×${q.k}: backprop agrees with finite differences`).toBeLessThan(1e-6);
+    expect(q.ph, 'forward, error, backward, update').toEqual(['err', 'bwd', 'upd']);
+    expect(q.deltas.length, 'a δ for every layer').toBe(q.k + 1);
+    for (const d of q.deltas) { expect(d.every(Number.isFinite)).toBe(true); expect(d.some(v => v !== 0), 'the blame reaches every layer').toBe(true); }
+    expect(q.grad.every(Number.isFinite)).toBe(true);
+    expect(q.lr, 'deeper nets get a gentler η').toBeLessThanOrEqual(q.k >= 4 ? 0.05 : 0.1);
+    expect(q.fwd, 'the pulses take longer through a deeper net').toBeCloseTo(Math.min(2.4, 0.6 * (q.k + 1)), 9);
+  }
+  // the pin's chain rule for a deep hidden edge: δ = (Σ w δ)(1 − h²)
+  const p = await ntApi(page, n => { n.set({ data: 'xor', layers: 5, hidden: 4, seed: 2, running: false }); n.phase(); n.phase(); return n.pin(2, 1, 3); });
+  expect(p.g).toBeCloseTo(p.delta * p.a, 14);
+  expect(p.delta).toBeCloseTo(p.back.sum * p.back.slope, 14);
+  await expect(page.locator('#bp-read')).toContainText('came back through 4 layers');
+  await expect(page.locator('#bp-read')).toContainText('Pinned edge h₄ of layer 1 → h₂ of layer 2');
+});
+
+test('network: deep nets learn XOR, the circle and the spiral at the η their depth picks', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  const r = await ntApi(page, n => {
+    const out = {};
+    n.set({ data: 'xor', layers: 3, hidden: 4, seed: 1, running: false }); out.xor3 = n.train(3000);
+    n.set({ data: 'xor', layers: 5, hidden: 4, seed: 2 }); out.xor5 = n.train(5000);
+    n.set({ data: 'circle', layers: 5, hidden: 4, seed: 1 }); out.circle5 = n.train(6000);
+    n.set({ data: 'spiral', layers: 3, hidden: 8, seed: 1, lr: 0.05 }); out.spiral3 = n.train(12000);
+    return out;
+  });
+  expect(r.xor3.lr).toBe(0.1);
+  expect(r.xor5.lr).toBe(0.05);
+  expect(r.xor3.acc, 'XOR, 3 hidden layers').toBeGreaterThanOrEqual(0.95);
+  expect(r.xor5.acc, 'XOR, 5 hidden layers').toBeGreaterThanOrEqual(0.95);
+  expect(r.circle5.acc, 'circle, 5 hidden layers').toBeGreaterThanOrEqual(0.95);
+  expect(r.spiral3.acc, 'spiral, 3 layers of 8').toBeGreaterThanOrEqual(0.9);
+  for (const s of Object.values(r)) expect(s.weights.every(Number.isFinite)).toBe(true);
+  // Fast-forward runs 600 examples per hidden layer
+  await ntApi(page, n => n.set({ data: 'xor', layers: 3, hidden: 4, seed: 4, running: false }));
+  await page.click('#bp-nff');
+  await expect.poll(async () => (await ntApi(page, n => n.state())).ff, { timeout: 20000 }).toBe(0);
+  expect((await ntApi(page, n => n.state())).steps).toBe(1800);
+  // one example is "1 example seen"
+  await ntApi(page, n => { n.set({ seed: 5 }); n.train(1); });
+  await expect(page.locator('#bp-read')).toContainText('1 example seen');
+  await expect(page.locator('#bp-read')).not.toContainText('1 examples');
+});
+
+test('network: the mini terrain is an honest, finite slice whose marble rolls as the net trains; tapping it opens the Terrain view', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  await ntApi(page, n => n.set({ data: 'xor', layers: 3, hidden: 4, seed: 2, running: false }));
+  const mt = page.locator('#bp-mt');
+  await expect(mt).toBeVisible();
+  await expect(mt).toHaveAttribute('aria-label', /2D slice of the loss landscape/);
+  expect(await mt.evaluate(e => getComputedStyle(e).cursor)).toBe('pointer');
+  const r = await ntApi(page, n => { const s0 = n.slice(true); n.train(400); const s1 = n.slice(true); n.train(1500); const s2 = n.slice(true); return { s0, s1, s2 }; });
+  for (const s of [r.s0, r.s1, r.s2]) {
+    expect(s.n).toBe(21);
+    expect(s.L.length).toBe(441);
+    expect(s.finite, 'every loss on the slice is finite').toBe(true);
+    expect(s.marble.every(Number.isFinite)).toBe(true);
+    expect(Math.abs(s.lossOnPlane - s.loss), 'the marble is the current weights, at their true loss').toBeLessThan(1e-9);
+    expect(s.marble[0]).toBeGreaterThanOrEqual(s.a[0]);
+    expect(s.marble[0]).toBeLessThanOrEqual(s.a[1]);
+  }
+  expect(r.s0.marble).toEqual([0, 0]);
+  expect(r.s1.marble[0], 'the marble moves away from the start as the net trains').toBeGreaterThan(0.1);
+  expect(r.s2.marble[0]).toBeGreaterThan(r.s1.marble[0]);
+  expect(r.s2.loss, 'downhill').toBeLessThan(r.s1.loss);
+  expect(r.s2.trail).toBeGreaterThan(5);
+  // it never covers the network, the inset or the swap button, at any depth
+  for (const [k, h] of [[1, 8], [3, 8], [5, 4]]) {
+    const st = await ntApi(page, (n, a) => n.set({ layers: a[0], hidden: a[1], running: false }), [k, h]);
+    await page.locator('#bp-c').scrollIntoViewIfNeeded();
+    await expect(mt).toBeVisible();
+    await page.waitForTimeout(150);
+    const box = await mt.boundingBox(), fig = await page.locator('#bp-stage').boundingBox(), ins = await page.locator('#backprop .pane.mini').boundingBox(), sw = await page.locator('#backprop .swap').boundingBox();
+    const hit = (b, x, y, m) => x > b.x - m && x < b.x + b.width + m && y > b.y - m && y < b.y + b.height + m;
+    const over = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    expect(box.x >= fig.x && box.y >= fig.y && box.x + box.width <= fig.x + fig.width + 0.5 && box.y + box.height <= fig.y + fig.height + 0.5, 'inside the viewer').toBe(true);
+    expect(over(box, ins), 'clear of the inset').toBe(false);
+    expect(over(box, sw), 'clear of the swap button').toBe(false);
+    const pts = await ntApi(page, n => { const S = n.state().sizes, out = []; for (let l = 1; l < S.length; l++) for (let j = 0; j < S[l]; j++) for (let i = 0; i < S[l - 1]; i++) out.push(n.edgeScreen(l, j, i, 0), n.edgeScreen(l, j, i, 1)); return out; });
+    expect(pts.length).toBe(2 * st.params - 2 * st.sizes.slice(1).reduce((a, b) => a + b, 0));
+    for (const q of pts) expect(hit(box, q[0], q[1], 12), `${k}×${h}: no node under the mini terrain`).toBe(false);
+  }
+  // hidden when the network is in the small pane
+  await page.click('#backprop .swap');
+  await expect(mt).toBeHidden();
+  await page.click('#backprop .swap');
+  await expect(mt).toBeVisible();
+  await mt.click();
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.backprop.state().mode)).toBe('ter');
+  await expect(page.locator('#bp-mode [data-m=ter]')).toHaveClass(/on/);
+  await expect(page.locator('#bp-mode [data-m=ter]')).toHaveText('Terrain');
+  await expect(page.locator('#bp-mode')).not.toContainText('Marbles');
+  await expect(page.locator('#bp-c-ter')).toBeVisible();
+  await expect(page.locator('#bp-capm')).toHaveText('the terrain');
+  await expect(mt).toBeHidden();
+  // 'mar' still works as an old name for the view
+  expect(await page.evaluate(() => { const m = window.mathExplorer.backprop; m.mode('net'); m.mode('mar'); return m.state().mode; })).toBe('ter');
+  // keyboard: focus and Enter
+  await page.evaluate(() => window.mathExplorer.backprop.mode('net'));
+  await expect(mt).toBeVisible();
+  await mt.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.backprop.state().mode)).toBe('ter');
+});
+
+test('network: rapid slider changes, the deepest and widest nets, and extreme η never give NaN', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  await ntApi(page, n => n.set({ data: 'spiral', running: true, speed: 6 }));
+  await page.evaluate(() => {
+    const fire = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input')); };
+    for (let i = 0; i < 60; i++) { fire('bp-nk', 1 + (i * 7) % 5); fire('bp-nh', 2 + (i * 5) % 7); if (i % 3 === 0) fire('bp-nlr', -3 + (i % 9) / 2); }
+  });
+  await page.waitForTimeout(500);
+  let st = await ntApi(page, n => n.state());
+  expect(st.sizes.slice(1, -1).every(v => v === st.hidden)).toBe(true);
+  expect(st.hidden).toBeLessThanOrEqual(st.maxHidden);
+  expect(+(await page.locator('#bp-nk').inputValue())).toBe(st.layers);
+  expect(+(await page.locator('#bp-nh').inputValue())).toBe(st.hidden);
+  expect(st.weights.every(Number.isFinite)).toBe(true);
+  const r = await ntApi(page, n => {
+    const out = [];
+    for (const [k, h] of [[5, 8], [4, 8], [3, 8]]) for (const lr of [10, 1e-3]) {
+      n.set({ layers: k, hidden: h, lr, running: false }); const s = n.train(2000); n.advance(20); const sl = n.slice(true);
+      out.push({ k, h, lr, sizes: s.sizes, ok: [...n.state().weights, s.loss, ...(n.state().grad || [])].every(Number.isFinite), slice: sl.finite && sl.marble.every(Number.isFinite) });
+    }
+    return out;
+  });
+  for (const q of r) {
+    expect(q.sizes.slice(1, -1).reduce((a, b) => a + b, 0), `${q.k}×${q.h} fits 24 units`).toBeLessThanOrEqual(24);
+    expect(q.ok, `${q.k} layers, η = ${q.lr}: finite`).toBe(true);
+    expect(q.slice, 'the slice stays finite').toBe(true);
+  }
+  expect(r[0].sizes).toEqual([2, 4, 4, 4, 4, 4, 1]);
+  expect(r[4].sizes).toEqual([2, 8, 8, 8, 1]);
+  await ntApi(page, n => n.set({ running: true, speed: 8 }));
+  await page.waitForTimeout(600);
+  const txt = await page.locator('#bp-read').innerText();
+  expect(txt).not.toMatch(/NaN|undefined|Infinity/);
+  await expect(page.locator('label[for=bp-nlr] b')).not.toContainText('NaN');
+  // the η slider grays out what is too hot for 5 layers
+  await setRange(page, 'bp-nk', 5);
+  expect(await page.locator('#bp-nlr').evaluate(e => e.style.getPropertyValue('--trk'))).toContain('#25282e');
+  // the wheel over the Network view scrolls the page and leaves the Terrain zoom alone
+  const z0 = (await page.evaluate(() => window.mathExplorer.backprop.state().view.zoom));
+  const prevented = await page.evaluate(() => { const e = new WheelEvent('wheel', { deltaY: 300, bubbles: true, cancelable: true }); document.getElementById('bp-c').dispatchEvent(e); return e.defaultPrevented; });
+  expect(prevented, 'the page may scroll').toBe(false);
+  expect((await page.evaluate(() => window.mathExplorer.backprop.state().view.zoom))).toBe(z0);
+});
+
+test('terrain: η label matches the readout after presets; a stale "flew off" note clears; Random is highlighted; disabled Potholes looks disabled; the flat map clears the inset', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  await page.click('#bp-mode [data-m=ter]');
+  for (const p of ['pot', 'ros', 'sad', 'nn']) {
+    await page.click(`#bp-pre [data-p=${p}]`);
+    const lab = (await page.locator('label[for=bp-lr] b').innerText()).trim();
+    await expect(page.locator('#bp-read'), `${p}: the slider and the readout agree`).toContainText(`η = ${lab}`);
+  }
+  await page.evaluate(() => { const m = window.mathExplorer.backprop; m.set({ preset: 'pot', lr: 10, momentum: 0.9, running: false }); m.clear(); m.rain(30, 3); m.step(200); });
+  await expect(page.locator('#bp-read')).toContainText('overshot');
+  await setRange(page, 'bp-lr', -4.5);
+  await expect(page.locator('#bp-read')).toContainText('η = 0');
+  await expect(page.locator('#bp-read')).not.toContainText('overshot');
+  await page.click('#bp-rand');
+  await expect(page.locator('#bp-rand')).toHaveClass(/on/);
+  await expect(page.locator('#bp-pre button.on')).toHaveCount(1);
+  expect((await page.evaluate(() => window.mathExplorer.backprop.state().preset))).toBe('rnd');
+  await page.click('#bp-pre [data-p=ros]');
+  await expect(page.locator('#bp-np')).toBeDisabled();
+  expect(+(await page.locator('#bp-np').evaluate(e => getComputedStyle(e).opacity))).toBeLessThan(0.6);
+  await page.click('#bp-pre [data-p=pot]');
+  expect(+(await page.locator('#bp-np').evaluate(e => getComputedStyle(e).opacity))).toBe(1);
+  // flattened, no minimum hides under the loss inset
+  await page.evaluate(() => window.mathExplorer.backprop.set({ preset: 'pot', flatten: 1 }));
+  await page.locator('#bp-c').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const ins = await page.locator('#backprop .pane.mini').boundingBox();
+  const mins = await page.evaluate(() => { const m = window.mathExplorer.backprop; return m.state().minima.map(q => ({ lab: q.lab, s: m.screen(q.w[0], q.w[1]) })); });
+  for (const q of mins) expect(q.s[0] > ins.x - 6 && q.s[0] < ins.x + ins.width + 6 && q.s[1] > ins.y - 6 && q.s[1] < ins.y + ins.height + 6, `minimum ${q.lab} is not under the inset`).toBe(false);
+});
+
+test('network: the controls come in Network, Training and Data groups that follow the swap', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  const ids = () => page.$$eval('#bp-ngrps > .bp-grp', a => a.map(e => e.id));
+  const heads = () => page.$$eval('#bp-ngrps > .bp-grp h3 .gn', a => a.map(e => e.textContent));
+  expect(await ids(), 'the network fills the viewer, so its group comes first').toEqual(['bp-g-net', 'bp-g-tr', 'bp-g-data']);
+  expect(await heads()).toEqual(['Network', 'Training', 'Data']);
+  await expect(page.locator('#bp-g-net h3')).toContainText('main view');
+  await expect(page.locator('#bp-g-data h3')).toContainText('inset');
+  for (const [g, sel] of [['net', '#bp-nk'], ['net', '#bp-nh'], ['net', '#bp-nlr'], ['net', '#bp-nshuf'], ['tr', '#bp-nff'], ['tr', '#bp-npause'], ['tr', '#bp-nstep'], ['tr', '#bp-nspd'], ['data', '#bp-nd'], ['data', '#bp-ncls'], ['data', '#bp-nclr']])
+    await expect(page.locator(`#bp-g-${g} ${sel}`), `${sel} belongs to ${g}`).toHaveCount(1);
+  await page.click('#backprop .swap');
+  await expect.poll(ids, 'the data plane fills the viewer, so Data comes first').toEqual(['bp-g-data', 'bp-g-tr', 'bp-g-net']);
+  expect(await heads()).toEqual(['Data', 'Training', 'Network']);
+  await expect(page.locator('#bp-g-data h3')).toContainText('main view');
+  await expect(page.locator('#bp-g-net h3')).toContainText('inset');
+  for (const id of ['bp-nk', 'bp-nh', 'bp-nd', 'bp-nff', 'bp-nspd', 'bp-ncls']) await expect(page.locator('#' + id), 'moved, not copied').toHaveCount(1);
+  await page.click('#bp-nd [data-d=circle]');
+  expect((await ntApi(page, n => n.state())).data).toBe('circle');
+  await setRange(page, 'bp-nk', 3);
+  expect((await ntApi(page, n => n.state())).layers).toBe(3);
+  await page.click('#backprop .swap');
+  await expect.poll(ids).toEqual(['bp-g-net', 'bp-g-tr', 'bp-g-data']);
+  await expect(page.locator('#bp-g-net h3')).toContainText('main view');
 });
 
 /* ---------- backpropagation: the Untangle view ---------- */
@@ -2666,7 +2921,7 @@ test('untangle: the movie starts at the identity and slides points in straight l
   await go(page, 'backprop');
   await page.click('#bp-mode [data-m=unt]');
   await expect(page.locator('#bp-c-unt')).toBeVisible();
-  await expect(page.locator('#bp-c-mar')).toBeHidden();
+  await expect(page.locator('#bp-c-ter')).toBeHidden();
   for (const width of [2, 3]) {
     const r = await utApi(page, (u, w) => {
       u.set({ data: 'spiral', width: w, seed: 2, training: false, movie: false }); u.train(300);
@@ -2702,7 +2957,7 @@ test('untangle: XOR and spirals separate; rings stay stuck in the plane and come
   s = await run('rings', 3, 3000);
   expect(s.acc, 'lifted into 3D, the rings separate').toBe(1);
   await expect(page.locator('#bp-read')).toContainText('Separated');
-  await expect(page.locator('#bp-lift')).toHaveText('Flatten to 2D');
+  await expect(page.locator('#bp-lift')).toHaveText('Width 2 (plane)');
   const png = await page.locator('#backprop .fig').screenshot();
   expect(png.length, 'the 3D sheet is not blank').toBeGreaterThan(6000);
 });
@@ -2724,10 +2979,10 @@ test('untangle: controls, the movie, drag-orbit in 3D, and junk input stay finit
   await page.click('#bp-lplay');
   await expect(page.locator('#bp-lplay')).toHaveText('Pause the movie');
   expect((await utApi(page, u => u.state())).width, 'Untangle opens in 3D').toBe(3);
-  await expect(page.locator('#bp-lift')).toHaveText('Flatten to 2D');
+  await expect(page.locator('#bp-lift')).toHaveText('Width 2 (plane)');
   await page.click('#bp-lift');
   expect((await utApi(page, u => u.state())).width).toBe(2);
-  await expect(page.locator('#bp-lift')).toHaveText('Lift to 3D');
+  await expect(page.locator('#bp-lift')).toHaveText('Width 3 (lift)');
   await expect(page.locator('#bp-icapf')).toContainText('accuracy');
   await page.click('#bp-lift');
   expect((await utApi(page, u => u.state())).width).toBe(3);
@@ -2757,9 +3012,9 @@ test('untangle: controls, the movie, drag-orbit in 3D, and junk input stay finit
   expect(r.big.zoom).toBe(4);
   expect(r.one.layers).toBe(1);
   expect([r.st.loss, r.st.acc, ...r.st.dets].every(Number.isFinite)).toBe(true);
-  await page.click('#bp-mode [data-m=mar]');
-  await expect(page.locator('#bp-c-mar')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => window.mathExplorer.backprop.state().mode)).toBe('mar');
+  await page.click('#bp-mode [data-m=ter]');
+  await expect(page.locator('#bp-c-ter')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.backprop.state().mode)).toBe('ter');
 });
 
 test('thumbnail URLs carry a fresh content stamp (run scripts/stamp-thumbs.py after changing a thumbnail)', async () => {
