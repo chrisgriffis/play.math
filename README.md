@@ -25,7 +25,13 @@ Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/)
 - Collatz family: T(n) = n/d if d | n else q*n + c. Seaweed tree per cycle, cycle census,
   orbit chart (steps counted to the cycle's smallest member, so 27 reaches 1 after 111 steps). Slider
   stretches where most orbits escape are grayed out.
-- Polynomial roots: drag c around branch points and watch roots permute (monodromy).
+- Polynomial roots: three views of f(z) = c. Roots: drag c (or a root) around branch points and watch
+  roots permute (monodromy). Riemann surface: the n roots stacked over a disc of c (height Re z or Im z,
+  colored by sheet or arg), built by step-controlled continuation on a polar mesh, cut along rays from the
+  branch points and fanned in at each one; opens on z² (the √ staircase); lifted points ride it during loops.
+  Commutator walk: Arnold's argument. Pick loops alpha, beta, walk [alpha, beta] and nest deeper
+  ([W, gWg^-1]); the permutation is tracked and checked against the product of the measured loop
+  permutations, with the derived series of the monodromy group (S5 -> A5 -> A5 ... for a generic quintic).
 - Mandelbrot & Julia: z -> z^n + c with complex-plane pickers for c, z0 and n (WebGL2).
 - Double pendulum: 512 x 512 pendulums simulated on the GPU (RK4), plus a single pendulum
   and the energy no-flip boundary. CPU fallback without float render targets.
