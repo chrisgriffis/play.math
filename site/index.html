@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Math Explorer</title>
-<link rel="artifact-thumbnail" href="og.jpg">
+<link rel="artifact-thumbnail" href="og.jpg?v=27c8f36a2a">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" id="favicon">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,14 +13,16 @@
 <meta property="og:title" content="Math Explorer">
 <meta property="og:description" content="Eighteen interactive math playgrounds you can drag, zoom and break.">
 <meta property="og:url" content="https://play.math.chrisgriffis.co/">
-<meta property="og:image" content="https://play.math.chrisgriffis.co/og.jpg">
+<meta property="og:image" content="https://play.math.chrisgriffis.co/og.jpg?v=27c8f36a2a">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://play.math.chrisgriffis.co/og.jpg">
+<meta name="twitter:image" content="https://play.math.chrisgriffis.co/og.jpg?v=27c8f36a2a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 <style>
 /*
 VOICE: quiet, curious, chalk-on-blackboard; the math moves, the chrome stays still
@@ -56,7 +58,7 @@ main>section.on{display:grid}
 .plq h2{font:600 23px/1.15 "STIX Two Text",serif;margin:0;color:var(--ink)}
 .plq .by{font:italic 15px/1.4 "STIX Two Text",serif;color:var(--dim);margin:4px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .plq .credit{font:italic 14px/1.5 "STIX Two Text",serif;color:var(--dim);margin:-6px 0 12px}
-.plq .credit a{display:inline-block;min-height:0;margin:0;padding:8px 0;font:inherit;color:var(--blue);text-decoration:underline;text-decoration-color:rgba(88,196,221,.4);text-underline-offset:3px}
+.plq .credit a{display:inline;min-height:0;margin:0;padding:8px 0;font:inherit;color:var(--blue);text-decoration:underline;text-decoration-color:rgba(88,196,221,.4);text-underline-offset:3px}
 .plq .credit a:hover{text-decoration-color:var(--blue)}
 .plq p{margin:0 0 10px}
 .plq h3{font:600 14px Inter,sans-serif;color:var(--yellow);margin:16px 0 6px}
@@ -80,15 +82,22 @@ main>section.on{display:grid}
 .stage .pane.mini .cap{font-size:12.5px;left:8px;top:6px}
 .swap{position:absolute;right:16px;bottom:16px;z-index:3;width:36px;height:36px;min-height:36px;padding:0;border-radius:8px;background:rgba(20,22,27,.85);font-size:18px;line-height:1}
 @media(max-width:600px){.stage .pane.mini{width:35%;right:6px;bottom:6px}.swap{right:10px;bottom:10px}}
-#times .fig{width:min(100%,max(320px,calc(100vh - 200px)));justify-self:center}
-.figs{justify-items:center}
+/* ONE sizing rule for every exhibit's main viewer: it fills its column and is as tall as it is wide (times --fig-ar),
+   but never taller than the window below the header, less whatever must share the screen with it (--fig-below: a strip
+   or a control bar), and never flatter than 16:9. Every canvas re-lays itself out through its ResizeObserver. */
+.figs{justify-items:stretch;--fig-ar:1;--fig-below:0px}
 .figs>.fig{width:100%}
-.figs>.fig.wide{width:min(100%,max(320px,calc((100vh - 110px)*4/3)))}
-.figs.one>.fig{width:min(100%,max(320px,calc(100vh - 110px)))}
-#collatz .figs>.fig.wide{width:min(100%,max(320px,calc((100vh - 300px)*4/3)))}
-#collatz .figs>.fig.strip{width:min(100%,max(320px,calc((100vh - 300px)*4/3)));aspect-ratio:auto;height:170px}
-@media(max-width:600px){.figs>.fig.wide,#collatz .figs>.fig.wide{width:100%}#collatz .figs>.fig.strip{width:100%;height:150px}}.fig.strip{aspect-ratio:16/6;touch-action:auto}
-@media(max-width:600px){.fig.wide{aspect-ratio:1/1.05}.fig.strip{aspect-ratio:16/9}}
+.figs>.fig:not(.strip){aspect-ratio:1/1}
+@supports(width:1cqw){
+  .figs{container-type:inline-size}
+  .figs>.fig:not(.strip){aspect-ratio:auto;height:max(min(calc(100cqw*var(--fig-ar)),calc(100vh - var(--hdr,80px) - 24px - var(--fig-below))),56.25cqw)}
+}
+@supports(width:1cqw) and (height:1svh){.figs>.fig:not(.strip){height:max(min(calc(100cqw*var(--fig-ar)),calc(100svh - var(--hdr,80px) - 24px - var(--fig-below))),56.25cqw)}}
+.figs>.fig.strip{aspect-ratio:auto;height:170px;touch-action:auto}
+#collatz .figs{--fig-below:182px}
+#hodge .figs{--fig-below:202px}#hodge .figs>.fig.strip{height:190px}
+#coloring .figs{--fig-below:160px}
+@media(max-width:600px){.figs{--fig-ar:1.05}.figs>.fig.strip{height:150px}#hodge .figs>.fig.strip{height:172px}}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .cap.bot{top:auto;bottom:9px}
 .cap{position:absolute;left:12px;top:9px;font:italic 16px "STIX Two Text",serif;color:var(--dim);pointer-events:none;text-shadow:0 1px 3px #000}
@@ -125,7 +134,8 @@ input[type=text]{font:16px "STIX Two Text",serif;width:100%;background:#0b0c0e;c
 #home .lede .repo{font:500 14px Inter,sans-serif;color:var(--blue);text-decoration:none;white-space:nowrap;margin-left:10px;display:inline-block;padding:10px 0;border-bottom:1px solid rgba(88,196,221,.4)}
 #home .lede .repo:hover{border-bottom-color:var(--blue)}
 #home .lede{font:italic 20px/1.3 "STIX Two Text",serif;color:var(--dim);margin:2px 0 16px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(min-width:1800px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .tile{position:relative;display:block;aspect-ratio:1/1;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;color:#fff;text-decoration:none}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
 .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.82) 100%)}
@@ -145,9 +155,9 @@ footer.homage{margin:28px auto 10px;max-width:760px;padding:16px 14px 6px;border
 footer.homage a{color:var(--dim);text-decoration:underline;text-decoration-color:rgba(154,160,168,.4);text-underline-offset:3px}
 footer.homage a:hover{color:var(--blue)}
 @media(min-width:1100px){
-  body:not([data-tab=home]) #gallery{display:flex;flex-direction:column;gap:6px;position:fixed;left:8px;top:var(--hdr,80px);bottom:8px;width:96px;z-index:5;overflow:hidden}
+  body:not([data-tab=home]) #gallery{display:flex;flex-direction:column;gap:6px;position:fixed;left:8px;top:var(--hdr,80px);bottom:8px;width:96px;z-index:5;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
   body:not([data-tab=home]) main{padding-left:108px}
-  #gallery a{position:relative;flex:1 1 0;min-height:0;max-height:96px;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#000;display:block;text-decoration:none}
+  #gallery a{position:relative;flex:1 0 0;min-height:40px;max-height:96px;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#000;display:block;text-decoration:none}
   #gallery a img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75;transition:opacity .2s}
   #gallery a span{position:absolute;left:4px;right:4px;bottom:3px;font:500 10.5px/1.15 Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
   #gallery a:hover img,#gallery a.on img{opacity:1}
@@ -156,21 +166,17 @@ footer.homage a:hover{color:var(--blue)}
 #gol-mega{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#gol-mega button{white-space:normal;line-height:1.25;padding:8px 10px}
 .stage.warping .pane.mini,.stage.warping .swap{display:none}
 .scrub{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;margin-top:10px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:#0d0f12}.scrub>button{flex:none;min-width:84px}.scrub>div{flex:1;min-width:0}.scrub .row{margin:0}
-#hodge .figs>.fig.wide,#hodge .figs>.fig.strip{width:min(100%,max(320px,calc((100vh - 330px)*4/3)))}
-#hodge .figs>.fig.strip{aspect-ratio:auto;height:190px}
 .stage.solo .pane.mini,.stage.solo .swap{display:none}
 @media(max-width:600px){#du-capa{display:none}}
 #du-view button{padding:8px 4px;line-height:1.25}
 @media(max-width:600px){#sk-cap{display:none}}
-@media(max-width:600px){#hodge .figs>.fig.wide,#hodge .figs>.fig.strip{width:100%}#hodge .figs>.fig.strip{height:172px}}
 .stage .pane.mini .cap .cf,.stage .pane.full .cap .cm{display:none}
 @media(max-width:600px){#rectangle .pane.full .cap.bot,#spin .pane.full .cap.bot{right:38%;font-size:14px}}
 #rectangle button:disabled{opacity:.45;cursor:not-allowed}
 #sandpile .stage .pane.mini{width:min(24%,240px)}
-@media(max-width:600px){#sandpile .fig.wide{aspect-ratio:1/1.36}#sandpile .stage .pane.mini{width:35%}}
+@media(max-width:600px){#sandpile .figs{--fig-ar:1.36}#sandpile .stage .pane.mini{width:35%}}
 #sandpile .legend{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
 #coloring .stage.cl-grid .pane.mini,#coloring .stage.cl-grid .swap{display:none}
-#coloring .figs>.fig.wide,#coloring .cl-bar{width:min(100%,max(320px,calc((100vh - 300px)*4/3)))}
 #coloring .cl-bar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px 4px}
 #coloring .cl-bar .read{margin:0 0 8px;padding:8px 12px;font-size:15.5px;line-height:1.45;min-height:84px}@media(max-width:600px){#coloring .cl-bar .read{min-height:104px}}
 #cl-read .ok{color:#83c167}#cl-read .bad{color:#fc6255}#cl-read .sub{display:block;font:13px/1.45 Inter,sans-serif;color:var(--dim);margin-top:2px}
@@ -178,7 +184,7 @@ footer.homage a:hover{color:var(--blue)}
 .cl-help{font-size:13.5px;line-height:1.45;color:var(--dim);margin:6px 0 8px}.cl-help b{color:var(--ink);font-weight:500}
 .cl-algs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}.cl-algs button{padding:8px 6px}.cl-algs button.on{background:var(--blue);color:#0b0c0e;border-color:var(--blue)}
 .cl-algs.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:600px){.cl-algs{grid-template-columns:repeat(2,minmax(0,1fr))}#coloring .fig.wide{aspect-ratio:1/.92}}
+@media(max-width:600px){.cl-algs{grid-template-columns:repeat(2,minmax(0,1fr))}#coloring .figs{--fig-ar:.92}}
 .cl-tapl{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--dim);margin:6px 0}.cl-tapl .seg{flex:1 1 220px;margin:0}
 .cl-run{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}.cl-run>#cl-spd{flex:1 1 180px}.cl-run .btns{margin:6px 0}
 .cl-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--dim);margin:8px 0 4px}.cl-legend span{display:flex;align-items:center;gap:6px}.cl-legend i{width:13px;height:13px;border-radius:3px;flex:none}
@@ -193,15 +199,17 @@ footer.homage a:hover{color:var(--blue)}
 .bp-grp{border-top:1px solid var(--line);margin-top:12px;padding-top:2px}.bp-grp h3{margin:8px 0 4px}.bp-grp .gn{color:var(--ink);font-weight:600}.bp-grp .gw{color:var(--dim)}.bp-grp .btns{margin:6px 0}
 #backprop .bp-mt{position:absolute;z-index:2;padding:0;min-height:0;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:#05060a;overflow:hidden;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.65)}
 #backprop .bp-mt[hidden]{display:none}#backprop .bp-mt canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#backprop .bp-mt:hover{border-color:var(--blue)}
-@media(max-width:600px){#backprop .fig.wide{aspect-ratio:1/1.3}}
+@media(max-width:600px){#backprop .figs{--fig-ar:1.3}}
 input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row.off label{opacity:.5}
 :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+/* these sit in overflow-clipped rows, so their focus ring goes inside */
+header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{outline:2px solid var(--yellow);outline-offset:-4px}
 </style>
 </head>
 <body>
 <header>
   <h1><a href="#home">Math <i>Explorer</i></a></h1>
-  <nav>
+  <nav aria-label="Playgrounds">
     <a href="#hodge" id="tab-hodge">Hodge conjecture</a>
     <a href="#zeta" id="tab-zeta">Riemann zeta</a>
     <a href="#backprop" id="tab-backprop">Backpropagation</a>
@@ -223,9 +231,9 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row.off label{opacity
   </nav>
 </header>
 <div id="toast" role="status" hidden></div>
-<nav id="gallery" aria-label="Playgrounds"></nav>
+<nav id="gallery" aria-label="Playground thumbnails"></nav>
 <main>
-<section id="home"><p class="lede">Eighteen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg?v=4d00c6d8e6" alt="" loading="lazy" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg?v=22d1b01629" alt="" loading="lazy" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#backprop"><img src="thumbs/backprop.jpg?v=665f38b59e" alt="" loading="lazy" decoding="async"><div class="t"><h2>Backpropagation</h2><p>Rain marbles on a loss landscape and watch them roll into potholes. Then flatten it into a map of downhill arrows.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg?v=3ef1bcb433" alt="" loading="lazy" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg?v=4fe88f07c1" alt="" loading="lazy" decoding="async"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg?v=6f025de3c6" alt="" loading="lazy" decoding="async"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg?v=539bf4d305" alt="" loading="lazy" decoding="async"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#duality"><img src="thumbs/duality.jpg?v=c246a603dd" alt="" loading="lazy" decoding="async"><div class="t"><h2>Duality</h2><p>Voronoi cells and Delaunay triangles, a globe and its shadow, tangent planes and normals: one picture, read two ways.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg?v=9055ce6cc1" alt="" loading="lazy" decoding="async"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg?v=a3658525a6" alt="" loading="lazy" decoding="async"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg?v=cb71379204" alt="" loading="lazy" decoding="async"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg?v=af6a32b640" alt="" loading="lazy" decoding="async"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg?v=2d28715e39" alt="" loading="lazy" decoding="async"><div class="t"><h2>Map coloring</h2><p>Four colors for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg?v=fae0b4171d" alt="" loading="lazy" decoding="async"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#spin"><img src="thumbs/spin.jpg?v=d76d135dc8" alt="" loading="lazy" decoding="async"><div class="t"><h2>Spinning bodies</h2><p>A T-handle that flips forever, a coin that whirs to infinity, a top that will not fall.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg?v=5592cdb7d3" alt="" loading="lazy" decoding="async"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg?v=bc444dc98c" alt="" loading="lazy" decoding="async"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg?v=e8e2107976" alt="" loading="lazy" decoding="async"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a></div></section>
+<section id="home"><p class="lede">Eighteen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg?v=b6f1afca64" alt="" loading="eager" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg?v=940e3407a1" alt="" loading="eager" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#backprop"><img src="thumbs/backprop.jpg?v=665f38b59e" alt="" loading="eager" decoding="async"><div class="t"><h2>Backpropagation</h2><p>Rain marbles on a loss landscape and watch them roll into potholes. Then flatten it into a map of downhill arrows.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg?v=aa9bfc4ad5" alt="" loading="eager" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg?v=385abd368d" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg?v=87f55551cc" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg?v=f2700f3647" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#duality"><img src="thumbs/duality.jpg?v=c246a603dd" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Duality</h2><p>Voronoi cells and Delaunay triangles, a globe and its shadow, tangent planes and normals: one picture, read two ways.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg?v=6d8b4df85c" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg?v=a3658525a6" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg?v=cb71379204" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg?v=af6a32b640" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg?v=2d28715e39" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Map coloring</h2><p>Four colors for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg?v=f59e7a7df4" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#spin"><img src="thumbs/spin.jpg?v=d76d135dc8" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Spinning bodies</h2><p>A T-handle that flips forever, a coin that whirs to infinity, a top that will not fall.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg?v=5592cdb7d3" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg?v=bc444dc98c" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg?v=647d67bfff" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a></div></section>
 
 
 <section id="quaternions">
@@ -297,10 +305,10 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row.off label{opacity
 <section id="collatz">
   <div class="figs">
     <div class="fig wide"><canvas id="zc"></canvas><canvas id="zo"></canvas><div class="cap" id="zcap">orbits of 1 … N, reversed, grown from their cycle</div></div>
-    <div class="fig strip"><canvas id="zt"></canvas></div>
+    <div class="fig strip"><canvas id="zt" aria-label="Collatz family: the traced orbit, values on a log scale"></canvas></div>
   </div>
   <aside class="ctl">
-    <h2>Generalized Collatz</h2>
+    <h2>Collatz family</h2>
     <p>T(n) = n / d if d divides n, otherwise q·n + c. Each orbit is drawn backwards from the cycle it falls into: turn one way on a division step, the other way on a q·n + c step. Orbits that share a tail share a branch.</p>
     <div class="btns" id="zpre"></div>
     <div id="zslid"></div>
@@ -309,16 +317,16 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row.off label{opacity
     <div class="btns"><button class="pri" id="zgrow">Regrow</button></div>
     <div class="read" id="zread"></div>
   </aside>
-  <aside class="plq" aria-label="About The Collatz conjecture"><h2>The Collatz conjecture</h2><div class="by">A rule a child can follow that no mathematician can tame</div><h3>The game</h3>
+  <aside class="plq" aria-label="About Collatz family"><h2>Collatz family</h2><div class="by">A rule a child can follow that no mathematician can tame</div><h3>The game</h3>
 <p>Pick any whole number. If it's even, halve it. If it's odd, triple it and add one. Repeat.</p>
 <p><code>7 → 22 → 11 → 34 → 17 → 52 → 26 → 13 → 40 → 20 → 10 → 5 → 16 → 8 → 4 → 2 → 1</code></p>
-<p>Then 1 → 4 → 2 → 1 forever. The conjecture says every start ends in that loop. Some take the scenic route: 27 needs 111 steps and climbs to 9232 before crashing down. Computers have checked every start up to about 3 × 10²⁰. Nobody has a proof.</p>
+<p>Then 1 → 4 → 2 → 1 forever. The conjecture says every start ends in that loop. Some take the scenic route: 27 needs 111 steps and climbs to 9232 before crashing down. Computers have checked every start below 2⁷¹ ≈ 2.4 × 10²¹ (David Barina, 2025). Nobody has a proof.</p>
 <h3>Why it's so hard</h3>
 <p>Halving and "times 3 plus 1" don't speak the same language: one is simple in binary, the other in base 3. Roughly, odd and even steps behave like coin flips. On average each odd step multiplies by 3 and then halves about twice, so the number shrinks by about 3/4 per round. "On average" isn't a proof, though: one stubborn number that climbs forever or loops somewhere new would break it. In 2019 Terence Tao proved almost all numbers eventually get small, the best result anyone has.</p>
 <h3>What the picture is</h3>
 <p>Run every path backwards from 1. Paths that end the same way share a branch, so the whole thing grows like seaweed from one root. Each bend is a step: one way for halving, the other for 3n + 1. The orange strand is one number's journey.</p>
 <h3>The family</h3>
-<p>Change 3 to 5 and most numbers seem to fly off to infinity, while a few get trapped in odd little loops. In 1972 John Conway showed that general rules of this type can imitate any computer program. So there can be no single method that settles them all.</p><div><a href="https://en.wikipedia.org/wiki/Collatz_conjecture" target="_blank" rel="noopener">Collatz conjecture on Wikipedia &rarr;</a><a href="https://arxiv.org/abs/1909.03562" target="_blank" rel="noopener">Tao's 2019 paper (arXiv) &rarr;</a></div></aside>
+<p>Change 3 to 5 and most numbers seem to fly off to infinity, while a few get trapped in odd little loops. In 1972 John Conway showed that general rules of this type can imitate any computer program. So there can be no single method that settles them all.</p><div><a href="https://en.wikipedia.org/wiki/Collatz_conjecture" target="_blank" rel="noopener">Collatz conjecture on Wikipedia &rarr;</a><a href="https://arxiv.org/abs/1909.03562" target="_blank" rel="noopener">Tao's 2019 paper (arXiv) &rarr;</a><a href="https://link.springer.com/article/10.1007/s11227-025-07337-0" target="_blank" rel="noopener">Barina 2025: checked below 2⁷¹ &rarr;</a></div></aside>
 </section>
 
 <section id="polynomials">
@@ -424,9 +432,9 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row.off label{opacity
 </section>
 
 <section id="times">
-  <div class="figs one"><div class="fig"><canvas id="tc"></canvas></div></div>
+  <div class="figs"><div class="fig"><canvas id="tc" aria-label="Times tables: N points around a circle, each k joined to m·k mod N"></canvas></div></div>
   <aside class="ctl">
-    <h2>Times tables on a ring</h2>
+    <h2>Times tables</h2>
     <p>Place N points around a circle, labeled 0, 1, …, N − 1. Join each k to m·k, wrapping past N. Fractional m works too: the end slides between points.</p>
     <div id="tslid"></div>
     <div class="btns"><button class="pri" id="tplay">Play m</button><button id="t2">m = 2</button><button id="t3">m = 3</button><button id="t51">m = 51, N = 200</button><button id="t99">m = 99, N = 200</button></div>
@@ -434,12 +442,12 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row.off label{opacity
     <div class="seg" id="tdisc"><button data-d="0" class="on">Dark</button><button data-d="1">White disc</button></div>
     <div class="read" id="tread"></div>
   </aside>
-  <aside class="plq" aria-label="About Times tables on a circle"><h2>Times tables on a circle</h2><div class="by">Multiplication draws a heart</div><h3>The recipe</h3>
+  <aside class="plq" aria-label="About Times tables"><h2>Times tables</h2><div class="by">Multiplication draws a heart</div><h3>The recipe</h3>
 <p>Put N points evenly around a circle and number them 0, 1, 2, … N − 1. Pick a multiplier m. Draw a straight line from every point k to the point m·k, wrapping around when you pass N (that's arithmetic "mod N"). Nothing else.</p>
 <h3>What appears</h3>
-<p>With m = 2, a heart-shaped curve called a cardioid appears, even though every line is straight. Nobody drew a curve: it's the <i>envelope</i> the lines crowd against. With m = 3 you get a nephroid, the kidney-shaped glint of light you see in the bottom of a coffee cup. In general, multiplier m gives a curve with m − 1 cusps.</p>
+<p>With m = 2, a heart-shaped curve called a cardioid appears, even though every line is straight. Nobody drew a curve: it's the <i>envelope</i> the lines crowd against. With m = 3 you get a nephroid, the kidney-shaped glint of light you see in the bottom of a coffee cup. In general, a whole-number multiplier m gives a curve with m − 1 cusps, as long as N is large compared with m. When m is close to N the chords wrap around too often to trace one curve, and you see a moiré instead.</p>
 <h3>Why</h3>
-<p>Point k sits at an angle proportional to k, and m·k sits at m times that angle. So every line joins an angle t to the angle m·t. As t sweeps round, those lines wrap around exactly the curve traced by a point on a circle rolling around another circle: an epicycloid.</p>
+<p>Point k sits at an angle proportional to k, and m·k sits at m times that angle. So every line joins an angle t to the angle m·t. As t sweeps around, those lines wrap around exactly the curve traced by a point on a circle rolling around another circle: an epicycloid.</p>
 <h3>The Mandelbrot connection</h3>
 <p>The big main body of the Mandelbrot set (the Mandelbrot tab) is an exact cardioid: the same curve as m = 2. Mathologer's video pulls that thread. Press play to let m slide through fractions, or try m = 51 and m = 99 with N = 200.</p><div><a href="https://youtu.be/qhbuKbxJsk8" target="_blank" rel="noopener">Mathologer: Times Tables, Mandelbrot and the Heart of Mathematics &rarr;</a><a href="https://en.wikipedia.org/wiki/Cardioid" target="_blank" rel="noopener">Cardioid &rarr;</a></div></aside>
 </section>
@@ -457,7 +465,7 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row.off label{opacity
     <h3>Mega demos</h3>
     <div class="btns" id="gol-mega"><button id="gol-mega-life" data-m="life">Mega: Life in Life</button><button id="gol-mega-lisp" data-m="lisp">Mega: Lisp in Life</button></div>
     <p class="note" style="margin:0 0 8px">Both switch to the fast engine. Life in Life is a Game of Life built from 2048 × 2048-cell metapixels. Lisp in Life (Hikaru Ikuta) is a whole computer running a Lisp interpreter, loaded with the program <code>(print (* 3 14))</code>. It really runs, but printing 42 takes about 3.7 trillion generations (hours, and tens of GB of memory, even in Golly), so here you can explore and run it rather than wait for the answer.</p>
-    <div class="seg" id="gol-wrap"><button data-w="1" class="on">Wrap edges</button><button data-w="0">Hard edges</button></div>
+    <div class="seg" id="gol-wrap"><button data-w="0" class="on">Hard edges</button><button data-w="1">Wrap edges</button></div>
     <div class="seg" id="gol-eng"><button data-e="grid" class="on">Grid engine</button><button data-e="hl">Fast engine (HashLife)</button></div>
     <div id="gol-hl" hidden>
       <div id="gol-hlslid"></div>
@@ -481,7 +489,7 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row.off label{opacity
 <p>Gliders can carry signals and collide like logic gates, so Life can simulate any computer program: it is Turing complete. That means there's no general shortcut for questions like "will this pattern ever die out?" Sometimes the only way to know is to run it.</p>
 <h3>Things to try</h3>
 <p>Switch to the fast engine and load "Life in Life": a Game of Life built out of 2048 × 2048-cell metapixels, each one running the rules for a single cell of a giant Game of Life. Life can simulate itself. "Lisp in Life" goes further: a complete computer running a Lisp interpreter, built entirely from Game of Life cells.</p>
-<p>Stamp the R-pentomino (five cells) and run it: it churns for over a thousand generations before settling. Diehard vanishes completely after 130. Turn off wrap-around to give the grid hard walls.</p><div><a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life" target="_blank" rel="noopener">Conway's Game of Life &rarr;</a><a href="https://conwaylife.com/wiki/Main_Page" target="_blank" rel="noopener">LifeWiki &rarr;</a></div></aside>
+<p>Stamp the R-pentomino (five cells) and run it: it churns for over a thousand generations before settling. Diehard vanishes completely after 130. The grid has hard walls: cells past the edge count as dead, so the gun's gliders crash into the far corner. Switch to Wrap edges to glue opposite sides into a torus, and watch the gliders come back around and wreck the gun.</p><div><a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life" target="_blank" rel="noopener">Conway's Game of Life &rarr;</a><a href="https://conwaylife.com/wiki/Main_Page" target="_blank" rel="noopener">LifeWiki &rarr;</a></div></aside>
 </section>
 <section id="zeta">
   <div class="figs"><div class="fig wide stage">
@@ -892,10 +900,13 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row.off label{opacity
 {
 const $=s=>document.querySelector(s);
 const C={blue:'#58c4dd',yellow:'#f4d345',teal:'#5cd0b3',red:'#fc6255',green:'#83c167',purple:'#b189c6',orange:'#ff8a3d',ink:'#e8e6e1',dim:'#9aa0a8',pale:'#cfe6ff'};
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* prefers-reduced-motion, kept live: only ambient or automatic motion checks it; user-started transitions still animate (faster) */
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)');let reduce=RMQ.matches;
+try{RMQ.addEventListener('change',e=>{reduce=e.matches})}catch(e){RMQ.addListener&&RMQ.addListener(e=>{reduce=e.matches})}
 const SER='"STIX Two Text",Georgia,serif';
 
-function canv(id,draw){const cv=$(id);const st={cv,ctx:cv.getContext('2d'),w:0,h:0,dpr:1,draw};
+const CANVS=[];
+function canv(id,draw){const cv=$(id);const st={cv,ctx:cv.getContext('2d'),w:0,h:0,dpr:1,draw};CANVS.push(st);
   const ro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect();st.dpr=Math.min(devicePixelRatio||1,2);st.w=r.width;st.h=r.height;cv.width=Math.max(1,Math.round(r.width*st.dpr));cv.height=Math.max(1,Math.round(r.height*st.dpr));st.ctx.setTransform(st.dpr,0,0,st.dpr,0,0);if(st.w>0)st.draw();});
   ro.observe(cv);return st}
 function slider(parent,o){const d=document.createElement('div');d.className='row';
@@ -1233,8 +1244,8 @@ const sq=slider(zs,{id:'z-q',label:'Multiplier q',min:1,max:15,step:1,value:3,on
 const sc=slider(zs,{id:'z-c',label:'Offset c',min:-9,max:9,step:1,value:1,on:v=>{Z.c=v;zsoon(zcompute)}});
 const sd=slider(zs,{id:'z-d',label:'Divisor d',min:2,max:5,step:1,value:2,on:v=>{Z.d=v;zsoon(zcompute)}});
 const sN=slider(zs,{id:'z-N',label:'Starting values 1 … N',min:50,max:5000,step:50,value:1500,on:v=>{Z.N=v;zsoon(zcompute)}});
-const sAe=slider(zs,{id:'z-ae',label:'Turn on division step',min:0,max:30,step:.1,value:8.6,fmt:v=>v.toFixed(1)+'°',on:v=>{Z.ae=v;zsoon(()=>{zgeom();zrender(true)})}});
-const sAo=slider(zs,{id:'z-ao',label:'Turn on q·n + c step',min:0,max:40,step:.1,value:16,fmt:v=>v.toFixed(1)+'°',on:v=>{Z.ao=v;zsoon(()=>{zgeom();zrender(true)})}});
+const sAe=slider(zs,{id:'z-ae',label:'Turn angle on division step',min:0,max:30,step:.1,value:8.6,fmt:v=>v.toFixed(1)+'°',on:v=>{Z.ae=v;zsoon(()=>{zgeom();zrender(true)})}});
+const sAo=slider(zs,{id:'z-ao',label:'Turn angle on q·n + c step',min:0,max:40,step:.1,value:16,fmt:v=>v.toFixed(1)+'°',on:v=>{Z.ao=v;zsoon(()=>{zgeom();zrender(true)})}});
 const sMx=slider(zs,{id:'z-mx',label:'Step limit',min:100,max:3000,step:100,value:800,on:v=>{Z.max=v;zsoon(zcompute)}});
 PRESETS.forEach(([n,q,c,d])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{Object.assign(Z,{q,c,d});sq.set(q,true);sc.set(c,true);sd.set(d,true);zcompute()};$('#zpre').appendChild(b)});
 const Tz=n=>n%Z.d===0?n/Z.d:Z.q*n+Z.c;
@@ -1251,15 +1262,16 @@ function zgeom(){for(const G of Z.cycles)G.bb=[0,0,0,0];let ml=0;
   let cur=0;const BB=[Infinity,-Infinity,Infinity,-Infinity];for(const G of Z.cycles){const w=G.bb[1]-G.bb[0];G.ox=cur-G.bb[0];cur+=w+Math.max(8,w*.08);BB[0]=Math.min(BB[0],G.bb[0]+G.ox);BB[1]=Math.max(BB[1],G.bb[1]+G.ox);BB[2]=Math.min(BB[2],G.bb[2]);BB[3]=Math.max(BB[3],G.bb[3])}
   for(const o of Z.orb){const P=o.pts,ox=o.G.ox;for(let k=0;k<P.length;k+=2)P[k]+=ox}
   Z.bb=Z.cycles.length?BB:[-1,1,-1,1];Z.maxLen=ml;zhl()}
-function zfit(){const st=ZS,b=Z.bb,bw=Math.max(1e-6,b[1]-b[0]),bh=Math.max(1e-6,b[3]-b[2]);const s=Math.min((st.w-40)/bw,(st.h-56)/bh);Z.fit={s,tx:st.w/2-s*(b[0]+b[1])/2,ty:st.h/2+12+s*(b[2]+b[3])/2}}
+function zfit(){const st=ZS,b=Z.bb,bw=Math.max(1e-6,b[1]-b[0]),bh=Math.max(1e-6,b[3]-b[2]);const s=Math.min((st.w-40)/bw,(st.h-74)/bh);Z.fit={s,tx:st.w/2-s*(b[0]+b[1])/2,ty:st.h/2+4+s*(b[2]+b[3])/2}}
 function zstep(nd){const g=ZS.ctx,{s,tx,ty}=Z.fit,d0=Z.depth;g.save();g.globalCompositeOperation='lighter';g.lineWidth=1;g.globalAlpha=Math.min(.6,7/Math.sqrt(Z.orb.length+1));
   for(const G of Z.cycles){g.strokeStyle=G.col;g.beginPath();for(const o of Z.orb){if(o.G!==G)continue;const P=o.pts,m=P.length/2;if(m-1<=d0)continue;const e=Math.min(nd,m-1);g.moveTo(tx+s*P[2*d0],ty-s*P[2*d0+1]);for(let k=d0+1;k<=e;k++)g.lineTo(tx+s*P[2*k],ty-s*P[2*k+1])}g.stroke()}
   g.restore();Z.depth=nd}
 function zmarks(){const g=ZS.ctx,{s,tx,ty}=Z.fit;if(!Z.orb.length){g.fillStyle=C.dim;g.font=`italic 18px ${SER}`;g.textAlign='center';g.fillText('Every start escaped: nothing settles into a cycle, so there is no tree to grow.',ZS.w/2,ZS.h/2-10);g.font=`15px Inter,sans-serif`;g.fillText('Move the sliders back into their teal stretches.',ZS.w/2,ZS.h/2+16);return}g.textAlign='center';g.font=`italic 14px ${SER}`;
-  Z.cycles.slice(0,8).forEach(G=>{const x=tx+s*G.ox,y=ty;g.fillStyle=G.col;g.beginPath();g.arc(x,y,4,0,7);g.fill();const t=G.elems.length>4?`{${G.elems.slice(0,3).join(', ')}, …}`:`{${G.elems.join(', ')}}`;g.fillText(t,x,y+18)})}
-function zframe(){const nd=Math.min(Z.maxLen,Z.depth+Math.max(1,Math.ceil(Z.maxLen/90)));zstep(nd);if(Z.depth<Z.maxLen)Z.raf=requestAnimationFrame(zframe);else{zmarks();zover()}}
+  Z.cycles.slice(0,8).forEach(G=>{const x=tx+s*G.ox,y=ty;g.fillStyle=G.col;g.beginPath();g.arc(x,y,4,0,7);g.fill();const t=G.elems.length>4?`{${G.elems.slice(0,3).join(', ')}, …}`:`{${G.elems.join(', ')}}`;const hw=g.measureText(t).width/2+6;g.fillText(t,Math.max(hw,Math.min(ZS.w-hw,x)),Math.min(y+18,ZS.h-8))})}
+function zframe(t){if(Z.t0==null)Z.t0=t;const nd=Math.min(Z.maxLen,Math.max(Z.depth+1,Math.ceil(Z.maxLen*(t-Z.t0)/Z.dur)));zstep(nd);if(Z.depth<Z.maxLen)Z.raf=requestAnimationFrame(zframe);else{zmarks();zover()}}
 function zrender(anim){const st=ZS;if(!st.w)return;cancelAnimationFrame(Z.raf);st.ctx.clearRect(0,0,st.w,st.h);ZO.ctx.clearRect(0,0,ZO.w,ZO.h);zfit();Z.depth=0;
-  if(anim&&!reduce)Z.raf=requestAnimationFrame(zframe);else{zstep(Z.maxLen);zmarks();zover()}zchart()}
+  /* anim: true grows the tree (skipped under reduced motion); 'user' (Regrow) always grows it, faster under reduced motion */
+  if(anim==='user'||(anim&&!reduce)){Z.t0=null;Z.dur=reduce?450:1500;Z.raf=requestAnimationFrame(zframe)}else{zstep(Z.maxLen);zmarks();zover()}zchart()}
 function zhl(){const n=Number(String($('#zn').value).trim().slice(0,16));Z.hlo=null;if(!(Number.isInteger(n)&&n>=1&&n<=1e12))return;const o=orbit(n);Z.hlo={n,o};
   if(!o.esc){const k=canon(o.cyc),G=Z.map&&Z.map.get(k.key);if(G&&G.ox!=null){const P=pathPts(o.tr.slice(0,o.tr.indexOf(k.root)+1));for(let i=0;i<P.length;i+=2)P[i]+=G.ox;Z.hlo.pts=P}}}
 function zover(){const st=ZO;if(!st.w||!Z.fit)return;const g=st.ctx,{s,tx,ty}=Z.fit;g.clearRect(0,0,st.w,st.h);const H=Z.hlo;if(!H||!H.pts)return;const P=H.pts,m=P.length/2;
@@ -1267,15 +1279,23 @@ function zover(){const st=ZO;if(!st.w||!Z.fit)return;const g=st.ctx,{s,tx,ty}=Z.
   const x=tx+s*P[2*m-2],y=ty-s*P[2*m-1];g.fillStyle='#fff';g.shadowBlur=18;g.beginPath();g.arc(x,y,4.5,0,7);g.fill();g.restore();g.fillStyle=C.orange;g.font=`italic 17px ${SER}`;g.textAlign='left';g.fillText(H.n,x+9,y-8)}
 function zchart(){const st=ZT;if(!st.w)return;const g=st.ctx;g.clearRect(0,0,st.w,st.h);const H=Z.hlo;g.font=`14px Inter,sans-serif`;g.fillStyle=C.dim;
   if(!H){g.fillText('Type a starting value n ≥ 1 to trace its orbit.',14,24);return}
-  const tr=H.o.tr,cs=H.o.cyc?tr.length-H.o.cyc.length:tr.length;const ys=tr.map(v=>Math.log10(Math.max(1,Math.abs(v))));const ymax=Math.max(1,...ys);
-  const L=46,R=14,T=34,B=24,W=st.w-L-R,Hh=st.h-T-B,X=i=>L+W*i/Math.max(1,tr.length-1),Y=v=>T+Hh*(1-v/ymax);
-  g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=1;g.textAlign='right';g.font=`12px Inter,sans-serif`;
+  const tr=H.o.tr,cs=H.o.cyc?tr.length-H.o.cyc.length:tr.length,cy=H.o.cyc?canon(H.o.cyc):null,ns=cy?tr.indexOf(cy.root):0;
+  const ys=tr.map(v=>Math.log10(Math.max(1,Math.abs(v)))),ymax=Math.max(1,...ys);
+  const pk=tr.length?tr.reduce((a,v)=>Math.abs(v)>Math.abs(a)?v:a,tr[0]):H.n;
+  /* the title: like the plaque, count the steps to reach the cycle's smallest member (27 reaches 1 after 111 steps) */
+  const cyS=cy?`{${cy.elems.length>5?cy.elems.slice(0,4).join(', ')+', …':cy.elems.join(', ')}}`:'';
+  const parts=H.o.esc==='big'?[`${H.n}: passes 10¹⁵ at step ${tr.length},`,`where the trace stops`]
+    :H.o.esc?[`${H.n}: no repeat within the step limit`,`of ${Z.max} steps, peak ${pk.toLocaleString()}`]
+    :[`${H.n}: reaches ${cy.root} after ${ns} step${ns===1?'':'s'}, peak ${pk.toLocaleString()},`,`then loops in the cycle ${cyS}`];
+  g.textAlign='left';g.fillStyle=C.ink;let fs=16;g.font=`italic ${fs}px ${SER}`;const room=st.w-28;
+  const one=parts.join(' ');while(fs>13&&g.measureText(one).width>room){fs--;g.font=`italic ${fs}px ${SER}`}
+  const lines=g.measureText(one).width<=room?[one]:parts;
+  const L=46,R=14,T=14+lines.length*(fs+4),B=24,W=st.w-L-R,Hh=st.h-T-B,X=i=>L+W*i/Math.max(1,tr.length-1),Y=v=>T+Hh*(1-v/ymax);
+  Z.title=one;lines.forEach((t,i)=>g.fillText(t,14,8+fs+i*(fs+4)));
+  g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=1;g.textAlign='right';g.font=`12px Inter,sans-serif`;g.fillStyle=C.dim;
   for(let e=0;e<=Math.ceil(ymax);e+=Math.max(1,Math.ceil(ymax/4))){const y=Y(e);if(y<T-1)break;g.beginPath();g.moveTo(L,y);g.lineTo(L+W,y);g.stroke();g.fillText('10'+String(e).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]),L-6,y+4)}
   g.lineWidth=2;g.strokeStyle=C.orange;g.beginPath();for(let i=0;i<Math.min(tr.length,cs+1);i++){i?g.lineTo(X(i),Y(ys[i])):g.moveTo(X(i),Y(ys[i]))}g.stroke();
-  if(H.o.cyc){g.strokeStyle=C.teal;g.beginPath();for(let i=cs;i<tr.length;i++){i>cs?g.lineTo(X(i),Y(ys[i])):g.moveTo(X(i),Y(ys[i]))}g.stroke()}
-  const pk=tr.reduce((a,v)=>Math.abs(v)>Math.abs(a)?v:a,tr[0]);g.textAlign='left';g.fillStyle=C.ink;g.font=`italic 16px ${SER}`;
-  const msg=H.o.esc?`${H.n}: passes 10¹⁵ or the step limit after ${tr.length} steps, still climbing`:`${H.n}: enters the cycle {${H.o.cyc.length>5?canon(H.o.cyc).elems.slice(0,4).join(', ')+', …':canon(H.o.cyc).elems.join(', ')}} after ${cs} steps, peak ${pk.toLocaleString()}`;
-  g.fillText(msg,L,22)}
+  if(H.o.cyc){g.strokeStyle=C.teal;g.beginPath();for(let i=cs;i<tr.length;i++){i>cs?g.lineTo(X(i),Y(ys[i])):g.moveTo(X(i),Y(ys[i]))}g.stroke()}}
 function zstats(){const N=Z.N,q=Z.q,c=Z.c,d=Z.d;let h='';
   if(d===2&&q%2&&Math.abs(c)%2)h+=`<small>Heuristic: after each q·n + c step you divide by 2 about twice on average, so log n drifts by log(q/4) per odd step. Here q ${q<4?'&lt; 4: shrinking, so orbits should fall into cycles':'&gt; 4: growing, so most orbits should escape'}.</small><br>`;
   else h+=`<small>No clean drift heuristic for this choice. Read the behavior off the picture and the counts.</small><br>`;
@@ -1285,7 +1305,7 @@ function zstats(){const N=Z.N,q=Z.q,c=Z.c,d=Z.d;let h='';
   $('#zread').innerHTML=h}
 const ZS=canv('#zc',()=>{if(!Z.inited)return;zrender(false)}),ZO=canv('#zo',()=>zover()),ZT=canv('#zt',()=>zchart());
 $('#zn').addEventListener('input',()=>{zhl();zover();zchart()});
-$('#zgrow').onclick=()=>zrender(true);
+$('#zgrow').onclick=()=>zrender('user');
 
 /* ================= POLYNOMIALS ================= */
 const RC=[C.blue,C.yellow,C.red,C.green,C.purple,C.teal,C.orange];
@@ -1637,17 +1657,35 @@ function drawT(){const st=TS;if(!st.w)return;const g=st.ctx,N=TT.N,m=TT.m,R=Math
   const hue=(m*41)%360;g.strokeStyle=TT.disc?`hsla(${hue},95%,48%,.85)`:`hsla(${hue},90%,66%,.7)`;g.lineWidth=N>500?.6:1;g.beginPath();
   for(let k=0;k<N;k++){const a=P(k),b=P((m*k)%N);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke();
   g.fillStyle=C.red;const r=N>600?1.1:N>300?1.6:2.2;for(let k=0;k<N;k++){const a=P(k);g.beginPath();g.arc(a[0],a[1],r,0,7);g.fill()}}
-function readT(){const m=TT.m,mi=Math.round(m),near=Math.abs(m-mi)<.02&&mi>=2;const nm={2:'a cardioid (one cusp)',3:'a nephroid (two cusps)'}[mi]||`an epicycloid with ${mi-1} cusps`;
-  $('#tread').innerHTML=`m = ${m.toFixed(2)}, N = ${TT.N}<br><small>${near?`Near the integer ${mi}: the chords outline ${nm}, if N is large compared with m.`:'Between integers the picture morphs from one cusp-count to the next.'}</small>`}
+/* what the chords outline. Joining angle t to m·t wraps around an epicycloid with m − 1 cusps inside the circle (m > 1);
+   for m ≡ −n (mod N) the curve is a hypocycloid lying outside the circle. On N points a curve shows only while each
+   cusp gets plenty of points (m ≪ N); otherwise the wrapping makes a moiré */
+function timesClaim(m,N){const mi=Math.round(m),near=Math.abs(m-mi)<.02,PPC=12;
+  if(near&&mi===0)return'm = 0 sends every point to 0, so all the chords fan out from one point.';
+  if(near&&mi===1)return'm = 1 sends every point to itself, so there are no chords, only the points. Slide m up to 2 for the cardioid.';
+  if(m<1)return'Below 1, each point k joins m·k, a point behind it; at m = 1 the chords shrink to nothing.';
+  if(near){const me=((mi%N)+N)%N,same=me!==mi?` (m ≡ ${me} mod N, so this is the same picture as m = ${me}.)`:'',n=N-me;
+    if(me===0)return`m is a multiple of N, so every point lands on 0: a fan of chords from one point.`;
+    if(me===1)return`m ≡ 1 (mod N): every point maps to itself, so there are no chords.`;
+    if(me===N-1)return`m ≡ −1 (mod N): k joins −k, so the chords are all parallel and no curve forms.`;
+    const nm={2:'a cardioid (one cusp)',3:'a nephroid (two cusps)'}[me]||`an epicycloid with ${me-1} cusps`,ppc=N/(me-1);
+    if(ppc>=PPC)return`Near the integer ${mi}: the chords outline ${nm}.${same}`;
+    if(n<me&&N/(n+1)>=PPC)return`m ≡ −${n} (mod N), a negative multiplier: the curve these chords wrap around lies outside the circle, so inside it you see only the chords crowding together.`;
+    if(ppc>=6||me<=3)return`Near the integer ${mi}: in principle ${nm}, but ${N} points are too few to show it. Raise N.${same}`;
+    return`Near the integer ${mi}, but N = ${N} is not large compared with m: the ${me-1} cusps would get only about ${Math.round(ppc)} points each, so the chords wrap around too often to trace one curve. What you see is a moiré made by the wrapping.`}
+  if(N/m>=PPC)return'Between integers the picture morphs from one cusp count to the next.';
+  return`m is not small compared with N = ${N}, so the chords wrap around too often to trace one curve: the picture is a moiré made by the wrapping.`}
+function readT(){const m=TT.m;$('#tread').innerHTML=`m = ${m.toFixed(2)}, N = ${TT.N}<br><small>${timesClaim(m,TT.N)}</small>`}
 const reqT=raf(()=>{drawT();readT()});
-loop(t=>{if(TT.play&&active('times')){const dt=Math.min(.05,Math.max(0,(t-TT.last)/1000));TT.m=(TT.m+sTv.v*dt)%100;sTm.set(TT.m,true);reqT()}TT.last=t});
+loop(t=>{if(TT.play&&active('times')){const dt=Math.min(.25,Math.max(0,(t-TT.last)/1000));TT.m=(TT.m+sTv.v*dt)%100;sTm.set(TT.m,true);reqT()}TT.last=t});
 $('#tplay').onclick=e=>{TT.play=!TT.play;e.target.textContent=TT.play?'Pause':'Play m'};
 const tset=(m,N)=>{TT.m=m;sTm.set(m,true);if(N){TT.N=N;sTN.set(N,true)}reqT()};
 $('#t2').onclick=()=>tset(2);$('#t3').onclick=()=>tset(3);$('#t51').onclick=()=>tset(51,200);$('#t99').onclick=()=>tset(99,200);
 $('#tdisc').addEventListener('click',e=>{const d=e.target.dataset.d;if(d==null)return;TT.disc=d==='1';for(const b of $('#tdisc').children)b.classList.toggle('on',b.dataset.d===d);reqT()});
 
 /* ================= GAME OF LIFE ================= */
-const LF={W:120,H:75,a:null,age:null,run:false,gen:0,wrap:true,speed:12,acc:0,last:0};
+/* hard edges by default: on a wrapped grid the gun's own gliders come back around and wreck it within a few hundred generations */
+const LF={W:120,H:75,a:null,age:null,run:false,gen:0,wrap:false,speed:12,acc:0,last:0,note:''};
 const PATS={
   'Glider':['.O.','..O','OOO'],
   'Spaceship':['.O..O','O....','O...O','OOOO.'],
@@ -1669,16 +1707,16 @@ function lStep(){const W=LF.W,H=LF.H,a=LF.a,b=new Uint8Array(W*H),ag=LF.age;for(
 function drawL(){const st=LS;if(!st.w||!LF.a)return;if(LF.eng==='hl'){drawHL();return}const g=st.ctx,W=LF.W,H=LF.H,cs=Math.min(st.w/W,st.h/H),ox=(st.w-cs*W)/2,oy=(st.h-cs*H)/2;g.fillStyle='#060709';g.fillRect(0,0,st.w,st.h);
   if(cs>=6){g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;g.beginPath();for(let x=0;x<=W;x++){g.moveTo(ox+x*cs,oy);g.lineTo(ox+x*cs,oy+H*cs)}for(let y=0;y<=H;y++){g.moveTo(ox,oy+y*cs);g.lineTo(ox+W*cs,oy+y*cs)}g.stroke()}
   let pop=0;const pad=cs>4?1:0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!LF.a[i])continue;pop++;const ag=LF.age[i];g.fillStyle=ag<1?C.yellow:ag<4?C.teal:ag<20?C.blue:'#3b5f9e';g.fillRect(ox+x*cs+pad,oy+y*cs+pad,cs-2*pad,cs-2*pad)}
-  LF.pop=pop;$('#gol-read').innerHTML=`generation ${LF.gen} · population ${pop}<br><small>Grid ${W} × ${H}${LF.wrap?', edges wrap around (a torus)':''}.</small>`}
+  LF.pop=pop;$('#gol-read').innerHTML=`generation ${LF.gen} · population ${pop}<br><small>Grid ${W} × ${H}, ${LF.wrap?'edges wrap around (a torus)':'hard edges'}.${LF.note?' '+LF.note:''}</small>`}
 const reqLF=raf(drawL);
 function lLoop(t){if(LF.run&&LF.eng!=='hl'&&active('life')){LF.acc+=Math.min(.25,Math.max(0,(t-LF.last)/1000))*LF.speed;let n=0;while(LF.acc>=1&&n<8){lStep();LF.acc-=1;n++}if(n)reqLF()}LF.last=t}loop(lLoop);
 function lCell(e){const st=LS,[x,y]=pos(st,e),cs=Math.min(st.w/LF.W,st.h/LF.H),ox=(st.w-cs*LF.W)/2,oy=(st.h-cs*LF.H)/2,cx=Math.floor((x-ox)/cs),cy=Math.floor((y-oy)/cs);return cx>=0&&cy>=0&&cx<LF.W&&cy<LF.H?cy*LF.W+cx:-1}
 {let paint=-1;LS.cv.addEventListener('pointerdown',e=>{if(LF.eng==='hl')return;const i=lCell(e);if(i<0)return;LS.cv.setPointerCapture(e.pointerId);paint=LF.a[i]?0:1;LF.a[i]=paint;LF.age[i]=0;reqLF()});
   LS.cv.addEventListener('pointermove',e=>{if(paint<0)return;const i=lCell(e);if(i>=0){LF.a[i]=paint;LF.age[i]=0;reqLF()}});const up=()=>paint=-1;LS.cv.addEventListener('pointerup',up);LS.cv.addEventListener('pointercancel',up)}
-$('#gol-play').onclick=e=>{LF.run=!LF.run;e.target.textContent=LF.run?'Pause':'Run'};
+$('#gol-play').onclick=e=>{LF.run=!LF.run;e.target.textContent=LF.run?'Pause':'Run';reqLF()};
 $('#gol-step').onclick=()=>{lStep();reqLF()};
-$('#gol-clear').onclick=()=>{LF.a.fill(0);LF.age.fill(0);LF.gen=0;reqLF()};
-$('#gol-rand').onclick=()=>{for(let i=0;i<LF.a.length;i++){LF.a[i]=Math.random()<sLd.v?1:0;LF.age[i]=0}LF.gen=0;reqLF()};
+$('#gol-clear').onclick=()=>{LF.note='';LF.a.fill(0);LF.age.fill(0);LF.gen=0;reqLF()};
+$('#gol-rand').onclick=()=>{LF.note='';for(let i=0;i<LF.a.length;i++){LF.a[i]=Math.random()<sLd.v?1:0;LF.age[i]=0}LF.gen=0;reqLF()};
 $('#gol-wrap').addEventListener('click',e=>{const w=e.target.dataset.w;if(w==null)return;LF.wrap=w==='1';for(const b of $('#gol-wrap').children)b.classList.toggle('on',b.dataset.w===w);reqLF()});
 Object.entries(PATS).forEach(([name,rows])=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{const h=rows.length,w=rows[0].length,x0=Math.floor((LF.W-w)/2),y0=Math.floor((LF.H-h)/2);
   rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='O'){const X=x0+x,Y=y0+y;if(X>=0&&Y>=0&&X<LF.W&&Y<LF.H){LF.a[Y*LF.W+X]=1;LF.age[Y*LF.W+X]=0}}}));reqLF()};$('#gol-pats').appendChild(b)});
@@ -1754,28 +1792,32 @@ function hlToGrid(){const W=LF.W,H=LF.H;LF.a.fill(0);LF.age.fill(0);const r=HL.U
   (function rec(n,x,y,s){if(!n.pop)return;if(x+s<=-(W>>1)||y+s<=-(H>>1)||x>=W-(W>>1)||y>=H-(H>>1))return;if(n.k===0){const gx=x+(W>>1),gy=y+(H>>1);if(gx>=0&&gy>=0&&gx<W&&gy<H)LF.a[gy*W+gx]=1;return}
     const h=s/2;rec(n.a,x,y,h);rec(n.b,x+h,y,h);rec(n.c,x,y+h,h);rec(n.d,x+h,y+h,h)})(r,-half,-half,2*half);LF.gen=0}
 function hlStamp(cells){let mx=0,my=0;for(const[x,y]of cells){mx=Math.max(mx,x);my=Math.max(my,y)}const ox=-(mx>>1),oy=-(my>>1);for(const[x,y]of cells)HL.setCell(x+ox,y+oy,1)}
+function hlStatus(){if(LF.hlBusy)return'Computing the first jump: HashLife is filling its cache, which takes a moment…';if(!LF.mega||!LF.hlMsg)return LF.hlMsg;
+  if(LF.mega==='life'){const f=35328/2**sLj.v,rate=f>=1?`one generation of the big game (35,328 ordinary ones) every ${Math.round(f).toLocaleString()} frame${Math.round(f)===1?'':'s'}`:`about ${Math.round(1/f).toLocaleString()} generations of the big game a frame`;
+    return LF.run?`Life in Life, running: ${rate}. Zoom in to see the machinery.`:LF.hlMsg+` Press Run: ${rate}. Zoom in to see the machinery.`}
+  return LF.run?LF.hlMsg.replace(' Press Run to watch it compute.',' Running: watch it compute.'):LF.hlMsg}
 function drawHL(){const st=LS,g=st.ctx,cam=LF.cam,r=HL.U.root;g.fillStyle='#060709';g.fillRect(0,0,st.w,st.h);let budget=80000;const pad=cam.s>5?1:0;
   /* breadth-first, so the detail budget is spread over the whole view; whatever is still queued when it runs out is drawn as a density block */
   const Q=[[r,-(2**(r.k-1)),-(2**(r.k-1)),2**r.k]];
   for(let qi=0;qi<Q.length;qi++){const[n,x,y,size]=Q[qi];Q[qi]=null;if(!n.pop)continue;const X=st.w/2+(x-cam.x)*cam.s,Y=st.h/2+(y-cam.y)*cam.s,S=size*cam.s;if(X>st.w||Y>st.h||X+S<0||Y+S<0)continue;
     if(n.k===0||S<=2||--budget<0){const d=n.k===0?1:n.pop/(size*size);g.fillStyle=n.k===0?C.teal:`rgba(92,208,179,${Math.min(1,.3+.7*Math.sqrt(d))})`;const z=Math.max(S,1);g.fillRect(X+pad,Y+pad,z-2*pad,z-2*pad);continue}
     const h=size/2;Q.push([n.a,x,y,h],[n.b,x+h,y,h],[n.c,x,y+h,h],[n.d,x+h,y+h,h])}
-  const p=r.pop;$('#gol-read').innerHTML=`generation ${HL.U.gen.toLocaleString()} · population ${p.toLocaleString()}<br><small>HashLife, infinite plane. Zoom ${cam.s>=1?cam.s.toFixed(1)+' px per cell':'1 px = '+Math.round(1/cam.s).toLocaleString()+' cells'} · ${HL.size().toLocaleString()} cached nodes.${LF.hlMsg?' '+LF.hlMsg:''}</small>`}
-function setEngine(e){if(e===LF.eng)return;if(e==='grid'&&LF.mega){HL.clear();LF.mega=false}LF.eng=e;sLw.el.parentNode.hidden=e==='hl';sLs.el.parentNode.hidden=e==='hl';for(const b of $('#gol-eng').children)b.classList.toggle('on',b.dataset.e===e);$('#gol-hl').hidden=e!=='hl';$('#gol-wrap').hidden=e==='hl';$('#gol-cap').textContent=e==='hl'?'infinite plane: drag to pan, scroll or pinch to zoom':'paint cells: tap or drag';
+  const p=r.pop;$('#gol-read').innerHTML=`generation ${HL.U.gen.toLocaleString()} · population ${p.toLocaleString()}<br><small>HashLife, infinite plane. Zoom ${cam.s>=1?cam.s.toFixed(1)+' px per cell':'1 px = '+Math.round(1/cam.s).toLocaleString()+' cells'} · ${HL.size().toLocaleString()} cached nodes.${hlStatus()?' '+hlStatus():''}</small>`}
+function setEngine(e){if(e===LF.eng)return;LF.note='';if(e==='grid'&&LF.mega){HL.clear();LF.note=`The ${LF.mega==='lisp'?'Lisp in Life':'Life in Life'} demo was unloaded: it only runs on the fast engine. Load it again from Mega demos.`;LF.mega=false}LF.hlWarm=false;LF.eng=e;sLw.el.parentNode.hidden=e==='hl';sLs.el.parentNode.hidden=e==='hl';for(const b of $('#gol-eng').children)b.classList.toggle('on',b.dataset.e===e);$('#gol-hl').hidden=e!=='hl';$('#gol-wrap').hidden=e==='hl';$('#gol-cap').textContent=e==='hl'?'infinite plane: drag to pan, scroll or pinch to zoom':'paint cells: tap or drag';
   if(e==='hl'){hlFromGrid();hlFit()}else hlToGrid();LF.hlMsg='';reqLF()}
 $('#gol-eng').addEventListener('click',e=>{const v=e.target.dataset.e;if(v)setEngine(v)});
 $('#gol-fit').onclick=()=>{if(HL.U.root.pop>2e5)hlFitRoot();else hlFit();reqLF()};
 function hlFitRoot(){hlFit()}
-$('#gol-rle-load').onclick=()=>{const t=$('#gol-rle').value;try{if(/^\s*\[M2\]/.test(t)){HL.clear();const r=HL.loadMC(t.trim());LF.hlMsg=`Loaded a macrocell pattern: ${r.pop.toLocaleString()} live cells.`;hlFitRoot()}else{const cells=parseRLE(t);HL.clear();hlStamp(cells);LF.hlMsg=`Loaded ${cells.length.toLocaleString()} live cells.`;hlFit()}}catch(err){LF.hlMsg='Could not load that pattern: '+(err&&err.message||err)+'.'}reqLF()};
-async function lilLoad(f,label,b,lisp){if(b)b.disabled=true;LF.hlMsg='Loading Life in Life…';reqLF();
-  try{const r=await fetch(`patterns/${f}.mc`);if(!r.ok)throw new Error(`HTTP ${r.status}`);const txt=await r.text();setEngine('hl');HL.clear();const root=HL.loadMC(txt);LF.mega=true;LF.run=false;$('#gol-play').textContent='Run';sLj.set(10,true);hlFitRoot();
-    LF.hlMsg=lisp?`Lisp in Life: a Lisp computer in the Game of Life, ${root.pop.toLocaleString()} live cells, loaded with (print (* 3 14)). Zoom in to find the CPU, RAM and ROM, each built from metapixels. Press Run to watch it compute.`:`Life in Life: ${label}, ${root.pop.toLocaleString()} live cells. Press Run; about 35 frames make one generation of the big game. Zoom in to see the machinery.`}
+$('#gol-rle-load').onclick=()=>{const t=$('#gol-rle').value;LF.mega=false;LF.hlWarm=false;try{if(/^\s*\[M2\]/.test(t)){HL.clear();const r=HL.loadMC(t.trim());LF.hlMsg=`Loaded a macrocell pattern: ${r.pop.toLocaleString()} live cells.`;hlFitRoot()}else{const cells=parseRLE(t);HL.clear();hlStamp(cells);LF.hlMsg=`Loaded ${cells.length.toLocaleString()} live cells.`;hlFit()}}catch(err){LF.hlMsg='Could not load that pattern: '+(err&&err.message||err)+'.'}reqLF()};
+async function lilLoad(f,label,b,lisp){if(b)b.disabled=true;LF.hlMsg=lisp?'Loading Lisp in Life…':'Loading Life in Life…';reqLF();
+  try{const r=await fetch(`patterns/${f}.mc`);if(!r.ok)throw new Error(`HTTP ${r.status}`);const txt=await r.text();setEngine('hl');HL.clear();const root=HL.loadMC(txt);LF.mega=lisp?'lisp':'life';LF.hlWarm=false;LF.run=false;$('#gol-play').textContent='Run';sLj.set(10,true);hlFitRoot();
+    LF.hlMsg=lisp?`Lisp in Life: a Lisp computer in the Game of Life, ${root.pop.toLocaleString()} live cells, loaded with (print (* 3 14)). Zoom in to find the CPU, RAM and ROM, each built from metapixels. Press Run to watch it compute.`:`Life in Life: ${label}, ${root.pop.toLocaleString()} live cells.`}
   catch(err){LF.hlMsg='Could not load the pattern: '+(err&&err.message||err)+'.'}finally{if(b)b.disabled=false;reqLF()}}
 $('#gol-lil').addEventListener('click',e=>{const f=e.target.dataset.f;if(f)lilLoad(f,e.target.textContent.toLowerCase(),e.target)});
 $('#gol-mega').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='life')lilLoad('metapixel-galaxy','galaxy of metapixels',b);else lilLoad('lisp-in-life-print','Lisp in Life',b,true)});
 /* route the existing buttons to the active engine */
 {const orig={step:$('#gol-step').onclick,clear:$('#gol-clear').onclick,rand:$('#gol-rand').onclick};
-  $('#gol-step').onclick=()=>{if(LF.eng==='hl'){HL.step(sLj.v);reqLF()}else orig.step()};
+  $('#gol-step').onclick=()=>{if(LF.eng==='hl')hlAdvance();else orig.step()};
   const calm=()=>{sLj.set(0,true)};
   $('#gol-clear').onclick=()=>{if(LF.eng==='hl'){HL.clear();LF.mega=false;calm();LF.hlMsg='';reqLF()}else orig.clear()};
   $('#gol-rand').onclick=()=>{if(LF.eng==='hl'){HL.clear();LF.mega=false;calm();const n=128;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(Math.random()<sLd.v)HL.setCell(x-64,y-64,1);hlFit();reqLF()}else orig.rand()};
@@ -1789,7 +1831,19 @@ $('#gol-mega').addEventListener('click',e=>{const b=e.target.closest('button');i
     LF.cam.x-=(p[0]-last[0])/LF.cam.s;LF.cam.y-=(p[1]-last[1])/LF.cam.s;last=p;reqLF()});
   const up=e=>pts.delete(e.pointerId);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{if(LF.eng!=='hl')return;e.preventDefault();const p=pos(LS,e);zoomAt(p[0],p[1],Math.pow(1.0016,-e.deltaY))},{passive:false})}
-loop(()=>{if(LF.eng==='hl'&&LF.run&&active('life')){HL.step(sLj.v);reqLF()}});
+/* one HashLife jump. The first jump of a big pattern (or at a new 2ʲ) can take a few seconds while the cache fills,
+   so it puts up a message first and runs once that message has been painted */
+function hlAdvance(){if(LF.hlBusy)return;if(LF.hlWarm===sLj.v||HL.U.root.pop<2e4){HL.step(sLj.v);LF.hlWarm=sLj.v;reqLF();return}
+  LF.hlBusy=true;reqLF();requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{HL.step(sLj.v);LF.hlWarm=sLj.v}catch(e){report(e)}finally{LF.hlBusy=false;reqLF()}},0)))}
+loop(()=>{if(LF.eng==='hl'&&LF.run&&active('life'))hlAdvance()});
+window.mathExplorer=Object.assign(window.mathExplorer||{},{
+  life:{state:()=>({gen:LF.gen,pop:LF.a?LF.a.reduce((n,v)=>n+v,0):0,W:LF.W,H:LF.H,wrap:LF.wrap,eng:LF.eng,mega:LF.mega||false}),
+    step:n=>{n=Math.floor(+n);if(!fin(n)||n<0||n>1e4||LF.eng==='hl')return false;for(let i=0;i<n;i++)lStep();reqLF();return LF.gen},
+    region:(x0,y0,w,h)=>{let t='';for(let y=y0;y<y0+h;y++){for(let x=x0;x<x0+w;x++)t+=x>=0&&y>=0&&x<LF.W&&y<LF.H&&LF.a[y*LF.W+x]?'O':'.';t+='\n'}return t},
+    box:()=>{let b=null;for(let y=0;y<LF.H;y++)for(let x=0;x<LF.W;x++)if(LF.a[y*LF.W+x])b=b?[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]:[x,y,x,y];return b}},
+  times:{claim:(m,N)=>timesClaim(+m,+N)},
+  collatz:{orbit:n=>{const o=orbit(+n),cy=o.cyc?canon(o.cyc):null;return{steps:cy?o.tr.indexOf(cy.root):null,cycle:cy?cy.elems:null,esc:o.esc||null,peak:o.tr.reduce((a,v)=>Math.max(a,v),-Infinity)}},
+    title:()=>Z.title||''}});
 
 /* ================= GPU context loss ================= */
 function guardGL(st,ov,rebuild,name){if(st.fail)return;st.cv.addEventListener('webglcontextlost',e=>{e.preventDefault();st.lost=true;report(name+': the GPU reset (often from heavy settings on a phone). It will recover; lower the iterations if it repeats');if(ov&&ov.w){const g=ov.ctx;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,ov.w,ov.h)}});
@@ -4747,12 +4801,21 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{backprop:{set:bpSet,s
     gradCheck:()=>{bpMode('unt');return utGradCheck()}},
   screen:(a,b)=>{const cam=BP.cam;if(!cam)return null;const p=bpP(),X=(a-p.c[0])/p.R,Y=(b-p.c[1])/p.R,q=cam.P(X,Y,cam.hz*bpDisp(p.L(a,b))),r=BPC.cv.getBoundingClientRect();return[r.left+q[0],r.top+q[1]]}}});
 /* ================= GALLERY (persistent tile strip) ================= */
-{const gal=$('#gallery');document.querySelectorAll('#home .tile').forEach(t=>{const a=document.createElement('a');a.href=t.getAttribute('href');a.dataset.tab=a.href.split('#')[1];const im=document.createElement('img');im.src=t.querySelector('img').getAttribute('src');im.alt='';im.loading='lazy';const sp=document.createElement('span');sp.textContent=t.querySelector('h2').textContent;a.append(im,sp);gal.appendChild(a)});
+{const gal=$('#gallery');document.querySelectorAll('#home .tile').forEach(t=>{const a=document.createElement('a');a.href=t.getAttribute('href');a.dataset.tab=a.href.split('#')[1];const im=document.createElement('img');im.src=t.querySelector('img').getAttribute('src');im.alt='';im.loading='lazy';im.decoding='async';im.setAttribute('fetchpriority','low');const sp=document.createElement('span');sp.textContent=t.querySelector('h2').textContent;a.append(im,sp);gal.appendChild(a)});
   const hdr=()=>document.documentElement.style.setProperty('--hdr',(document.querySelector('header').offsetHeight+8)+'px');hdr();addEventListener('resize',hdr)}
 /* ================= ROUTING ================= */
 const TABS=['home','hodge','zeta','backprop','polynomials','mandelbrot','padic','pendulum','duality','newton','sandpile','stokes','rectangle','coloring','quaternions','spin','times','life','collatz'];
 try{history.scrollRestoration='manual'}catch(e){}
-function route(){let h=location.hash.slice(1);if(!TABS.includes(h))h='home';for(const t of TABS){$('#'+t).classList.toggle('on',t===h);const tb=$('#tab-'+t);if(tb)tb.classList.toggle('on',t===h)}scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0));setTimeout(()=>scrollTo(0,0),60);document.body.dataset.tab=h;document.querySelectorAll('#gallery a').forEach(a=>a.classList.toggle('on',a.dataset.tab===h));
+/* an unknown or miscased hash normalizes (#Times -> #times, #nope -> no hash); going back to the landing page restores
+   where it was scrolled, while a playground always opens at the top */
+let curTab=null,homeY=0;
+addEventListener('scroll',()=>{if(curTab==='home')homeY=scrollY},{passive:true});
+function route(){let raw=location.hash.slice(1);try{raw=decodeURIComponent(raw)}catch(e){}let h=raw.toLowerCase();if(!TABS.includes(h))h='home';
+  const want=h==='home'?(raw.toLowerCase()==='home'?'#home':''):'#'+h;if(location.hash!==want){try{history.replaceState(history.state,'',location.pathname+location.search+want)}catch(e){}}
+  if(curTab==='home'&&h!=='home')homeY=scrollY;
+  for(const t of TABS){$('#'+t).classList.toggle('on',t===h);const tb=$('#tab-'+t);if(tb){tb.classList.toggle('on',t===h);if(t===h)tb.setAttribute('aria-current','page');else tb.removeAttribute('aria-current')}}
+  const y=h==='home'&&curTab&&curTab!=='home'?homeY:0;curTab=h;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));setTimeout(()=>scrollTo(0,y),60);document.body.dataset.tab=h;
+  document.querySelectorAll('#gallery a').forEach(a=>{a.classList.toggle('on',a.dataset.tab===h);if(a.dataset.tab===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(h==='collatz'&&!Z.inited){Z.inited=true;requestAnimationFrame(()=>zcompute())}
   navShow(h);credFoot(h)}
 /* ================= PER-EXHIBIT CREDITS (one table drives the plaque line and the page footer) ================= */
@@ -4765,7 +4828,7 @@ const CRED={
   co:{name:'Chris Olah',yt:'https://colah.github.io/posts/2014-03-NN-Manifolds-Topology/',ytL:'“Neural Networks, Manifolds, and Topology”',sup:'https://github.com/colah/NN-Topology-Post',supL:'source on GitHub',essay:true}};
 const CREDIT_OF={quaternions:'b3',zeta:'b3',newton:'b3',rectangle:'b3',mandelbrot:'sw',polynomials:'sw',pendulum:'sw',sandpile:'np',times:'ml',life:'ra',backprop:'co'};
 const credA=(h,t)=>`<a href="${h}" target="_blank" rel="noopener">${t}</a>`;
-function credLine(c){return c.essay?`Inspired by ${c.name}’s essay ${credA(c.yt,c.ytL)} · ${credA(c.sup,c.supL)}`:`Inspired by ${credA(c.yt,c.name)}${c.by?' ('+c.by+')':''} · ${credA(c.sup,c.supL)}`}
+function credLine(c){return c.essay?`Inspired by ${c.name}’s essay ${credA(c.yt,c.ytL)}&nbsp;· ${credA(c.sup,c.supL)}`:`Inspired by ${credA(c.yt,c.name)}${c.by?' ('+c.by+')':''}&nbsp;· ${credA(c.sup,c.supL)}`}
 for(const[t,k]of Object.entries(CREDIT_OF)){const by=document.querySelector(`#${t} .plq .by`);if(!by)continue;const d=document.createElement('div');d.className='credit';d.innerHTML=credLine(CRED[k]);by.after(d)}
 function credFoot(h){const f=$('#homage'),p=$('#homage-p');if(!f)return;const k=CREDIT_OF[h];
   if(h==='home'){f.hidden=false;p.innerHTML='An independent project. Exhibits inspired by someone else’s work credit them on the exhibit.';return}
@@ -4781,9 +4844,25 @@ function credFoot(h){const f=$('#homage'),p=$('#homage-p');if(!f)return;const k=
 /* keep the active tab visible in the scrolling tab row, and fade whichever edge has more tabs past it */
 function navEdges(){const n=document.querySelector('header nav');if(!n)return;n.classList.toggle('fl',n.scrollLeft>2);n.classList.toggle('fr',n.scrollLeft+n.clientWidth<n.scrollWidth-2)}
 function navShow(h){const n=document.querySelector('header nav'),a=document.getElementById('tab-'+h);if(!n)return;
-  if(a){const L=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2;n.scrollTo({left:Math.max(0,L),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}else n.scrollTo({left:0});
+  if(a){const L=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2;n.scrollTo({left:Math.max(0,L),behavior:reduce?'auto':'smooth'})}else n.scrollTo({left:0});
   navEdges();setTimeout(navEdges,400)}
 document.querySelector('header nav').addEventListener('scroll',navEdges,{passive:true});addEventListener('resize',navEdges);
+/* ================= ACCESSIBILITY: toggles report their state, viewers get names, readouts speak politely ================= */
+{const SEL='.seg button,.cl-algs button,.cl-pal button';
+  const sync=b=>{const v=b.classList.contains('on')?'true':'false';if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)};
+  const scan=root=>{if(root.matches&&root.matches(SEL))sync(root);root.querySelectorAll&&root.querySelectorAll(SEL).forEach(sync)};
+  document.querySelectorAll('.seg:not([role])').forEach(g=>g.setAttribute('role','group'));scan(document);
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes')scan(m.target);else m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)})}})
+    .observe(document.querySelector('main'),{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  document.querySelectorAll('.read').forEach(r=>r.setAttribute('aria-live','polite'));
+  /* each viewer's front canvas is an image named after its playground and its caption; stacked overlay canvases are hidden */
+  for(const sec of document.querySelectorAll('main>section:not(#home)')){const name=(sec.querySelector('.ctl h2')||{}).textContent||sec.id;
+    for(const box of sec.querySelectorAll('.fig, .pane, .pick')){if(box.classList.contains('stage'))continue;const cvs=[...box.querySelectorAll(':scope>canvas')];if(!cvs.length)continue;
+      const cap=box.querySelector(':scope>.cap'),cf=cap&&cap.querySelector('.cf'),t=cap&&(cf||cap).textContent.replace(/\s+/g,' ').trim(),c0=cvs[0];
+      if(!c0.getAttribute('aria-label'))c0.setAttribute('aria-label',`${name}: ${t||(box.classList.contains('strip')?'chart':box.classList.contains('pick')?'picker'+(box.id?' '+box.id.replace(/^pk-/,''):''):box.classList.contains('mini')?'inset':'viewer')}`);
+      c0.setAttribute('role','img');cvs.slice(1).forEach(c=>{if(!c.getAttribute('aria-label'))c.setAttribute('aria-hidden','true')})}}}
+/* web fonts load without blocking the first paint, so redraw the 2D canvases (their text) once they arrive */
+try{document.fonts.addEventListener('loadingdone',()=>{for(const st of CANVS)if(st.w>0){try{st.draw()}catch(e){report(e)}}})}catch(e){}
 addEventListener('hashchange',route);route();
 /* a deep link (#zeta) makes the browser jump to the section after load, past route()'s scrollTo calls; undo that so the header shows */
 addEventListener('load',()=>{if(location.hash.length>1){scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}});

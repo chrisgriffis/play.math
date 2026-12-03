@@ -22,15 +22,18 @@ Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/)
   Lambda and alpha*Lambda for alpha = a tau. Wander animates tau through CM points.
 - p-adic numbers: balls, squares and tree views of Z_p. Smooth zoom with exact BigInt
   re-rooting to 64 digits. Trace x and y, see |x - y|_p, animate sequences.
-- Generalized Collatz: T(n) = n/d if d | n else q*n + c. Seaweed tree per cycle, cycle census,
-  orbit chart. Slider stretches where most orbits escape are grayed out.
+- Collatz family: T(n) = n/d if d | n else q*n + c. Seaweed tree per cycle, cycle census,
+  orbit chart (steps counted to the cycle's smallest member, so 27 reaches 1 after 111 steps). Slider
+  stretches where most orbits escape are grayed out.
 - Polynomial roots: drag c around branch points and watch roots permute (monodromy).
 - Mandelbrot & Julia: z -> z^n + c with complex-plane pickers for c, z0 and n (WebGL2).
 - Double pendulum: 512 x 512 pendulums simulated on the GPU (RK4), plus a single pendulum
   and the energy no-flip boundary. CPU fallback without float render targets.
 - Newton fractal: draggable roots, relaxed step a (unstable region grayed), seed tracing.
-- Times tables: N points on a circle, join k to m*k mod N.
-- Game of Life: paint, stamp patterns (glider, gun, pulsar, ...), random fill with density.
+- Times tables: N points on a circle, join k to m*k mod N. The readout names the envelope (cardioid, nephroid,
+  epicycloid with m - 1 cusps) only while m is small compared with N, and explains the moire otherwise.
+- Game of Life: paint, stamp patterns (glider, gun, pulsar, ...), random fill with density. Hard edges by default
+  (on the wrapped torus the Gosper gun's own gliders come back and wreck it); Wrap edges is one tap away.
   Mega demos (HashLife): Life in Life (OTCA metapixel galaxy, from Golly, GPL-2.0) and
   Lisp in Life (Hikaru Ikuta, MIT), vendored in site/patterns/ with credits and licenses.
   A second "Fast engine (HashLife)" runs an infinite plane, skipping 2^j generations per
@@ -64,9 +67,8 @@ Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/)
 - Duality: three views. Voronoi <-> Delaunay: drag, plant and remove seeds; cells by half-plane
   clipping, triangles by Bowyer-Watson; tap for a triangle's empty circle and its Voronoi corner;
   inset lifts the seeds onto z = x^2 + y^2. Globe <-> plane: stereographic projection, roll, lift
-  or slide the ball and the shadows move by the Moebius map shown in the readout. Point <-> line:
-  pole and polar for a circle, Pascal's line and Brianchon's point (animated), and the Legendre
-  transform with the dual curve in the (slope, intercept) plane.
+  or slide the ball and the shadows move by the Moebius map shown in the readout. Tangent <-> normal:
+  covectors drawn as sheets of df, normals carried by the inverse transpose, and a ^ b <-> a x b.
 - Spinning bodies: three views. Tennis racket theorem: a T-handle (three boxes, principal moments
   computed) integrated with Euler's equations + orientation quaternion (RK4); the middle axis flips,
   the other two stay; inset shows polhodes on the angular-momentum sphere with the separatrix.
@@ -99,7 +101,14 @@ Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/)
 
 On desktop a slim strip of tile thumbnails down the left edge switches playgrounds.
 
-Sims pause when you leave their tab unless "Run sims in background" is ticked.
+Sims pause when you leave their tab unless that tab's "Keep running when I leave this tab" box is ticked.
+
+Every viewer follows one sizing rule (shared CSS): it fills its column, as tall as it is wide, but never taller than
+the window below the header (less a strip or control bar that shares the screen), and never flatter than 16:9.
+
+Accessibility: segmented toggles carry aria-pressed, the active tab aria-current, viewers role="img" with a name
+from their caption, and readouts aria-live="polite". Reduced motion stops only ambient or automatic animation;
+anything you start still animates, just faster.
 
 ## Run locally
 
