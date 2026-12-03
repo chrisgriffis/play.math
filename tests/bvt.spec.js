@@ -217,6 +217,44 @@ test('polynomials sad paths: rapid view switching and degree changes mid-walk, j
   expect(c).toBeGreaterThan(0.5);
 });
 
+test('polynomials: the degree slider turns red at 5 and up, with a tooltip and a hint (and back at 4)', async ({ page }) => {
+  await go(page, 'polynomials');
+  const look = () => page.evaluate(() => { const i = document.getElementById('l-n'), row = i.closest('.row'), h = document.getElementById('ldeg-hint');
+    return { hot: row.classList.contains('hot'), hint: h.hidden ? null : h.textContent, title: i.getAttribute('title'), desc: i.getAttribute('aria-describedby'),
+      trk: getComputedStyle(i).getPropertyValue('--trk').trim(), val: getComputedStyle(row.querySelector('label b')).color }; });
+  await setRange(page, 'l-n', 4);
+  let r = await look();
+  expect(r.hot).toBe(false);
+  expect(r.hint).toBeNull();
+  expect(r.title).toBeNull();
+  expect(r.desc).toBeNull();
+  expect(r.val).not.toBe('rgb(252, 98, 85)');
+  await setRange(page, 'l-n', 5);
+  r = await look();
+  expect(r.hot).toBe(true);
+  expect(r.hint).toContain('no general formula in radicals');
+  expect(r.hint).toContain('Abel–Ruffini');
+  expect(r.title).toBe(r.hint);
+  expect(r.desc).toBe('ldeg-hint');
+  expect(r.trk).toBe('#fc6255');
+  expect(r.val).toBe('rgb(252, 98, 85)');
+  await expect(page.locator('#ldeg-hint')).toBeVisible();
+  await setRange(page, 'l-n', 7);
+  expect((await look()).hot).toBe(true);
+  await setRange(page, 'l-n', 4);
+  r = await look();
+  expect(r.hot).toBe(false);
+  expect(r.desc).toBeNull();
+  await expect(page.locator('#ldeg-hint')).toBeHidden();
+  // presets and the API move the slider too
+  await page.click('#lview [data-v=walk]');
+  expect(await page.evaluate(() => window.mathExplorer.polynomials.state().n)).toBe(4);
+  await page.evaluate(() => window.mathExplorer.polynomials.set({ degree: 6 }));
+  expect((await look()).hot).toBe(true);
+  await page.click('#lsq');
+  expect((await look()).hot).toBe(false);
+});
+
 test('polynomials: a loop pauses while the tab is hidden, and a numbered root can be dragged', async ({ page }) => {
   await go(page, 'polynomials');
   await page.locator('#lbtns button').first().click();
