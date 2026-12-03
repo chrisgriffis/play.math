@@ -1703,7 +1703,8 @@ const WS=canv('#wc',reqL),RS=canv('#rc',()=>{PL.dirty=true;reqL()});
 const toPlane=(st,R,e)=>{const[x,y]=pos(st,e),G=plGeo(st,R);return[(x-G.cx)/G.s,-(y-G.cy)/G.s]};
 function plCaps(){const v=PL.view,hz=PL.hgt==='im'?'Im':'Re';
   $('#lcapz').innerHTML=v==='surface'?`<span class="cf">Riemann surface of f⁻¹<span class="cx">: height ${hz} z over the disc of c</span></span><span class="cm">surface</span>`:v==='walk'?`<span class="cf">z-plane · depth ${PW.depth} walk</span><span class="cm">z-plane</span>`:'<span class="cf">z-plane: roots of f(z) = c</span><span class="cm">z-plane</span>';
-  $('#lcapw').innerHTML=v==='walk'?'<span class="cf">c-plane: tap a ★ to pick α, β<span class="cx">; drag c to move the base</span></span><span class="cm">c-plane · tap ★</span>':'<span class="cf">c-plane: drag c<span class="cx">; ★ = branch points</span></span><span class="cm">c-plane · drag c</span>'}
+  $('#lcapw').innerHTML=v==='walk'?'<span class="cf">c-plane: tap a ★ to pick α, β<span class="cx">; drag c to move the base</span></span><span class="cm">c-plane · tap ★</span>':'<span class="cf">c-plane: drag c<span class="cx">; ★ = branch points</span></span><span class="cm">c-plane · drag c</span>';
+  for(const[id,cap]of[['#rc','#lcapz'],['#wc','#lcapw']]){const cf=$(cap+' .cf');$(id).setAttribute('aria-label',`${LVH[v]}: ${(cf||$(cap)).textContent.replace(/\s+/g,' ').trim()}`)}}
 const LVH={roots:'Roots, branch points, monodromy',surface:'The Riemann surface',walk:'Arnold’s commutator walk'};
 function plView(v){v=v==='surf'||v==='riemann'?'surface':v;if(!['roots','surface','walk'].includes(v))return PL.view;if(v===PL.view)return v;stopLoop();PL.view=v;PL.msg='';
   for(const b of $('#lview').children)b.classList.toggle('on',b.dataset.v===v);document.querySelectorAll('#polynomials [data-lv]').forEach(e=>e.hidden=!e.dataset.lv.split(' ').includes(v));$('#lh2').textContent=LVH[v];
