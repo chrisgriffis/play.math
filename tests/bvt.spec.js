@@ -967,17 +967,22 @@ test('rectangle: dragging A along the loop and a freehand loop both work', async
   await go(page, 'rectangle');
   await page.click('#rectangle .swap'); // bring the loop to the main view for drawing
   await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-loop');
+  // wait for the swapped loop view to settle at its new size before aiming at A (on a busy runner the first frames lag)
+  let prev = null;
+  await expect.poll(async () => { const q = await page.evaluate(() => { const r = window.mathExplorer.rectangle; return r.screen(r.state().a); }); const same = prev && Math.hypot(q[0] - prev[0], q[1] - prev[1]) < 0.5; prev = q; return same; }, { timeout: 15000, intervals: [250] }).toBe(true);
   const s0 = await irState(page);
   const box = await page.locator('#ir-loop').boundingBox();
   const from = await page.evaluate(a => window.mathExplorer.rectangle.screen(a), s0.a);
   const to = await page.evaluate(a => window.mathExplorer.rectangle.screen(a), s0.a + 0.2);
+  // what is under the pointer where A is drawn (reported if the drag misses)
+  const under = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? `${e.tagName}#${e.id}.${e.className}` : 'nothing'; }, from);
   await page.mouse.move(from[0], from[1]);
   await page.mouse.down();
   await page.mouse.move((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, { steps: 5 });
   await page.mouse.move(to[0], to[1], { steps: 5 });
   await page.mouse.up();
   const s1a = await irState(page);
-  expect(Math.abs(s1a.a - (s0.a + 0.2)), 'A followed the pointer along the loop').toBeLessThan(0.02);
+  expect(Math.abs(s1a.a - (s0.a + 0.2)), `A followed the pointer along the loop (from ${from.map(Math.round)} to ${to.map(Math.round)}, under the pointer: ${under}, box ${[box.x, box.y, box.width, box.height].map(Math.round)}, scrollY ${await page.evaluate(() => scrollY)})`).toBeLessThan(0.02);
   expect(s1a.b).toBeCloseTo(s0.b, 9);
   await page.click('#ir-mode [data-m=draw]');
   const pts = [[.3, .5], [.42, .22], [.6, .2], [.72, .45], [.66, .75], [.45, .78], [.32, .66], [.3, .52]];
