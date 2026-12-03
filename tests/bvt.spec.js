@@ -702,9 +702,11 @@ test('zeta: Analytic continuation is a named option; the grid reaches the contin
   await setRange(page, 'z-scrub-r', 0.3);
   await expect(page.locator('#z-wplay')).toHaveText('Play');
   const read = async () => { const t = await page.locator('#z-read').textContent(); const m = t.match(/N = (\d+) terms?\. At s = 2 the partial sum is ([\d.]+).* = (\d+), which never settles/); return m && m.slice(1).map(Number); };
+  /* the readout redraws on the next frame, so wait for it to show the sum */
+  await expect.poll(read, { timeout: 15000 }).not.toBe(null);
   const r1 = await read();
   await setRange(page, 'z-scrub-r', 0.55);
-  await expect.poll(read).not.toEqual(r1);
+  await expect.poll(async () => { const r = await read(); return r && r[0]; }, { timeout: 15000 }).toBeGreaterThan(r1[0]);
   const r2 = await read();
   expect(r2[0]).toBeGreaterThan(r1[0]);
   expect(r2[1]).toBeGreaterThan(r1[1]);
