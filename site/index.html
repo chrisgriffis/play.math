@@ -193,7 +193,7 @@ footer.homage a:hover{color:var(--blue)}
 #backprop .bp-mt{position:absolute;z-index:2;padding:0;min-height:0;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:#05060a;overflow:hidden;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.65)}
 #backprop .bp-mt[hidden]{display:none}#backprop .bp-mt canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#backprop .bp-mt:hover{border-color:var(--blue)}
 @media(max-width:600px){#backprop .fig.wide{aspect-ratio:1/1.3}}
-input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row:has(input[type=range]:disabled) label{opacity:.5}
+input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row.off label{opacity:.5}
 :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 </style>
 </head>
@@ -4254,7 +4254,7 @@ const sBPn=slider($('#bp-slid'),{id:'bp-n',label:'Marbles per rain',min:1,max:15
 function bpZones(){const lm=2*(1+BP.mom)/bpCrit(bpP()).lam;zones(sBPl,v=>bpLR(v)>lm)}
 function bpFlatBtn(){const t=BP.fT!==null?BP.fT:BP.f>=.5?1:0;$('#bp-flat').textContent=t>=.5?'Back to 3D':'Flatten to 2D';if(BP.mode==='ter')$('#bp-capm').textContent=t>=.5?'the map':'the terrain'}
 function bpPreset(k,keep){if(!BPP[k])return false;BP.pre=k;for(const b of $('#bp-pre').children)b.classList.toggle('on',b.dataset.p===k);
-  if(k==='pot'&&BPP.pot.np!==BP.np)BPP.pot=bpPotT(BP.np);const p=BPP[k];bpCrit(p);bpGrid();sBPnp.el.disabled=!p.W;
+  if(k==='pot'&&BPP.pot.np!==BP.np)BPP.pot=bpPotT(BP.np);const p=BPP[k];bpCrit(p);bpGrid();sBPnp.el.disabled=!p.W;sBPnp.el.parentNode.classList.toggle('off',!p.W);
   BP.M=[];BP.sel=-1;BP.steps=0;BP.acc=0;BP.divN=0;BP.msg='';BP.arrows=[];if(!keep){BP.lr=p.lr;BP.mom=p.mom;BP.spd=p.spd;sBPl.set(Math.log10(p.lr),true);sBPm.set(p.mom,true);sBPs.set(p.spd,true)}
   bpZones();bpCaps();BP.dirty=true;return true}
 function bpInit(){if(BP.inited)return;BP.inited=true;bpPreset('pot');bpRain(sBPn.v,7);if(!NT.th)ntSetData(NT.data);bpCaps()}
