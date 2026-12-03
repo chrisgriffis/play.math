@@ -18,8 +18,22 @@ Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/)
   circles carry material stripes. Drag the cube (trackball), drag q anywhere on the projected
   3-sphere, drag the dashed circle to spin. Slice shows S3 passing through 3-space with a
   Flatland inset.
-- Riemann zeta: domain-colored zeta(s) (WebGL2) with the critical strip and line, trivial
-  and nontrivial zeros marked; inset traces zeta(1/2 + it) with jumps to the first 10 zeros.
+- Riemann zeta: three views behind a switcher.
+  Critical-line walk (the default): domain-colored zeta(s) (WebGL2) with the critical strip and line,
+  trivial and nontrivial zeros marked; Play walks s = 1/2 + it up from t = 0 (to t = 220) on wall-clock
+  time at a chosen speed, the frame following s, while the inset traces zeta(1/2 + it); zeros are found
+  from sign changes of Hardy's Z(t) and counted as the walk passes them; jumps to the first 10 zeros.
+  Plane warp: every grid point s slides to zeta(s) (or s^2 as a warm-up), with a Transition scrubber.
+  Analytic continuation is its own option, seen two ways: the grid (the Re s > 1 half moves first,
+  then the continuation grows leftward) or the colors (the plane colored by partial sums
+  1 + 2^-s + ... + N^-s as N grows to 200, settling right of Re s = 1 and churning left of it, then
+  the continued zeta taking over from the line).
+  Gamma function: |Gamma(z)| as a 3D landscape (WebGL2 mesh, 4x MSAA), height log(1 + |Gamma|) capped
+  at |Gamma| = 50, colored by arg Gamma in the zeta palette; Lanczos with reflection for Re z < 1/2.
+  Drag to orbit, Alt-drag or two-finger twist to roll, Shift/right/two-finger drag to pan, wheel or
+  pinch to zoom, hover or tap to read Gamma(z); inset is Gamma(x) on the real line. Ties back to zeta
+  through the completed zeta xi(s) = xi(1 - s). Sources: https://en.wikipedia.org/wiki/Gamma_function,
+  https://dlmf.nist.gov/5 (DLMF chapter 5).
 - Hodge conjecture: the toy case X = E x E, E = C/(Z + Z tau). The varying classes form Z^3;
   (a, b, c) is a Hodge class iff a tau^2 + b tau + c = 0 (complex multiplication). 3D view of
   the lattice, the plane spanned by Re v and Im v (v = (tau^2, tau, 1)) and its normal line, which
