@@ -2,7 +2,7 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['hodge', 'padic', 'backprop', 'polynomials', 'mandelbrot', 'zeta', 'pendulum', 'duality', 'newton', 'sandpile', 'stokes', 'rectangle', 'coloring', 'quaternions', 'spin', 'times', 'life', 'collatz'];
+const TABS = ['hodge', 'zeta', 'backprop', 'polynomials', 'mandelbrot', 'padic', 'pendulum', 'duality', 'newton', 'sandpile', 'stokes', 'rectangle', 'coloring', 'quaternions', 'spin', 'times', 'life', 'collatz'];
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
@@ -1137,42 +1137,6 @@ test('duality: stereographic round trip is the identity and the Möbius formula 
   await expect(page.locator('#duality .pane.full canvas')).toHaveId('du-b');
 });
 
-test('duality: pole and polar are an involution; Pascal, Brianchon and Legendre hold', async ({ page }) => {
-  await go(page, 'duality');
-  await page.click('#du-view [data-v=polar]');
-  await expect(page.locator('#du-read')).toContainText('polar of P');
-  const r = await page.evaluate(() => {
-    const D = window.mathExplorer.duality; let s = 99; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    let inv = 0, inc = 0, pas = 0, bri = 0, bp = 0, leg = 0, back = 0;
-    for (let i = 0; i < 200; i++) {
-      const P = [(R() - .5) * 8, (R() - .5) * 8], Q = D.pole(D.polar(P)); inv = Math.max(inv, Math.hypot(Q[0] - P[0], Q[1] - P[1]));
-      const A = [(R() - .5) * 6, (R() - .5) * 6], L = D.polar(P); if (Math.abs(L[0] * A[0] + L[1] * A[1] + L[2]) < 1e-9) continue;
-      const B = [A[0] + .3, A[1]], LA = D.polar(A); inc = Math.max(inc, Math.abs((L[0] * A[0] + L[1] * A[1] + L[2]) - (LA[0] * P[0] + LA[1] * P[1] + LA[2])));
-    }
-    for (let i = 0; i < 60; i++) {
-      const a = [0, 1, 2, 3, 4, 5].map(() => R() * 6.283), x = D.pascal(a); pas = Math.max(pas, x.collinear); bri = Math.max(bri, x.concurrent);
-      if (x.B && x.pole && Math.hypot(...x.B) < 50) bp = Math.max(bp, Math.hypot(x.B[0] - x.pole[0], x.B[1] - x.pole[1]) / (1 + Math.hypot(...x.B)));
-    }
-    D.sub('leg');
-    for (let i = 0; i < 40; i++) { const x = (R() - .5) * 4, L = D.legendre(x); leg = Math.max(leg, Math.abs(L.fss - L.f)); back = Math.max(back, Math.abs(L.xback - x)); }
-    return { inv, inc, pas, bri, bp, leg, back };
-  });
-  expect(r.inv).toBeLessThan(1e-12);
-  expect(r.inc, 'A on the polar of P iff P on the polar of A').toBeLessThan(1e-12);
-  expect(r.pas).toBeLessThan(1e-9);
-  expect(r.bri).toBeLessThan(1e-9);
-  expect(r.bp, 'Brianchon point is the pole of the Pascal line').toBeLessThan(1e-7);
-  expect(r.leg, 'f** = f').toBeLessThan(1e-6);
-  expect(r.back).toBeLessThan(1e-5);
-  await expect(page.locator('#du-read')).toContainText('f*(p)');
-  await page.click('#du-sub [data-s=pascal]');
-  await expect(page.locator('#duality .pane.mini')).toBeHidden();
-  await expect(page.locator('#du-read')).toContainText('Brianchon');
-  await page.click('#du-pplay');
-  await expect(page.locator('#du-pplay')).toHaveText('Play');
-  const png = await page.locator('#duality .fig').screenshot();
-  expect(png.length).toBeGreaterThan(6000);
-});
 
 test('duality: tangent ↔ normal: df kills tangent vectors, normals move by the inverse transpose, a × b is the normal', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -1303,15 +1267,6 @@ test('duality: one, two, duplicate and collinear seeds, and degenerate poles, st
   const g = await page.evaluate(d => { const D = eval(d); const o = []; o.push(D.sphere({ q: [0, 0, 0, 0], h: NaN, probe: [1e9, -1e9] })); o.push(D.sphere({ h: 99, sx: -99, sy: 99 })); o.push(D.mobius([0, 0]), D.project([1e300, 0]), D.unstereo(0, 0, 1), D.stereo(NaN, 1)); return o; }, D);
   expect(g[0].q.every(Number.isFinite)).toBe(true);
   expect(g[1].h).toBeLessThanOrEqual(1.5);
-  await page.click('#du-view [data-v=polar]');
-  const p = await page.evaluate(d => { const D = eval(d); return [D.setP([0, 0]), D.pole([1, 1, 0]), D.setP([NaN, 3]), D.setP([1, 0]), D.pascal([0, 0, 0, 0, 0, 0]), D.legendre(NaN), D.setX(1e9)]; }, D);
-  expect(p[1]).toBeNull();
-  expect(p[3]).toEqual([1, 0]);
-  expect(p[5]).toBeNull();
-  await page.click('#du-sub [data-s=leg]');
-  await page.click('#du-sub [data-s=pp]');
-  await page.evaluate(d => eval(d).setP([0, 0]), D);
-  await expect(page.locator('#du-read')).toContainText('line at infinity');
   const png = await page.locator('#duality .fig').screenshot();
   expect(png.length).toBeGreaterThan(6000);
 });
@@ -2678,4 +2633,10 @@ test('favicon: static icons resolve and the tab icon rotates through exhibit ico
   expect(h0).toMatch(/^icons\/[a-z]+\.png$/);
   await expect.poll(() => page.locator('#favicon').getAttribute('href'), { timeout: 12000 }).not.toBe(h0);
   expect(await page.locator('#favicon').getAttribute('href')).toMatch(/^icons\/[a-z]+\.png$/);
+});
+
+test('duality: three views (point/line was retired), no stray view button', async ({ page }) => {
+  await go(page, 'duality');
+  expect(await page.locator('#du-view button').evaluateAll(b => b.map(x => x.dataset.v))).toEqual(['vor', 'globe', 'tan']);
+  await expect(page.locator('#duality .plq')).not.toContainText('Pascal');
 });
