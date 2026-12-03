@@ -1669,7 +1669,7 @@ test('spin: no spin, no gravity, extreme settings and junk input stay finite', a
   await go(page, 'spin');
   const api = await sbRun(page, () => { const S = window.mathExplorer.spin; return [S.advance(NaN), S.advance(-1), S.advance(1e9), S.view('nope')]; });
   expect(api).toEqual([false, false, false, false]);
-  await page.click('#sb-pause');
+  await page.evaluate(() => window.mathExplorer.spin.pause());
   await setRange(page, 'sb-eps', -4); await setRange(page, 'sb-rate', 2);
   await sbRun(page, () => window.mathExplorer.spin.advance(30));
   await setRange(page, 'sb-eps', -0.7); await setRange(page, 'sb-rate', 0.2);
@@ -3218,3 +3218,154 @@ test('game of life: mega demo messages: Lisp loads as Lisp, Run updates the stat
   await expect(page.locator('#gol-eng [data-e=grid]')).toHaveClass(/on/);
   await expect(page.locator('#gol-read')).toContainText('was unloaded');
 });
+
+/* ---------- hardening: quaternions, spin, hodge, p-adic, zeta, mandelbrot ---------- */
+test('quaternions: Spin has a Stop, stops when the tab is left, and θ stays put across modes', async ({ page }) => {
+  await go(page, 'quaternions');
+  const qs = () => page.evaluate(() => window.mathExplorer.quaternions.state());
+  await page.click('#qspin');
+  await expect(page.locator('#qspin')).toHaveText('Stop');
+  await expect.poll(async () => (await qs()).theta, { timeout: 15_000 }).toBeGreaterThan(5);
+  await page.click('#qspin');
+  await expect(page.locator('#qspin')).toHaveText('Spin 0° → 720°');
+  expect((await qs()).spinning).toBe(false);
+  await page.click('#qspin');
+  await expect.poll(async () => (await qs()).spinning).toBe(true);
+  await page.evaluate(() => { location.hash = 'zeta'; });
+  await expect(page.locator('#zeta')).toHaveClass(/on/);
+  await expect.poll(async () => (await qs()).spinning, { timeout: 10_000 }).toBe(false);
+  await page.evaluate(() => { location.hash = 'quaternions'; });
+  await expect(page.locator('#qspin')).toHaveText('Spin 0° → 720°');
+  /* q → −q takes θ = 90° to 450°; Components and back must not turn that into 270° */
+  await setRange(page, 'q-th', 90);
+  await page.click('#qneg');
+  await expect.poll(async () => Math.round((await qs()).theta)).toBe(450);
+  await page.click('#qmode [data-m=raw]');
+  await expect.poll(async () => Math.round((await qs()).theta)).toBe(450);
+  await page.click('#qmode [data-m=axis]');
+  await expect(page.locator('#q-th')).toHaveValue('450');
+  await page.click('#qscene [data-s=multiply]');
+  await expect(page.locator('#qread')).toContainText('moves every point p by θ/2');
+  await page.click('#qact [data-a=conj]');
+  await expect(page.locator('#qread')).toContainText('keeps 1 and −1 fixed');
+  await page.click('#qmode [data-m=raw]');
+  for (let i = 0; i < 4; i++) await setRange(page, 'q-r' + i, 0);
+  await expect(page.locator('#qread')).toContainText('0 has no direction');
+  await expect(page.locator('#qread')).not.toContainText('normalized');
+  await expect(page.locator('#qhelp')).not.toContainText(/\b(Left|Right):/);
+});
+
+test('spin: readouts and plaque read correctly; reduced motion waits for Play but a pressed view still runs', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'spin');
+  expect((await sbState(page)).running).toBe(false);
+  await expect(page.locator('#sb-pause')).toHaveText('Play');
+  await page.evaluate(() => window.mathExplorer.spin.pause());
+  const { rank } = await sbState(page);
+  const across = rank.indexOf(2);
+  await page.click(`#sb-axis [data-a="2"]`);
+  await expect(page.locator('#sb-read')).toContainText('spinning about the axis across both');
+  await expect(page.locator('#sb-read')).not.toContainText('the across both');
+  expect(across).toBeGreaterThanOrEqual(0);
+  await page.click('#sb-view [data-v=top]');
+  await expect.poll(async () => (await sbState(page)).running).toBe(true);
+  await setRange(page, 'sb-g', 0);
+  await expect(page.locator('#sb-read')).toContainText('No gravity');
+  await expect(page.locator('#sb-read')).not.toContainText('pattern: loops');
+  await expect(page.locator('#sb-read')).toContainText('around a cone');
+  const txt = await page.locator('#spin').innerText();
+  expect(txt).toContain('the same product comes out negative');
+  expect(txt).not.toMatch(/\bround\b/);
+});
+
+test('hodge: Im τ is clamped at 0.25 and the readout says so; the readout names the nearest drawn CM point', async ({ page }) => {
+  await go(page, 'hodge');
+  const st = await page.evaluate(() => { const h = window.mathExplorer.hodge; h.set(0.3, 0.02); return h.state(); });
+  expect(st.y).toBeCloseTo(0.25, 9);
+  await expect(page.locator('#hg-read')).toContainText('Im τ stops at 0.25');
+  await page.evaluate(() => window.mathExplorer.hodge.set(0.31, 1.27));
+  await expect(page.locator('#hg-read')).toContainText('nearest drawn CM point');
+  await page.click('#hg-jump [data-j="i"]');
+  await expect(page.locator('#hg-read')).toContainText('τ is a CM point');
+});
+
+test('p-adic: zoomed-in labels show the digits that tell the balls apart; depth, messages and wording', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'padic');
+  const ps = () => page.evaluate(() => window.mathExplorer.padic.state());
+  for (let i = 0; i < 10 && (await ps()).L0 < 16; i++) {
+    const before = (await ps()).L0;
+    await page.click('#pz-x');
+    await expect.poll(async () => { const s = await ps(); return !s.gliding && s.L0 > before; }, { timeout: 15_000 }).toBe(true);
+  }
+  await expect.poll(async () => (await ps()).labels.length, { timeout: 10_000 }).toBeGreaterThan(2);
+  const s = await ps();
+  expect(s.L0).toBeGreaterThanOrEqual(16);
+  expect(s.labels.some(l => l.startsWith('…')), 'deep labels are base-p digit strings').toBe(true);
+  expect(new Set(s.labels).size, 'no two balls share a label: ' + s.labels.join(' ')).toBe(s.labels.length);
+  /* a big prime caps the tree depth; going back restores it */
+  await setRange(page, 'p-p', 5);
+  await expect.poll(async () => (await ps()).k).toBe(3);
+  await setRange(page, 'p-p', 1);
+  await expect.poll(async () => (await ps()).k).toBe(5);
+  /* x outside Z_p: glide says why instead of silently resetting */
+  await page.fill('#px', '1/3');
+  await page.click('#pz-x');
+  await expect(page.locator('#pread')).toContainText('not a 3-adic integer');
+  await page.fill('#px', '1'); await page.fill('#py', '2');
+  await expect(page.locator('#pread')).toContainText('last digits already differ');
+  await expect(page.locator('#pread')).not.toContainText('last 0 digits');
+  await expect(page.locator('#padic .plq')).not.toContainText('cubes inside cubes');
+});
+
+test('zeta: the default frame shows the pole at 1, the trivial zero −2 and the first zero, clear of the inset; off-line taps update the t slider', async ({ page }) => {
+  await go(page, 'zeta');
+  for (const [re, im] of [[1, 0], [-2, 0], [0.5, 14.134725]]) {
+    const v = await page.evaluate(([a, b]) => window.mathExplorer.zetaView(a, b), [re, im]);
+    expect(v.onView, `${re} + ${im}i is on the viewer`).toBe(true);
+    expect(v.underInset, `${re} + ${im}i is not under the inset`).toBe(false);
+  }
+  const p = await page.evaluate(() => window.mathExplorer.zetaView(-4, 9));
+  const box = await page.locator('#zov').boundingBox();
+  await page.mouse.click(box.x + p.x, box.y + p.y);
+  await expect(page.locator('label[for=z-t] b')).toHaveText('s is off the line');
+  await expect(page.locator('#z-t')).toHaveValue(/^9(\.|$)/);
+  await page.click('#z-reset');
+  const v = await page.evaluate(() => window.mathExplorer.zetaView(1, 0));
+  expect(v.onView && !v.underInset).toBe(true);
+});
+
+test('mandelbrot: the drift label follows the last picker, Reset parameters restores the defaults, captions and zoom read right', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'mandelbrot');
+  const ms = () => page.evaluate(() => window.mathExplorer.mandelbrot.state());
+  await page.click('#mmode [data-m="0"]');
+  await expect(page.locator('#mdrift')).toHaveText('Drift z₀');
+  const pk = page.locator('#pk-n canvas');
+  await pk.scrollIntoViewIfNeeded();
+  const b = await pk.boundingBox();
+  await page.mouse.click(b.x + b.width * 0.8, b.y + b.height * 0.3);
+  await expect(page.locator('#mdrift')).toHaveText('Drift n');
+  await page.click('#mmode [data-m="2"]');
+  await expect(page.locator('#mdrift')).toHaveText('Drift c');
+  await page.click('#mmode [data-m="0"]');
+  await expect(page.locator('#mdrift')).toHaveText('Drift n');
+  expect((await ms()).last).toBe('n');
+  await page.evaluate(() => window.mathExplorer.mandelbrot.set('z', [0.3, 0.1]));
+  await expect(page.locator('#mcap')).toContainText('escape map for z₀ = 0.3000 + 0.1000i');
+  await page.click('#mresetp');
+  const s = await ms();
+  expect(s.z).toEqual([0, 0]);
+  expect(s.n).toEqual([2, 0]);
+  expect(s.c).toEqual([-0.7269, 0.1889]);
+  await expect(page.locator('#mcap')).toHaveText('viewer = c: the Mandelbrot set');
+  await expect(page.locator('#mdrift')).toHaveText('Drift z₀');
+  await expect(page.locator('#mandelbrot .plq')).toContainText('(n − 1)-fold');
+  /* zoom all the way in: the readout uses a power of ten, never e+ */
+  await page.evaluate(() => { const c = document.getElementById('mov'), r = c.getBoundingClientRect();
+    for (let i = 0; i < 80; i++) c.dispatchEvent(new WheelEvent('wheel', { deltaY: -600, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true })); });
+  await expect.poll(async () => (await ms()).zoom, { timeout: 10_000 }).toContain('× 10⁴');
+  expect((await ms()).zoom).not.toContain('e+');
+});
+
