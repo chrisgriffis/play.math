@@ -4293,7 +4293,7 @@ function bpTap(sp,touch){const rr=touch?22:15;let bi=-1,bd=rr;BP.M.forEach((m,i)
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(!pts.size)mode=null});
   cv.addEventListener('wheel',e=>{if(BP.mode==='net')return;e.preventDefault();if(!e.isTrusted)return;const k=Math.pow(.999,e.deltaY);if(BP.mode==='unt')UT.zoom=Math.max(.4,Math.min(4,UT.zoom*k));else BP.zoom=Math.max(.5,Math.min(4,BP.zoom*k));BP.dirty=true},{passive:false})}
 loop(t=>{const dt=Math.min(.05,Math.max(0,(t-BP.last)/1000));BP.last=t;if(!BP.inited){if(!$('#backprop').classList.contains('on'))return;bpInit()}if(!active('backprop'))return;
-  if(BP.mode==='net'){const ch=ntFrame(dt)||BP.dirty;BP.dirty=false;if(ch){ntDraw(BPC);ntDrawPlane(BPI)}if(MT.on){if(mtTick(t))MT.dk='';mtDraw()}if(ch&&t-BP.readT>150){BP.readT=t;ntRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;ntRead()}return}
+  if(BP.mode==='net'){const ch=ntFrame(dt)||BP.dirty;BP.dirty=false;if(ch){ntDraw(BPC);ntDrawPlane(BPI)}if(MT.on){if(mtTick(t))MT.dk='';if(!MT.dk||t-MT.dt0>250)mtDraw()}if(ch&&t-BP.readT>150){BP.readT=t;ntRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;ntRead()}return}
   if(BP.mode==='unt'){const ch=utFrame(dt)||BP.dirty;BP.dirty=false;if(ch){utDraw();utDrawCurves(BPI)}if(ch&&t-BP.readT>150){BP.readT=t;utRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;utRead()}return}
   let ch=BP.dirty;BP.dirty=false;BP.t+=dt;
   if(BP.fT!==null){const d=BP.fT-BP.f,s=Math.min(.5,dt)*(reduce?1.7:.85);if(Math.abs(d)<=s){BP.f=BP.fT;BP.fT=null;bpFlatBtn()}else BP.f+=Math.sign(d)*s;sBPf.set(+BP.f.toFixed(2),true);ch=true}
@@ -4468,7 +4468,10 @@ function ntFB(th,x,y,cls,g){const S=NT.S,nl=S.length,off=NT.off,A=[[x,y]];let z=
     if(l>1){const dp=new Array(n);for(let i=0;i<n;i++){let s=0;for(let j=0;j<S[l];j++)s+=d[j]*th[off[l-1]+j*(n+1)+i];dp[i]=s*(1-A[l-1][i]*A[l-1][i])}D[l-1]=dp}}
   return{A,D,yh,z,loss}}
 /* the mean loss over the data at weights th (no gradient) */
-function ntLossAt(th){const P=NT.P;if(!P.length)return NaN;let L=0;for(const p of P)L+=ntFB(th,p[0],p[1],p[2],null).loss;return L/P.length}
+function ntLossAt(th){const P=NT.P,S=NT.S,nl=S.length,off=NT.off;if(!P.length)return NaN;const m=Math.max(...S);let A=NT.sa&&NT.sa.length>=m?NT.sa:(NT.sa=new Float64Array(m)),B=NT.sb&&NT.sb.length>=m?NT.sb:(NT.sb=new Float64Array(m)),L=0;
+  /* the same forward pass as ntFB, without allocating (the mini terrain calls this about 10⁴ times a slice) */
+  for(const p of P){A[0]=p[0];A[1]=p[1];let z=0;for(let l=1;l<nl;l++){const n=S[l-1],last=l===nl-1;for(let j=0;j<S[l];j++){const b=off[l-1]+j*(n+1);let s=th[b+n];for(let i=0;i<n;i++)s+=th[b+i]*A[i];if(last)z=s;else B[j]=Math.tanh(s)}const t=A;A=B;B=t}
+    L+=Math.max(z,0)-z*p[2]+Math.log1p(Math.exp(-Math.abs(z)))}return L/P.length}
 function ntEval(){const P=NT.P;if(!P.length){NT.loss=NaN;NT.acc=NaN;return}let L=0,ok=0;for(const p of P){const r=ntFB(NT.th,p[0],p[1],p[2],null);L+=r.loss;if((r.yh>.5?1:0)===p[2])ok++}NT.loss=L/P.length;NT.acc=ok/P.length}
 function ntPick(){if(NT.oi>=NT.order.length||NT.order.length!==NT.P.length){const o=NT.P.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(NT.orng()*(i+1));[o[i],o[j]]=[o[j],o[i]]}NT.order=o;NT.oi=0}return NT.order[NT.oi++]}
 function ntNext(){NT.ph='fwd';NT.u=0;if(!NT.P.length){NT.cur=-1;NT.F=null;NT.g=null;return}const i=ntPick(),p=NT.P[i],g=new Float64Array(NT.th.length);NT.F=ntFB(NT.th,p[0],p[1],p[2],g);NT.g=g;NT.cur=i}
@@ -4614,8 +4617,8 @@ $('#bp-nclr').onclick=()=>ntClear();
 /* ---- the mini terrain: the real loss on a plane through the starting weights θ₀ and the current weights θ ----
    d₁ = (θ − θ₀)/|θ − θ₀| (a random direction before the first step), d₂ = a random direction, filter-normalized as in Li et al. (2018) (each unit's
    incoming weights scaled to that unit's norm in θ₀, biases 0), then made orthogonal to d₁. The plot spans a ∈ [−0.22 s, 0.78 s], b ∈ [−s/2, s/2],
-   where s doubles (never shrinks) to keep the marble on the map. A 21 × 21 grid is recomputed a few rows per frame, at most every 0.25 s. */
-const MTN=20,MT={sl:null,job:null,t0:0,key:'',box:null,on:false};
+   where s doubles (never shrinks) to keep the marble on the map. A 21 × 21 grid is recomputed a few rows per frame, at most every 0.4 s. */
+const MTN=20,MT={sl:null,job:null,t0:0,dt0:0,key:'',box:null,on:false};
 function ntDirs(){const S=NT.S,off=NT.off,n=NT.th.length,r=bpRng(NT.seed*48271+NT.H*7+NT.K*131),mk=()=>{const d=new Float64Array(n);
     for(let l=1;l<S.length;l++){const m=S[l-1];for(let j=0;j<S[l];j++){const b=off[l-1]+j*(m+1);let nd=0,nt=0;for(let i=0;i<m;i++){d[b+i]=utGauss(r);nd+=d[b+i]*d[b+i];nt+=NT.th0[b+i]*NT.th0[b+i]}const k=Math.sqrt(nt/(nd||1));for(let i=0;i<m;i++)d[b+i]*=k}}return d};
   return[mk(),mk()]}
@@ -4633,15 +4636,15 @@ function mtWork(budget){const J=MT.job;if(!J)return false;const t1=performance.n
 function mtKey(){return NT.ver+':'+NT.dv+':'+(NT.th?NT.th.length:0)}
 /* call every frame in the Network view: start a new slice when the weights have moved, then do a slice of the work */
 function mtTick(t,sync){if(!NT.th)return false;const want=mtKey();if(sync){MT.job=mtStart();if(!MT.job)return false;mtWork(0);return true}
-  if(!MT.job&&(!MT.sl||MT.sl.key!==want)&&(!MT.sl||t-MT.t0>=250)){MT.job=mtStart();MT.t0=t}
-  return mtWork(4)}
+  if(!MT.job&&(!MT.sl||MT.sl.key!==want)&&(!MT.sl||t-MT.t0>=400)){MT.job=mtStart();MT.t0=t}
+  return mtWork(3)}
 /* where the current weights and the trail land on the plane (least squares: the basis is orthonormal, so just dot products) */
 function mtProj(sl,th){let a=0,b=0;for(let k=0;k<th.length;k++){const u=th[k]-NT.th0[k];a+=u*sl.e1[k];b+=u*sl.e2[k]}return[a,b]}
 function mtDisp(sl,L){const c=.02,lo=Math.log(Math.max(0,sl.lo)+c),hi=Math.log(Math.max(0,sl.hi)+c);if(!fin(L))return 1;return hi-lo<1e-9?.3:Math.max(0,Math.min(1.15,(Math.log(Math.max(0,L)+c)-lo)/(hi-lo)))}
 function mtPlace(box){const el=$('#bp-mt');if(!el)return;const ok=!!box&&BP.mode==='net';MT.on=ok;if(el.hidden!==!ok)el.hidden=!ok;if(!ok){MT.box=null;return}
   const k=[box.x,box.y,box.w,box.h].map(v=>Math.round(v));if(!MT.box||MT.box.join()!==k.join()){MT.box=k;el.style.left=k[0]+'px';el.style.top=k[1]+'px';el.style.width=k[2]+'px';el.style.height=k[3]+'px';MT.dk=''}}
 const MTC=canv('#bp-mtc',()=>{MT.dk='';mtDraw()});
-function mtDraw(){const st=MTC,sl=MT.sl;if(!MT.on||!st.w||!NT.th)return;const key=[sl?sl.key+sl.s:'',NT.ver,st.w,st.h,st.dpr].join('|');if(MT.dk===key)return;MT.dk=key;
+function mtDraw(){const st=MTC,sl=MT.sl;if(!MT.on||!st.w||!NT.th)return;const key=[sl?sl.key+sl.s:'',NT.ver,st.w,st.h,st.dpr].join('|');if(MT.dk===key)return;MT.dk=key;MT.dt0=performance.now();
   const g=st.ctx,W=st.w,H=st.h,sm=W<130;g.setTransform(st.dpr,0,0,st.dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;
   const bg=g.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,Math.max(W,H)*.8);bg.addColorStop(0,'#101827');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H);
   const fs=sm?9.5:11,capH=sm?2*fs+6:fs+8;
