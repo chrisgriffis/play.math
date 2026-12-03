@@ -29,6 +29,8 @@ async function setRange(page, id, v) {
 }
 
 /* ---------- happy paths ---------- */
+/* let the page draw n frames: a frame count, not a fixed sleep, so a slow renderer simply takes longer */
+const frames = (page, n = 30) => page.evaluate(n => new Promise(r => { let k = 0; const f = () => ++k >= n ? r() : requestAnimationFrame(f); requestAnimationFrame(f); }), n);
 
 test('landing page shows every tile with loaded thumbnails and links work', async ({ page }) => {
   await page.goto('/index.html');
@@ -426,10 +428,104 @@ test('times tables: m = 3 is a nephroid', async ({ page }) => {
   await expect(page.locator('#tread')).toContainText('nephroid');
 });
 
-test('game of life: running advances generations', async ({ page }) => {
+const tState = page => page.evaluate(() => window.mathExplorer.times.state());
+test('times tables: Play m starts on its own when the tab opens, pauses off-tab and resumes on return', async ({ page }) => {
+  await go(page, 'times');
+  await expect.poll(async () => (await tState(page)).m, { timeout: 20_000 }).toBeGreaterThan(2.02);
+  const s = await tState(page);
+  expect(s).toMatchObject({ playing: true, auto: true, button: 'Pause', N: 200 });
+  await page.evaluate(() => { location.hash = 'life' });
+  await expect(page.locator('#life')).toHaveClass(/on/);
+  const m1 = (await tState(page)).m, g0 = (await page.evaluate(() => window.mathExplorer.life.state())).gen;
+  // Life's own autoplay proves frames keep coming while Times sits still
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.life.state().gen), { timeout: 20_000 }).toBeGreaterThan(g0 + 5);
+  expect((await tState(page)).m, 'paused while the tab is hidden').toBe(m1);
+  await page.evaluate(() => { location.hash = 'times' });
+  await expect.poll(async () => (await tState(page)).m, { timeout: 20_000 }).toBeGreaterThan(m1 + 0.01);
+  expect(await tState(page)).toMatchObject({ playing: true, auto: true });
+});
+
+test('times tables: touching the multiplier stops the autoplay, and it stays stopped', async ({ page }) => {
+  await go(page, 'times');
+  await expect.poll(async () => (await tState(page)).auto, { timeout: 20_000 }).toBe(true);
+  await setRange(page, 't-m', 5);
+  expect(await tState(page)).toMatchObject({ playing: false, auto: false, m: 5, button: 'Play m' });
+  await expect(page.locator('#tplay')).toHaveText('Play m');
+  await frames(page);
+  expect((await tState(page)).m).toBe(5);
+  await page.evaluate(() => { location.hash = 'life' });
+  await expect(page.locator('#life')).toHaveClass(/on/);
+  await page.evaluate(() => { location.hash = 'times' });
+  await expect(page.locator('#times')).toHaveClass(/on/);
+  await frames(page);
+  expect(await tState(page), 'coming back does not restart what the user stopped').toMatchObject({ playing: false, m: 5 });
+  // a preset stops it too
+  await page.reload();
+  await expect.poll(async () => (await tState(page)).auto, { timeout: 20_000 }).toBe(true);
+  await page.click('#t3');
+  expect(await tState(page)).toMatchObject({ playing: false, m: 3, button: 'Play m' });
+  await expect(page.locator('#tread')).toContainText('nephroid');
+});
+
+test('times tables: no autoplay under reduced motion, but pressing Play m still plays', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'times');
+  await frames(page);
+  expect(await tState(page)).toMatchObject({ playing: false, auto: false, m: 2, button: 'Play m' });
+  await page.click('#tplay');
+  await expect(page.locator('#tplay')).toHaveText('Pause');
+  await expect.poll(async () => (await tState(page)).m, { timeout: 20_000 }).toBeGreaterThan(2.05);
+  expect((await tState(page)).auto).toBe(false);
+  await page.click('#tplay');
+  await expect(page.locator('#tplay')).toHaveText('Play m');
+});
+
+const lState = page => page.evaluate(() => window.mathExplorer.life.state());
+test('game of life: Pause and Run toggle the autoplay, and running advances generations', async ({ page }) => {
   await go(page, 'life');
+  await expect(page.locator('#gol-play')).toHaveText('Pause');
   await page.click('#gol-play');
-  await expect(page.locator('#gol-read')).not.toContainText('generation 0 ', { timeout: 8000 });
+  await expect(page.locator('#gol-play')).toHaveText('Run');
+  const g = (await lState(page)).gen;
+  await frames(page);
+  expect((await lState(page)).gen).toBe(g);
+  await page.click('#gol-play');
+  await expect(page.locator('#gol-play')).toHaveText('Pause');
+  await expect.poll(async () => (await lState(page)).gen, { timeout: 20_000 }).toBeGreaterThan(g + 3);
+  expect((await lState(page)).auto, "the user's Run is not autoplay").toBe(false);
+});
+
+test('game of life: opens on a lively random soup on wrapped edges, runs on its own and pauses off-tab', async ({ page }) => {
+  await go(page, 'life');
+  const s = await lState(page);
+  expect(s).toMatchObject({ wrap: true, eng: 'grid', W: 100, mega: false, running: true, auto: true });
+  expect(s.density).toBeGreaterThanOrEqual(0.3); expect(s.density).toBeLessThanOrEqual(0.37);
+  expect(s.pop / (s.W * s.H), 'a soup, not a single pattern').toBeGreaterThan(0.08);
+  await expect(page.locator('#gol-wrap [data-w="1"]')).toHaveClass(/on/);
+  await expect(page.locator('#gol-read')).toContainText('edges wrap around');
+  await expect.poll(async () => (await lState(page)).gen, { timeout: 20_000 }).toBeGreaterThan(10);
+  // off-tab it pauses; Times' autoplay proves frames keep coming
+  await page.evaluate(() => { location.hash = 'times' });
+  await expect(page.locator('#times')).toHaveClass(/on/);
+  const g1 = (await lState(page)).gen, m0 = (await tState(page)).m;
+  await expect.poll(async () => (await tState(page)).m, { timeout: 20_000 }).toBeGreaterThan(m0 + 0.01);
+  expect((await lState(page)).gen, 'paused while the tab is hidden').toBe(g1);
+  await page.evaluate(() => { location.hash = 'life' });
+  await expect.poll(async () => (await lState(page)).gen, { timeout: 20_000 }).toBeGreaterThan(g1);
+  // still alive 300 generations on (a soup on hard edges burns out sooner)
+  const pop = await page.evaluate(() => { window.mathExplorer.life.step(300); return window.mathExplorer.life.state().pop });
+  expect(pop).toBeGreaterThan(40);
+});
+
+test('game of life: no autoplay under reduced motion, but Run still runs', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'life');
+  await expect.poll(async () => (await lState(page)).pop, { timeout: 10_000 }).toBeGreaterThan(100);
+  await frames(page);
+  expect(await lState(page)).toMatchObject({ gen: 0, running: false, auto: false, wrap: true });
+  await expect(page.locator('#gol-play')).toHaveText('Run');
+  await page.click('#gol-play');
+  await expect.poll(async () => (await lState(page)).gen, { timeout: 20_000 }).toBeGreaterThan(2);
 });
 
 
@@ -2617,8 +2713,9 @@ test('times tables and life: degenerate inputs', async ({ page }) => {
   await expect(page.locator('#tread')).toContainText('N = 10');
   await go(page, 'life');
   await page.click('#gol-clear');
-  await page.click('#gol-play');
-  await page.waitForTimeout(800);
+  await expect(page.locator('#gol-play')).toHaveText('Pause');
+  const g = (await page.evaluate(() => window.mathExplorer.life.state())).gen;
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.life.state().gen), { timeout: 20_000 }).toBeGreaterThan(g + 3);
   await expect(page.locator('#gol-read')).toContainText('population 0');
   await setRange(page, 'l-w', 240);
 });
@@ -3945,10 +4042,167 @@ test('collatz: the chart counts 27 to 1 in 111 steps, like the plaque, and step-
   expect(await page.evaluate(() => window.mathExplorer.collatz.title())).not.toContain('still climbing');
 });
 
-test('game of life: the default Gosper gun survives 600 generations (hard edges by default)', async ({ page }) => {
+const zState = page => page.evaluate(() => window.mathExplorer.collatz.state());
+const zTreeDone = page => expect.poll(async () => { const s = await zState(page); return s.maxLen > 0 && s.depth === s.maxLen && !s.growing; }, { timeout: 20_000 }).toBe(true);
+test('collatz: the tree zooms about the cursor, pans by dragging, and Reset view or a double-click restores it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // the tree is drawn at once
+  await go(page, 'collatz');
+  await zTreeDone(page);
+  // like the other zoomable viewers: the main viewer owns its gestures, the chart strip under it scrolls the page
+  expect(await page.evaluate(() => [...document.querySelectorAll('#collatz .figs>.fig')].map(f => getComputedStyle(f).touchAction))).toEqual(['none', 'auto']);
+  expect((await zState(page)).view).toEqual({ k: 1, px: 0, py: 0 });
+  const box = await page.locator('#zo').boundingBox(), X = box.width * 0.6, Y = box.height * 0.55;
+  await page.mouse.move(box.x + X, box.y + Y);
+  await page.mouse.wheel(0, -400);
+  await expect.poll(async () => (await zState(page)).view.k, { timeout: 10_000 }).toBeGreaterThan(1.5);
+  const v1 = (await zState(page)).view;
+  // the point under the cursor stays put: (X − p) / k is the same before and after
+  expect((X - v1.px) / v1.k).toBeCloseTo(X, 6);
+  expect((Y - v1.py) / v1.k).toBeCloseTo(Y, 6);
+  const f1 = (await zState(page)).fit;
+  await page.mouse.down();
+  await page.mouse.move(box.x + X + 60, box.y + Y + 30, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(async () => (await zState(page)).view.px, { timeout: 10_000 }).toBeCloseTo(v1.px + 60, 6);
+  const v2 = (await zState(page)).view;
+  expect(v2.py).toBeCloseTo(v1.py + 30, 6);
+  expect(v2.k).toBe(v1.k);
+  expect((await zState(page)).fit.tx).toBeCloseTo(f1.tx + 60, 6);
+  await page.click('#zreset');
+  await expect.poll(async () => (await zState(page)).view).toEqual({ k: 1, px: 0, py: 0 });
+  await page.mouse.move(box.x + X, box.y + Y);
+  await page.mouse.wheel(0, -400);
+  await expect.poll(async () => (await zState(page)).view.k, { timeout: 10_000 }).toBeGreaterThan(1.5);
+  await page.mouse.dblclick(box.x + X, box.y + Y);
+  await expect.poll(async () => (await zState(page)).view).toEqual({ k: 1, px: 0, py: 0 });
+});
+
+test('collatz: pinch zooms the tree and a double-tap resets it (touch)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'touch gesture');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'collatz');
+  await zTreeDone(page);
+  const box = await page.locator('#zo').boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type, d) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: cx - d, y: cy, id: 1 }, { x: cx + d, y: cy, id: 2 }] });
+  await touch('touchStart', 30);
+  for (let d = 40; d <= 120; d += 10) await touch('touchMove', d);
+  await touch('touchEnd', 0);
+  await expect.poll(async () => (await zState(page)).view.k, { timeout: 10_000 }).toBeGreaterThan(2);
+  await page.touchscreen.tap(cx, cy);
+  await page.waitForTimeout(60);
+  await page.touchscreen.tap(cx, cy);
+  await expect.poll(async () => (await zState(page)).view).toEqual({ k: 1, px: 0, py: 0 });
+});
+
+test('collatz: Regrow replays the growth in place, keeping the zoom and pan', async ({ page }) => {
+  await go(page, 'collatz');
+  await zTreeDone(page);
+  const box = await page.locator('#zo').boundingBox();
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.8);
+  await page.mouse.wheel(0, -500);
+  await expect.poll(async () => (await zState(page)).view.k, { timeout: 10_000 }).toBeGreaterThan(1.5);
+  const v0 = (await zState(page)).view, f0 = (await zState(page)).fit;
+  await page.click('#zgrow');
+  let sawGrowing = false;
+  for (let i = 0; i < 2000; i++) {
+    const s = await page.evaluate(() => new Promise(r => requestAnimationFrame(() => r(window.mathExplorer.collatz.state()))));
+    expect(s.view, 'Regrow keeps the view').toEqual(v0);
+    expect(s.fit).toEqual(f0);
+    if (s.growing && s.depth < s.maxLen) sawGrowing = true;
+    if (!s.growing && s.depth === s.maxLen) break;
+  }
+  expect(sawGrowing, 'the growth animated').toBe(true);
+  expect(await zState(page)).toMatchObject({ growing: false, view: v0 });
+});
+
+test('collatz: picking a number tumbles its orbit step by step and ends on the chart summary', async ({ page }) => {
+  await go(page, 'collatz');
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.collatz.title()), { timeout: 15_000 }).toContain('27: reaches 1 after 111 steps');
+  let s = await zState(page);
+  expect(s.tumble).toMatchObject({ n: 27, done: true, playing: false, step: 111, button: 'Play' });
+  await page.click('#zpicks [data-n="27"]');
+  await expect(page.locator('#ztb')).toHaveText('Pause');
+  await expect.poll(async () => (await zState(page)).tumble.step, { timeout: 20_000 }).toBeGreaterThan(5);
+  s = await zState(page);
+  expect(s.tumble.text).toMatch(/^27 under 3n \+ 1 · step \d+: [\d,]+$/);
+  expect(s.tumble.done).toBe(false);
+  // pause holds the step; Play resumes
+  await page.click('#ztb');
+  await expect(page.locator('#ztb')).toHaveText('Play');
+  const held = (await zState(page)).tumble.step;
+  await frames(page);
+  expect((await zState(page)).tumble.step).toBe(held);
+  await page.click('#ztb');
+  await setRange(page, 'z-tr', 60);
+  await expect.poll(async () => (await zState(page)).tumble.done, { timeout: 30_000 }).toBe(true);
+  s = await zState(page);
+  expect(s.tumble).toMatchObject({ n: 27, step: 111, steps: 111, value: 1, playing: false, button: 'Replay' });
+  expect(await page.evaluate(() => window.mathExplorer.collatz.title())).toBe('27: reaches 1 after 111 steps, peak 9,232, then loops in the cycle {1, 4, 2}');
+  // a new number from the field or the slider starts its own tumble
+  await page.fill('#zn', '97');
+  await expect.poll(async () => (await zState(page)).tumble.n).toBe(97);
+  expect((await zState(page)).tumble.playing).toBe(true);
+  await expect(page.locator('#z-n0')).toHaveValue('97');
+  await setRange(page, 'z-n0', 871);
+  await expect(page.locator('#zn')).toHaveValue('871');
+  await expect.poll(async () => (await zState(page)).tumble.done, { timeout: 30_000 }).toBe(true);
+  expect(await page.evaluate(() => window.mathExplorer.collatz.title())).toMatch(/^871: reaches 1 after 178 steps/);
+  // it pauses while the tab is hidden
+  await page.click('#zpicks [data-n="871"]');
+  await setRange(page, 'z-tr', 2);
+  await page.evaluate(() => { location.hash = 'times' });
+  await expect(page.locator('#times')).toHaveClass(/on/);
+  const off = (await zState(page)).tumble.step;
+  await frames(page, 60);
+  expect((await zState(page)).tumble.step).toBe(off);
+  await page.evaluate(() => { location.hash = 'collatz' });
+  await expect.poll(async () => (await zState(page)).tumble.step, { timeout: 20_000 }).toBeGreaterThan(off);
+});
+
+test('collatz: the tumble follows q·n + c: under 5n + 1, 7 climbs past 10¹⁵ and 13 is already in a cycle', async ({ page }) => {
+  await go(page, 'collatz');
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.collatz.title()), { timeout: 15_000 }).toContain('27: reaches 1');
+  await page.getByRole('button', { name: '5n+1', exact: true }).click();
+  await expect.poll(async () => (await zState(page)).rule).toBe('5n + 1');
+  expect(await page.evaluate(() => window.mathExplorer.collatz.orbit(7))).toMatchObject({ steps: null, cycle: null, esc: 'big' });
+  expect(await page.evaluate(() => window.mathExplorer.collatz.orbit(13))).toEqual({ steps: 0, cycle: [13, 66, 33, 166, 83, 416, 208, 104, 52, 26], esc: null, peak: 416 });
+  await setRange(page, 'z-tr', 60);
+  await page.fill('#zn', '7');
+  await expect.poll(async () => (await zState(page)).tumble.text, { timeout: 20_000 }).toMatch(/^7 under 5n \+ 1 · step \d+/);
+  await expect.poll(async () => (await zState(page)).tumble.done, { timeout: 30_000 }).toBe(true);
+  const s = await zState(page);
+  expect(s.tumble.steps).toBe(303);
+  expect(s.tumble.value).toBeGreaterThan(1e14);
+  expect(await page.evaluate(() => window.mathExplorer.collatz.title())).toBe('7: passes 10¹⁵ at step 304, where the trace stops');
+  await setRange(page, 'z-tr', 1);
+  await page.fill('#zn', '13');
+  await expect.poll(async () => (await zState(page)).tumble.text, { timeout: 20_000 }).toContain('in the cycle {13, 66, 33, 166, …}');
+  await setRange(page, 'z-tr', 60);
+  await expect.poll(async () => (await zState(page)).tumble.done, { timeout: 30_000 }).toBe(true);
+  expect(await page.evaluate(() => window.mathExplorer.collatz.title())).toBe('13: reaches 13 after 0 steps, peak 416, then loops in the cycle {13, 66, 33, 166, …}');
+});
+
+test('collatz: the tumble is user-started, so it plays under reduced motion too', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'collatz');
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.collatz.title()), { timeout: 15_000 }).toContain('27: reaches 1');
+  await frames(page);
+  expect((await zState(page)).tumble).toMatchObject({ playing: false, done: true });
+  await page.click('#zpicks [data-n="97"]');
+  await expect.poll(async () => (await zState(page)).tumble.step, { timeout: 20_000 }).toBeGreaterThan(3);
+  await expect.poll(async () => (await zState(page)).tumble.done, { timeout: 30_000 }).toBe(true);
+  expect(await page.evaluate(() => window.mathExplorer.collatz.title())).toMatch(/^97: reaches 1 after 118 steps/);
+});
+
+test('game of life: the Gosper gun, stamped on hard edges, survives 600 generations', async ({ page }) => {
   await go(page, 'life');
-  await expect(page.locator('#gol-wrap [data-w="0"]')).toHaveClass(/on/);
+  await page.click('#gol-play');
+  await expect(page.locator('#gol-play')).toHaveText('Run');
+  await page.click('#gol-clear');
+  await page.click('#gol-wrap [data-w="0"]');
   await expect(page.locator('#gol-read')).toContainText('hard edges');
+  await page.locator('#gol-pats button', { hasText: 'Gosper gun' }).click();
   const r = await page.evaluate(() => {
     const L = window.mathExplorer.life, b = L.box(), reg = () => L.region(b[0] - 1, b[1] - 1, b[2] - b[0] + 3, b[3] - b[1] + 3);
     const s0 = L.state(); L.step(570); const a = reg(); L.step(30); const c = reg();

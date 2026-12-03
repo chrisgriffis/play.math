@@ -95,6 +95,7 @@ main>section.on{display:grid}
 @supports(width:1cqw) and (height:1svh){.figs>.fig:not(.strip){height:max(min(calc(100cqw*var(--fig-ar)),calc(100svh - var(--hdr,80px) - 24px - var(--fig-below))),56.25cqw)}}
 .figs>.fig.strip{aspect-ratio:auto;height:170px;touch-action:auto}
 #collatz .figs{--fig-below:182px}
+#collatz .figs>.fig:first-child{cursor:grab}#collatz .figs>.fig.drag{cursor:grabbing}
 #hodge .figs{--fig-below:202px}#hodge .figs>.fig.strip{height:190px}
 
 @media(max-width:600px){.figs{--fig-ar:1.05}.figs>.fig.strip{height:150px}#hodge .figs>.fig.strip{height:172px}}
@@ -251,7 +252,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <div id="toast" role="status" hidden></div>
 <nav id="gallery" aria-label="Playground thumbnails"></nav>
 <main>
-<section id="home"><p class="lede">Eighteen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg?v=b6f1afca64" alt="" loading="eager" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg?v=940e3407a1" alt="" loading="eager" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#backprop"><img src="thumbs/backprop.jpg?v=665f38b59e" alt="" loading="eager" decoding="async"><div class="t"><h2>Backpropagation</h2><p>Rain marbles on a loss landscape and watch them roll into potholes. Then flatten it into a map of downhill arrows.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg?v=aa9bfc4ad5" alt="" loading="eager" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg?v=385abd368d" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg?v=87f55551cc" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg?v=f2700f3647" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#duality"><img src="thumbs/duality.jpg?v=c246a603dd" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Duality</h2><p>Voronoi cells and Delaunay triangles, a globe and its shadow, tangent planes and normals: one picture, read two ways.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg?v=6d8b4df85c" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg?v=a3658525a6" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg?v=cb71379204" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg?v=af6a32b640" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg?v=2d28715e39" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Map coloring</h2><p>Four colors for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg?v=f59e7a7df4" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#spin"><img src="thumbs/spin.jpg?v=d76d135dc8" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Spinning bodies</h2><p>A T-handle that flips forever, a coin that whirs to infinity, a top that will not fall.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg?v=5592cdb7d3" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg?v=bc444dc98c" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg?v=647d67bfff" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a></div></section>
+<section id="home"><p class="lede">Eighteen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg?v=b6f1afca64" alt="" loading="eager" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg?v=940e3407a1" alt="" loading="eager" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#backprop"><img src="thumbs/backprop.jpg?v=665f38b59e" alt="" loading="eager" decoding="async"><div class="t"><h2>Backpropagation</h2><p>Rain marbles on a loss landscape and watch them roll into potholes. Then flatten it into a map of downhill arrows.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg?v=aa9bfc4ad5" alt="" loading="eager" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg?v=385abd368d" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg?v=87f55551cc" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg?v=f2700f3647" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#duality"><img src="thumbs/duality.jpg?v=c246a603dd" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Duality</h2><p>Voronoi cells and Delaunay triangles, a globe and its shadow, tangent planes and normals: one picture, read two ways.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg?v=6d8b4df85c" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg?v=a3658525a6" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg?v=cb71379204" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg?v=af6a32b640" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg?v=2d28715e39" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Map coloring</h2><p>Four colors for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg?v=f59e7a7df4" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#spin"><img src="thumbs/spin.jpg?v=d76d135dc8" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Spinning bodies</h2><p>A T-handle that flips forever, a coin that whirs to infinity, a top that will not fall.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg?v=5592cdb7d3" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg?v=cef8306a73" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg?v=647d67bfff" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a></div></section>
 
 
 <section id="quaternions">
@@ -330,11 +331,16 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
   <aside class="ctl">
     <h2>Collatz family</h2>
     <p>T(n) = n / d if d divides n, otherwise q·n + c. Each orbit is drawn backwards from the cycle it falls into: turn one way on a division step, the other way on a q·n + c step. Orbits that share a tail share a branch.</p>
+    <h3>Watch one number tumble</h3>
+    <div class="inp"><span>start n =</span><input type="text" id="zn" value="27" inputmode="numeric" aria-label="number to trace" autocomplete="off"></div>
+    <div id="ztbslid"></div>
+    <div class="btns" id="zpicks"><button data-n="27">27</button><button data-n="97">97</button><button data-n="871">871</button><button class="pri" id="ztb">Play</button></div>
+    <h3>The rule and the picture</h3>
     <div class="btns" id="zpre"></div>
     <div id="zslid"></div>
     <p class="note" style="margin:0 0 6px">Gray stretches on q, c and d: with the other two settings held fixed, most of the first 120 starts escape there.</p>
-    <div class="inp"><span>trace n =</span><input type="text" id="zn" value="27" inputmode="numeric" aria-label="number to trace" autocomplete="off"></div>
-    <div class="btns"><button class="pri" id="zgrow">Regrow</button></div>
+    <div class="btns"><button class="pri" id="zgrow">Regrow</button><button id="zreset">Reset view</button></div>
+    <p class="note" style="margin:0 0 6px">Scroll or pinch to zoom into the tree, drag to pan; double-tap or Reset view to see all of it. Regrow replays the growth right where you are.</p>
     <div class="read" id="zread"></div>
   </aside>
   <aside class="plq" aria-label="About Collatz family"><h2>Collatz family</h2><div class="by">A rule a child can follow that no mathematician can tame</div><h3>The game</h3>
@@ -344,7 +350,9 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <h3>Why it's so hard</h3>
 <p>Halving and "times 3 plus 1" don't speak the same language: one is simple in binary, the other in base 3. Roughly, odd and even steps behave like coin flips. On average each odd step multiplies by 3 and then halves about twice, so the number shrinks by about 3/4 per round. "On average" isn't a proof, though: one stubborn number that climbs forever or loops somewhere new would break it. In 2019 Terence Tao proved almost all numbers eventually get small, the best result anyone has.</p>
 <h3>What the picture is</h3>
-<p>Run every path backwards from 1. Paths that end the same way share a branch, so the whole thing grows like seaweed from one root. Each bend is a step: one way for halving, the other for 3n + 1. The orange strand is one number's journey.</p>
+<p>Run every path backwards from 1. Paths that end the same way share a branch, so the whole thing grows like seaweed from one root. Each bend is a step: one way for halving, the other for 3n + 1. The orange strand is one number's journey. Scroll or pinch to zoom into the dense tangle near the root, and drag to look around.</p>
+<h3>Watch one number tumble</h3>
+<p>Pick a start, or try 27, 97 or 871, and watch its orbit play out step by step: the chart draws the values as they rise and fall, and a marker walks the same strand on the tree. It follows whatever rule the sliders set. The walk ends when it falls into a cycle, which is named; when it passes 10¹⁵, where the trace stops; or when it reaches the step limit without repeating. Under 5n + 1, 7 climbs past 10¹⁵ in 304 steps, while 13 is already in a loop of ten numbers.</p>
 <h3>The family</h3>
 <p>Change 3 to 5 and most numbers seem to fly off to infinity, while a few get trapped in odd little loops. In 1972 John Conway showed that general rules of this type can imitate any computer program. So there can be no single method that settles them all.</p><div><a href="https://en.wikipedia.org/wiki/Collatz_conjecture" target="_blank" rel="noopener">Collatz conjecture on Wikipedia &rarr;</a><a href="https://arxiv.org/abs/1909.03562" target="_blank" rel="noopener">Tao's 2019 paper (arXiv) &rarr;</a><a href="https://link.springer.com/article/10.1007/s11227-025-07337-0" target="_blank" rel="noopener">Barina 2025: checked below 2⁷¹ &rarr;</a></div></aside>
 </section>
@@ -485,7 +493,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
   <div class="figs"><div class="fig"><canvas id="tc" aria-label="Times tables: N points around a circle, each k joined to m·k mod N"></canvas></div></div>
   <aside class="ctl">
     <h2>Times tables</h2>
-    <p>Place N points around a circle, labeled 0, 1, …, N − 1. Join each k to m·k, wrapping past N. Fractional m works too: the end slides between points.</p>
+    <p>Place N points around a circle, labeled 0, 1, …, N − 1. Join each k to m·k, wrapping past N. Fractional m works too: the end slides between points. m starts sliding on its own when you open this tab; touch the multiplier to take over.</p>
     <div id="tslid"></div>
     <div class="btns"><button class="pri" id="tplay">Play m</button><button id="t2">m = 2</button><button id="t3">m = 3</button><button id="t51">m = 51, N = 200</button><button id="t99">m = 99, N = 200</button></div>
     <label class="bgopt"><input type="checkbox" data-bg="times" id="bg-times"> Keep running when I leave this tab</label>
@@ -499,14 +507,14 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <h3>Why</h3>
 <p>Point k sits at an angle proportional to k, and m·k sits at m times that angle. So every line joins an angle t to the angle m·t. As t sweeps around, those lines wrap around exactly the curve traced by a point on a circle rolling around another circle: an epicycloid.</p>
 <h3>The Mandelbrot connection</h3>
-<p>The big main body of the Mandelbrot set (the Mandelbrot tab) is an exact cardioid: the same curve as m = 2. Mathologer's video pulls that thread. Press play to let m slide through fractions, or try m = 51 and m = 99 with N = 200.</p><div><a href="https://youtu.be/qhbuKbxJsk8" target="_blank" rel="noopener">Mathologer: Times Tables, Mandelbrot and the Heart of Mathematics &rarr;</a><a href="https://en.wikipedia.org/wiki/Cardioid" target="_blank" rel="noopener">Cardioid &rarr;</a></div></aside>
+<p>The big main body of the Mandelbrot set (the Mandelbrot tab) is an exact cardioid: the same curve as m = 2. Mathologer's video pulls that thread. When you open this tab, m slides slowly through the fractions on its own (unless your device asks for reduced motion). Drag the multiplier or press a preset to stop it, and press Play m to start it again. Try m = 51 and m = 99 with N = 200.</p><div><a href="https://youtu.be/qhbuKbxJsk8" target="_blank" rel="noopener">Mathologer: Times Tables, Mandelbrot and the Heart of Mathematics &rarr;</a><a href="https://en.wikipedia.org/wiki/Cardioid" target="_blank" rel="noopener">Cardioid &rarr;</a></div></aside>
 </section>
 
 <section id="life">
   <div class="figs"><div class="fig wide"><canvas id="gol-c"></canvas><div class="cap" id="gol-cap">paint cells: tap or drag</div></div></div>
   <aside class="ctl">
     <h2>Game of Life</h2>
-    <p>A live cell with 2 or 3 live neighbors survives. A dead cell with exactly 3 is born. Everything else dies. Paint a seed, then run it.</p>
+    <p>A live cell with 2 or 3 live neighbors survives. A dead cell with exactly 3 is born. Everything else dies. It opens on a random soup and runs on its own. Paint cells, stamp a pattern or press Random for a new soup.</p>
     <div class="btns"><button class="pri" id="gol-play">Run</button><button id="gol-step">Step</button><button id="gol-clear">Clear</button><button id="gol-rand">Random</button></div>
     <label class="bgopt"><input type="checkbox" data-bg="life" id="bg-life"> Keep running when I leave this tab</label>
     <div id="gol-slid"></div>
@@ -515,7 +523,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
     <h3>Mega demos</h3>
     <div class="btns" id="gol-mega"><button id="gol-mega-life" data-m="life">Mega: Life in Life</button><button id="gol-mega-lisp" data-m="lisp">Mega: Lisp in Life</button></div>
     <p class="note" style="margin:0 0 8px">Both switch to the fast engine. Life in Life is a Game of Life built from 2048 × 2048-cell metapixels. Lisp in Life (Hikaru Ikuta) is a whole computer running a Lisp interpreter, loaded with the program <code>(print (* 3 14))</code>. It really runs, but printing 42 takes about 3.7 trillion generations (hours, and tens of GB of memory, even in Golly), so here you can explore and run it rather than wait for the answer.</p>
-    <div class="seg" id="gol-wrap"><button data-w="0" class="on">Hard edges</button><button data-w="1">Wrap edges</button></div>
+    <div class="seg" id="gol-wrap"><button data-w="0">Hard edges</button><button data-w="1" class="on">Wrap edges</button></div>
     <div class="seg" id="gol-eng"><button data-e="grid" class="on">Grid engine</button><button data-e="hl">Fast engine (HashLife)</button></div>
     <div id="gol-hl" hidden>
       <div id="gol-hlslid"></div>
@@ -534,12 +542,12 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
   <aside class="plq" aria-label="About Conway's Game of Life"><h2>Conway's Game of Life</h2><div class="by">A zero-player game that turns out to be a computer</div><h3>The rules</h3>
 <p>A grid of cells, each alive or dead. Every tick, all cells update at once. A live cell with two or three live neighbors (of its eight) survives. A dead cell with exactly three live neighbors comes alive. Every other cell dies or stays dead. You only choose the starting pattern. After that you just watch.</p>
 <h3>What comes out</h3>
-<p>Some patterns die, some freeze, some blink forever. Some walk: the five-cell glider crawls diagonally across the grid. John Conway designed the rules in 1970 and offered a prize to anyone who could prove a pattern could grow forever. Bill Gosper won it with the glider gun, which spits out a new glider every 30 generations. It's stamped in when you open this tab.</p>
+<p>Some patterns die, some freeze, some blink forever. Some walk: the five-cell glider crawls diagonally across the grid. John Conway designed the rules in 1970 and offered a prize to anyone who could prove a pattern could grow forever. Bill Gosper won it with the glider gun, which spits out a new glider every 30 generations. This tab opens on a random soup instead: about a third of the cells alive, left to sort themselves out into blinkers, blocks and gliders.</p>
 <h3>Why mathematicians care</h3>
 <p>Gliders can carry signals and collide like logic gates, so Life can simulate any computer program: it is Turing complete. That means there's no general shortcut for questions like "will this pattern ever die out?" Sometimes the only way to know is to run it.</p>
 <h3>Things to try</h3>
 <p>Switch to the fast engine and load "Life in Life": a Game of Life built out of 2048 × 2048-cell metapixels, each one running the rules for a single cell of a giant Game of Life. Life can simulate itself. "Lisp in Life" goes further: a complete computer running a Lisp interpreter, built entirely from Game of Life cells.</p>
-<p>Stamp the R-pentomino (five cells) and run it: it churns for over a thousand generations before settling. Diehard vanishes completely after 130. The grid has hard walls: cells past the edge count as dead, so the gun's gliders crash into the far corner. Switch to Wrap edges to glue opposite sides into a torus, and watch the gliders come back around and wreck the gun.</p><div><a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life" target="_blank" rel="noopener">Conway's Game of Life &rarr;</a><a href="https://conwaylife.com/wiki/Main_Page" target="_blank" rel="noopener">LifeWiki &rarr;</a></div></aside>
+<p>Stamp the R-pentomino (five cells) and run it: it churns for over a thousand generations before settling. Diehard vanishes completely after 130. The grid wraps: opposite sides are glued into a torus, so the soup has no walls to burn out against and stays lively for longer. For the Gosper gun, press Clear, switch to Hard edges and stamp it. Past a hard edge every cell counts as dead, so the gliders crash into the far corner. On the torus they come back around and wreck the gun.</p><div><a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life" target="_blank" rel="noopener">Conway's Game of Life &rarr;</a><a href="https://conwaylife.com/wiki/Main_Page" target="_blank" rel="noopener">LifeWiki &rarr;</a></div></aside>
 </section>
 <section id="zeta">
   <div class="figs"><div class="fig wide stage">
@@ -1417,7 +1425,11 @@ fixDepth();sK.el.parentNode.hidden=true;pupdate();
 window.mathExplorer=Object.assign(window.mathExplorer||{},{padic:{state:()=>({p:PA.p,k:PA.k,view:PA.view,L0:PA.L0,res:PA.res.toString(),labels:PA.labs.slice(),gliding:!!PA.tw})}});
 
 /* ================= COLLATZ ================= */
-const Z={q:3,c:1,d:2,N:1500,ae:8.6,ao:16,max:800,hl:27,orb:[],cycles:[],esc:[],depth:0,maxLen:0,raf:0,bb:null,fit:null,hlo:null,inited:false};
+/* Z.base fits the whole tree to the viewer; Z.view = {k, px, py} is the user's zoom and pan on top of it (screen = p + k·base),
+   and Z.fit is the two composed, which is what every drawing uses. Strokes and labels are drawn in screen units, so text keeps its size.
+   Z.tb is the tumble: one orbit walked step by step on the chart and on the tree */
+const Z={q:3,c:1,d:2,N:1500,ae:8.6,ao:16,max:800,hl:27,orb:[],cycles:[],esc:[],depth:0,maxLen:0,raf:0,bb:null,base:null,fit:null,view:{k:1,px:0,py:0},growing:false,hlo:null,inited:false,
+  tb:{key:'',i:0,play:false,done:true,last:0}};
 const ZCOL=[C.pale,C.yellow,C.teal,C.red,C.purple,C.green,C.blue,C.orange];
 const PRESETS=[['3n+1',3,1,2],['3n−1',3,-1,2],['5n+1',5,1,2],['3n+5',3,5,2],['7n+1',7,1,2],['n/3 or 2n+1',2,1,3]];
 const zs=$('#zslid');let zt=0;const zsoon=f=>{clearTimeout(zt);zt=setTimeout(f,120)};
@@ -1443,22 +1455,48 @@ function zgeom(){for(const G of Z.cycles)G.bb=[0,0,0,0];let ml=0;
   let cur=0;const BB=[Infinity,-Infinity,Infinity,-Infinity];for(const G of Z.cycles){const w=G.bb[1]-G.bb[0];G.ox=cur-G.bb[0];cur+=w+Math.max(8,w*.08);BB[0]=Math.min(BB[0],G.bb[0]+G.ox);BB[1]=Math.max(BB[1],G.bb[1]+G.ox);BB[2]=Math.min(BB[2],G.bb[2]);BB[3]=Math.max(BB[3],G.bb[3])}
   for(const o of Z.orb){const P=o.pts,ox=o.G.ox;for(let k=0;k<P.length;k+=2)P[k]+=ox}
   Z.bb=Z.cycles.length?BB:[-1,1,-1,1];Z.maxLen=ml;zhl()}
-function zfit(){const st=ZS,b=Z.bb,bw=Math.max(1e-6,b[1]-b[0]),bh=Math.max(1e-6,b[3]-b[2]);const s=Math.min((st.w-40)/bw,(st.h-74)/bh);Z.fit={s,tx:st.w/2-s*(b[0]+b[1])/2,ty:st.h/2+4+s*(b[2]+b[3])/2}}
+function zfit(){const st=ZS,b=Z.bb,bw=Math.max(1e-6,b[1]-b[0]),bh=Math.max(1e-6,b[3]-b[2]);const s=Math.min((st.w-40)/bw,(st.h-74)/bh);Z.base={s,tx:st.w/2-s*(b[0]+b[1])/2,ty:st.h/2+4+s*(b[2]+b[3])/2};zcompose()}
+/* keep some of the tree on screen: the fitted picture (the whole viewer at k = 1) must overlap the viewer by 60 px each way */
+function zcompose(){const v=Z.view,st=ZS,b=Z.base;if(!b)return;const w=st.w,h=st.h,m=Math.min(60,w/3,h/3);
+  v.px=Math.min(w-m,Math.max(m-v.k*w,v.px));v.py=Math.min(h-m,Math.max(m-v.k*h,v.py));Z.fit={s:b.s*v.k,tx:v.px+v.k*b.tx,ty:v.py+v.k*b.ty}}
+/* redraw the tree at the current view, as far as it has grown */
+const zredraw=raf(()=>{const st=ZS;if(!st.w||!Z.base)return;zcompose();st.ctx.clearRect(0,0,st.w,st.h);const d=Z.depth;Z.depth=0;zstep(d);if(!Z.growing)zmarks();zover()});
+function zZoomAt(X,Y,f){const v=Z.view,k=Math.max(.5,Math.min(400,v.k*f)),r=k/v.k;v.px=X-(X-v.px)*r;v.py=Y-(Y-v.py)*r;v.k=k;zredraw()}
+function zResetView(){Z.view={k:1,px:0,py:0};zredraw()}
 function zstep(nd){const g=ZS.ctx,{s,tx,ty}=Z.fit,d0=Z.depth;g.save();g.globalCompositeOperation='lighter';g.lineWidth=1;g.globalAlpha=Math.min(.6,7/Math.sqrt(Z.orb.length+1));
   for(const G of Z.cycles){g.strokeStyle=G.col;g.beginPath();for(const o of Z.orb){if(o.G!==G)continue;const P=o.pts,m=P.length/2;if(m-1<=d0)continue;const e=Math.min(nd,m-1);g.moveTo(tx+s*P[2*d0],ty-s*P[2*d0+1]);for(let k=d0+1;k<=e;k++)g.lineTo(tx+s*P[2*k],ty-s*P[2*k+1])}g.stroke()}
   g.restore();Z.depth=nd}
-function zmarks(){const g=ZS.ctx,{s,tx,ty}=Z.fit;if(!Z.orb.length){g.fillStyle=C.dim;g.font=`italic 18px ${SER}`;g.textAlign='center';g.fillText('Every start escaped: nothing settles into a cycle, so there is no tree to grow.',ZS.w/2,ZS.h/2-10);g.font=`15px Inter,sans-serif`;g.fillText('Move the sliders back into their teal stretches.',ZS.w/2,ZS.h/2+16);return}g.textAlign='center';g.font=`italic 14px ${SER}`;
-  Z.cycles.slice(0,8).forEach(G=>{const x=tx+s*G.ox,y=ty;g.fillStyle=G.col;g.beginPath();g.arc(x,y,4,0,7);g.fill();const t=G.elems.length>4?`{${G.elems.slice(0,3).join(', ')}, …}`:`{${G.elems.join(', ')}}`;const hw=g.measureText(t).width/2+6;g.fillText(t,Math.max(hw,Math.min(ZS.w-hw,x)),Math.min(y+18,ZS.h-8))})}
-function zframe(t){if(Z.t0==null)Z.t0=t;const nd=Math.min(Z.maxLen,Math.max(Z.depth+1,Math.ceil(Z.maxLen*(t-Z.t0)/Z.dur)));zstep(nd);if(Z.depth<Z.maxLen)Z.raf=requestAnimationFrame(zframe);else{zmarks();zover()}}
+function zmarks(){const g=ZS.ctx,{s,tx,ty}=Z.fit,zoomed=Z.view.k!==1||Z.view.px||Z.view.py;if(!Z.orb.length){g.fillStyle=C.dim;g.font=`italic 18px ${SER}`;g.textAlign='center';g.fillText('Every start escaped: nothing settles into a cycle, so there is no tree to grow.',ZS.w/2,ZS.h/2-10);g.font=`15px Inter,sans-serif`;g.fillText('Move the sliders back into their teal stretches.',ZS.w/2,ZS.h/2+16);return}g.textAlign='center';g.font=`italic 14px ${SER}`;
+  Z.cycles.slice(0,8).forEach(G=>{const x=tx+s*G.ox,y=ty;if(zoomed&&(x<-30||x>ZS.w+30||y<-30||y>ZS.h+30))return;g.fillStyle=G.col;g.beginPath();g.arc(x,y,4,0,7);g.fill();const t=G.elems.length>4?`{${G.elems.slice(0,3).join(', ')}, …}`:`{${G.elems.join(', ')}}`;const hw=g.measureText(t).width/2+6;g.fillText(t,Math.max(hw,Math.min(ZS.w-hw,x)),Math.min(y+18,ZS.h-8))})}
+function zframe(t){if(Z.t0==null)Z.t0=t;const nd=Math.min(Z.maxLen,Math.max(Z.depth+1,Math.ceil(Z.maxLen*(t-Z.t0)/Z.dur)));zstep(nd);if(Z.depth<Z.maxLen)Z.raf=requestAnimationFrame(zframe);else{Z.growing=false;zmarks();zover()}}
 function zrender(anim){const st=ZS;if(!st.w)return;cancelAnimationFrame(Z.raf);st.ctx.clearRect(0,0,st.w,st.h);ZO.ctx.clearRect(0,0,ZO.w,ZO.h);zfit();Z.depth=0;
   /* anim: true grows the tree (skipped under reduced motion); 'user' (Regrow) always grows it, faster under reduced motion */
-  if(anim==='user'||(anim&&!reduce)){Z.t0=null;Z.dur=reduce?450:1500;Z.raf=requestAnimationFrame(zframe)}else{zstep(Z.maxLen);zmarks();zover()}zchart()}
+  /* the view (zoom and pan) is kept: Regrow replays the growth wherever the user is looking */
+  if(anim==='user'||(anim&&!reduce)){Z.growing=true;Z.t0=null;Z.dur=reduce?450:1500;Z.raf=requestAnimationFrame(zframe)}else{Z.growing=false;zstep(Z.maxLen);zmarks();zover()}zchart()}
 function zhl(){const n=Number(String($('#zn').value).trim().slice(0,16));Z.hlo=null;if(!(Number.isInteger(n)&&n>=1&&n<=1e12))return;const o=orbit(n);Z.hlo={n,o};
-  if(!o.esc){const k=canon(o.cyc),G=Z.map&&Z.map.get(k.key);if(G&&G.ox!=null){const P=pathPts(o.tr.slice(0,o.tr.indexOf(k.root)+1));for(let i=0;i<P.length;i+=2)P[i]+=G.ox;Z.hlo.pts=P}}}
+  if(!o.esc){const k=canon(o.cyc),G=Z.map&&Z.map.get(k.key);if(G&&G.ox!=null){const P=pathPts(o.tr.slice(0,o.tr.indexOf(k.root)+1));for(let i=0;i<P.length;i+=2)P[i]+=G.ox;Z.hlo.pts=P}}
+  /* a new orbit (another n, or another rule): a tumble that was playing starts over, otherwise the whole orbit shows */
+  const key=[n,Z.q,Z.c,Z.d,Z.max].join('|'),T=Z.tb;if(key!==T.key){T.key=key;if(T.play)T.i=0;else{T.i=o.tr.length-1;T.done=true}zTbBtn()}}
+/* the tumble's place on the orbit: step j, plus the fraction u of the way to step j + 1; live while it is playing or paused partway */
+function zTb(){const H=Z.hlo,T=Z.tb;if(!H||!H.o.tr.length)return null;const L=H.o.tr.length-1,i=Math.max(0,Math.min(L,T.i)),j=Math.floor(i);return{L,i,j,u:i-j,v:H.o.tr[j],live:!T.done}}
+/* the rule as the owner would write it: 3n + 1, or n/3 or 2n + 1 when the divisor is not 2 */
+function zRule(){const{q,c,d}=Z,qn=q===1?'n':q+'n',cn=c?` ${c>0?'+':'−'} ${Math.abs(c)}`:'';return d===2?qn+cn:`n/${d} or ${qn}${cn}`}
 function zover(){const st=ZO;if(!st.w||!Z.fit)return;const g=st.ctx,{s,tx,ty}=Z.fit;g.clearRect(0,0,st.w,st.h);const H=Z.hlo;if(!H||!H.pts)return;const P=H.pts,m=P.length/2;
-  g.save();g.strokeStyle=C.orange;g.lineWidth=2;g.shadowColor=C.orange;g.shadowBlur=10;g.beginPath();for(let k=0;k<m;k++){const x=tx+s*P[2*k],y=ty-s*P[2*k+1];k?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
-  const x=tx+s*P[2*m-2],y=ty-s*P[2*m-1];g.fillStyle='#fff';g.shadowBlur=18;g.beginPath();g.arc(x,y,4.5,0,7);g.fill();g.restore();g.fillStyle=C.orange;g.font=`italic 17px ${SER}`;g.textAlign='left';g.fillText(H.n,x+9,y-8)}
-function zchart(){const st=ZT;if(!st.w)return;const g=st.ctx;g.clearRect(0,0,st.w,st.h);const H=Z.hlo;g.font=`14px Inter,sans-serif`;g.fillStyle=C.dim;
+  const X=k=>tx+s*P[2*k],Y=k=>ty-s*P[2*k+1],tb=zTb(),x0=X(m-1),y0=Y(m-1);
+  g.save();g.lineWidth=2;g.lineJoin='round';g.strokeStyle=C.orange;g.shadowColor=C.orange;
+  if(!tb||!tb.live){g.shadowBlur=10;g.beginPath();for(let k=0;k<m;k++)k?g.lineTo(X(k),Y(k)):g.moveTo(X(k),Y(k));g.stroke();
+    g.fillStyle='#fff';g.shadowBlur=18;g.beginPath();g.arc(x0,y0,4.5,0,7);g.fill();g.restore()}
+  else{/* step j of the orbit is point m − 1 − j of the path (stored from the cycle outward); once the walk reaches the cycle's
+      smallest member it goes around the cycle, and the marker waits at the root */
+    g.globalAlpha=.22;g.beginPath();for(let k=0;k<m;k++)k?g.lineTo(X(k),Y(k)):g.moveTo(X(k),Y(k));g.stroke();g.globalAlpha=1;
+    const w=Math.min(tb.i,m-1),wj=Math.floor(w),wu=w-wj;g.shadowBlur=10;g.beginPath();g.moveTo(x0,y0);for(let j=1;j<=wj;j++)g.lineTo(X(m-1-j),Y(m-1-j));
+    let mx=X(m-1-wj),my=Y(m-1-wj);if(wu>0&&wj<m-1){mx+=(X(m-2-wj)-mx)*wu;my+=(Y(m-2-wj)-my)*wu}g.lineTo(mx,my);g.stroke();
+    g.fillStyle=C.orange;g.shadowBlur=0;g.beginPath();g.arc(x0,y0,3,0,7);g.fill();
+    g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=16;g.beginPath();g.arc(mx,my,5.5,0,7);g.fill();g.restore();
+    const t=tb.v.toLocaleString();g.font=`13px Inter,sans-serif`;g.textAlign='left';const tw=g.measureText(t).width;g.fillStyle='rgba(8,9,11,.75)';
+    const lx=Math.max(4,Math.min(st.w-tw-12,mx+10)),ly=Math.max(18,Math.min(st.h-6,my+18));g.fillRect(lx-4,ly-13,tw+8,18);g.fillStyle='#fff';g.fillText(t,lx,ly)}
+  g.fillStyle=C.orange;g.font=`italic 17px ${SER}`;g.textAlign='left';g.fillText(H.n,x0+9,y0-8)}
+function zchart(){const st=ZT;if(!st.w)return;const g=st.ctx;g.clearRect(0,0,st.w,st.h);const H=Z.hlo;g.font=`14px Inter,sans-serif`;g.fillStyle=C.dim;Z.tbText='';
   if(!H){g.fillText('Type a starting value n ≥ 1 to trace its orbit.',14,24);return}
   const tr=H.o.tr,cs=H.o.cyc?tr.length-H.o.cyc.length:tr.length,cy=H.o.cyc?canon(H.o.cyc):null,ns=cy?tr.indexOf(cy.root):0;
   const ys=tr.map(v=>Math.log10(Math.max(1,Math.abs(v)))),ymax=Math.max(1,...ys);
@@ -1472,11 +1510,19 @@ function zchart(){const st=ZT;if(!st.w)return;const g=st.ctx;g.clearRect(0,0,st.
   const one=parts.join(' ');while(fs>13&&g.measureText(one).width>room){fs--;g.font=`italic ${fs}px ${SER}`}
   const lines=g.measureText(one).width<=room?[one]:parts;
   const L=46,R=14,T=14+lines.length*(fs+4),B=24,W=st.w-L-R,Hh=st.h-T-B,X=i=>L+W*i/Math.max(1,tr.length-1),Y=v=>T+Hh*(1-v/ymax);
-  Z.title=one;lines.forEach((t,i)=>g.fillText(t,14,8+fs+i*(fs+4)));
+  Z.title=one;
+  /* while it tumbles, the title counts the steps; the layout is the finished chart's, so nothing jumps when it ends */
+  const tb=zTb(),live=tb&&tb.live;
+  if(live){const where=cy&&tb.j>=ns?`, in the cycle ${cyS}`:'',t=`${H.n} under ${zRule()} · step ${tb.j}: ${tb.v.toLocaleString()}${where}`;Z.tbText=t;
+    let f=fs;while(f>12&&g.measureText(t).width>room){f--;g.font=`italic ${f}px ${SER}`}g.fillText(t,14,8+fs)}
+  else lines.forEach((t,i)=>g.fillText(t,14,8+fs+i*(fs+4)));
   g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=1;g.textAlign='right';g.font=`12px Inter,sans-serif`;g.fillStyle=C.dim;
   for(let e=0;e<=Math.ceil(ymax);e+=Math.max(1,Math.ceil(ymax/4))){const y=Y(e);if(y<T-1)break;g.beginPath();g.moveTo(L,y);g.lineTo(L+W,y);g.stroke();g.fillText('10'+String(e).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]),L-6,y+4)}
-  g.lineWidth=2;g.strokeStyle=C.orange;g.beginPath();for(let i=0;i<Math.min(tr.length,cs+1);i++){i?g.lineTo(X(i),Y(ys[i])):g.moveTo(X(i),Y(ys[i]))}g.stroke();
-  if(H.o.cyc){g.strokeStyle=C.teal;g.beginPath();for(let i=cs;i<tr.length;i++){i>cs?g.lineTo(X(i),Y(ys[i])):g.moveTo(X(i),Y(ys[i]))}g.stroke()}}
+  /* drawn up to step e (fractional while it tumbles) */
+  const e=live?tb.i:tr.length-1,ej=Math.floor(e),eu=e-ej,at=i=>i<=ej?[X(i),Y(ys[i])]:[X(ej)+(X(ej+1)-X(ej))*eu,Y(ys[ej])+(Y(ys[ej+1])-Y(ys[ej]))*eu];
+  const seg=(a,b,col)=>{if(b<a)return;g.strokeStyle=col;g.beginPath();const p=at(a);g.moveTo(p[0],p[1]);for(let i=a+1;i<=Math.min(b,ej);i++)g.lineTo(X(i),Y(ys[i]));if(b>ej&&eu>0&&ej+1<tr.length){const q=at(ej+1);g.lineTo(q[0],q[1])}g.stroke()};
+  g.lineWidth=2;seg(0,Math.min(tr.length-1,cs),C.orange);if(H.o.cyc&&e>=cs)seg(cs,tr.length-1,C.teal);
+  if(live){const p=at(Math.min(tr.length-1,e>ej?ej+1:ej));g.save();g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=12;g.beginPath();g.arc(p[0],p[1],4.5,0,7);g.fill();g.restore()}}
 function zstats(){const N=Z.N,q=Z.q,c=Z.c,d=Z.d;let h='';
   if(d===2&&q%2&&Math.abs(c)%2)h+=`<small>Heuristic: after each q·n + c step you divide by 2 about twice on average, so log n drifts by log(q/4) per odd step. Here q ${q<4?'&lt; 4: shrinking, so orbits should fall into cycles':'&gt; 4: growing, so most orbits should escape'}.</small><br>`;
   else h+=`<small>No clean drift heuristic for this choice. Read the behavior off the picture and the counts.</small><br>`;
@@ -1485,8 +1531,34 @@ function zstats(){const N=Z.N,q=Z.q,c=Z.c,d=Z.d;let h='';
   if(Z.esc.length)h+=`<br><span class="sw" style="background:${C.red}"></span>${Z.esc.length} start${Z.esc.length>1?'s':''} passed 10¹⁵ or the step limit (not drawn), e.g. ${Z.esc.slice(0,6).map(e=>e[0]).join(', ')}`;
   $('#zread').innerHTML=h}
 const ZS=canv('#zc',()=>{if(!Z.inited)return;zrender(false)}),ZO=canv('#zo',()=>zover()),ZT=canv('#zt',()=>zchart());
-$('#zn').addEventListener('input',()=>{zhl();zover();zchart()});
 $('#zgrow').onclick=()=>zrender('user');
+/* zoom and pan the tree: wheel zooms about the cursor, drag pans, two fingers pinch (and pan); double-click, double-tap
+   (the global double-tap arrives as a synthetic wheel) or Reset view goes back to the whole tree. The viewer keeps touch-action: none,
+   like the other zoomable viewers, so the page scrolls from outside it (the chart strip under it scrolls the page) */
+{const fig=ZS.cv.parentNode,pts=new Map();let last=null,pin=null;
+  const two=()=>{const[a,b]=[...pts.values()];return{d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}};
+  fig.addEventListener('pointerdown',e=>{if(e.button>0)return;try{fig.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,pos(ZS,e));
+    if(pts.size===2){pin=two();last=null}else if(pts.size===1){last=pos(ZS,e);fig.classList.add('drag')}});
+  fig.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pos(ZS,e);pts.set(e.pointerId,p);
+    if(pts.size>=2&&pin){const q=two(),v=Z.view;v.px+=q.m[0]-pin.m[0];v.py+=q.m[1]-pin.m[1];zZoomAt(q.m[0],q.m[1],q.d/pin.d);pin=q;return}
+    if(last){Z.view.px+=p[0]-last[0];Z.view.py+=p[1]-last[1];last=p;zredraw()}});
+  const up=e=>{if(!pts.delete(e.pointerId))return;pin=null;last=pts.size===1?[...pts.values()][0]:null;if(!pts.size)fig.classList.remove('drag')};
+  fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);
+  fig.addEventListener('wheel',e=>{e.preventDefault();if(!e.isTrusted){zResetView();return}const p=pos(ZS,e);zZoomAt(p[0],p[1],Math.pow(1.0016,-e.deltaY*(e.deltaMode===1?16:1)))},{passive:false});
+  fig.addEventListener('dblclick',e=>{e.preventDefault();zResetView()})}
+$('#zreset').onclick=zResetView;
+/* the tumble: pick a number and watch its orbit step by step on the chart and the tree. It is always user-started, so it plays
+   under reduced motion too (three times faster); it advances on wall-clock time and pauses while the tab is hidden */
+const sZn=slider($('#ztbslid'),{id:'z-n0',label:'Start n',min:1,max:2000,step:1,value:27,on:v=>{$('#zn').value=v;zPick()}});
+const sZr=slider($('#ztbslid'),{id:'z-tr',label:'Tumble speed (steps per second)',min:1,max:60,step:1,value:15});
+function zTbBtn(){const T=Z.tb,b=$('#ztb');if(b)b.textContent=T.play?'Pause':T.done&&T.played?'Replay':'Play'}
+function zTbGo(){const T=Z.tb;if(!Z.hlo){T.play=false;T.done=true}else{T.i=0;T.play=true;T.done=false;T.played=true}zTbBtn();zover();zchart()}
+function zPick(){Z.tb.play=true;zhl();const n=Z.hlo&&Z.hlo.n;if(n&&n<=+sZn.el.max)sZn.set(n,true);zTbGo()}
+$('#zn').addEventListener('input',zPick);
+$('#zpicks').addEventListener('click',e=>{const n=e.target.dataset&&e.target.dataset.n;if(!n)return;$('#zn').value=n;zPick()});
+$('#ztb').onclick=()=>{const T=Z.tb;if(T.play)T.play=false;else if(T.done)return zTbGo();else T.play=true;zTbBtn()};
+loop(t=>{const T=Z.tb,dt=Math.min(.5,Math.max(0,(t-T.last)/1000));T.last=t;if(!T.play||!Z.hlo||!active('collatz'))return;
+  const L=Z.hlo.o.tr.length-1;T.i+=sZr.v*(reduce?3:1)*dt;if(T.i>=L){T.i=L;T.play=false;T.done=true;zTbBtn()}zover();zchart()});
 
 /* ================= POLYNOMIALS ================= */
 /* One polynomial f and three views of the equation f(z) = c: the n roots in the z-plane, the Riemann surface of f⁻¹ over a disc of c,
@@ -2206,9 +2278,11 @@ $('#nshade').onclick=e=>{NW.shade=!NW.shade;e.target.textContent='Shading: '+(NW
 nInit(5);nZones();
 
 /* ================= TIMES TABLES ================= */
-const TT={N:200,m:2,play:false,disc:false,last:0};
+/* Play m: TT.auto marks ambient autoplay, started when the tab opens (never under reduced motion); it eases in, pauses with the tab
+   and resumes when the tab comes back. A user's Play always plays, a little faster under reduced motion. Touching the multiplier stops autoplay. */
+const TT={N:200,m:2,play:false,auto:false,manual:false,ease:0,disc:false,last:0};
 const sTN=slider($('#tslid'),{id:'t-n',label:'Points N',min:10,max:1000,step:1,value:200,on:v=>{TT.N=v;reqT()}});
-const sTm=slider($('#tslid'),{id:'t-m',label:'Multiplier m',min:0,max:100,step:.01,value:2,fmt:v=>v.toFixed(2),on:v=>{TT.m=v;reqT()}});
+const sTm=slider($('#tslid'),{id:'t-m',label:'Multiplier m',min:0,max:100,step:.01,value:2,fmt:v=>v.toFixed(2),on:v=>{tStop();TT.m=v;reqT()}});
 const sTv=slider($('#tslid'),{id:'t-v',label:'Play speed (m per second)',min:.01,max:2,step:.01,value:.15,fmt:v=>v.toFixed(2)});
 const TS=canv('#tc',()=>reqT());
 function drawT(){const st=TS;if(!st.w)return;const g=st.ctx,N=TT.N,m=TT.m,R=Math.min(st.w,st.h)*.45,cx=st.w/2,cy=st.h/2;g.fillStyle='#000';g.fillRect(0,0,st.w,st.h);
@@ -2237,15 +2311,25 @@ function timesClaim(m,N){const mi=Math.round(m),near=Math.abs(m-mi)<.02,PPC=12;
   return`m is not small compared with N = ${N}, so the chords wrap around too often to trace one curve: the picture is a moiré made by the wrapping.`}
 function readT(){const m=TT.m;$('#tread').innerHTML=`m = ${m.toFixed(2)}, N = ${TT.N}<br><small>${timesClaim(m,TT.N)}</small>`}
 const reqT=raf(()=>{drawT();readT()});
-loop(t=>{if(TT.play&&active('times')){const dt=Math.min(.25,Math.max(0,(t-TT.last)/1000));TT.m=(TT.m+sTv.v*dt)%100;sTm.set(TT.m,true);reqT()}TT.last=t});
-$('#tplay').onclick=e=>{TT.play=!TT.play;e.target.textContent=TT.play?'Pause':'Play m'};
-const tset=(m,N)=>{TT.m=m;sTm.set(m,true);if(N){TT.N=N;sTN.set(N,true)}reqT()};
+function tPlay(on,auto){TT.play=on;TT.auto=!!(on&&auto);TT.ease=0;$('#tplay').textContent=on?'Pause':'Play m'}
+/* any user touch of the multiplier ends the animation and hands control to the user */
+function tStop(){TT.manual=true;if(TT.play)tPlay(false)}
+function tOpen(){if(!TT.manual&&!TT.play&&!reduce)tPlay(true,true)}
+loop(t=>{const dt=Math.min(.5,Math.max(0,(t-TT.last)/1000));TT.last=t;if(!TT.play)return;
+  if(TT.auto&&reduce){tPlay(false);return}
+  if(!active('times')){TT.ease=0;return}
+  /* autoplay eases in over about 1.5 s whenever it starts or resumes */
+  TT.ease=Math.min(1,TT.ease+dt/1.5);const k=TT.auto?TT.ease*TT.ease*(3-2*TT.ease):reduce?3:1;
+  TT.m=(TT.m+sTv.v*k*dt)%100;sTm.set(TT.m,true);reqT()});
+$('#tplay').onclick=()=>{TT.manual=true;tPlay(!TT.play)};
+const tset=(m,N)=>{if(TT.auto)tPlay(false);TT.manual=true;TT.m=m;sTm.set(m,true);if(N){TT.N=N;sTN.set(N,true)}reqT()};
 $('#t2').onclick=()=>tset(2);$('#t3').onclick=()=>tset(3);$('#t51').onclick=()=>tset(51,200);$('#t99').onclick=()=>tset(99,200);
 $('#tdisc').addEventListener('click',e=>{const d=e.target.dataset.d;if(d==null)return;TT.disc=d==='1';for(const b of $('#tdisc').children)b.classList.toggle('on',b.dataset.d===d);reqT()});
 
 /* ================= GAME OF LIFE ================= */
-/* hard edges by default: on a wrapped grid the gun's own gliders come back around and wreck it within a few hundred generations */
-const LF={W:120,H:75,a:null,age:null,run:false,gen:0,wrap:false,speed:12,acc:0,last:0,note:''};
+/* opens on a random soup (35% alive) on a wrapped grid, so it stays lively for a long time: with hard edges a soup burns out
+   against the walls sooner. It runs on its own when the tab opens (LF.auto: ambient, so never under reduced motion) */
+const LF={W:100,H:62,a:null,age:null,run:false,auto:false,manual:false,seeded:false,gen:0,wrap:true,speed:12,acc:0,last:0,note:''};
 const PATS={
   'Glider':['.O.','..O','OOO'],
   'Spaceship':['.O..O','O....','O...O','OOOO.'],
@@ -2254,10 +2338,11 @@ const PATS={
   'Diehard':['......O.','OO......','.O...OOO'],
   'Pulsar':['..OOO...OOO..','.............','O....O.O....O','O....O.O....O','O....O.O....O','..OOO...OOO..','.............','..OOO...OOO..','O....O.O....O','O....O.O....O','O....O.O....O','.............','..OOO...OOO..'],
   'Gosper gun':['........................O...........','......................O.O...........','............OO......OO............OO','...........O...O....OO............OO','OO........O.....O...OO..............','OO........O...O.OO....O.O...........','..........O.....O.......O...........','...........O...O....................','............OO......................']};
-const sLw=slider($('#gol-slid'),{id:'l-w',label:'Grid width (cells)',min:40,max:240,step:10,value:60,on:v=>{lResize(v)}});
+const sLw=slider($('#gol-slid'),{id:'l-w',label:'Grid width (cells)',min:40,max:240,step:10,value:100,on:v=>{lResize(v)}});
 const sLs=slider($('#gol-slid'),{id:'l-s',label:'Speed (generations per second)',min:1,max:60,step:1,value:12,on:v=>LF.speed=v});
-const sLd=slider($('#gol-slid'),{id:'l-d',label:'Random fill density',min:.02,max:.9,step:.01,value:.3,fmt:v=>Math.round(v*100)+'%'});
-const LS=canv('#gol-c',()=>{lResize(LF.W,true)});
+const sLd=slider($('#gol-slid'),{id:'l-d',label:'Random fill density',min:.02,max:.9,step:.01,value:.35,fmt:v=>Math.round(v*100)+'%'});
+/* the first soup is sown once the grid knows its shape (the first time the viewer has a size), so it fills the whole viewer */
+const LS=canv('#gol-c',()=>{if(!LF.seeded&&LS.w>0){LF.seeded=true;lResize(LF.W,false);lRandom()}else lResize(LF.W,true)});
 function lResize(W,keep){const st=LS;const H=st.w?Math.max(10,Math.round(W*st.h/st.w)):Math.round(W*.62);const a=new Uint8Array(W*H),ag=new Uint16Array(W*H);
   if(LF.a&&keep!==false){const ox=Math.floor((W-LF.W)/2),oy=Math.floor((H-LF.H)/2);for(let y=0;y<LF.H;y++)for(let x=0;x<LF.W;x++){const nx=x+ox,ny=y+oy;if(nx>=0&&ny>=0&&nx<W&&ny<H){a[ny*W+nx]=LF.a[y*LF.W+x];ag[ny*W+nx]=LF.age[y*LF.W+x]}}}
   LF.W=W;LF.H=H;LF.a=a;LF.age=ag;reqLF()}
@@ -2269,18 +2354,21 @@ function drawL(){const st=LS;if(!st.w||!LF.a)return;if(LF.eng==='hl'){drawHL();r
   let pop=0;const pad=cs>4?1:0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!LF.a[i])continue;pop++;const ag=LF.age[i];g.fillStyle=ag<1?C.yellow:ag<4?C.teal:ag<20?C.blue:'#3b5f9e';g.fillRect(ox+x*cs+pad,oy+y*cs+pad,cs-2*pad,cs-2*pad)}
   LF.pop=pop;$('#gol-read').innerHTML=`generation ${LF.gen} · population ${pop}<br><small>Grid ${W} × ${H}, ${LF.wrap?'edges wrap around (a torus)':'hard edges'}.${LF.note?' '+LF.note:''}</small>`}
 const reqLF=raf(drawL);
-function lLoop(t){if(LF.run&&LF.eng!=='hl'&&active('life')){LF.acc+=Math.min(.25,Math.max(0,(t-LF.last)/1000))*LF.speed;let n=0;while(LF.acc>=1&&n<8){lStep();LF.acc-=1;n++}if(n)reqLF()}LF.last=t}loop(lLoop);
+function lRun(on,auto){LF.run=on;LF.auto=!!(on&&auto);$('#gol-play').textContent=on?'Pause':'Run';reqLF()}
+function lOpen(){if(!LF.manual&&!LF.run&&!reduce&&LF.eng==='grid')lRun(true,true)}
+function lLoop(t){if(LF.auto&&reduce)lRun(false);if(LF.run&&LF.eng!=='hl'&&active('life')){LF.acc+=Math.min(.5,Math.max(0,(t-LF.last)/1000))*LF.speed;let n=0;while(LF.acc>=1&&n<8){lStep();LF.acc-=1;n++}if(n)reqLF()}LF.last=t}loop(lLoop);
 function lCell(e){const st=LS,[x,y]=pos(st,e),cs=Math.min(st.w/LF.W,st.h/LF.H),ox=(st.w-cs*LF.W)/2,oy=(st.h-cs*LF.H)/2,cx=Math.floor((x-ox)/cs),cy=Math.floor((y-oy)/cs);return cx>=0&&cy>=0&&cx<LF.W&&cy<LF.H?cy*LF.W+cx:-1}
 {let paint=-1;LS.cv.addEventListener('pointerdown',e=>{if(LF.eng==='hl')return;const i=lCell(e);if(i<0)return;LS.cv.setPointerCapture(e.pointerId);paint=LF.a[i]?0:1;LF.a[i]=paint;LF.age[i]=0;reqLF()});
   LS.cv.addEventListener('pointermove',e=>{if(paint<0)return;const i=lCell(e);if(i>=0){LF.a[i]=paint;LF.age[i]=0;reqLF()}});const up=()=>paint=-1;LS.cv.addEventListener('pointerup',up);LS.cv.addEventListener('pointercancel',up)}
-$('#gol-play').onclick=e=>{LF.run=!LF.run;e.target.textContent=LF.run?'Pause':'Run';reqLF()};
+$('#gol-play').onclick=()=>{LF.manual=true;lRun(!LF.run)};
 $('#gol-step').onclick=()=>{lStep();reqLF()};
 $('#gol-clear').onclick=()=>{LF.note='';LF.a.fill(0);LF.age.fill(0);LF.gen=0;reqLF()};
-$('#gol-rand').onclick=()=>{LF.note='';for(let i=0;i<LF.a.length;i++){LF.a[i]=Math.random()<sLd.v?1:0;LF.age[i]=0}LF.gen=0;reqLF()};
+function lRandom(){LF.note='';for(let i=0;i<LF.a.length;i++){LF.a[i]=Math.random()<sLd.v?1:0;LF.age[i]=0}LF.gen=0;reqLF()}
+$('#gol-rand').onclick=lRandom;
 $('#gol-wrap').addEventListener('click',e=>{const w=e.target.dataset.w;if(w==null)return;LF.wrap=w==='1';for(const b of $('#gol-wrap').children)b.classList.toggle('on',b.dataset.w===w);reqLF()});
 Object.entries(PATS).forEach(([name,rows])=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{const h=rows.length,w=rows[0].length,x0=Math.floor((LF.W-w)/2),y0=Math.floor((LF.H-h)/2);
   rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='O'){const X=x0+x,Y=y0+y;if(X>=0&&Y>=0&&X<LF.W&&Y<LF.H){LF.a[Y*LF.W+X]=1;LF.age[Y*LF.W+X]=0}}}));reqLF()};$('#gol-pats').appendChild(b)});
-lResize(60,false);(()=>{const rows=PATS['Gosper gun'];const x0=2,y0=3;rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='O')LF.a[(y0+y)*LF.W+x0+x]=1}))})();
+lResize(100,false);
 
 /* ================= HASHLIFE (fast engine) ================= */
 const HLCAP=(navigator.deviceMemory||4)>=8?1.5e6:6e5;
@@ -2363,14 +2451,14 @@ function drawHL(){const st=LS,g=st.ctx,cam=LF.cam,r=HL.U.root;g.fillStyle='#0607
     if(n.k===0||S<=2||--budget<0){const d=n.k===0?1:n.pop/(size*size);g.fillStyle=n.k===0?C.teal:`rgba(92,208,179,${Math.min(1,.3+.7*Math.sqrt(d))})`;const z=Math.max(S,1);g.fillRect(X+pad,Y+pad,z-2*pad,z-2*pad);continue}
     const h=size/2;Q.push([n.a,x,y,h],[n.b,x+h,y,h],[n.c,x,y+h,h],[n.d,x+h,y+h,h])}
   const p=r.pop;$('#gol-read').innerHTML=`generation ${HL.U.gen.toLocaleString()} · population ${p.toLocaleString()}<br><small>HashLife, infinite plane. Zoom ${cam.s>=1?cam.s.toFixed(1)+' px per cell':'1 px = '+Math.round(1/cam.s).toLocaleString()+' cells'} · ${HL.size().toLocaleString()} cached nodes.${hlStatus()?' '+hlStatus():''}</small>`}
-function setEngine(e){if(e===LF.eng)return;LF.note='';if(e==='grid'&&LF.mega){HL.clear();LF.note=`The ${LF.mega==='lisp'?'Lisp in Life':'Life in Life'} demo was unloaded: it only runs on the fast engine. Load it again from Mega demos.`;LF.mega=false}LF.hlWarm=false;LF.eng=e;sLw.el.parentNode.hidden=e==='hl';sLs.el.parentNode.hidden=e==='hl';for(const b of $('#gol-eng').children)b.classList.toggle('on',b.dataset.e===e);$('#gol-hl').hidden=e!=='hl';$('#gol-wrap').hidden=e==='hl';$('#gol-cap').textContent=e==='hl'?'infinite plane: drag to pan, scroll or pinch to zoom':'paint cells: tap or drag';
+function setEngine(e){if(e===LF.eng)return;LF.manual=true;if(LF.auto)lRun(false);LF.note='';if(e==='grid'&&LF.mega){HL.clear();LF.note=`The ${LF.mega==='lisp'?'Lisp in Life':'Life in Life'} demo was unloaded: it only runs on the fast engine. Load it again from Mega demos.`;LF.mega=false}LF.hlWarm=false;LF.eng=e;sLw.el.parentNode.hidden=e==='hl';sLs.el.parentNode.hidden=e==='hl';for(const b of $('#gol-eng').children)b.classList.toggle('on',b.dataset.e===e);$('#gol-hl').hidden=e!=='hl';$('#gol-wrap').hidden=e==='hl';$('#gol-cap').textContent=e==='hl'?'infinite plane: drag to pan, scroll or pinch to zoom':'paint cells: tap or drag';
   if(e==='hl'){hlFromGrid();hlFit()}else hlToGrid();LF.hlMsg='';reqLF()}
 $('#gol-eng').addEventListener('click',e=>{const v=e.target.dataset.e;if(v)setEngine(v)});
 $('#gol-fit').onclick=()=>{if(HL.U.root.pop>2e5)hlFitRoot();else hlFit();reqLF()};
 function hlFitRoot(){hlFit()}
 $('#gol-rle-load').onclick=()=>{const t=$('#gol-rle').value;LF.mega=false;LF.hlWarm=false;try{if(/^\s*\[M2\]/.test(t)){HL.clear();const r=HL.loadMC(t.trim());LF.hlMsg=`Loaded a macrocell pattern: ${r.pop.toLocaleString()} live cells.`;hlFitRoot()}else{const cells=parseRLE(t);HL.clear();hlStamp(cells);LF.hlMsg=`Loaded ${cells.length.toLocaleString()} live cells.`;hlFit()}}catch(err){LF.hlMsg='Could not load that pattern: '+(err&&err.message||err)+'.'}reqLF()};
 async function lilLoad(f,label,b,lisp){if(b)b.disabled=true;LF.hlMsg=lisp?'Loading Lisp in Life…':'Loading Life in Life…';reqLF();
-  try{const r=await fetch(`patterns/${f}.mc`);if(!r.ok)throw new Error(`HTTP ${r.status}`);const txt=await r.text();setEngine('hl');HL.clear();const root=HL.loadMC(txt);LF.mega=lisp?'lisp':'life';LF.hlWarm=false;LF.run=false;$('#gol-play').textContent='Run';sLj.set(10,true);hlFitRoot();
+  try{const r=await fetch(`patterns/${f}.mc`);if(!r.ok)throw new Error(`HTTP ${r.status}`);const txt=await r.text();setEngine('hl');HL.clear();const root=HL.loadMC(txt);LF.mega=lisp?'lisp':'life';LF.hlWarm=false;lRun(false);sLj.set(10,true);hlFitRoot();
     LF.hlMsg=lisp?`Lisp in Life: a Lisp computer in the Game of Life, ${root.pop.toLocaleString()} live cells, loaded with (print (* 3 14)). Zoom in to find the CPU, RAM and ROM, each built from metapixels. Press Run to watch it compute.`:`Life in Life: ${label}, ${root.pop.toLocaleString()} live cells.`}
   catch(err){LF.hlMsg='Could not load the pattern: '+(err&&err.message||err)+'.'}finally{if(b)b.disabled=false;reqLF()}}
 $('#gol-lil').addEventListener('click',e=>{const f=e.target.dataset.f;if(f)lilLoad(f,e.target.textContent.toLowerCase(),e.target)});
@@ -2397,13 +2485,15 @@ function hlAdvance(){if(LF.hlBusy)return;if(LF.hlWarm===sLj.v||HL.U.root.pop<2e4
   LF.hlBusy=true;reqLF();requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{HL.step(sLj.v);LF.hlWarm=sLj.v}catch(e){report(e)}finally{LF.hlBusy=false;reqLF()}},0)))}
 loop(()=>{if(LF.eng==='hl'&&LF.run&&active('life'))hlAdvance()});
 window.mathExplorer=Object.assign(window.mathExplorer||{},{
-  life:{state:()=>({gen:LF.gen,pop:LF.a?LF.a.reduce((n,v)=>n+v,0):0,W:LF.W,H:LF.H,wrap:LF.wrap,eng:LF.eng,mega:LF.mega||false}),
+  life:{state:()=>({gen:LF.gen,pop:LF.a?LF.a.reduce((n,v)=>n+v,0):0,W:LF.W,H:LF.H,wrap:LF.wrap,eng:LF.eng,mega:LF.mega||false,running:LF.run,auto:LF.auto,density:sLd.v}),
     step:n=>{n=Math.floor(+n);if(!fin(n)||n<0||n>1e4||LF.eng==='hl')return false;for(let i=0;i<n;i++)lStep();reqLF();return LF.gen},
     region:(x0,y0,w,h)=>{let t='';for(let y=y0;y<y0+h;y++){for(let x=x0;x<x0+w;x++)t+=x>=0&&y>=0&&x<LF.W&&y<LF.H&&LF.a[y*LF.W+x]?'O':'.';t+='\n'}return t},
     box:()=>{let b=null;for(let y=0;y<LF.H;y++)for(let x=0;x<LF.W;x++)if(LF.a[y*LF.W+x])b=b?[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]:[x,y,x,y];return b}},
-  times:{claim:(m,N)=>timesClaim(+m,+N)},
+  times:{claim:(m,N)=>timesClaim(+m,+N),state:()=>({m:TT.m,N:TT.N,playing:TT.play,auto:TT.auto,button:$('#tplay').textContent})},
   collatz:{orbit:n=>{const o=orbit(+n),cy=o.cyc?canon(o.cyc):null;return{steps:cy?o.tr.indexOf(cy.root):null,cycle:cy?cy.elems:null,esc:o.esc||null,peak:o.tr.reduce((a,v)=>Math.max(a,v),-Infinity)}},
-    title:()=>Z.title||''}});
+    title:()=>Z.title||'',
+    state:()=>{const tb=zTb(),T=Z.tb;return{view:{...Z.view},fit:Z.fit?{...Z.fit}:null,depth:Z.depth,maxLen:Z.maxLen,growing:Z.growing,rule:zRule(),
+      tumble:{n:Z.hlo?Z.hlo.n:null,step:tb?tb.j:null,steps:tb?tb.L:null,value:tb?tb.v:null,playing:T.play,done:T.done,text:Z.tbText||'',button:$('#ztb').textContent}}}}});
 
 /* ================= GPU context loss ================= */
 function guardGL(st,ov,rebuild,name){if(st.fail)return;st.cv.addEventListener('webglcontextlost',e=>{e.preventDefault();st.lost=true;report(name+': the GPU reset (often from heavy settings on a phone). It will recover; lower the iterations if it repeats');if(ov&&ov.w){const g=ov.ctx;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,ov.w,ov.h)}});
@@ -5725,6 +5815,7 @@ function route(){let raw=location.hash.slice(1);try{raw=decodeURIComponent(raw)}
   const y=h==='home'&&curTab&&curTab!=='home'?homeY:0;curTab=h;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));setTimeout(()=>scrollTo(0,y),60);document.body.dataset.tab=h;
   document.querySelectorAll('#gallery a').forEach(a=>{a.classList.toggle('on',a.dataset.tab===h);if(a.dataset.tab===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(h==='collatz'&&!Z.inited){Z.inited=true;requestAnimationFrame(()=>zcompute())}
+  if(h==='times')tOpen();if(h==='life')lOpen();
   navShow(h);credFoot(h)}
 /* ================= PER-EXHIBIT CREDITS (one table drives the plaque line and the page footer) ================= */
 const CRED={
