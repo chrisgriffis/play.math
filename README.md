@@ -68,10 +68,12 @@ Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/)
   put. A draggable tangent tile shows r_u, r_v and n = r_u x r_v; "Watch the cells cancel"
   animates interior edges canceling. Inset: the flat (u, v) domain colored by (curl F).n.
 - Map coloring: a Voronoi map on a flat rectangle or a flat torus (opposite edges glued, drawn
-  tiled), with three modes under the map: Auto-color, Paint and Edit map (tap to found a country,
-  drag or tap its capital). Greedy, DSATUR, Kempe chains (smallest-last order, chain swaps flash)
-  and backtracking with random restarts (proves 4, 5, 6 impossible on the seven-country torus map,
-  which is K7) run at exactly the chosen steps a second, with a step counter, the current country
+  tiled). All controls sit in the side panel like every other tab: Color it first, with three modes
+  (Auto-color, Paint, Edit map: tap to found a country, drag or tap its capital), then The map and Show.
+  Switching Flat map / Torus or making a New map recolors by itself with the last method picked.
+  The methods have plain names: Greedy (first free color), Busiest first (DSATUR), Kempe chains
+  (smallest-last order, chain swaps flash) and Backtracking with random restarts (on Heawood's
+  seven-country torus map, which is K7, it proves 4, 5, 6 impossible); they run at exactly the chosen steps a second, with a step counter, the current country
   outlined and a Skip button. Paint mode with red conflict borders and a color count; dual graph
   overlay; inset chord diagram of borders grouped by color. Grid graph view: BFS and Dijkstra
   (terrain costs) spread from S one unit of distance per step with the frontier outlined, then trace
