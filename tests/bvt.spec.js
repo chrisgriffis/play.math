@@ -963,7 +963,7 @@ test('coloring: Clear colors clears the map on the viewer, with and without redu
     await go(page, 'coloring');
     await clApi(page, 'm.newMap(24, 21, false)');
     await clApi(page, 'm.solve("kempe")');
-    await expect.poll(() => clMatch(page), { message: motion + ': the solved map is drawn' }).toBeGreaterThan(0.9);
+    await expect.poll(() => clMatch(page), { message: motion + ': the solved map is drawn' }).toBeGreaterThan(0.9).catch(async e => { throw new Error(e.message + ' ' + JSON.stringify((await clApi(page, 'm.state()')).dbg) + ' seen ' + JSON.stringify(await clSeen(page)) + ' state ' + JSON.stringify((await clApi(page, 'm.state()')).colors)); });
     await page.waitForTimeout(800);
     await page.click('#cl-clear');
     expect((await clApi(page, 'm.state()')).uncolored).toBe(24);
@@ -1009,8 +1009,8 @@ test('coloring: every algorithm colors the flat map and the torus after editing 
 
 test('coloring: the speed slider is honest: N steps a second on the map and on the grid, with and without reduced motion', async ({ page }) => {
   test.setTimeout(90_000);
-  /* at most rate × elapsed + 1 steps (never faster, so never instant), and at least half that (not much slower) */
-  const within = (step, ms, rate) => step <= rate * ms / 1000 + 1.01 && step >= rate * ms / 1000 * 0.5 - 1;
+  /* at most rate × elapsed + 2 steps (a step already under way, and frame rounding: never instant), and at least half that (not much slower) */
+  const within = (step, ms, rate) => step <= rate * ms / 1000 + 2.01 && step >= rate * ms / 1000 * 0.5 - 1;
   for (const motion of ['reduce', 'no-preference']) {
     await page.emulateMedia({ reducedMotion: motion });
     await go(page, 'coloring');
@@ -1024,7 +1024,7 @@ test('coloring: the speed slider is honest: N steps a second on the map and on t
     let [ms, st] = await mapAt();
     expect(st.playing).toBe(true);
     expect(st.rate).toBe(2);
-    expect(within(st.step, ms, 2), `${motion}: map at 2 steps/s: step ${st.step} after ${Math.round(ms)} ms`).toBe(true);
+    expect(within(st.step, ms, 2), `${motion}: map at 2 steps/s: step ${st.step} after ${Math.round(ms)} ms ${JSON.stringify(st.dbg)}`).toBe(true);
     /* change the speed mid-run and restart the clock in the same task, so no step slips in between */
     const s0 = await page.evaluate(() => { const e = document.getElementById('cl-v'); e.value = '7'; e.dispatchEvent(new Event('input')); window.__t0 = performance.now(); return window.mathExplorer.coloring.state().step; });
     await page.waitForTimeout(1500);
