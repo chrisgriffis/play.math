@@ -190,6 +190,7 @@ footer.homage a:hover{color:var(--blue)}
 #sk-scrub>button{min-width:62px;padding-left:10px;padding-right:10px}
 #backprop .pane.full .cap.bot{right:31%}@media(max-width:600px){#bp-cap{display:none}}
 #bp-pre button{padding:8px 3px;font-size:13.5px}
+.bp-grp{border-top:1px solid var(--line);margin-top:12px;padding-top:2px}.bp-grp h3{margin:8px 0 4px}.bp-grp .gn{color:var(--ink);font-weight:600}.bp-grp .gw{color:var(--dim)}.bp-grp .btns{margin:6px 0}
 #backprop .bp-mt{position:absolute;z-index:2;padding:0;min-height:0;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:#05060a;overflow:hidden;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.65)}
 #backprop .bp-mt[hidden]{display:none}#backprop .bp-mt canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#backprop .bp-mt:hover{border-color:var(--blue)}
 @media(max-width:600px){#backprop .fig.wide{aspect-ratio:1/1.3}}
@@ -824,9 +825,17 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row.off label{opacity
     <div class="seg" id="bp-mode"><button data-m="net" class="on">Network</button><button data-m="ter">Terrain</button><button data-m="unt">Untangle</button></div>
     <div id="bp-c-net">
     <p>A small neural network learns to tell yellow points from blue ones, one example at a time. Watch the values flow forward through the layers, the error at the end, the blame flow backward (that's backpropagation), and every weight nudge itself downhill. An edge's thickness is the size of its weight: blue is positive, orange negative. Tap an edge to see its slope, or tap the data plane to add a point. The mini terrain in the corner is a 2D slice of the network's own loss landscape, with its training as a rolling marble; tap it to open the Terrain view.</p>
-    <div class="seg" id="bp-nd"><button data-d="blobs">Blobs</button><button data-d="xor" class="on">XOR</button><button data-d="circle">Circle</button><button data-d="spiral">Spiral</button></div>
-    <div class="btns"><button class="pri" id="bp-nff">Fast-forward</button><button id="bp-npause">Pause</button><button id="bp-nstep">Step</button><button id="bp-nshuf">Shuffle weights</button><button id="bp-ncls">Adding: yellow</button><button id="bp-nclr">Clear points</button></div>
-    <div id="bp-nslid"></div>
+    <div id="bp-ngrps">
+    <div class="bp-grp" id="bp-g-net"><h3><span class="gn">Network</span> <span class="gw" id="bp-gw-net">· main view</span></h3>
+      <div id="bp-nslid"></div>
+      <div class="btns"><button id="bp-nshuf">Shuffle weights</button></div></div>
+    <div class="bp-grp" id="bp-g-tr"><h3><span class="gn">Training</span></h3>
+      <div class="btns"><button class="pri" id="bp-nff">Fast-forward</button><button id="bp-npause">Pause</button><button id="bp-nstep">Step</button></div>
+      <div id="bp-ntslid"></div></div>
+    <div class="bp-grp" id="bp-g-data"><h3><span class="gn">Data</span> <span class="gw" id="bp-gw-data">· the inset</span></h3>
+      <div class="seg" id="bp-nd"><button data-d="blobs">Blobs</button><button data-d="xor" class="on">XOR</button><button data-d="circle">Circle</button><button data-d="spiral">Spiral</button></div>
+      <div class="btns"><button id="bp-ncls">Adding: yellow</button><button id="bp-nclr">Clear points</button></div></div>
+    </div>
     </div>
     <div id="bp-c-ter" hidden>
     <p>Each marble is a guess at two weights, w₁ and w₂. The height of the ground is the loss L(w₁, w₂): how wrong that guess is. Every step, a marble moves a little way against the slope, downhill. Tap the terrain to drop a marble, drag to orbit, then press Flatten to 2D to see the same descent as a map with arrows.</p>
@@ -4601,7 +4610,7 @@ const ntLR=v=>+Math.pow(10,v).toPrecision(2);
 const ntLRv=v=>Math.abs(Math.log10(NT.lr)-v)<.006?NT.lr:ntLR(v);
 const sNTl=slider($('#bp-nslid'),{id:'bp-nlr',label:'Learning rate η',min:-3,max:1,step:.01,value:-.52,fmt:v=>bpNum(ntLRv(v),ntLRv(v)<.01?4:3),on:v=>{NT.lr=ntLR(v);sNTl.show();BP.dirty=true}});
 function ntLRZones(){zones(sNTl,v=>ntLR(v)>NTLRMAX[NT.K-1]+1e-12)}
-const sNTs=slider($('#bp-nslid'),{id:'bp-nspd',label:'Animation speed',min:-2,max:8,step:1,value:0,fmt:v=>{const t=(NTPH.fwd+NTPH.err+NTPH.bwd+NTPH.upd)/Math.pow(2,v);return`${Math.pow(2,v)}× · ${t>=.95?t.toFixed(1)+' s':Math.round(t*1000)+' ms'} per example`},on:v=>{NT.spd=v}});
+const sNTs=slider($('#bp-ntslid'),{id:'bp-nspd',label:'Animation speed',min:-2,max:8,step:1,value:0,fmt:v=>{const t=(NTPH.fwd+NTPH.err+NTPH.bwd+NTPH.upd)/Math.pow(2,v);return`${Math.pow(2,v)}× · ${t>=.95?t.toFixed(1)+' s':Math.round(t*1000)+' ms'} per example`},on:v=>{NT.spd=v}});
 ntLRZones();
 function ntSetData(k){if(!NTN[k])return false;NT.data=k;NT.P=ntData(k);NT.dv++;for(const b of $('#bp-nd').children)b.classList.toggle('on',b.dataset.d===k);ntInit();BP.dirty=true;return true}
 function ntRunBtn(){$('#bp-npause').textContent=NT.run?'Pause':'Play'}
@@ -4676,6 +4685,11 @@ function mtDraw(){const st=MTC,sl=MT.sl;if(!MT.on||!st.w||!NT.th)return;const ke
   g.lineCap='round';for(let k=1;k<pts.length;k++){g.globalAlpha=.15+.8*k/pts.length;g.strokeStyle=col;g.lineWidth=sm?1.4:1.8;g.beginPath();g.moveTo(pts[k-1][0],pts[k-1][1]);g.lineTo(pts[k][0],pts[k][1]);g.stroke()}g.globalAlpha=1;
   const[ma,mb]=mtProj(sl,NT.th),[MX,MY]=toXY(ma,mb);if(on(MX,MY)){const A=P(MX,MY,hz*mtDisp(sl,NT.loss)+lift),rr=sm?6:7.5;g.globalCompositeOperation='lighter';g.drawImage(bpSprite(col),A[0]-rr,A[1]-rr,2*rr,2*rr);g.globalCompositeOperation='source-over'}
   g.font=`${sm?9:10}px Inter,sans-serif`;g.textAlign='right';g.fillStyle='rgba(255,255,255,.6)';g.fillText('Terrain ↗',W-6,H-5)}
+/* the Network view's controls follow the stage: the group for what fills the main view first, Training next, the inset's group last */
+function ntGroups(){const netMain=BPC.cv.parentNode.classList.contains('full'),box=$('#bp-ngrps'),order=netMain?['bp-g-net','bp-g-tr','bp-g-data']:['bp-g-data','bp-g-tr','bp-g-net'];
+  if([...box.children].map(e=>e.id).join()!==order.join())for(const id of order)box.appendChild($('#'+id));
+  $('#bp-gw-net').textContent=netMain?'· main view':'· the inset';$('#bp-gw-data').textContent=netMain?'· the inset':'· main view'}
+new MutationObserver(ntGroups).observe(BPC.cv.parentNode,{attributes:true,attributeFilter:['class']});ntGroups();
 $('#bp-mt').addEventListener('click',()=>{bpMode('ter');const b=$('#bp-mode [data-m=ter]');if(b)b.focus({preventScroll:true})});
 function ntState(){const p=NT.cur>=0?NT.P[NT.cur]:null;return{data:NT.data,hidden:NT.H,layers:NT.K,maxHidden:ntCap(NT.K),sizes:NT.S.slice(),params:NT.th.length,lr:NT.lr,lrMax:NTLRMAX[NT.K-1],speed:NT.spd,running:NT.run,ff:NT.ff,steps:NT.steps,loss:NT.loss,acc:NT.acc,n:NT.P.length,
   classes:[NT.P.filter(q=>!q[2]).length,NT.P.filter(q=>q[2]).length],phase:NT.ph,u:NT.u,phases:Object.assign({},NTPH),seed:NT.seed,cls:NT.cls,sample:p&&NT.F?{i:NT.cur,x:[p[0],p[1]],y:p[2],yh:NT.F.yh,err:NT.F.yh-p[2],loss:NT.F.loss}:null,

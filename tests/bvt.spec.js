@@ -2887,6 +2887,32 @@ test('terrain: η label matches the readout after presets; a stale "flew off" no
   for (const q of mins) expect(q.s[0] > ins.x - 6 && q.s[0] < ins.x + ins.width + 6 && q.s[1] > ins.y - 6 && q.s[1] < ins.y + ins.height + 6, `minimum ${q.lab} is not under the inset`).toBe(false);
 });
 
+test('network: the controls come in Network, Training and Data groups that follow the swap', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'backprop');
+  const ids = () => page.$$eval('#bp-ngrps > .bp-grp', a => a.map(e => e.id));
+  const heads = () => page.$$eval('#bp-ngrps > .bp-grp h3 .gn', a => a.map(e => e.textContent));
+  expect(await ids(), 'the network fills the viewer, so its group comes first').toEqual(['bp-g-net', 'bp-g-tr', 'bp-g-data']);
+  expect(await heads()).toEqual(['Network', 'Training', 'Data']);
+  await expect(page.locator('#bp-g-net h3')).toContainText('main view');
+  await expect(page.locator('#bp-g-data h3')).toContainText('inset');
+  for (const [g, sel] of [['net', '#bp-nk'], ['net', '#bp-nh'], ['net', '#bp-nlr'], ['net', '#bp-nshuf'], ['tr', '#bp-nff'], ['tr', '#bp-npause'], ['tr', '#bp-nstep'], ['tr', '#bp-nspd'], ['data', '#bp-nd'], ['data', '#bp-ncls'], ['data', '#bp-nclr']])
+    await expect(page.locator(`#bp-g-${g} ${sel}`), `${sel} belongs to ${g}`).toHaveCount(1);
+  await page.click('#backprop .swap');
+  await expect.poll(ids, 'the data plane fills the viewer, so Data comes first').toEqual(['bp-g-data', 'bp-g-tr', 'bp-g-net']);
+  expect(await heads()).toEqual(['Data', 'Training', 'Network']);
+  await expect(page.locator('#bp-g-data h3')).toContainText('main view');
+  await expect(page.locator('#bp-g-net h3')).toContainText('inset');
+  for (const id of ['bp-nk', 'bp-nh', 'bp-nd', 'bp-nff', 'bp-nspd', 'bp-ncls']) await expect(page.locator('#' + id), 'moved, not copied').toHaveCount(1);
+  await page.click('#bp-nd [data-d=circle]');
+  expect((await ntApi(page, n => n.state())).data).toBe('circle');
+  await setRange(page, 'bp-nk', 3);
+  expect((await ntApi(page, n => n.state())).layers).toBe(3);
+  await page.click('#backprop .swap');
+  await expect.poll(ids).toEqual(['bp-g-net', 'bp-g-tr', 'bp-g-data']);
+  await expect(page.locator('#bp-g-net h3')).toContainText('main view');
+});
+
 /* ---------- backpropagation: the Untangle view ---------- */
 const utApi = (page, f, arg) => page.evaluate(([src, a]) => (0, eval)(src)(window.mathExplorer.backprop.untangle, a), [f.toString(), arg]);
 
