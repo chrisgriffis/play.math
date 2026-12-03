@@ -2620,6 +2620,8 @@ test('zeta and HashLife: bad inputs are reported, not thrown', async ({ page }) 
   for (const x of r) expect(x.out).toBe(true);
   await go(page, 'life');
   await page.click('#gol-eng [data-e=hl]');
+  await page.click('#gol-clear');
+  await page.locator('#gol-pats button', { hasText: 'Gosper gun' }).click();
   for (const [txt, msg] of [['hello world', 'Could not load'], ['x = 3, y = 3, rule = B36/S23\nbo$2bo$3o!', 'not supported'], ['', 'Could not load'], ['bbb$!', 'no live cells']]) {
     await page.fill('#gol-rle', txt);
     await page.click('#gol-rle-load');
@@ -4053,27 +4055,30 @@ test('collatz: the tree zooms about the cursor, pans by dragging, and Reset view
   expect((await zState(page)).view).toEqual({ k: 1, px: 0, py: 0 });
   const box = await page.locator('#zo').boundingBox(), X = box.width * 0.6, Y = box.height * 0.55;
   await page.mouse.move(box.x + X, box.y + Y);
-  await page.mouse.wheel(0, -400);
-  await expect.poll(async () => (await zState(page)).view.k, { timeout: 10_000 }).toBeGreaterThan(1.5);
+  await page.mouse.wheel(0, -1200); // phones scale wheel deltas down by the pixel ratio
+  await expect.poll(async () => (await zState(page)).view.k, { timeout: 10_000 }).toBeGreaterThan(1.4);
   const v1 = (await zState(page)).view;
-  // the point under the cursor stays put: (X − p) / k is the same before and after
-  expect((X - v1.px) / v1.k).toBeCloseTo(X, 6);
-  expect((Y - v1.py) / v1.k).toBeCloseTo(Y, 6);
+  // the point under the cursor stays put: (X − p) / k is the same before and after (the mouse lands on whole pixels)
+  expect(Math.abs((X - v1.px) / v1.k - X)).toBeLessThan(1);
+  expect(Math.abs((Y - v1.py) / v1.k - Y)).toBeLessThan(1);
   const f1 = (await zState(page)).fit;
   await page.mouse.down();
   await page.mouse.move(box.x + X + 60, box.y + Y + 30, { steps: 6 });
   await page.mouse.up();
-  await expect.poll(async () => (await zState(page)).view.px, { timeout: 10_000 }).toBeCloseTo(v1.px + 60, 6);
+  await expect.poll(async () => Math.abs((await zState(page)).view.px - (v1.px + 60)), { timeout: 10_000 }).toBeLessThan(1);
   const v2 = (await zState(page)).view;
-  expect(v2.py).toBeCloseTo(v1.py + 30, 6);
+  expect(Math.abs(v2.py - (v1.py + 30))).toBeLessThan(1);
   expect(v2.k).toBe(v1.k);
-  expect((await zState(page)).fit.tx).toBeCloseTo(f1.tx + 60, 6);
+  expect(Math.abs((await zState(page)).fit.tx - (v2.px - v1.px) - f1.tx)).toBeLessThan(1e-6);
   await page.click('#zreset');
   await expect.poll(async () => (await zState(page)).view).toEqual({ k: 1, px: 0, py: 0 });
-  await page.mouse.move(box.x + X, box.y + Y);
-  await page.mouse.wheel(0, -400);
-  await expect.poll(async () => (await zState(page)).view.k, { timeout: 10_000 }).toBeGreaterThan(1.5);
-  await page.mouse.dblclick(box.x + X, box.y + Y);
+  // clicking the button may have scrolled the page: find the viewer again
+  await page.locator('#zo').scrollIntoViewIfNeeded();
+  const b2 = await page.locator('#zo').boundingBox();
+  await page.mouse.move(b2.x + X, b2.y + Y);
+  await page.mouse.wheel(0, -1200); // phones scale wheel deltas down by the pixel ratio
+  await expect.poll(async () => (await zState(page)).view.k, { timeout: 10_000 }).toBeGreaterThan(1.4);
+  await page.mouse.dblclick(b2.x + X, b2.y + Y);
   await expect.poll(async () => (await zState(page)).view).toEqual({ k: 1, px: 0, py: 0 });
 });
 
@@ -4089,10 +4094,13 @@ test('collatz: pinch zooms the tree and a double-tap resets it (touch)', async (
   for (let d = 40; d <= 120; d += 10) await touch('touchMove', d);
   await touch('touchEnd', 0);
   await expect.poll(async () => (await zState(page)).view.k, { timeout: 10_000 }).toBeGreaterThan(2);
-  await page.touchscreen.tap(cx, cy);
-  await page.waitForTimeout(60);
-  await page.touchscreen.tap(cx, cy);
-  await expect.poll(async () => (await zState(page)).view).toEqual({ k: 1, px: 0, py: 0 });
+  // a slow runner can stretch two taps past the double-tap window, so allow another try
+  await expect(async () => {
+    await page.touchscreen.tap(cx, cy);
+    await page.waitForTimeout(60);
+    await page.touchscreen.tap(cx, cy);
+    await expect.poll(async () => (await zState(page)).view, { timeout: 2000 }).toEqual({ k: 1, px: 0, py: 0 });
+  }).toPass({ timeout: 30_000 });
 });
 
 test('collatz: Regrow replays the growth in place, keeping the zoom and pan', async ({ page }) => {
@@ -4100,8 +4108,8 @@ test('collatz: Regrow replays the growth in place, keeping the zoom and pan', as
   await zTreeDone(page);
   const box = await page.locator('#zo').boundingBox();
   await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.8);
-  await page.mouse.wheel(0, -500);
-  await expect.poll(async () => (await zState(page)).view.k, { timeout: 10_000 }).toBeGreaterThan(1.5);
+  await page.mouse.wheel(0, -1200); // phones scale wheel deltas down by the pixel ratio
+  await expect.poll(async () => (await zState(page)).view.k, { timeout: 10_000 }).toBeGreaterThan(1.4);
   const v0 = (await zState(page)).view, f0 = (await zState(page)).fit;
   await page.click('#zgrow');
   let sawGrowing = false;
