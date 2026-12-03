@@ -497,11 +497,76 @@ test('zeta: jumping to a zero reports it and Play moves t', async ({ page }) => 
   await go(page, 'zeta');
   await page.locator('#z-zeros button').nth(2).click();
   await expect(page.locator('#z-read')).toContainText('nontrivial zero');
-  const t1 = await page.locator('#z-t').inputValue();
+  const t1 = Number(await page.locator('#z-t').inputValue());
   await page.click('#z-play');
-  await page.waitForTimeout(800);
+  await expect.poll(() => page.locator('#z-t').inputValue().then(Number), { timeout: 15000 }).toBeGreaterThan(t1 + 0.05);
   await page.click('#z-play');
-  expect(await page.locator('#z-t').inputValue()).not.toBe(t1);
+  await expect(page.locator('#z-play')).toHaveText('Play t');
+});
+
+const zst = page => page.evaluate(() => window.mathExplorer.zeta.state());
+
+test('zeta: three views behind a switcher, the walk by default, each with only its own controls and plaque section', async ({ page }) => {
+  await go(page, 'zeta');
+  await expect(page.locator('#z-view button')).toHaveText(['Critical-line walk', 'Plane warp', 'Gamma function']);
+  await expect(page.locator('#z-view button.on')).toHaveAttribute('data-v', 'walk');
+  await expect(page.locator('#z-view button[data-v=walk]')).toHaveAttribute('aria-pressed', 'true');
+  expect((await zst(page)).view).toBe('walk');
+  const own = { walk: ['#z-play', '#z-t', '#z-speed', '#z-reset', '#z-t0', '#z-zeros button >> nth=0'], warp: ['#z-warp', '#z-scrub', '#z-wplay'], gamma: ['#g-reset', '#g-spin', '#g-roll', '#zg3'] };
+  const check = async v => {
+    for (const [k, sels] of Object.entries(own)) for (const q of sels) {
+      if (k === v) await expect(page.locator(q), `${q} in ${v}`).toBeVisible(); else await expect(page.locator(q), `${q} not in ${v}`).toBeHidden();
+    }
+    await expect(page.locator(`#zeta .zpv[data-v=${v}]`)).toBeVisible();
+    await expect(page.locator('#zeta .zpv:visible')).toHaveCount(1);
+  };
+  await check('walk');
+  await expect(page.locator('#zov')).toBeVisible();
+  for (const v of ['warp', 'gamma', 'walk']) {
+    await page.click(`#z-view [data-v=${v}]`);
+    await expect(page.locator('#z-view button.on')).toHaveAttribute('data-v', v);
+    await check(v);
+  }
+  /* the Gamma section of the plaque carries its sources and the tie to ζ */
+  await expect(page.locator('#zeta .plq a[href="https://en.wikipedia.org/wiki/Gamma_function"]')).toHaveCount(1);
+  await expect(page.locator('#zeta .plq a[href="https://dlmf.nist.gov/5"]')).toHaveCount(1);
+  await expect(page.locator('#zeta .zpv[data-v=gamma]')).toContainText('ξ(s) = ξ(1 − s)');
+  /* a fresh load of the deep link opens on the walk, whatever view was open before */
+  await page.click('#z-view [data-v=gamma]');
+  await page.reload();
+  await expect(page.locator('#zeta')).toHaveClass(/on/);
+  await expect(page.locator('#z-view button.on')).toHaveAttribute('data-v', 'walk');
+  await expect(page.locator('#z-play')).toBeVisible();
+});
+
+test('zeta: the critical-line walk runs on wall-clock time, counts the zeros it passes, and keeps s in the frame', async ({ page }) => {
+  await go(page, 'zeta');
+  const zs = await page.evaluate(() => window.mathExplorer.zeta.zeros(50));
+  const want = [14.134725, 21.022040, 25.010858, 30.424876, 32.935062, 37.586178, 40.918719, 43.327073, 48.005151, 49.773832];
+  expect(zs.length).toBe(10);
+  zs.forEach((z, i) => expect(z).toBeCloseTo(want[i], 4));
+  await page.click('#z-t0');
+  expect((await zst(page)).walk.t).toBe(0);
+  await setRange(page, 'z-speed', 10);
+  await page.click('#z-play');
+  await expect(page.locator('#z-play')).toHaveText('Pause');
+  await expect.poll(async () => (await zst(page)).walk.t, { timeout: 15000 }).toBeGreaterThan(1);
+  const a = await page.evaluate(() => [window.mathExplorer.zeta.state().walk.t, performance.now()]);
+  await expect.poll(async () => (await zst(page)).walk.t, { timeout: 20000 }).toBeGreaterThan(a[0] + 8);
+  const b = await page.evaluate(() => [window.mathExplorer.zeta.state().walk.t, performance.now()]);
+  /* 10 per second of wall-clock time: slow frames may lose a little (a frame advances at most half a second), never gain */
+  const rate = (b[0] - a[0]) / ((b[1] - a[1]) / 1000);
+  expect(rate).toBeGreaterThan(2);
+  expect(rate).toBeLessThan(13);
+  await expect.poll(async () => (await zst(page)).walk.passed, { timeout: 20000 }).toBeGreaterThanOrEqual(2);
+  await expect(page.locator('#z-read')).toContainText('Zeros passed on the way up');
+  await expect.poll(async () => (await zst(page)).walk.t, { timeout: 30000 }).toBeGreaterThan(40);
+  await page.click('#z-play');
+  await expect(page.locator('#z-play')).toHaveText('Play t');
+  const v = await page.evaluate(() => { const z = window.mathExplorer.zeta.state(); return { t: z.walk.t, ...window.mathExplorer.zetaView(0.5, z.walk.t) }; });
+  expect(v.onView, `s follows into the frame: ${JSON.stringify(v)}`).toBe(true);
+  /* the inset's window has moved up with t */
+  expect((await zst(page)).walk.win[1]).toBeGreaterThan(50);
 });
 
 test('gallery: strip on playgrounds (desktop), hidden on landing and phones', async ({ page }, info) => {
@@ -598,30 +663,152 @@ test('switching tabs keeps the header and tab row in view', async ({ page }) => 
   }
 });
 
-test('zeta: each plane-warp button animates and Back restores the coloring', async ({ page }) => {
+test('zeta: each plane-warp option animates, and the walk view restores the coloring', async ({ page }) => {
   await go(page, 'zeta');
-  for (const w of ['full', 'series', 'sq']) {
+  await page.click('#z-view [data-v=warp]');
+  await expect(page.locator('#z-warp button.on')).toHaveAttribute('data-w', 'full');
+  for (const [w, mode] of [['full', 'full'], ['cont', 'series'], ['sq', 'sq']]) {
     await page.click(`#z-warp [data-w=${w}]`);
-    await expect(page.locator('#z-warp-off')).toBeVisible();
     await expect(page.locator('#z-read')).toContainText('Animating');
-    await page.waitForTimeout(400);
+    expect((await zst(page)).warp.mode).toBe(mode);
+    await expect(page.locator('#z-c-cont')).toBeVisible({ visible: w === 'cont' });
+    await expect(page.locator('#z-wnote')).not.toBeEmpty();
+    const T0 = (await zst(page)).warp.T;
+    await expect.poll(async () => (await zst(page)).warp.T, { timeout: 15000 }).toBeGreaterThan(T0 + 0.2);
   }
-  await page.click('#z-warp-off');
-  await expect(page.locator('#z-warp-off')).toBeHidden();
+  await page.click('#z-view [data-v=walk]');
+  await expect(page.locator('#z-scrub')).toBeHidden();
   await expect(page.locator('#z-read')).toContainText('s =');
   await expect(page.locator('#z-cap')).toContainText('colored by argument');
+  expect((await zst(page)).warp.mode).toBe(null);
+  const v = await page.evaluate(() => window.mathExplorer.zetaView(1, 0));
+  expect(v.onView && !v.underInset, 'the default frame comes back').toBe(true);
 });
 
-test('zeta: series mode reaches the analytic continuation stage', async ({ page }) => {
+test('zeta: Analytic continuation is a named option; the grid reaches the continuation stage and the colors show the sum failing left of Re s = 1', async ({ page }) => {
   await go(page, 'zeta');
-  await page.click('#z-warp [data-w=series]');
-  await page.waitForTimeout(7000);
-  const label = await page.evaluate(() => { const c = document.getElementById('zov'); return c.width > 0 });
-  expect(label).toBe(true);
-  await expect(page.locator('#z-read')).toContainText('analytic continuation');
-  await page.click('#z-play');
-  await expect(page.locator('#z-warp-off')).toBeHidden();
-  await page.click('#z-play');
+  await page.click('#z-view [data-v=warp]');
+  await expect(page.locator('#z-warp [data-w=cont]')).toHaveText(/Analytic\s*continuation/);
+  await page.click('#z-warp [data-w=cont]');
+  await expect(page.locator('#z-lens button.on')).toHaveAttribute('data-l', 'series');
+  await expect(page.locator('#z-wnote')).toContainText('only makes sense where Re s > 1');
+  /* the grid: the Re s > 1 half moves first, then the continuation grows (past T = 0.5 + 4.5 + 0.6) */
+  await expect.poll(async () => (await zst(page)).warp.T, { timeout: 30000 }).toBeGreaterThan(5.7);
+  await page.click('#z-lens [data-l=sums]');
+  let st = await zst(page);
+  expect(st.warp.mode).toBe('sums');
+  await expect(page.locator('#z-cap')).toContainText('partial sum');
+  /* scrub into the sum phase: S_N(2) creeps up to π²/6 from below, S_N(−1) = N(N + 1)/2 runs away */
+  await setRange(page, 'z-scrub-r', 0.3);
+  await expect(page.locator('#z-wplay')).toHaveText('Play');
+  const read = async () => { const t = await page.locator('#z-read').textContent(); const m = t.match(/N = (\d+) terms?\. At s = 2 the partial sum is ([\d.]+).* = (\d+), which never settles/); return m && m.slice(1).map(Number); };
+  /* the readout redraws on the next frame, so wait for it to show the sum */
+  await expect.poll(read, { timeout: 15000 }).not.toBe(null);
+  const r1 = await read();
+  await setRange(page, 'z-scrub-r', 0.55);
+  await expect.poll(async () => { const r = await read(); return r && r[0]; }, { timeout: 15000 }).toBeGreaterThan(r1[0]);
+  const r2 = await read();
+  expect(r2[0]).toBeGreaterThan(r1[0]);
+  expect(r2[1]).toBeGreaterThan(r1[1]);
+  expect(r2[1]).toBeLessThan(Math.PI ** 2 / 6);
+  expect(r2[2]).toBe(r2[0] * (r2[0] + 1) / 2);
+  await expect(page.locator('#z-read')).toContainText('ζ(−1) = −1/12');
+  /* then the continued ζ takes over from the line leftward */
+  await setRange(page, 'z-scrub-r', 0.8);
+  await expect(page.locator('#z-read')).toContainText('The continued ζ now reaches Re s =');
+  /* both lenses are under one option; the plaque explains it */
+  await expect(page.locator('#zeta .zpv[data-v=warp]')).toContainText('Analytic continuation');
+  await page.click('#z-wplay');
+  await expect.poll(async () => (await zst(page)).warp.playing).toBe(true);
+});
+
+test('zeta: under reduced motion the plane warp opens on its finished picture and waits; a click still animates', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'zeta');
+  await page.click('#z-view [data-v=warp]');
+  let st = await zst(page);
+  expect(st.warp.playing).toBe(false);
+  expect(st.warp.T).toBeCloseTo(st.warp.L, 6);
+  await expect(page.locator('#z-wplay')).toHaveText('Play');
+  await page.click('#z-warp [data-w=sq]');
+  await expect.poll(async () => (await zst(page)).warp.T, { timeout: 15000 }).toBeGreaterThan(0.3);
+  await page.click('#z-view [data-v=gamma]');
+  expect((await zst(page)).gamma.spin).toBe(false);
+  await expect(page.locator('#g-spin')).toHaveText('Spin');
+});
+
+test('zeta: Gamma values (Lanczos plus reflection) are right and finite', async ({ page }) => {
+  await go(page, 'zeta');
+  const v = await page.evaluate(() => {
+    const G = window.mathExplorer.zeta.gamma, cm = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+    const refl = [[0.3, 0.7], [-2.5, 0.4], [0.1, -1.3], [-3.7, 0]].map(([x, y]) => {
+      const p = cm(G(x, y), G(1 - x, -y)), sn = [Math.sin(Math.PI * x) * Math.cosh(Math.PI * y), Math.cos(Math.PI * x) * Math.sinh(Math.PI * y)], d = sn[0] ** 2 + sn[1] ** 2;
+      const want = [Math.PI * sn[0] / d, -Math.PI * sn[1] / d]; return Math.hypot(p[0] - want[0], p[1] - want[1]) / Math.hypot(...want);
+    });
+    const grid = []; for (let x = -4.45; x <= 5; x += 0.37) for (let y = -3; y <= 3; y += 0.41) grid.push(G(x, y));
+    return { five: G(5, 0), half: G(0.5, 0), one: G(1, 0), nearm1: G(-1 + 1e-3, 0), pole: G(-2, 0), rec: [G(2.3, 0.4), G(1.3, 0.4)], refl, grid, bad: [G(NaN, 0), G(1e9, 0)] };
+  });
+  expect(v.five[0]).toBeCloseTo(24, 9);
+  expect(Math.abs(v.five[1])).toBeLessThan(1e-12);
+  expect(v.half[0]).toBeCloseTo(Math.sqrt(Math.PI), 10);
+  expect(v.one[0]).toBeCloseTo(1, 12);
+  expect(Math.hypot(...v.nearm1)).toBeGreaterThan(900);
+  expect(v.pole.pole).toBe(true);
+  /* Γ(z + 1) = z Γ(z) */
+  const zg = [1.3 * v.rec[1][0] - 0.4 * v.rec[1][1], 1.3 * v.rec[1][1] + 0.4 * v.rec[1][0]];
+  expect(Math.hypot(zg[0] - v.rec[0][0], zg[1] - v.rec[0][1])).toBeLessThan(1e-11);
+  for (const e of v.refl) expect(e).toBeLessThan(1e-11);
+  for (const g of v.grid) { expect(Array.isArray(g)).toBe(true); expect(Number.isFinite(g[0]) && Number.isFinite(g[1])).toBe(true); }
+  for (const b of v.bad) expect(b.out).toBe(true);
+});
+
+test('zeta: the Gamma landscape orbits, rolls, pans and zooms, reads Γ(z) on tap, and Reset restores the view', async ({ page }) => {
+  await go(page, 'zeta');
+  await page.click('#z-view [data-v=gamma]');
+  await expect(page.locator('#z-read')).toContainText('Γ(5) = 4! = 24.000000');
+  await expect(page.locator('#z-read')).toContainText('ξ(s) = ξ(1 − s)');
+  await expect(page.locator('#z-icapf')).toHaveText('Γ(x) for real x');
+  /* the idle spin turns it; Pause stops it */
+  const y0 = (await zst(page)).gamma.cam.yaw;
+  await expect.poll(async () => (await zst(page)).gamma.cam.yaw, { timeout: 15000 }).toBeGreaterThan(y0 + 0.02);
+  await page.click('#g-spin');
+  await expect(page.locator('#g-spin')).toHaveText('Spin');
+  const cam0 = (await zst(page)).gamma.cam;
+  /* on a phone the buttons sit below the viewer, so bring it back into view before each gesture */
+  const view = async () => { await page.locator('#zg3').scrollIntoViewIfNeeded(); return page.locator('#zg3').boundingBox(); };
+  let box = await view(), cx = box.x + box.width * 0.4, cy = box.y + box.height * 0.45;
+  const drag = async (dx, dy, mod) => { box = await view(); cx = box.x + box.width * 0.4; cy = box.y + box.height * 0.45; if (mod) await page.keyboard.down(mod); await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + dx / 2, cy + dy / 2); await page.mouse.move(cx + dx, cy + dy); await page.mouse.up(); if (mod) await page.keyboard.up(mod); };
+  await drag(60, 25);
+  let c = (await zst(page)).gamma.cam;
+  expect(c.yaw).toBeCloseTo(cam0.yaw + 0.6, 1);
+  expect(c.pitch).toBeGreaterThan(cam0.pitch + 0.1);
+  await drag(50, 0, 'Shift');
+  const c2 = (await zst(page)).gamma.cam;
+  expect(Math.hypot(c2.T[0] - c.T[0], c2.T[1] - c.T[1], c2.T[2] - c.T[2])).toBeGreaterThan(0.05);
+  expect(c2.yaw).toBeCloseTo(c.yaw, 6);
+  await drag(40, 0, 'Alt');
+  const c3 = (await zst(page)).gamma.cam;
+  expect(c3.roll).toBeCloseTo(0.4, 1);
+  await expect(page.locator('#g-roll')).toHaveValue(/^2[23]$/);
+  await setRange(page, 'g-roll', -30);
+  expect((await zst(page)).gamma.cam.roll).toBeCloseTo(-Math.PI / 6, 6);
+  await page.locator('#zg3').dispatchEvent('wheel', { deltaY: -300, clientX: cx, clientY: cy });
+  expect((await zst(page)).gamma.cam.zoom).toBeGreaterThan(1.2);
+  await page.click('#g-reset');
+  const r = (await zst(page)).gamma.cam;
+  expect(r.yaw).toBeCloseTo(-0.42, 9); expect(r.pitch).toBeCloseTo(0.52, 9); expect(r.roll).toBe(0); expect(r.zoom).toBe(1); expect(r.T).toEqual([0, 0, 0.14]);
+  await expect(page.locator('#g-roll')).toHaveValue('0');
+  /* tap the surface over z = 2 + 0.5i and read Γ there */
+  box = await view();
+  const p = await page.evaluate(() => window.mathExplorer.zeta.gammaScreen(2, 0.5));
+  expect(p.visible).toBe(true);
+  await page.mouse.click(box.x + p.x, box.y + p.y);
+  await expect.poll(async () => (await zst(page)).gamma.hover).not.toBe(null);
+  const h = (await zst(page)).gamma.hover;
+  expect(Math.hypot(h.x - 2, h.y - 0.5)).toBeLessThan(0.1);
+  await expect(page.locator('#z-read')).toContainText(/z = (1\.9|2\.0)/);
+  await expect(page.locator('#z-read')).toContainText('Γ(z) =');
+  await expect(page.locator('#z-read')).toContainText('|Γ(z)| =');
 });
 
 test('no caret exponents in visible text anywhere', async ({ page }) => {
@@ -2269,20 +2456,21 @@ test('times tables and life: degenerate inputs', async ({ page }) => {
 
 test('zeta: the warp scrubber auto-plays, can be grabbed and scrubbed both ways, and resumes', async ({ page }) => {
   await go(page, 'zeta');
-  await page.click('#z-warp [data-w=full]');
+  await expect(page.locator('#z-scrub')).toBeHidden();
+  await page.click('#z-view [data-v=warp]');
   await expect(page.locator('#z-scrub')).toBeVisible();
   await expect(page.locator('#z-wplay')).toHaveText('Pause');
   await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 20000 }).toBeGreaterThan(0.03);
   await setRange(page, 'z-scrub-r', 0.8);
   await expect(page.locator('#z-wplay')).toHaveText('Play');
-  await page.waitForTimeout(300);
+  expect((await zst(page)).warp.playing).toBe(false);
   expect(Number(await page.locator('#z-scrub-r').inputValue())).toBeCloseTo(0.8, 2);
   await setRange(page, 'z-scrub-r', 0.2);
   expect(Number(await page.locator('#z-scrub-r').inputValue())).toBeCloseTo(0.2, 2);
   await page.click('#z-wplay');
   await expect(page.locator('#z-wplay')).toHaveText('Pause');
   await expect.poll(() => page.locator('#z-scrub-r').inputValue().then(Number), { timeout: 20000 }).toBeGreaterThan(0.21);
-  await page.click('#z-warp-off');
+  await page.click('#z-view [data-v=walk]');
   await expect(page.locator('#z-scrub')).toBeHidden();
 });
 

@@ -170,7 +170,7 @@ footer.homage a:hover{color:var(--blue)}
 /* tabs: quaternions, padic, zeta, mandelbrot */
 @media(max-width:600px){#padic .cap .cs,#zeta .cap .cs{display:none}#mandelbrot .mpicks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}#mandelbrot .mpicks .pick{margin:0;aspect-ratio:1/1}#mandelbrot .mpicks .pick.sweep{display:none}}
 #mandelbrot .cap{color:#e2e0da;text-shadow:0 0 3px #000,0 1px 4px #000,0 0 8px rgba(0,0,0,.8)}
-#zeta .pane.full .cap.bot{background:rgba(8,9,11,.72);padding:1px 8px 2px;border-radius:6px;left:6px}
+#zeta .pane.full .cap.bot{background:rgba(8,9,11,.72);padding:1px 8px 2px;border-radius:6px;left:6px}#z-warp button{line-height:1.2;padding:6px 4px}#z-warp button[data-w=cont]{flex:1.45}#z-view button{line-height:1.2;padding:6px 4px}
 #quaternions .stage{container-type:inline-size}#quaternions .swap{right:10px;bottom:calc(min(27cqw,272px) + 16px)}
 @media(max-width:600px){#quaternions .swap{right:6px;bottom:calc(35cqw + 12px)}}
 @media(max-width:600px){#du-capa{display:none}}
@@ -542,21 +542,37 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 </section>
 <section id="zeta">
   <div class="figs"><div class="fig wide stage">
-    <div class="pane full"><canvas id="zgl"></canvas><canvas id="zov"></canvas><div class="cap bot" id="z-cap">ζ(s) colored by argument<span class="cs">; drag or tap to move s</span></div></div>
-    <div class="pane mini"><canvas id="zcur"></canvas><div class="cap"><span class="cf">ζ(½ + it): drag along the curve to pick t</span><span class="cm">ζ(½ + it)</span></div></div>
+    <div class="pane full"><canvas id="zgl"></canvas><canvas id="zov"></canvas><canvas id="zg3" hidden></canvas><div class="cap bot" id="z-cap">ζ(s) colored by argument<span class="cs">; drag or tap to move s</span></div></div>
+    <div class="pane mini"><canvas id="zcur"></canvas><div class="cap"><span class="cf" id="z-icapf">ζ(½ + it): drag along the curve to pick t</span><span class="cm" id="z-icapm">ζ(½ + it)</span></div></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
   </div><div class="scrub" id="z-scrub" hidden><button id="z-wplay">Pause</button><div id="z-scrub-sl"></div></div></div>
   <aside class="ctl">
     <h2>Riemann zeta</h2>
-    <p>ζ(s) = 1 + 1/2ˢ + 1/3ˢ + … extended to the whole complex plane. Hue shows the direction of ζ(s), and the bands show its size doubling. All hues meet at a zero. The dashed yellow line is Re s = ½; the shaded band is the critical strip.</p>
-    <div class="btns"><button class="pri" id="z-play">Play t</button><button id="z-reset">Reset view</button></div>
-    <h3>Watch the plane move</h3>
-    <div class="btns" id="z-warp"><button data-w="full">Play s ↦ ζ(s)</button><button data-w="series">Play Σ n<sup>−s</sup>, then continue</button><button data-w="sq">Warm-up: s ↦ s<sup>2</sup></button><button data-w="off" id="z-warp-off" hidden>Back to coloring</button></div>
-    <p class="note" style="margin:0 0 6px">Every point s of the colored grid slides in a straight line to ζ(s). It plays by itself; grab the Transition slider under the picture to scrub back and forth. "Then continue" first moves only Re s &gt; 1, where the sum 1 + 1/2<sup>s</sup> + 1/3<sup>s</sup> + … makes sense, then grows the analytic continuation into the rest of the plane.</p>
+    <div class="seg" id="z-view"><button data-v="walk" class="on">Critical-line walk</button><button data-v="warp">Plane warp</button><button data-v="gamma">Gamma function</button></div>
+    <p id="z-help"></p>
+    <div id="z-c-walk">
+      <h3>Walk s = ½ + it up the line</h3>
+      <div class="btns"><button class="pri" id="z-play">Play t</button><button id="z-t0">Back to t = 0</button><button id="z-reset">Reset view</button></div>
+      <div id="z-slid"></div>
+      <h3>Jump to a nontrivial zero</h3>
+      <div class="btns" id="z-zeros"></div>
+    </div>
+    <div id="z-c-warp" hidden>
+      <h3>What moves the plane</h3>
+      <div class="seg" id="z-warp"><button data-w="full" class="on">s ↦ ζ(s)</button><button data-w="cont">Analytic<br>continuation</button><button data-w="sq">Warm-up<br>s ↦ s²</button></div>
+      <div id="z-c-cont" hidden>
+        <p class="note" style="margin:0 0 4px">Watch it as</p>
+        <div class="seg" id="z-lens"><button data-l="series" class="on">The grid</button><button data-l="sums">The colors</button></div>
+      </div>
+      <p class="note" id="z-wnote" style="margin:4px 0 6px"></p>
+    </div>
+    <div id="z-c-gamma" hidden>
+      <h3>Move around the landscape</h3>
+      <p class="note" style="margin:0 0 6px">Drag to orbit. Alt-drag or twist two fingers to roll. Shift-drag, right-drag or drag two fingers to pan. Wheel or pinch to zoom. Hover or tap to read Γ(z).</p>
+      <div class="btns"><button id="g-spin">Pause spin</button><button id="g-reset">Reset view</button></div>
+      <div id="g-slid"></div>
+    </div>
     <label class="bgopt"><input type="checkbox" data-bg="zeta" id="bg-zeta"> Keep running when I leave this tab</label>
-    <div id="z-slid"></div>
-    <h3>Jump to a nontrivial zero</h3>
-    <div class="btns" id="z-zeros"></div>
     <div class="read" id="z-read"></div>
   </aside>
   <aside class="plq" aria-label="About the Riemann zeta function"><h2>The Riemann zeta function</h2><div class="by">A sum over whole numbers that secretly knows where the primes are</div>
@@ -565,9 +581,25 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <h3>Why primes</h3>
 <p>Euler noticed the same sum factors into one piece per prime: ζ(s) = 1/(1 − 2⁻ˢ) · 1/(1 − 3⁻ˢ) · 1/(1 − 5⁻ˢ) · … Every whole number factors uniquely into primes, so multiplying out those brackets produces each 1/nˢ exactly once. So ζ is a single function that encodes all the primes at once.</p>
 <h3>Going beyond the sum</h3>
-<p>Riemann showed in 1859 that ζ extends smoothly to every complex number except a single blow-up at s = 1 (analytic continuation). That is the picture here. It has "trivial" zeros at −2, −4, −6, … (teal dots), and infinitely many others inside the critical strip 0 &lt; Re s &lt; 1 (white rings).</p>
-<h3>The Riemann hypothesis</h3>
-<p>Every nontrivial zero ever computed, more than ten trillion of them, sits exactly on the line Re s = ½. Nobody can prove they all do. That is the Riemann hypothesis, one of the Clay Millennium Prize problems, worth a million dollars. Its truth would pin down how evenly the primes are spread. In the inset, ζ(½ + it) is traced as t grows: each time the curve passes through the origin, you are standing on a zero.</p><div><a href="https://en.wikipedia.org/wiki/Riemann_zeta_function" target="_blank" rel="noopener">Riemann zeta function &rarr;</a><a href="https://en.wikipedia.org/wiki/Riemann_hypothesis" target="_blank" rel="noopener">Riemann hypothesis &rarr;</a></div></aside>
+<p>Riemann showed in 1859 that ζ extends smoothly to every complex number except a single blow-up at s = 1 (analytic continuation). That is the colored picture. It has "trivial" zeros at −2, −4, −6, … (teal dots), and infinitely many others inside the critical strip 0 &lt; Re s &lt; 1 (white rings).</p>
+<div class="zpv" data-v="walk">
+<h3>The Riemann hypothesis, and the walk</h3>
+<p>Every nontrivial zero ever computed, more than ten trillion of them, sits exactly on the line Re s = ½. Nobody can prove they all do. That is the Riemann hypothesis, one of the Clay Millennium Prize problems, worth a million dollars. Its truth would pin down how evenly the primes are spread.</p>
+<p>The walk moves s = ½ + it up that line, from t = 0 as far as t = 220, and the inset draws the path of ζ(½ + it) as it goes. Each time the path passes through the origin, s is standing on a zero; the readout counts them. The zeros get closer together as t grows: roughly (t/2π) log(t/2π) − t/2π of them lie below height t.</p>
+</div>
+<div class="zpv" data-v="warp" hidden>
+<h3>Watching the plane move</h3>
+<p>A function of a complex number moves every point of the plane somewhere else. The plane-warp view draws a grid of points s and slides each one in a straight line to ζ(s), so you see the whole plane bend at once. Because ζ is complex-differentiable, the map is conformal: when the slide finishes, tiny squares of the grid have landed as tiny squares, turned and stretched but with their right angles kept (except at the rare points where ζ′ = 0). The frames in between are a straight-line blend, so they bend more freely. The warm-up s ↦ s² shows the same thing for a simpler function.</p>
+<h3>Analytic continuation</h3>
+<p>The sum 1 + 2⁻ˢ + 3⁻ˢ + … only converges where Re s &gt; 1. The grid version moves only that half-plane first, then grows ζ into the rest. The color version shows why the sum can't be used there: it colors the plane by a partial sum 1 + 2⁻ˢ + … + N⁻ˢ while N grows. Right of the yellow line Re s = 1 the colors settle down onto ζ's; left of it they never settle, because the terms there do not shrink. (At s = −1 the partial sums are 1 + 2 + 3 + … + N, which grow without bound, while ζ(−1) = −1/12.) Then the continued ζ takes over from the line leftward. A complex-differentiable function is pinned down everywhere by its values on any small patch, so there is only one way to continue ζ past the line, and that one way is the function in these pictures.</p>
+</div>
+<div class="zpv" data-v="gamma" hidden>
+<h3>The Gamma function</h3>
+<p>Γ(z) extends the factorial: Γ(n) = (n − 1)! for whole numbers n, so Γ(5) = 4! = 24, and Γ(z + 1) = z Γ(z) everywhere. It is defined by the integral ∫₀^∞ x<sup>z−1</sup> e<sup>−x</sup> dx when Re z &gt; 0, and continued from there like ζ. It never vanishes, and it blows up at 0, −1, −2, … (simple poles, with residue (−1)ⁿ/n! at −n). In between come some surprises, such as Γ(½) = √π.</p>
+<p>The landscape shows |Γ(z)| over the complex plane: the height is log(1 + |Γ(z)|), cut off at log 51, so the poles become spikes clipped at |Γ| = 50. The color is arg Γ(z) in the same palette as ζ, with bands where |Γ| doubles. Along the real line the surface climbs through 1, 1, 2, 6, 24; away from it, |Γ(x + iy)| dies off roughly like e<sup>−π|y|/2</sup>. The inset is Γ(x) for real x, the familiar graph with alternating branches between the poles. The values come from the Lanczos approximation, with the reflection formula Γ(z) Γ(1 − z) = π / sin(πz) for Re z &lt; ½.</p>
+<h3>Why Gamma lives next to zeta</h3>
+<p>Γ is the missing piece of ζ's symmetry. The completed zeta function ξ(s) = ½ s(s − 1) π<sup>−s/2</sup> Γ(s/2) ζ(s) satisfies ξ(s) = ξ(1 − s), a mirror image across the critical line Re s = ½. The poles of Γ(s/2) at s = −2, −4, −6, … are exactly what cancel ζ's trivial zeros, which is why ξ's zeros are only the nontrivial ones.</p>
+</div><div><a href="https://en.wikipedia.org/wiki/Riemann_zeta_function" target="_blank" rel="noopener">Riemann zeta function &rarr;</a><a href="https://en.wikipedia.org/wiki/Riemann_hypothesis" target="_blank" rel="noopener">Riemann hypothesis &rarr;</a><a href="https://en.wikipedia.org/wiki/Analytic_continuation" target="_blank" rel="noopener">Analytic continuation &rarr;</a><a href="https://en.wikipedia.org/wiki/Gamma_function" target="_blank" rel="noopener">Gamma function &rarr;</a><a href="https://dlmf.nist.gov/5" target="_blank" rel="noopener">DLMF chapter 5: Gamma &rarr;</a></div></aside>
 </section>
 <section id="hodge">
   <div class="figs"><div class="fig wide stage">
@@ -2405,40 +2437,88 @@ function zetaJ(re,im){if(!fin(re)||!fin(im))return{out:true};if(Math.abs(im)>ZMA
 window.mathExplorer=Object.assign(window.mathExplorer||{},{ticks:id=>(document.getElementById(id).ticks||[]).map(r=>({...r}))});
 window.mathExplorer=Object.assign(window.mathExplorer||{},{zeta:(re,im)=>{const r=zetaJ(re,im);return r.v?r.v.slice():r}});
 const ZEROS=[14.134725,21.022040,25.010858,30.424876,32.935062,37.586178,40.918719,43.327073,48.005151,49.773832];
-const FS_Z=`#version 300 es
-precision highp float;out vec4 o;uniform vec2 uRes,uCenter;uniform float uScale;uniform vec4 uW[65];uniform int uN;
-float W(int k){vec4 v=uW[k/4];int r=k-4*(k/4);return r==0?v.x:r==1?v.y:r==2?v.z:v.w;}
-vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
+/* ---- the Gamma function: Lanczos for Re z ≥ ½, the reflection Γ(z) Γ(1 − z) = π / sin(πz) below that ---- */
+function lnGammaC(re,im){if(re>=.5)return lnGammaJ([re,im]);const ls=lnSinJ([Math.PI*re,Math.PI*im]),lg=lnGammaJ([1-re,-im]);return[Math.log(Math.PI)-ls[0]-lg[0],-ls[1]-lg[1]]}
+/* returns {v:[re,im], ln:[ln|Γ|, arg]} or {pole:true,n} (z = −n) or {out:true} */
+function gammaJ(re,im){if(!fin(re)||!fin(im)||Math.abs(re)>160||Math.abs(im)>160)return{out:true};
+  if(re<=0&&Math.abs(im)<1e-12&&Math.abs(re-Math.round(re))<1e-12)return{pole:true,n:-Math.round(re)};
+  const L=lnGammaC(re,im);if(!fin(L[0])||!fin(L[1]))return{pole:true,n:-Math.round(re)};if(L[0]>700)return{out:true};return{v:cexpJ(L),ln:L}}
+const GCAP=Math.log(51);/* height log(1 + |Γ|), clipped at |Γ| = 50 */
+function gHeight(x,y){const r=gammaJ(x,y);if(!r.v)return GCAP;if(r.ln[0]>4)return GCAP;return Math.min(GCAP,Math.log1p(Math.exp(r.ln[0])))}
+const GLSL_LNG=`vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
 vec2 cl(vec2 z){return vec2(log(length(z)),atan(z.y,z.x));}
-vec2 eta(vec2 s){vec2 acc=vec2(0.);for(int k=0;k<260;k++){if(k>=uN)break;float l=log(float(k+1));float m=exp(-s.x*l)*W(k)*((k-2*(k/2))==1?-1.:1.);float a=-s.y*l;acc+=m*vec2(cos(a),sin(a));}return acc;}
-/* log-polar zeta: x = ln|zeta|, y = arg zeta (mod 2pi); for Re s >= 0 */
-vec2 lzR(vec2 s){vec2 e=eta(s);float a=-s.y*log(2.);vec2 p=exp((1.-s.x)*log(2.))*vec2(cos(a),sin(a));vec2 d=vec2(1.-p.x,-p.y);vec2 le=cl(e),ld=cl(d);return le-ld;}
 const float P0=0.99999999999980993;const float P[8]=float[8](676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7);
 vec2 lnGamma(vec2 z){vec2 zz=z-vec2(1.,0.);vec2 x=vec2(P0,0.);for(int i=0;i<8;i++){vec2 q=zz+vec2(float(i+1),0.);x+=P[i]*vec2(q.x,-q.y)/dot(q,q);}
   vec2 t=zz+vec2(7.5,0.);vec2 a=cm(zz+vec2(.5,0.),cl(t));return vec2(.5*log(6.2831853),0.)+a-t+cl(x);}
 vec2 lnSin(vec2 z){if(z.y>15.)return vec2(z.y-log(2.),1.5707963-z.x);if(z.y<-15.)return vec2(-z.y-log(2.),z.x-1.5707963);return cl(vec2(sin(z.x)*cosh(z.y),cos(z.x)*sinh(z.y)));}
-vec3 hsv(float h,float s,float v){vec3 k=clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);return v*mix(vec3(1.),k,s);}
+vec3 hsv(float h,float s,float v){vec3 k=clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);return v*mix(vec3(1.),k,s);}`;
+const FS_Z=`#version 300 es
+precision highp float;out vec4 o;uniform vec2 uRes,uCenter;uniform float uScale;uniform vec4 uW[65];uniform int uN;uniform int uMode;uniform float uNt,uFront;
+float W(int k){vec4 v=uW[k/4];int r=k-4*(k/4);return r==0?v.x:r==1?v.y:r==2?v.z:v.w;}
+${GLSL_LNG}
+vec2 eta(vec2 s){vec2 acc=vec2(0.);for(int k=0;k<260;k++){if(k>=uN)break;float l=log(float(k+1));float m=exp(-s.x*l)*W(k)*((k-2*(k/2))==1?-1.:1.);float a=-s.y*l;acc+=m*vec2(cos(a),sin(a));}return acc;}
+/* the partial sum 1 + 2^-s + ... + N^-s, the last term weighted by the fraction of N (so N can grow smoothly) */
+vec2 psum(vec2 s){vec2 acc=vec2(0.);float N=floor(uNt),f=uNt-N;for(int k=1;k<=201;k++){float n=float(k);if(n>N+1.5)break;float w=n<=N+.5?1.:f;float l=log(n);float a=-s.y*l;acc+=w*exp(-s.x*l)*vec2(cos(a),sin(a));}return acc;}
+/* log-polar zeta: x = ln|zeta|, y = arg zeta (mod 2pi); for Re s >= 0 */
+vec2 lzR(vec2 s){vec2 e=eta(s);float a=-s.y*log(2.);vec2 p=exp((1.-s.x)*log(2.))*vec2(cos(a),sin(a));vec2 d=vec2(1.-p.x,-p.y);vec2 le=cl(e),ld=cl(d);return le-ld;}
 void main(){vec2 s=uCenter+(gl_FragCoord.xy-.5*uRes)*(2.*uScale/uRes.y);
   if(abs(s.y)>${ZMAXT}.||abs(s.x)>60.){o=vec4(.03,.03,.04,1.);return;}
-  vec2 lz;if(s.x>=0.){lz=lzR(s);}else{vec2 r=lzR(vec2(1.-s.x,-s.y));vec2 L=vec2(s.x*log(2.)+(s.x-1.)*log(3.14159265),s.y*log(2.)+s.y*log(3.14159265));lz=L+lnSin(3.14159265*.5*s)+lnGamma(vec2(1.-s.x,-s.y))+r;}
+  vec2 lz;if(uMode==1&&s.x<uFront){lz=cl(psum(s));}
+  else if(s.x>=0.){lz=lzR(s);}else{vec2 r=lzR(vec2(1.-s.x,-s.y));vec2 L=vec2(s.x*log(2.)+(s.x-1.)*log(3.14159265),s.y*log(2.)+s.y*log(3.14159265));lz=L+lnSin(3.14159265*.5*s)+lnGamma(vec2(1.-s.x,-s.y))+r;}
   if(!(abs(lz.x)<1e30)){o=vec4(0.,0.,0.,1.);return;}
   float h=fract(lz.y/6.2831853+1.);float m=lz.x/log(2.)+.5;float fr=m-floor(m);
   o=vec4(hsv(h,.62,.26+.4*fr),1.);}`;
+/* the Gamma landscape: a height-field mesh over x in [GX0, GX1], y in [−GY, GY]; world X = (x − GXC)/GSC, Y = y/GSC, Z = GKZ·height */
+const GX0=-4.5,GX1=5,GY=3,GSTEP=1/20,GXC=(GX0+GX1)/2,GSC=(GX1-GX0)/2,GKZ=.2,GNX=Math.round((GX1-GX0)/GSTEP),GNY=Math.round(2*GY/GSTEP),GD=5.5;
+const VS_G=`#version 300 es
+in vec3 a;in vec3 nrm;out vec2 vz;out vec3 vn;uniform mat3 uR;uniform vec3 uT;uniform vec4 uP;
+void main(){vec3 w=vec3(a.xy,a.z*${GKZ});vz=vec2(a.x*${GSC}+(${GXC}),a.y*${GSC});vn=nrm;vec3 v=uR*(w-uT);float d=${GD}+v.z;gl_Position=vec4(v.x*uP.x+uP.z*d,v.y*uP.y+uP.w*d,clamp(v.z*.2,-1.,1.)*d,d);}`;
+const FS_G=`#version 300 es
+precision highp float;in vec2 vz;in vec3 vn;out vec4 o;
+${GLSL_LNG}
+vec2 lnG(vec2 z){if(z.x>=.5)return lnGamma(z);return vec2(log(3.14159265),0.)-lnSin(3.14159265*z)-lnGamma(vec2(1.,0.)-z);}
+void main(){vec2 lg=lnG(vz);vec3 c;
+  if(!(abs(lg.x)<1e30))c=vec3(.9);else{float h=fract(lg.y/6.2831853+1.);float m=lg.x/log(2.)+.5;float fr=m-floor(m);c=hsv(h,.62,.36+.44*fr);}
+  vec3 n=normalize(vn);vec3 L=normalize(vec3(-.42,-.38,.82));float lam=max(0.,dot(n,L));c*=.46+.66*lam;
+  vec2 fw=max(fwidth(vz),vec2(1e-4)),gq=abs(fract(vz+.5)-.5)/fw;float ln=1.-min(min(gq.x,gq.y),1.);
+  vec2 aq=abs(vz)/fw;float ax=1.-min(min(aq.x,aq.y),1.);c=mix(c,vec3(1.),.18*ln+.32*ax);
+  o=vec4(c,1.);}`;
 /* the default frame: Re s from about −10 to 9 and Im s from −4 to 16.5, so the pole at 1, the trivial zeros −2, −4, …, the critical strip
    and the first zero ½ + 14.13i are all in view, clear of the inset in the bottom right */
 const ZV0=()=>cview(-.5,6.25,10.25);
-const ZEt={V:ZV0(),s:[.5,ZEROS[0]],T:50,play:false,last:0,curve:null,CV:cview(.8,0,2.8)};
-const ZEg=glCanv('#zgl',()=>reqZ()),ZEo=canv('#zov',()=>reqZ()),ZEc=canv('#zcur',()=>reqZ());let ZPROG=null;
+const ZVIEWS=['walk','warp','gamma'];
+const ZEt={view:'walk',V:ZV0(),s:[.5,ZEROS[0]],play:false,last:0,speed:2,curve:[],cmax:-1,zeros:[],zprev:null,CV:null,CVt:null,win:[0,50]};
+const ZEg=glCanv('#zgl',()=>reqZ()),ZEo=canv('#zov',()=>reqZ()),ZEc=canv('#zcur',()=>reqZ()),ZG3=canv('#zg3',()=>reqZ());let ZPROG=null;
 try{if(!ZEg.fail)ZPROG=glProg(ZEg.gl,FS_Z)}catch(e){console.error(e);ZEg.fail=true}
-const sZT=slider($('#z-slid'),{id:'z-T',label:'Trace t from 0 to T',min:10,max:100,step:1,value:50,on:v=>{ZEt.T=v;ZEt.curve=null;sZt.el.max=v;if(ZEt.s[1]>v)setT(v);reqZ()}});
-const sZt=slider($('#z-slid'),{id:'z-t',label:'t on the critical line (s = ½ + it)',min:0,max:50,step:.001,value:ZEROS[0],fmt:v=>v.toFixed(3),on:v=>{setT(v)}});
-function setT(t){ZEt.s=[.5,Math.max(0,Math.min(ZEt.T,t))];sZt.set(ZEt.s[1],true);reqZ()}
-function zCurve(){if(ZEt.curve)return ZEt.curve;const pts=[],N=Math.round(ZEt.T*40);let b=[Infinity,-Infinity,Infinity,-Infinity];for(let i=0;i<=N;i++){const t=ZEt.T*i/N,r=zetaJ(.5,t);if(!r.v)continue;pts.push([t,r.v[0],r.v[1]]);b=[Math.min(b[0],r.v[0]),Math.max(b[1],r.v[0]),Math.min(b[2],r.v[1]),Math.max(b[3],r.v[1])]}
-  const hw=Math.max(b[1]-b[0],b[3]-b[2])/2*1.12+.2;ZEt.CV=cview((b[0]+b[1])/2,(b[2]+b[3])/2,hw);return ZEt.curve=pts}
-function drawZeta(){if(!ZEg.fail&&ZEg.w&&!ZEg.lost){const gl=ZEg.gl;gl.viewport(0,0,ZEg.cv.width,ZEg.cv.height);gl.useProgram(ZPROG.p);
+const sZsp=slider($('#z-slid'),{id:'z-speed',label:'Speed (t per second)',min:.25,max:10,step:.25,value:2,fmt:v=>v.toFixed(2).replace(/\.?0+$/,'')+' / s',on:v=>{ZEt.speed=v}});
+const sZt=slider($('#z-slid'),{id:'z-t',label:'t on the critical line (s = ½ + it)',min:0,max:ZMAXT,step:.001,value:ZEROS[0],fmt:v=>v.toFixed(3),on:v=>{setT(v)}});
+function setT(t){ZEt.s=[.5,Math.max(0,Math.min(ZMAXT,t))];sZt.set(ZEt.s[1],true);reqZ()}
+/* ---- the walk: ζ(½ + it) sampled every 1/40 in t, extended as t grows; zeros found from sign changes of Hardy's Z(t) = e^{iθ(t)} ζ(½ + it), which is real ---- */
+function zHardy(t,z){/* θ(t) = arg Γ(¼ + it/2) − (t/2) ln π, with Γ(w) = Γ(w + 1)/w */const a=lnGammaJ([1.25,t/2]),b=clogJ([.25,t/2]),th=a[1]-b[1]-t/2*Math.log(Math.PI);return Math.cos(th)*z[0]-Math.sin(th)*z[1]}
+function zExtend(tm){tm=Math.min(ZMAXT,tm);const N=Math.round(tm*40);while(ZEt.cmax<N){const k=++ZEt.cmax,t=k/40,r=zetaJ(.5,t),v=r.v||[0,0];ZEt.curve.push([t,v[0],v[1]]);
+    const Z=t>0?zHardy(t,v):null;if(ZEt.zprev&&Z!==null&&ZEt.zprev[1]*Z<0){let a=ZEt.zprev[0],b=t,za=ZEt.zprev[1];for(let i=0;i<44;i++){const m=(a+b)/2,zm=zHardy(m,zetaJ(.5,m).v||[0,0]);if(za*zm<=0)b=m;else{a=m;za=zm}}ZEt.zeros.push((a+b)/2)}
+    if(Z!==null)ZEt.zprev=[t,Z]}}
+/* the inset shows t from lo to hi: [0, 50] until the walk passes 45, then a 60-wide window that steps up 10 at a time */
+function zWin(){const t=ZEt.s[1],hi=Math.min(ZMAXT,Math.max(50,Math.ceil((t+5)/10)*10)),lo=Math.max(0,hi-60);return[lo,hi]}
+function zFit(){const[lo,hi]=zWin();zExtend(hi);if(ZEt.CVt&&ZEt.win[0]===lo&&ZEt.win[1]===hi)return;ZEt.win=[lo,hi];let b=[Infinity,-Infinity,Infinity,-Infinity];
+  for(let i=Math.round(lo*40);i<=Math.round(hi*40);i++){const p=ZEt.curve[i];if(!p)continue;b=[Math.min(b[0],p[1]),Math.max(b[1],p[1]),Math.min(b[2],p[2]),Math.max(b[3],p[2])]}
+  const hw=Math.max(b[1]-b[0],b[3]-b[2])/2*1.12+.2;ZEt.CVt=cview((b[0]+b[1])/2,(b[2]+b[3])/2,hw);if(!ZEt.CV)ZEt.CV={...ZEt.CVt}}
+const zPassed=t=>ZEt.zeros.filter(z=>z<=t+1e-9).length;
+function zPlay(on){ZEt.play=on;$('#z-play').textContent=on?'Pause':'Play t'}
+/* keep s in the frame while it walks: once it nears the top (or drops below), the frame glides to put it a little above the middle */
+function zFollow(dt){const V=ZEt.V,y=ZEt.s[1],top=V.cy+V.s,bot=V.cy-V.s;if(y>top-.3*V.s||y<bot+.1*V.s){ZEt.follow=true}
+  if(ZEt.follow){const want=y-.2*V.s;V.cy+=(want-V.cy)*Math.min(1,dt*4);if(Math.abs(want-V.cy)<.01*V.s)ZEt.follow=false}}
+function zLabelBox(g,lines,F,sm){/* a dark box top-left with a title (F px, with ^{} superscripts) and dim lines under it */g.textAlign='left';g.font=`${sm?12:14}px Inter,sans-serif`;let bw=0;for(const t of lines.slice(1))bw=Math.max(bw,g.measureText(t).width);
+  g.font=`italic ${F}px ${SER}`;bw=Math.max(bw,zSupW(g,lines[0],F))+24;const n=lines.length-1;g.fillStyle='rgba(4,5,7,.86)';g.fillRect(0,0,bw,(sm?30:36)+n*(sm?15:18)+(n?4:0));
+  g.fillStyle='#fff';zSupText(g,lines[0],12,sm?22:28,F);g.font=`${sm?12:14}px Inter,sans-serif`;g.fillStyle=C.dim;lines.slice(1).forEach((t,i)=>g.fillText(t,12,(sm?40:50)+i*(sm?15:18)))}
+function drawZeta(){if(ZEt.view==='gamma'){gDraw();return}
+  const sums=WP.mode==='sums',sp=sums?sumsAt(WP.T):null;
+  if(!ZEg.fail&&ZEg.w&&!ZEg.lost){const gl=ZEg.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.viewport(0,0,ZEg.cv.width,ZEg.cv.height);gl.useProgram(ZPROG.p);
     const tmax=Math.min(ZMAXT,Math.abs(ZEt.V.cy)+ZEt.V.s*1.05),n=zN(tmax),w=zWeights(n),W4=new Float32Array(260);W4.set(w.slice(0,Math.min(n,260)));
-    gl.uniform2f(ZPROG.u('uRes'),ZEg.cv.width,ZEg.cv.height);gl.uniform2f(ZPROG.u('uCenter'),ZEt.V.cx,ZEt.V.cy);gl.uniform1f(ZPROG.u('uScale'),ZEt.V.s);gl.uniform4fv(ZPROG.u('uW'),W4);gl.uniform1i(ZPROG.u('uN'),n);ZPROG.draw()}
-  if(ZEo.w&&WP.mode){drawWarp(ZEo.ctx,ZEo,ZEt.V)}
+    gl.uniform2f(ZPROG.u('uRes'),ZEg.cv.width,ZEg.cv.height);gl.uniform2f(ZPROG.u('uCenter'),ZEt.V.cx,ZEt.V.cy);gl.uniform1f(ZPROG.u('uScale'),ZEt.V.s);gl.uniform4fv(ZPROG.u('uW'),W4);gl.uniform1i(ZPROG.u('uN'),n);
+    gl.uniform1i(ZPROG.u('uMode'),sums?1:0);gl.uniform1f(ZPROG.u('uNt'),sums?sp.N:1);gl.uniform1f(ZPROG.u('uFront'),sums?sp.front:-1e9);ZPROG.draw()}
+  if(ZEo.w&&sums){drawSums(ZEo.ctx,ZEo,ZEt.V,sp)}
+  else if(ZEo.w&&WP.mode){drawWarp(ZEo.ctx,ZEo,ZEt.V)}
   else if(ZEo.w){const g=ZEo.ctx,st=ZEo,V=ZEt.V;g.clearRect(0,0,st.w,st.h);const P=z=>c2p(V,st,z);
     const a=P([0,0]),b=P([1,0]);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(a[0],0,b[0]-a[0],st.h);
     lattice(g,st,V,{grid:'rgba(255,255,255,.1)',axis:'rgba(255,255,255,.5)',fs:13,n:5});
@@ -2450,24 +2530,37 @@ function drawZeta(){if(!ZEg.fail&&ZEg.w&&!ZEg.lost){const gl=ZEg.gl;gl.viewport(
     /* below the ring, centered: off to the right it would run under the inset */
     g.textAlign='center';halo('pole',pl[0],pl[1]+22,'#fff');{const q2=P([-2,0]);if(q2[0]>12&&q2[0]<st.w-12)halo('−2',q2[0],q2[1]+22,C.teal)}g.textAlign='left';
     g.fillStyle=C.teal;for(let k=-2;k>=-60;k-=2){const q=P([k,0]);if(q[0]<-10)break;if(q[0]>st.w+10)continue;g.beginPath();g.arc(q[0],q[1],3.5,0,7);g.fill()}
-    g.strokeStyle='#fff';g.lineWidth=1.4;for(const t of ZEROS)for(const sg of[1,-1]){const q=P([.5,sg*t]);if(q[1]<-8||q[1]>st.h+8)continue;g.beginPath();g.arc(q[0],q[1],5,0,7);g.stroke()}
+    g.strokeStyle='#fff';g.lineWidth=1.4;for(const t of ZEt.zeros.length?ZEt.zeros:ZEROS)for(const sg of[1,-1]){const q=P([.5,sg*t]);if(q[1]<-8||q[1]>st.h+8)continue;g.beginPath();g.arc(q[0],q[1],5,0,7);g.stroke()}
     const q=P(ZEt.s);g.save();g.fillStyle=PINK;g.shadowColor=PINK;g.shadowBlur=14;g.beginPath();g.arc(q[0],q[1],6,0,7);g.fill();g.restore();g.fillStyle=PINK;g.font=`italic 17px ${SER}`;g.fillText('s',q[0]+9,q[1]-8);
     if(ZEg.fail){const m='The coloring needs WebGL2, which this browser did not provide.';g.font=`italic ${st.w<520?14:17}px ${SER}`;const tw=Math.min(st.w-16,g.measureText(m).width+28);g.fillStyle='rgba(8,9,11,.85)';g.fillRect((st.w-tw)/2,st.h*.3-24,tw,40);g.fillStyle=C.ink;g.textAlign='center';g.fillText(m,st.w/2,st.h*.3,st.w-28)}}
-  if(ZEc.w){const g=ZEc.ctx,st=ZEc,pts=zCurve(),V=ZEt.CV,mini=!!st.cv.closest('.mini');g.fillStyle='#07080a';g.fillRect(0,0,st.w,st.h);lattice(g,st,V,{grid:'rgba(255,255,255,.1)',axis:'rgba(255,255,255,.45)',fs:10,n:4,labels:!mini});
-    g.lineWidth=1.6;for(let i=1;i<pts.length;i++){const A=c2p(V,st,[pts[i-1][1],pts[i-1][2]]),B=c2p(V,st,[pts[i][1],pts[i][2]]);const u=pts[i][0]/ZEt.T;g.strokeStyle=`hsl(${200-150*u} 80% ${55+10*u}%)`;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
+  if(ZEc.w&&ZEt.view==='walk'){zFit();const g=ZEc.ctx,st=ZEc,pts=ZEt.curve,[lo,hi]=ZEt.win,mini=!!st.cv.closest('.mini'),T=ZEt.CVt;
+    /* glide the inset's frame to its new window rather than jump */
+    const V=ZEt.CV;let far=0;for(const k of['cx','cy','s']){V[k]+=(T[k]-V[k])*.25;far=Math.max(far,Math.abs(T[k]-V[k])/T.s)}if(far<.002)Object.assign(V,T);ZEt.cvAnim=far>=.002;
+    g.fillStyle='#07080a';g.fillRect(0,0,st.w,st.h);lattice(g,st,V,{grid:'rgba(255,255,255,.1)',axis:'rgba(255,255,255,.45)',fs:10,n:4,labels:!mini});
+    const tc=ZEt.s[1],i0=Math.round(lo*40),i1=Math.min(pts.length-1,Math.round(hi*40));g.lineWidth=1.6;let prev=null;
+    for(let i=i0;i<=i1;i++){const A=c2p(V,st,[pts[i][1],pts[i][2]]);if(prev){const u=(pts[i][0]-lo)/Math.max(1e-9,hi-lo);g.globalAlpha=pts[i][0]<=tc+1e-9?1:.26;g.strokeStyle=`hsl(${200-150*u} 80% ${55+10*u}%)`;g.beginPath();g.moveTo(prev[0],prev[1]);g.lineTo(A[0],A[1]);g.stroke()}prev=A}
+    g.globalAlpha=1;
     const r=zetaJ(ZEt.s[0],ZEt.s[1]);if(r.v&&Math.abs(ZEt.s[0]-.5)<1e-9){const O=c2p(V,st,[0,0]),A=c2p(V,st,r.v);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.2;g.beginPath();g.moveTo(O[0],O[1]);g.lineTo(A[0],A[1]);g.stroke();
+      /* a ring at the origin while ζ(½ + it) is passing through it */
+      const m=Math.hypot(...r.v);if(m<.12*V.s){g.strokeStyle=`rgba(255,255,255,${(1-m/(.12*V.s)).toFixed(3)})`;g.lineWidth=2;g.beginPath();g.arc(O[0],O[1],mini?9:13,0,7);g.stroke()}
       g.save();g.fillStyle=PINK;g.shadowColor=PINK;g.shadowBlur=12;g.beginPath();g.arc(A[0],A[1],5,0,7);g.fill();g.restore()}
-    if(!mini){g.font=`italic 14px ${SER}`;g.textAlign='left';const m=`ζ(½ + it), t from 0 to ${ZEt.T}`;g.save();g.lineWidth=4;g.lineJoin='round';g.strokeStyle='rgba(7,8,10,.9)';g.strokeText(m,12,st.h-12);g.restore();g.fillStyle=C.dim;g.fillText(m,12,st.h-12)}}}
+    if(!mini){g.font=`italic 14px ${SER}`;g.textAlign='left';const m=`ζ(½ + it), t from ${lo} to ${hi}`;g.save();g.lineWidth=4;g.lineJoin='round';g.strokeStyle='rgba(7,8,10,.9)';g.strokeText(m,12,st.h-12);g.restore();g.fillStyle=C.dim;g.fillText(m,12,st.h-12)}}}
 const fz2=z=>`${z[0]<0?'−':''}${Math.abs(z[0]).toFixed(6)} ${z[1]<0?'−':'+'} ${Math.abs(z[1]).toFixed(6)}i`;
-function readZ(){if(WP.mode){$('#z-read').innerHTML=`Animating ${WP.mode==='sq'?'s ↦ s<sup>2</sup>':WP.mode==='series'?'Σ n<sup>−s</sup>, then the analytic continuation':'s ↦ ζ(s)'}<br><small>Lines are drawn where |f(s)| &lt; 60; near the pole at s = 1 they break off.</small>`;return}const s=ZEt.s,r=zetaJ(s[0],s[1]);let h=`s = ${fz2(s)}<br>`;
+/* a number for the readouts: fixed for ordinary sizes, a × 10ⁿ for huge or tiny ones (never "Infinity" or "e+") */
+function zNum(v,d){if(!fin(v))return'—';const a=Math.abs(v);if(a!==0&&(a>=1e6||a<1e-4)){const e=Math.floor(Math.log10(a)),m=v/Math.pow(10,e);return`${m<0?'−':''}${Math.abs(m).toFixed(3)} × 10${sup(e)}`}return(v<0?'−':'')+a.toFixed(d===undefined?6:d)}
+const fzN=z=>`${zNum(z[0])} ${z[1]<0?'−':'+'} ${zNum(Math.abs(z[1]))}i`;
+function readZ(){const R=$('#z-read');if(ZEt.view==='gamma'){R.innerHTML=gRead();return}
+  if(ZEt.view==='warp'){if(WP.mode==='sums'){R.innerHTML=sumsRead();return}R.innerHTML=`Animating ${WP.mode==='sq'?'s ↦ s<sup>2</sup>':WP.mode==='series'?'Σ n<sup>−s</sup>, then the analytic continuation':'s ↦ ζ(s)'}<br><small>Lines are drawn where |f(s)| &lt; 60; near the pole at s = 1 they break off.</small>`;return}
+  const s=ZEt.s,r=zetaJ(s[0],s[1]);let h=`s = ${fz2(s)}<br>`;
   if(r.pole)h+='ζ(s) has a pole here (it blows up at s = 1).';else if(r.out)h+=`<small>Outside the range this viewer evaluates (|Im s| ≤ ${ZMAXT}, |Re s| ≤ 60).</small>`;
-  else{const m=Math.hypot(...r.v);h+=`ζ(s) = ${fz2(r.v)}<br><small>|ζ(s)| = ${m<1e-4?m.toExponential(2):m.toFixed(6)}${m<1e-4&&Math.abs(s[0]-.5)<1e-9?': a nontrivial zero on the critical line.':''}</small>`}
-  $('#z-read').innerHTML=h}
+  else{const m=Math.hypot(...r.v);h+=`ζ(s) = ${fz2(r.v)}<br><small>|ζ(s)| = ${m<1e-4?zNum(m):m.toFixed(6)}${m<1e-4&&Math.abs(s[0]-.5)<1e-9?': a nontrivial zero on the critical line.':''}</small>`}
+  if(Math.abs(s[0]-.5)<1e-9){zExtend(s[1]+3);const k=zPassed(s[1]),nx=ZEt.zeros.find(z=>z>s[1]+1e-9);h+=`<br><small>Zeros passed on the way up from t = 0: ${k}${nx?`; the next is at t ≈ ${nx.toFixed(3)}`:''}.${s[1]>=ZMAXT-1e-9?` The walk stops at t = ${ZMAXT}, the edge of what this viewer evaluates.`:''}</small>`}
+  R.innerHTML=h}
 
 /* ---- plane-warp animation: s slides to f(s) along a straight line ---- */
-const WP={mode:null,lines:null,T:0,play:false,last:0,saved:null,raf:0},WA=4.5;
-const warpLen=M=>M==='series'?.5+WA+.6+3.6:.5+WA+.2;
-function warpPlay(on){WP.play=on;WP.last=performance.now();$('#z-wplay').textContent=on?'Pause':'Play';if(on)reqZ()}
+const WP={mode:null,lines:null,T:0,play:false,saved:null,sel:'full',lens:'series'},WA=4.5;
+const warpLen=M=>M==='series'?.5+WA+.6+3.6:M==='sums'?.4+5+.8+4+.4:.5+WA+.2;
+function warpPlay(on){WP.play=on;$('#z-wplay').textContent=on?'Pause':'Play';if(on)reqZ()}
 const WCOL=x=>x<0?'#7d97ff':x<1?'#e9f1ff':x<3?'#ff7f5e':'#f4d345';
 function warpLines(f){const L=[],X0=-5,X1=7,Y=3,h=.25,ds=.025,FMAX=60;
   const pt=(x,y)=>{const v=f(x,y);return{s:[x,y],f:v&&fin(v[0])&&fin(v[1])&&Math.hypot(v[0],v[1])<FMAX?v:null}};
@@ -2482,8 +2575,7 @@ function zSupText(g,t,x,y,F){for(const[s,u]of zSupParts(t)){g.font=`italic ${u?M
 function drawWarp(g,st,V){g.clearRect(0,0,st.w,st.h);g.fillStyle='rgba(4,5,7,.94)';g.fillRect(0,0,st.w,st.h);
   lattice(g,st,V,{grid:'rgba(120,200,230,.14)',axis:'rgba(255,255,255,.5)',fs:13});
   const M=WP.mode,A=WA,L=warpLen(M);let u1,rev=null,label;
-  if(WP.play){const now=performance.now();WP.T+=Math.min(.5,Math.max(0,(now-WP.last)/1000));WP.last=now;if(WP.T>=L){WP.T=L;warpPlay(false)}}
-  WP.T=Math.min(L,Math.max(0,fin(WP.T)?WP.T:0));const T=WP.T;if(ZSCR)ZSCR.set(T/L,true);
+  WP.T=Math.min(L,Math.max(0,fin(WP.T)?WP.T:0));const T=WP.T;ZSCR.set(T/L,true);
   if(M==='series'){u1=ease(Math.min(1,Math.max(0,(T-.5)/A)));const v=Math.min(1,Math.max(0,(T-.5-A-.6)/3.5));rev=1-(1+5)*ease(v);label=T<.5+A+.6?(st.w<520?'Re s > 1: Σ n^{−s} converges':'Re s > 1: the sum Σ n^{−s} converges here'):(st.w<520?'continuation fills the rest':'analytic continuation fills in the rest')}
   else{u1=ease(Math.min(1,Math.max(0,(T-.5)/A)));label=M==='sq'?'warm-up: s ↦ s^{2}':'s ↦ ζ(s)'}
   const P=z=>c2p(V,st,z);g.lineCap='round';
@@ -2494,35 +2586,195 @@ function drawWarp(g,st,V){g.clearRect(0,0,st.w,st.h);g.fillStyle='rgba(4,5,7,.94
       const z=u>0?[(1-u)*q.s[0]+u*q.f[0],(1-u)*q.s[1]+u*q.f[1]]:q.s,S=P(z),c=WCOL(x);
       if(prev&&Math.hypot(S[0]-prev[0],S[1]-prev[1])<st.w*.35){if(c!==pc){g.strokeStyle=c;pc=c}g.beginPath();g.moveTo(prev[0],prev[1]);g.lineTo(S[0],S[1]);g.stroke()}
       prev=S}}
-  const sm=st.w<520,F=sm?16:20,lg=M==='sq'?[]:sm?['blue: Re s < 0 · white: 0 to 1','red: 1 to 3 · yellow: over 3']:['blue Re s < 0 · white 0 to 1 · red 1 to 3 · yellow over 3'];g.globalAlpha=1;g.textAlign='left';
-  g.font=`${sm?12:14}px Inter,sans-serif`;let bw=0;for(const t of lg)bw=Math.max(bw,g.measureText(t).width);g.font=`italic ${F}px ${SER}`;bw=Math.max(bw,zSupW(g,label,F))+24;
-  g.fillStyle='rgba(4,5,7,.86)';g.fillRect(0,0,Math.min(st.w,bw),(sm?30:36)+lg.length*(sm?15:18)+(lg.length?4:0));
-  g.fillStyle='#fff';zSupText(g,label,12,sm?22:28,F);
-  g.font=`${sm?12:14}px Inter,sans-serif`;g.fillStyle=C.dim;lg.forEach((t,i)=>g.fillText(t,12,(sm?40:50)+i*15))
-  if(WP.play&&!WP.raf)WP.raf=requestAnimationFrame(()=>{WP.raf=0;reqZ()})}
-function warpStart(mode){stopWarpAnim();if(ZEt.play){ZEt.play=false;$('#z-play').textContent='Play t'}
+  const sm=st.w<520,F=sm?16:20;g.globalAlpha=1;
+  zLabelBox(g,[label,...(M==='sq'?[]:sm?['blue: Re s < 0 · white: 0 to 1','red: 1 to 3 · yellow: over 3']:['blue Re s < 0 · white 0 to 1 · red 1 to 3 · yellow over 3'])],F,sm)}
+/* ---- the colors version of analytic continuation: the plane colored by a partial sum S_N(s) = 1 + 2^-s + ... + N^-s as N grows,
+   then the continued ζ taking over from Re s = 1 leftward ---- */
+const ZNMAX=200;
+function sumsAt(T){const a=Math.min(1,Math.max(0,(T-.4)/5)),N=Math.pow(ZNMAX,a),v=Math.min(1,Math.max(0,(T-6.2)/4)),V=ZEt.V,left=V.cx-V.s*(ZEo.w&&ZEo.h?ZEo.w/ZEo.h:1.4)-.5;
+  return{N,phase:T<6.2?'sum':'cont',v,front:T<6.2?1e9:1-(1-left)*ease(v)}}
+function pSum(re,im,N){let a=0,b=0;for(let n=1;n<=N;n++){const l=Math.log(n),m=Math.exp(-re*l);a+=m*Math.cos(-im*l);b+=m*Math.sin(-im*l)}return[a,b]}
+function drawSums(g,st,V,sp){g.clearRect(0,0,st.w,st.h);ZSCR.set(WP.T/warpLen('sums'),true);lattice(g,st,V,{grid:'rgba(255,255,255,.08)',axis:'rgba(255,255,255,.45)',fs:13});
+  const P=z=>c2p(V,st,z),l1=P([1,0]),sm=st.w<520,Nf=Math.floor(sp.N);
+  g.strokeStyle=C.yellow;g.lineWidth=2;g.setLineDash([7,5]);g.beginPath();g.moveTo(l1[0],0);g.lineTo(l1[0],st.h);g.stroke();g.setLineDash([]);
+  {const ly=sm?96:110;g.font=`italic ${sm?13:15}px ${SER}`;g.textAlign='left';g.save();g.lineWidth=4;g.strokeStyle='rgba(8,9,11,.85)';g.strokeText('Re s = 1',l1[0]+6,ly);g.restore();g.fillStyle=C.yellow;g.fillText('Re s = 1',l1[0]+6,ly)}
+  g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(l1[0],l1[1],6,0,7);g.stroke();
+  if(sp.phase==='cont'&&sp.front<1){const f=P([sp.front,0]);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;g.beginPath();g.moveTo(f[0],0);g.lineTo(f[0],st.h);g.stroke();
+    g.fillStyle=C.teal;for(let k=-2;k>=-60;k-=2){if(k<sp.front)break;const q=P([k,0]);g.beginPath();g.arc(q[0],q[1],3.5,0,7);g.fill()}}
+  const lines=sp.phase==='sum'?[`N = ${Nf}: 1 + 2^{−s} + … + ${Nf}^{−s}`,...(sm?['right of Re s = 1: settles onto ζ(s)','left of it: never settles']:['right of Re s = 1 the colors settle onto ζ(s); left of it they never do'])]
+    :['analytic continuation: ζ(s) fills in',...(sm?['white line: ζ to its right,',`the N = ${ZNMAX} sum to its left`]:[`ζ(s) right of the white line, the sum with N = ${ZNMAX} still left of it`])];
+  zLabelBox(g,lines,sm?16:20,sm)}
+function sumsRead(){const sp=sumsAt(WP.T),N=Math.max(1,Math.floor(sp.N)),a=pSum(2,0,N)[0],b=N*(N+1)/2;
+  let h=`N = ${N} term${N>1?'s':''}. At s = 2 the partial sum is ${a.toFixed(6)}, closing in on ζ(2) = π²/6 = ${(Math.PI**2/6).toFixed(6)}. At s = −1 it is 1 + 2 + … + ${N} = ${b}, which never settles, yet ζ(−1) = −1/12.`;
+  if(sp.phase==='cont')h+=`<br><small>${sp.front<1?`The continued ζ now reaches Re s = ${zNum(sp.front,2)}.`:'The continued ζ is about to take over from the line.'} It agrees with the sum wherever the sum converges and is the only smooth way to carry on past it.</small>`;
+  else h+='<br><small>Right of the yellow line every color settles; left of it the terms n<sup>−s</sup> grow, and the colors churn forever.</small>';return h}
+function warpStart(mode,auto){if(ZEt.play)zPlay(false);
   const f=mode==='sq'?(x,y)=>[x*x-y*y,2*x*y]:(x,y)=>{const r=zetaJ(x,y);return r&&r.v?r.v:null};
-  WP.lines=warpLines(f);if(!WP.mode)WP.saved={...ZEt.V};const stg=$('#zgl').closest('.stage'),zp=$('#zgl').closest('.pane');if(zp.classList.contains('mini'))stg.querySelectorAll(':scope>.pane').forEach(q=>{q.classList.toggle('full');q.classList.toggle('mini')});stg.classList.add('warping');
-  $('#z-cap').textContent=mode==='sq'?'each grid point s slides to s²':'each grid point s slides to ζ(s)';Object.assign(ZEt.V,cview(1,0,mode==='sq'?6:4.2));WP.mode=mode;WP.T=0;$('#z-warp-off').hidden=false;$('#z-scrub').hidden=false;warpPlay(true);reqZ()}
-function stopWarpAnim(){if(WP.raf){cancelAnimationFrame(WP.raf);WP.raf=0}}
-function warpOff(){stopWarpAnim();if(WP.saved)Object.assign(ZEt.V,WP.saved);WP.mode=null;WP.lines=null;WP.saved=null;WP.play=false;$('#z-warp-off').hidden=true;$('#z-scrub').hidden=true;$('#zgl').closest('.stage').classList.remove('warping');$('#z-cap').innerHTML='ζ(s) colored by argument<span class="cs">; drag or tap to move s</span>';reqZ()}
+  WP.lines=mode==='sums'?null:warpLines(f);if(!WP.mode)WP.saved={...ZEt.V};const stg=$('#zgl').closest('.stage'),zp=$('#zgl').closest('.pane');if(zp.classList.contains('mini'))stg.querySelectorAll(':scope>.pane').forEach(q=>{q.classList.toggle('full');q.classList.toggle('mini')});stg.classList.add('warping');
+  $('#z-cap').textContent=mode==='sq'?'each grid point s slides to s²':mode==='sums'?'the plane colored by a partial sum, then by ζ(s)':'each grid point s slides to ζ(s)';Object.assign(ZEt.V,cview(1,0,mode==='sq'?6:4.2));WP.mode=mode;
+  $('#z-wnote').innerHTML=ZWNOTE[mode];$('#z-scrub').hidden=false;
+  /* opening the view plays by itself, except under reduced motion, where it shows the finished picture and waits for Play */
+  if(auto&&reduce){WP.T=warpLen(mode);warpPlay(false)}else{WP.T=0;warpPlay(true)}reqZ()}
+function warpOff(){WP.mode=null;WP.lines=null;WP.play=false;if(WP.saved)Object.assign(ZEt.V,WP.saved);WP.saved=null;$('#z-scrub').hidden=true;$('#zgl').closest('.stage').classList.remove('warping');reqZ()}
+const ZWNOTE={full:'Every point s of the grid slides in a straight line to ζ(s). The colors say where a line started: blue Re s &lt; 0, white 0 to 1, red 1 to 3, yellow beyond. Grab the Transition slider under the picture to scrub.',
+  series:'The sum 1 + 2<sup>−s</sup> + 3<sup>−s</sup> + … only makes sense where Re s &gt; 1, so that half of the grid moves first. Then the analytic continuation grows ζ into the rest of the plane: the one smooth way to carry it on.',
+  sums:'The plane colored by the partial sum 1 + 2<sup>−s</sup> + … + N<sup>−s</sup> as N grows. Right of the yellow line Re s = 1 the colors settle onto ζ; left of it they never do. Then the continued ζ takes over from the line leftward.',
+  sq:'Warm-up: every point s slides to s². When it lands, grid lines still cross at right angles (except at 0): the mark of a conformal map.'};
+const zWarpMode=()=>WP.sel==='cont'?WP.lens:WP.sel;
+function zWarpSel(w,l){if(!['full','cont','sq'].includes(w))return false;if(l){if(!['series','sums'].includes(l))return false;WP.lens=l}WP.sel=w;
+  for(const b of $('#z-warp').children)b.classList.toggle('on',b.dataset.w===w);for(const b of $('#z-lens').children)b.classList.toggle('on',b.dataset.l===WP.lens);$('#z-c-cont').hidden=w!=='cont';
+  if(ZEt.view==='warp')warpStart(zWarpMode());return true}
 const ZSCR=slider($('#z-scrub-sl'),{id:'z-scrub-r',label:'Transition',min:0,max:1,step:.001,value:0,fmt:v=>Math.round(v*100)+'%',on:v=>{if(!WP.mode)return;if(WP.play)warpPlay(false);WP.T=v*warpLen(WP.mode);reqZ()}});
 ZSCR.el.addEventListener('pointerdown',()=>{if(WP.play)warpPlay(false)});
 $('#z-wplay').onclick=()=>{if(!WP.mode)return;if(!WP.play&&WP.T>=warpLen(WP.mode)-1e-6)WP.T=0;warpPlay(!WP.play)};
-$('#z-warp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w==='off')warpOff();else warpStart(b.dataset.w)});
+$('#z-warp').addEventListener('click',e=>{const b=e.target.closest('button');if(b)zWarpSel(b.dataset.w)});
+$('#z-lens').addEventListener('click',e=>{const b=e.target.closest('button');if(b)zWarpSel('cont',b.dataset.l)});
+
+/* ---- the Gamma landscape (drawn on the same WebGL2 context as the zeta coloring, with a 2D overlay for labels) ---- */
+const GDEF={yaw:-.42,pitch:.52,roll:0,zoom:1,T:[0,0,.14]};
+const G={...GDEF,T:GDEF.T.slice(),spin:!reduce,drag:false,hover:null,H:null,gl:null,fb:null};
+function gMesh(){if(G.H)return G.H;const nx=GNX+1,ny=GNY+1,H=new Float32Array(nx*ny);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)H[j*nx+i]=gHeight(GX0+i*GSTEP,-GY+j*GSTEP);return G.H=H}
+/* height of the surface (world units) at world X, Y, bilinear between mesh points; null off the mesh */
+function gZ(X,Y){const H=gMesh(),nx=GNX+1,u=(X*GSC+GXC-GX0)/GSTEP,v=(Y*GSC+GY)/GSTEP;if(!(u>=0&&u<=GNX&&v>=0&&v<=GNY))return null;
+  const i=Math.min(GNX-1,Math.floor(u)),j=Math.min(GNY-1,Math.floor(v)),fu=u-i,fv=v-j,o=j*nx+i;return GKZ*((H[o]*(1-fu)+H[o+1]*fu)*(1-fv)+(H[o+nx]*(1-fu)+H[o+nx+1]*fu)*fv)}
+function gGL(gl){if(G.gl)return G.gl;const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS_G));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS_G));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+  const H=gMesh(),nx=GNX+1,ny=GNY+1,V=new Float32Array(nx*ny*6),dX=GSTEP/GSC;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const o=j*nx+i,hx=(H[j*nx+Math.min(GNX,i+1)]-H[j*nx+Math.max(0,i-1)])*GKZ/((Math.min(GNX,i+1)-Math.max(0,i-1))*dX),hy=(H[Math.min(GNY,j+1)*nx+i]-H[Math.max(0,j-1)*nx+i])*GKZ/((Math.min(GNY,j+1)-Math.max(0,j-1))*dX),nl=Math.hypot(hx,hy,1);
+    V.set([(GX0+i*GSTEP-GXC)/GSC,(-GY+j*GSTEP)/GSC,H[o],-hx/nl,-hy/nl,1/nl],o*6)}
+  const I=new Uint16Array(GNX*GNY*6);let k=0;for(let j=0;j<GNY;j++)for(let i=0;i<GNX;i++){const o=j*nx+i;I.set([o,o+1,o+nx+1,o,o+nx+1,o+nx],k);k+=6}
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,V,gl.STATIC_DRAW);
+  const la=gl.getAttribLocation(p,'a'),ln=gl.getAttribLocation(p,'nrm');gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,3,gl.FLOAT,false,24,0);if(ln>=0){gl.enableVertexAttribArray(ln);gl.vertexAttribPointer(ln,3,gl.FLOAT,false,24,12)}
+  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);gl.bindVertexArray(null);
+  const U={};return G.gl={p,vao,n:I.length,u:q=>U[q]!==undefined?U[q]:(U[q]=gl.getUniformLocation(p,q))}}
+/* a multisampled framebuffer, so the mesh edges are smooth (the context itself has no antialiasing); null if the GPU will not make one */
+function gFbo(gl,w,h){const F=G.fb;if(F&&F.w===w&&F.h===h)return F.ok?F:null;if(F){gl.deleteFramebuffer(F.fb);gl.deleteRenderbuffer(F.c);gl.deleteRenderbuffer(F.d)}
+  const fb=gl.createFramebuffer(),c=gl.createRenderbuffer(),d=gl.createRenderbuffer(),ns=Math.min(4,gl.getParameter(gl.MAX_SAMPLES)||0);let ok=false;
+  try{gl.bindRenderbuffer(gl.RENDERBUFFER,c);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,ns,gl.RGBA8,w,h);gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,ns,gl.DEPTH_COMPONENT24,w,h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,c);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);
+    ok=ns>0&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE}catch(e){ok=false}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);G.fb={fb,c,d,w,h,ok};return ok?G.fb:null}
+/* the camera: yaw about the vertical, pitch (0 = level, π/2 = straight down), roll about the line of sight; T is the point it orbits */
+function gRot(){const cy=Math.cos(G.yaw),sy=Math.sin(G.yaw),cp=Math.cos(G.pitch),sp=Math.sin(G.pitch),cr=Math.cos(G.roll),sr=Math.sin(G.roll);
+  const f=(X,Y,Z)=>{const x1=X*cy-Y*sy,y1=X*sy+Y*cy,dep=y1*cp-Z*sp,up=y1*sp+Z*cp;return[x1*cr-up*sr,x1*sr+up*cr,dep]};return{f,c:[f(1,0,0),f(0,1,0),f(0,0,1)]}}
+/* layout in CSS px of the drawing: center (cx, cy) and focal scale F; a wide main view leaves room for the inset on the right */
+function gCam(st){const W=st.w,H=st.h,full=!!st.cv.closest('.pane.full'),stg=st.cv.closest('.stage'),mp=full&&stg?stg.querySelector(':scope>.pane.mini'):null,mr=mp&&mp.offsetParent?mp.getBoundingClientRect():null;
+  let cx=W/2,cy=H*.54,S=Math.min(W/2.5,H/1.6);if(mr&&W/H>1.15){const av=W-mr.width-20;cx=av*.53;cy=H*.6;S=Math.min(av/2.25,H/1.55)}else if(mr){cy=H*.43;S=Math.min(W/2.75,H/2.1)}
+  if(!full){S=Math.min(W,H)/2.4;cy=H*.56}
+  const R=gRot(),F=S*GD*G.zoom;return{W,H,cx,cy,F,R,T:G.T,
+    P:(X,Y,Z)=>{const v=R.f(X-G.T[0],Y-G.T[1],Z-G.T[2]),d=GD+v[2];return[cx+F*v[0]/d,cy-F*v[1]/d,d]}}}
+/* the surface point under a screen point: march the ray from near to far, then bisect */
+function gPick(cam,px,py){const ux=(px-cam.cx)/cam.F,uy=-(py-cam.cy)/cam.F,c=cam.R.c,T=cam.T;
+  const at=d=>{const v=[ux*d,uy*d,d-GD],w=[T[0]+v[0]*c[0][0]+v[1]*c[0][1]+v[2]*c[0][2],T[1]+v[0]*c[1][0]+v[1]*c[1][1]+v[2]*c[1][2],T[2]+v[0]*c[2][0]+v[1]*c[2][1]+v[2]*c[2][2]],z=gZ(w[0],w[1]);return{w,f:z===null?1:w[2]-z}};
+  let a=GD-3.5,pa=at(a);for(let k=1;k<=700;k++){const b=GD-3.5+k*.01,pb=at(b);if(pa.f>0&&pb.f<=0){let lo=a,hi=b;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(at(m).f>0)lo=m;else hi=m}const q=at(hi);return{X:q.w[0],Y:q.w[1],Z:q.w[2],d:hi,x:q.w[0]*GSC+GXC,y:q.w[1]*GSC}}a=b;pa=pb}return null}
+function gVisible(cam,X,Y,Z){const p=cam.P(X,Y,Z),h=gPick(cam,p[0],p[1]);return!h||h.d>=p[2]-.03}
+function gDraw(){const st=ZG3,cam=st.w?gCam(st):null;
+  if(!ZEg.fail&&ZEg.w&&!ZEg.lost&&cam){const gl=ZEg.gl,cw=ZEg.cv.width,ch=ZEg.cv.height;let M;try{M=gGL(gl)}catch(e){console.error(e);ZEg.fail=true}
+    if(M){const fb=gFbo(gl,cw,ch);gl.bindFramebuffer(gl.FRAMEBUFFER,fb?fb.fb:null);gl.viewport(0,0,cw,ch);gl.clearColor(.03,.035,.05,1);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(M.p);const c=cam.R.c,W=cam.W,H=cam.H;gl.uniformMatrix3fv(M.u('uR'),false,[...c[0],...c[1],...c[2]]);gl.uniform3f(M.u('uT'),...G.T);
+      gl.uniform4f(M.u('uP'),2*cam.F/W,2*cam.F/H,(2*cam.cx-W)/W,(H-2*cam.cy)/H);gl.bindVertexArray(M.vao);gl.drawElements(gl.TRIANGLES,M.n,gl.UNSIGNED_SHORT,0);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
+      if(fb){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fb.fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,cw,ch,0,0,cw,ch,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}}}
+  if(cam)gOverlay(st,cam);if(ZEc.w)gInset()}
+function gOverlay(st,cam){const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<420,mini=!st.cv.closest('.pane.full'),fs=sm?12:14;g.clearRect(0,0,W,H);
+  if(ZEg.fail){const m='The landscape needs WebGL2, which this browser did not provide.';g.font=`italic ${sm?14:17}px ${SER}`;g.fillStyle=C.ink;g.textAlign='center';g.fillText(m,W/2,H*.4,W-28);return}
+  const halo=(t,x,y,col,al)=>{g.textAlign=al||'center';g.save();g.lineWidth=4;g.lineJoin='round';g.strokeStyle='rgba(6,7,9,.9)';g.strokeText(t,x,y);g.restore();g.fillStyle=col;g.fillText(t,x,y)};
+  const wX=x=>(x-GXC)/GSC,wY=y=>y/GSC;
+  if(!mini){g.font=`italic ${fs}px ${SER}`;
+    /* the poles: a number above each clipped spike */
+    for(let n=0;n<=4;n++){const Z=GKZ*GCAP,X=wX(-n);if(!gVisible(cam,X,0,Z-.004))continue;const p=cam.P(X,0,Z);halo(n?'−'+n:'0',p[0],p[1]-7,'#fff')}
+    /* Γ(n) = (n − 1)! along the real line */
+    for(let n=1;n<=5;n++){const Z=gZ(wX(n),0)+.004,X=wX(n);if(!gVisible(cam,X,0,Z))continue;const p=cam.P(X,0,Z),v=[1,1,2,6,24][n-1];g.fillStyle='#fff';g.beginPath();g.arc(p[0],p[1],3,0,7);g.fill();
+      const t=n<5?String(v):`Γ(5) = ${v}`;g.font=`italic ${fs}px ${SER}`;const right=p[0]+10+g.measureText(t).width>W-6;halo(t,right?p[0]-6:p[0]+6,p[1]-7,C.yellow,right?'right':'left')}
+    /* axis names just past the edges of the mesh */
+    g.font=`italic ${fs+1}px ${SER}`;const ax=(X,Y,t)=>{const p=cam.P(X,Y,0);if(p[0]>8&&p[0]<W-8&&p[1]>8&&p[1]<H-8)halo(t,p[0],p[1]+5,'rgba(255,255,255,.85)')};
+    ax(wX(GX1+.5),0,'Re z →');
+    g.font=`italic ${fs}px ${SER}`;halo(sm?'height log(1 + |Γ|), capped at |Γ| = 50':'height = log(1 + |Γ(z)|), spikes capped at |Γ| = 50',10,fs+8,'rgba(255,255,255,.8)','left');halo('yellow: Γ(n) = (n − 1)!',10,2*fs+12,C.yellow,'left')}
+  if(G.hover){const h=G.hover,p=cam.P(wX(h.x),wY(h.y),gZ(wX(h.x),wY(h.y))||0);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(p[0],p[1],mini?5:7,0,7);g.stroke();g.fillStyle=PINK;g.beginPath();g.arc(p[0],p[1],2.5,0,7);g.fill()}}
+/* the inset: Γ(x) for real x, the familiar graph, with the hovered point's real part marked */
+function gInset(){const st=ZEc,g=st.ctx,W=st.w,H=st.h,mini=!!st.cv.closest('.mini'),fs=mini?10:13,x0=-4.7,x1=5.3,y0=-6,y1=8,X=x=>(x-x0)/(x1-x0)*W,Y=y=>H-(y-y0)/(y1-y0)*H;
+  g.fillStyle='#07080a';g.fillRect(0,0,W,H);g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.08)';g.beginPath();for(let x=-4;x<=5;x++){g.moveTo(X(x),0);g.lineTo(X(x),H)}for(let y=-6;y<=8;y+=2){g.moveTo(0,Y(y));g.lineTo(W,Y(y))}g.stroke();
+  g.strokeStyle='rgba(255,255,255,.45)';g.beginPath();g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.moveTo(X(0),0);g.lineTo(X(0),H);g.stroke();
+  g.setLineDash([4,4]);g.strokeStyle='rgba(255,255,255,.22)';g.beginPath();for(let n=0;n<=4;n++){g.moveTo(X(-n),0);g.lineTo(X(-n),H)}g.stroke();g.setLineDash([]);
+  g.strokeStyle=C.blue;g.lineWidth=mini?1.6:2;g.beginPath();let pen=false;for(let i=0;i<=W*2;i++){const x=x0+(x1-x0)*i/(W*2),r=gammaJ(x,0),y=r.v?r.v[0]:NaN;
+    if(!fin(y)||y>y1+2||y<y0-2||(x<0.02&&Math.abs(x-Math.round(x))<.004)){pen=false;continue}const px=X(x),py=Y(y);if(pen)g.lineTo(px,py);else g.moveTo(px,py);pen=true}g.stroke();
+  g.fillStyle=C.yellow;for(let n=1;n<=4;n++){g.beginPath();g.arc(X(n),Y([1,1,2,6][n-1]),mini?2.5:3.5,0,7);g.fill()}
+  g.font=`italic ${fs}px ${SER}`;g.fillStyle=C.yellow;g.textAlign='center';g.fillText('24 ↑',X(5),12+fs);
+  if(!mini){g.fillStyle='rgba(255,255,255,.6)';g.textAlign='center';for(let x=-4;x<=5;x++)if(x)g.fillText(x<0?'−'+(-x):String(x),X(x),Y(0)+fs+3);g.textAlign='left';for(const y of[-4,4,8])g.fillText(y<0?'−'+(-y):String(y),X(0)+4,Y(y)+4);
+    g.fillStyle=C.dim;g.fillText('Γ(x) on the real line; dashed lines are the poles',10,H-10)}
+  if(G.hover){const hx=G.hover.x;g.strokeStyle=PINK;g.lineWidth=1.4;g.beginPath();g.moveTo(X(hx),0);g.lineTo(X(hx),H);g.stroke();const r=gammaJ(hx,0);if(r.v&&r.v[0]>y0&&r.v[0]<y1){g.fillStyle=PINK;g.beginPath();g.arc(X(hx),Y(r.v[0]),4,0,7);g.fill()}}}
+function gRead(){const g5=gammaJ(5,0).v,gh=gammaJ(.5,0).v,xi='<small>The tie to ζ: the completed zeta ξ(s) = ½ s(s − 1) π<sup>−s/2</sup> Γ(s/2) ζ(s) obeys ξ(s) = ξ(1 − s), a mirror across Re s = ½.</small>';
+  const h=G.hover;if(!h)return`Γ(5) = 4! = ${zNum(g5[0],6)}, Γ(½) = √π ≈ ${zNum(gh[0],6)}<br><small>Hover or tap the landscape to read Γ(z) there.</small><br>${xi}`;
+  const z=[h.x,h.y],r=gammaJ(h.x,h.y);let s=`z = ${fzN(z)}<br>`;
+  if(r.pole)s+=`Γ has a pole at z = ${r.n?'−'+r.n:'0'}.`;else if(r.out)s+='Outside the range this viewer evaluates.';
+  else{const m=Math.hypot(...r.v),n=Math.round(-h.x),near=h.x<.5&&n>=0&&Math.hypot(h.x+n,h.y)<.12;s+=`Γ(z) = ${fzN(r.v)}<br><small>|Γ(z)| = ${zNum(m)}, arg Γ(z) = ${zNum(Math.atan2(r.v[1],r.v[0]),3)} rad${m>50?'; the spike is cut off at |Γ| = 50':''}${near?`. Next to the pole at ${n?'−'+n:'0'}, where Γ(z) ≈ ${n?`${n%2?'−':''}1/(${n}! (z + ${n}))`:'1/z'}`:''}.</small>`}
+  return s+'<br>'+xi}
+function gPan(dx,dy,cam){const c=cam.R.c,k=GD/cam.F,v=[-dx*k,dy*k,0];for(let i=0;i<3;i++)G.T[i]+=v[0]*c[i][0]+v[1]*c[i][1]+v[2]*c[i][2];
+  G.T=[Math.max(-1.3,Math.min(1.3,G.T[0])),Math.max(-1,Math.min(1,G.T[1])),Math.max(-.5,Math.min(1,G.T[2]))]}
+function gZoom(k,px,py){const cam=gCam(ZG3),z0=G.zoom;G.zoom=Math.max(.4,Math.min(6,G.zoom*k));const kk=G.zoom/z0;if(kk!==1&&fin(px)){const c2=gCam(ZG3);gPan((px-cam.cx)*(1-kk),(py-cam.cy)*(1-kk),c2)}reqZ()}
+function gHoverAt(px,py){const h=gPick(gCam(ZG3),px,py);G.hover=h?{x:h.x,y:h.y}:G.hover;reqZ();return!!h}
+const sGr=slider($('#g-slid'),{id:'g-roll',label:'Roll',min:-180,max:180,step:1,value:0,fmt:v=>Math.round(v)+'°',on:v=>{G.roll=v*Math.PI/180;reqZ()}});
+const gSyncRoll=()=>{let d=G.roll*180/Math.PI;d=((d+180)%360+360)%360-180;sGr.set(d,true)};
+function gSpin(on){G.spin=on;$('#g-spin').textContent=on?'Pause spin':'Spin'}
+$('#g-spin').onclick=()=>gSpin(!G.spin);
+$('#g-reset').onclick=()=>{Object.assign(G,{...GDEF,T:GDEF.T.slice()});gSyncRoll();reqZ()};
+{const cv=ZG3.cv,pts=new Map();let mode=null,last=null,two=null,moved=0;
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  const twoOf=()=>{const[a,b]=[...pts.values()];return{d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),a:Math.atan2(b[1]-a[1],b[0]-a[0]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}};
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=pos(ZG3,e);pts.set(e.pointerId,p);G.drag=true;
+    if(pts.size===2){two=twoOf();mode='two';moved+=99;return}moved=0;last=p;mode=e.button===2||e.shiftKey?'pan':e.altKey||e.ctrlKey||e.metaKey?'roll':'orbit'});
+  cv.addEventListener('pointermove',e=>{const p=pos(ZG3,e);if(!pts.has(e.pointerId)){if(e.pointerType==='mouse')gHoverAt(p[0],p[1]);return}pts.set(e.pointerId,p);
+    if(mode==='two'&&pts.size===2){const n=twoOf(),cam=gCam(ZG3);G.zoom=Math.max(.4,Math.min(6,G.zoom*n.d/two.d));G.roll-=n.a-two.a;gPan(n.m[0]-two.m[0],n.m[1]-two.m[1],cam);two=n;gSyncRoll();reqZ();return}
+    if(!last)return;const dx=p[0]-last[0],dy=p[1]-last[1];last=p;moved+=Math.abs(dx)+Math.abs(dy);
+    if(mode==='pan')gPan(dx,dy,gCam(ZG3));else if(mode==='roll'){G.roll+=dx*.01;gSyncRoll()}else{G.yaw+=dx*.01;G.pitch=Math.max(.06,Math.min(1.52,G.pitch+dy*.01))}reqZ()});
+  const up=e=>{if(!pts.has(e.pointerId))return;const p=pos(ZG3,e);pts.delete(e.pointerId);two=null;
+    if(!pts.size){if(moved<6)gHoverAt(p[0],p[1]);G.drag=false;mode=null;last=null}else{mode='orbit';last=[...pts.values()][0]}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();const p=pos(ZG3,e);gZoom(Math.pow(.999,e.deltaY),p[0],p[1])},{passive:false})}
+
+/* ---- the three views ---- */
+const ZHELP={walk:'s = ½ + it climbs the critical line from t = 0. The big picture is ζ(s) colored by direction (hue), with bands where its size doubles; the dashed yellow line is Re s = ½ and the shaded band the critical strip. The inset draws ζ(½ + it) as t grows: every pass through the origin is a zero.',
+  warp:'Watch the complex plane itself move under ζ: each point s of a grid slides to ζ(s). Analytic continuation shows how ζ gets past the line Re s = 1, where its defining sum stops working.',
+  gamma:'Γ(z), the factorial carried over to complex numbers, as a landscape: height is |Γ(z)|, color is arg Γ(z), in the same palette as ζ. The poles at 0, −1, −2, … are the spikes; along the real line it climbs through Γ(n) = (n − 1)!.'};
+const ZCAP={walk:'ζ(s) colored by argument<span class="cs">; drag or tap to move s</span>',gamma:'|Γ(z)| as height, colored by arg Γ(z)<span class="cs">; drag to orbit</span>'};
+const ZICAP={walk:['ζ(½ + it): drag along the curve to pick t','ζ(½ + it)'],gamma:['Γ(x) for real x','Γ(x) on the real line']};
+function zSetView(v,auto){if(!ZVIEWS.includes(v))return false;const prev=ZEt.view;ZEt.view=v;for(const b of $('#z-view').children)b.classList.toggle('on',b.dataset.v===v);
+  for(const k of ZVIEWS)$('#z-c-'+k).hidden=k!==v;document.querySelectorAll('#zeta .zpv').forEach(e=>e.hidden=e.dataset.v!==v);$('#z-help').innerHTML=ZHELP[v];
+  if(v!=='walk'&&ZEt.play)zPlay(false);if(prev==='warp'&&v!=='warp')warpOff();
+  ZEo.cv.hidden=v==='gamma';ZG3.cv.hidden=v!=='gamma';if(ZCAP[v])$('#z-cap').innerHTML=ZCAP[v];if(ZICAP[v]){$('#z-icapf').textContent=ZICAP[v][0];$('#z-icapm').textContent=ZICAP[v][1]}
+  if(v==='warp')warpStart(zWarpMode(),auto);
+  if(v==='gamma'&&prev!=='gamma'){gSpin(auto?!reduce:G.spin);G.hover=null}
+  reqZ();return true}
+$('#z-view').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.v!==ZEt.view)zSetView(b.dataset.v,true)});
 const reqZ=raf(()=>{drawZeta();readZ()});
 /* move s anywhere; near the critical line it snaps on and the t slider follows, off it the slider says so */
-function zMoveS(z){ZEt.s=[z[0],z[1]];const on=Math.abs(z[0]-.5)<ZEt.V.s*.02&&z[1]>=0&&z[1]<=ZEt.T;if(on)ZEt.s[0]=.5;sZt.set(Math.max(0,Math.min(ZEt.T,z[1])),true);if(!on)sZt.el.parentNode.querySelector('b').textContent='s is off the line';reqZ()}
-panZoom(ZEo,ZEt.V,reqZ,{minS:.02,maxS:120,hit:p=>{const q=c2p(ZEt.V,ZEo,ZEt.s);return Math.hypot(q[0]-p[0],q[1]-p[1])<16?zMoveS:null},tap:zMoveS});
-{let dn=false;const pick=e=>{const[x,y]=pos(ZEc,e),pts=zCurve();let bi=-1,bd=Infinity;for(let i=0;i<pts.length;i++){const A=c2p(ZEt.CV,ZEc,[pts[i][1],pts[i][2]]),d=Math.hypot(A[0]-x,A[1]-y)+(Math.abs(pts[i][0]-ZEt.s[1])>4?6:0);if(d<bd){bd=d;bi=i}}if(bi>=0)setT(pts[bi][0])};
-  ZEc.cv.addEventListener('pointerdown',e=>{dn=true;ZEc.cv.setPointerCapture(e.pointerId);ZEt.play=false;$('#z-play').textContent='Play t';pick(e)});ZEc.cv.addEventListener('pointermove',e=>{if(dn)pick(e)});const up=()=>dn=false;ZEc.cv.addEventListener('pointerup',up);ZEc.cv.addEventListener('pointercancel',up)}
-ZEROS.forEach((t,i)=>{const b=document.createElement('button');b.textContent=`ρ${String(i+1).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])} ≈ ½ + ${t.toFixed(2)}i`;b.onclick=()=>{ZEt.play=false;$('#z-play').textContent='Play t';if(t>ZEt.T){ZEt.T=Math.ceil(t+2);sZT.set(ZEt.T,true);ZEt.curve=null;sZt.el.max=ZEt.T}setT(t);Object.assign(ZEt.V,{cx:.5,cy:t});reqZ()};$('#z-zeros').appendChild(b)});
-$('#z-play').onclick=e=>{if(WP.mode)warpOff();ZEt.play=!ZEt.play;e.currentTarget.textContent=ZEt.play?'Pause':'Play t';if(ZEt.play&&Math.abs(ZEt.s[0]-.5)>1e-9)ZEt.s=[.5,0]};
+function zMoveS(z){if(ZEt.view!=='walk')return;ZEt.s=[z[0],z[1]];const on=Math.abs(z[0]-.5)<ZEt.V.s*.02&&z[1]>=0&&z[1]<=ZMAXT;if(on)ZEt.s[0]=.5;sZt.set(Math.max(0,Math.min(ZMAXT,z[1])),true);if(!on)sZt.el.parentNode.querySelector('b').textContent='s is off the line';reqZ()}
+panZoom(ZEo,ZEt.V,reqZ,{minS:.02,maxS:120,hit:p=>{if(WP.mode)return null;const q=c2p(ZEt.V,ZEo,ZEt.s);return Math.hypot(q[0]-p[0],q[1]-p[1])<16?zMoveS:null},tap:z=>{if(!WP.mode)zMoveS(z)}});
+{let dn=false;const pick=e=>{if(!ZEt.CV)return;const[x,y]=pos(ZEc,e),pts=ZEt.curve,[lo,hi]=ZEt.win;let bi=-1,bd=Infinity;for(let i=Math.round(lo*40);i<=Math.min(pts.length-1,Math.round(hi*40));i++){const A=c2p(ZEt.CV,ZEc,[pts[i][1],pts[i][2]]),d=Math.hypot(A[0]-x,A[1]-y)+(Math.abs(pts[i][0]-ZEt.s[1])>4?6:0);if(d<bd){bd=d;bi=i}}if(bi>=0)setT(pts[bi][0])};
+  ZEc.cv.addEventListener('pointerdown',e=>{if(ZEt.view!=='walk')return;dn=true;ZEc.cv.setPointerCapture(e.pointerId);zPlay(false);pick(e)});ZEc.cv.addEventListener('pointermove',e=>{if(dn)pick(e)});const up=()=>dn=false;ZEc.cv.addEventListener('pointerup',up);ZEc.cv.addEventListener('pointercancel',up)}
+ZEROS.forEach((t,i)=>{const b=document.createElement('button');b.textContent=`ρ${String(i+1).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])} ≈ ½ + ${t.toFixed(2)}i`;b.onclick=()=>{zPlay(false);setT(t);Object.assign(ZEt.V,{cx:.5,cy:t});reqZ()};$('#z-zeros').appendChild(b)});
+$('#z-play').onclick=()=>{const on=!ZEt.play;if(on&&(Math.abs(ZEt.s[0]-.5)>1e-9||ZEt.s[1]>=ZMAXT))setT(ZEt.s[1]>=ZMAXT?0:ZEt.s[1]);zPlay(on);reqZ()};
+$('#z-t0').onclick=()=>{setT(0);Object.assign(ZEt.V,ZV0());reqZ()};
 $('#z-reset').onclick=()=>{Object.assign(ZEt.V,ZV0());reqZ()};
-loop(t=>{if(ZEt.play&&active('zeta')){const dt=Math.min(.05,Math.max(0,(t-ZEt.last)/1000));let nt=ZEt.s[1]+dt*ZEt.T/25;if(nt>ZEt.T)nt=0;setT(nt)}ZEt.last=t});
-guardGL(ZEg,ZEo,()=>{ZPROG=glProg(ZEg.gl,FS_Z)},'Riemann zeta');
+/* one clock for the tab: everything advances on wall-clock time (capped at half a second a frame) and waits while the tab is not shown */
+loop(t=>{const dt=Math.min(.5,Math.max(0,(t-ZEt.last)/1000));ZEt.last=t;if(!active('zeta'))return;const k=reduce?2:1;
+  if(ZEt.view==='walk'&&ZEt.play){let nt=ZEt.s[1]+dt*ZEt.speed*k;if(nt>=ZMAXT){nt=ZMAXT;zPlay(false)}setT(nt);zFollow(dt)}
+  if(ZEt.view==='warp'&&WP.mode&&WP.play){const L=warpLen(WP.mode);WP.T+=dt*k;if(WP.T>=L){WP.T=L;warpPlay(false)}reqZ()}
+  if(ZEt.view==='gamma'&&G.spin&&!G.drag){G.yaw+=dt*.16;reqZ()}
+  if(ZEt.view==='walk'&&ZEt.cvAnim)reqZ()});
+guardGL(ZEg,ZEo,()=>{ZPROG=glProg(ZEg.gl,FS_Z);G.gl=null;G.fb=null},'Riemann zeta');
+zExtend(52);zSetView('walk',true);
 window.mathExplorer.zetaView=(re,im)=>{const q=c2p(ZEt.V,ZEo,[re,im]),r=ZEo.cv.getBoundingClientRect(),X=r.left+q[0],Y=r.top+q[1],m=ZEo.cv.closest('.stage').querySelector('.pane.mini').getBoundingClientRect();
   return{x:q[0],y:q[1],onView:q[0]>=4&&q[0]<=ZEo.w-4&&q[1]>=4&&q[1]<=ZEo.h-4,underInset:X>=m.left&&X<=m.right&&Y>=m.top&&Y<=m.bottom,view:{...ZEt.V}}};
+Object.assign(window.mathExplorer.zeta,{
+  view:v=>zSetView(v),
+  warp:(w,l)=>zWarpSel(w,l),
+  gamma:(re,im)=>{const r=gammaJ(re,im);return r.v?r.v.slice():{pole:!!r.pole,out:!!r.out}},
+  zeros:t=>{if(!fin(t))return[];zExtend(t);return ZEt.zeros.filter(z=>z<=t)},
+  /* where the surface point over z sits in the Gamma view's overlay (CSS px), and whether it is in sight */
+  gammaScreen:(re,im)=>{if(ZEt.view!=='gamma'||!ZG3.w)return null;const cam=gCam(ZG3),X=(re-GXC)/GSC,Y=im/GSC,Z=gZ(X,Y);if(Z===null)return null;const p=cam.P(X,Y,Z);return{x:p[0],y:p[1],visible:gVisible(cam,X,Y,Z)}},
+  state:()=>({view:ZEt.view,walk:{t:ZEt.s[1],s:ZEt.s.slice(),playing:ZEt.play,speed:ZEt.speed,passed:zPassed(ZEt.s[1]),win:ZEt.win.slice()},
+    warp:{sel:WP.sel,lens:WP.lens,mode:WP.mode,T:WP.T,L:WP.mode?warpLen(WP.mode):0,playing:WP.play},
+    gamma:{cam:{yaw:G.yaw,pitch:G.pitch,roll:G.roll,zoom:G.zoom,T:G.T.slice()},spin:G.spin,hover:G.hover&&{...G.hover}},view0:{...ZEt.V}})});
 
 /* ================= HODGE CONJECTURE (toy: X = E x E) ================= */
 const HG={x:0,y:1,yaw:-.62,pitch:.3,zoom:1,spin:!reduce,drag:false,wander:false,wi:0,wph:'move',wt:0,wf:null,tw:null,last:0,t:0,hit:null,hitT:0,near:null,nd:0,dirty:true};
