@@ -2493,6 +2493,8 @@ test('rectangle: tiny, self-crossing and junk loops are rejected; degenerate pai
 });
 
 test('stokes: extreme bulge, a tiny domain and junk input stay finite', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no cells autoplay: its changing button labels can keep the button row from settling on a slow runner
   await go(page, 'stokes');
   await setRange(page, 'sk-bulge', 2.6); await setRange(page, 'sk-size', 0.05); await setRange(page, 'sk-wob', 0.8); await setRange(page, 'sk-mesh', 16);
   const r = await page.evaluate(() => {
