@@ -197,7 +197,11 @@ test('quaternions: barber-pole stripes slide and twist exactly as the action mov
 test('p-adic: glide toward x zooms in and views switch', async ({ page }) => {
   await go(page, 'padic');
   await page.click('#pz-x');
-  await expect(page.locator('#pread')).toContainText('Zoomed in', { timeout: 5000 });
+  await expect.poll(() => page.evaluate(() => window.mathExplorer.padic.state().gliding), { timeout: 5000 }).toBe(true);
+  // a glide takes about 2 s, so it is still under way after half a second
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.mathExplorer.padic.state().gliding), 'gliding is slow enough to watch').toBe(true);
+  await expect(page.locator('#pread')).toContainText('Zoomed in', { timeout: 15000 });
   await page.click('#pview [data-v=tree]');
   await expect(page.locator('#pcap')).toContainText('tree');
 });
