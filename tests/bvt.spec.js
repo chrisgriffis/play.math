@@ -1020,9 +1020,46 @@ test('coloring: Kempe chains and backtracking 4-color many maps; greedy and DSAT
   expect(clProper(st)).toBe('ok');
 });
 
+test('coloring: every control sits in the side panel; Flat map / Torus and New map recolor by themselves; methods have plain names', async ({ page }) => {
+  await go(page, 'coloring');
+  // nothing under the viewer: the controls, the run row and the readout are all in the control panel
+  for (const sel of ['#cl-mode', '#cl-algs', '#cl-read', '#cl-spd', '#cl-clear', '#cl-surf', '#cl-new'])
+    expect(await page.locator(sel).evaluate(e => !!e.closest('aside.ctl')), `${sel} is in the control panel`).toBe(true);
+  await expect(page.locator('#cl-bar')).toHaveCount(0);
+  await expect(page.locator('#cl-k7')).toHaveCount(0);
+  await expect(page.locator('#cl-algs button b')).toHaveText(['Greedy', 'Busiest first', 'Kempe chains', 'Backtracking']);
+  await expect(page.locator('#cl-algs [data-a=dsatur] small')).toHaveText('most crowded next');
+  // the first load colors itself; switching surface recolors the same capitals with no extra tap
+  await expect.poll(async () => (await clApi(page, 'm.state()')).uncolored, { timeout: 20000 }).toBe(0);
+  await clApi(page, 'm.skip()');
+  await page.click('#cl-surf [data-s=torus]');
+  let st = await clApi(page, 'm.state()');
+  expect(st.torus).toBe(true);
+  expect(st.playing || st.uncolored === 0, 'the torus map starts coloring at once').toBe(true);
+  await expect.poll(async () => { const s = await clApi(page, 'm.state()'); return s.uncolored === 0 && !s.playing; }, { timeout: 30000 }).toBe(true);
+  st = await clApi(page, 'm.state()');
+  expect(st.conflicts).toBe(0);
+  // the method you picked last is the one a new map uses
+  await page.click('#cl-algs [data-a=dsatur]');
+  await clApi(page, 'm.skip()');
+  await page.click('#cl-new');
+  expect((await clApi(page, 'm.state()')).alg).toBe('dsatur');
+  await expect(page.locator('#cl-read')).toContainText('Busiest first', { timeout: 20000 });
+  await clApi(page, 'm.skip()');
+  await page.click('#cl-surf [data-s=plane]');
+  expect((await clApi(page, 'm.state()')).torus).toBe(false);
+  expect((await clApi(page, 'm.state()')).alg).toBe('dsatur');
+  // painting: a new map stays blank for you to paint
+  await page.click('#cl-mode [data-m=paint]');
+  await page.click('#cl-new');
+  st = await clApi(page, 'm.state()');
+  expect(st.playing).toBe(false);
+  expect(st.uncolored).toBe(st.n);
+});
+
 test('coloring: the seven-country torus needs, and gets, seven colors', async ({ page }) => {
   await go(page, 'coloring');
-  await page.click('#cl-k7');
+  await clApi(page, 'm.k7()');
   let st = await clApi(page, 'm.state()');
   expect(st.torus).toBe(true);
   expect(st.n).toBe(7);
@@ -1076,6 +1113,7 @@ test('coloring: painting counts colors and flags conflicts; tapping adds and rem
   expect(st.colors[nb[0]]).toBe(-1);
   await page.click('#cl-mode [data-m=seeds]');
   await clApi(page, 'm.newMap(2, 5, false)');
+  await page.locator('#cl-c').scrollIntoViewIfNeeded();
   const box = await page.locator('#cl-c').boundingBox();
   const far = await clApi(page, '[0, 1].map(i => m.screen(i, true))');
   const spot = [[0.08, 0.1], [0.92, 0.1], [0.08, 0.9], [0.92, 0.9]].map(([u, v]) => [box.x + u * box.width, box.y + v * box.height])
@@ -1091,8 +1129,8 @@ test('coloring: grid BFS reaches every square, a maze is a spanning tree, and th
   await go(page, 'coloring');
   await page.click('#cl-view [data-v=grid]');
   await expect(page.locator('#cl-gridctl')).toBeVisible();
-  await expect(page.locator('#cl-gridbar')).toBeVisible();
-  await expect(page.locator('#cl-mapbar')).toBeHidden();
+  await expect(page.locator('#cl-gridctl')).toBeVisible();
+  await expect(page.locator('#cl-mapctl')).toBeHidden();
   await expect(page.locator('#cl-clear')).toBeHidden();
   /* entering the view shows a finished search at once when motion is reduced */
   await expect.poll(async () => { const g = await clApi(page, 'm.grid()'); return g.C > 0 && g.reached === g.C * g.R && !g.running; }).toBe(true);
@@ -1121,7 +1159,7 @@ test('coloring: grid BFS reaches every square, a maze is a spanning tree, and th
   expect(g.reached).toBe(g.C * g.R);
   await page.click('#cl-view [data-v=map]');
   await expect(page.locator('#cl-mapctl')).toBeVisible();
-  await expect(page.locator('#cl-mapbar')).toBeVisible();
+  await expect(page.locator('#cl-mapctl')).toBeVisible();
 });
 
 /* what the viewer shows: for each country, the palette color whose hue the pixels at its center match (majority of 5 samples),
@@ -1240,16 +1278,19 @@ test('coloring: the speed slider is honest: N steps a second on the map and on t
   }
 });
 
-test('coloring: on a phone the map, its status and the main controls share the first screenful, with no overflow', async ({ page }, info) => {
+test('coloring: on a phone the controls follow the map like every other tab, coloring controls first, with no overflow', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phone layout');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await go(page, 'coloring');
   const vh = page.viewportSize().height;
   const bottom = async sel => { const b = await page.locator(sel).boundingBox(); return b.y + b.height; };
-  expect(await bottom('#cl-algs'), 'the algorithm buttons are visible with the map').toBeLessThan(vh);
+  const below = async sel => (await bottom(sel)) - (await bottom('#cl-stage'));
+  // the panel opens with the view switch and then the coloring controls, within a short scroll of the map
+  const order = await page.$$eval('#coloring aside.ctl h3', a => a.filter(e => e.offsetParent).map(e => e.textContent));
+  expect(order.slice(0, 2)).toEqual(['Color it', 'The map']);
+  expect(await below('#cl-algs'), 'the methods sit within one screen below the map').toBeLessThan(vh * 0.75);
   await page.click('#cl-mode [data-m=paint]');
-  await page.evaluate(() => scrollTo(0, 0));
-  expect(await bottom('#cl-pal'), 'the swatches sit right under the map').toBeLessThan(vh);
+  expect(await below('#cl-pal'), 'the swatches too').toBeLessThan(vh * 0.75);
   await expect(page.locator('#cl-spd')).toBeHidden();
   await expect(page.locator('#cl-help')).toContainText('Tap a country to paint it');
   await page.click('#cl-mode [data-m=seeds]');
@@ -1258,8 +1299,7 @@ test('coloring: on a phone the map, its status and the main controls share the f
     await page.click(`#cl-view [data-v=${v}]`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), v).toBeLessThanOrEqual(page.viewportSize().width);
   }
-  await page.evaluate(() => scrollTo(0, 0));
-  expect(await bottom('#cl-floods'), 'Run BFS is visible with the grid').toBeLessThan(vh);
+  expect(await below('#cl-floods'), 'Run BFS is within one screen below the grid').toBeLessThan(vh * 0.75);
 });
 
 /* checks on the drawn (irregular) map, run in the page: shared borders match from both sides, the geometric
@@ -1325,7 +1365,7 @@ test('coloring: irregular borders are shared exactly, keep the Voronoi adjacency
     await page.click('#cl-irr');
     await expect(page.locator('#cl-irr')).toHaveText('Irregular borders: on');
   }
-  await page.click('#cl-k7');
+  await clApi(page, 'm.k7()');
   const k7 = await clApi(page, 'm.state()');
   expect(k7.irregular).toBe(true);
   expect(k7.adj.every(a => a.length === 6)).toBe(true);
