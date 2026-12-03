@@ -780,6 +780,9 @@ test('rectangle: dragging A along the loop and a freehand loop both work', async
   await go(page, 'rectangle');
   await page.click('#rectangle .swap'); // bring the loop to the main view for drawing
   await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-loop');
+  // wait for the swapped loop view to settle at its new size before aiming at A (on a busy runner the first frames lag)
+  let prev = null;
+  await expect.poll(async () => { const q = await page.evaluate(() => { const r = window.mathExplorer.rectangle; return r.screen(r.state().a); }); const same = prev && Math.hypot(q[0] - prev[0], q[1] - prev[1]) < 0.5; prev = q; return same; }, { timeout: 15000, intervals: [250] }).toBe(true);
   const s0 = await irState(page);
   const box = await page.locator('#ir-loop').boundingBox();
   const from = await page.evaluate(a => window.mathExplorer.rectangle.screen(a), s0.a);
