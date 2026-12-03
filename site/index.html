@@ -210,10 +210,13 @@ footer.homage a:hover{color:var(--blue)}
 #lview button{line-height:1.2;padding:6px 6px}#lslid .row.hot input{--trk:#fc6255}#lslid .row.hot input::-webkit-slider-thumb{background:#fc6255;box-shadow:0 0 0 1px #fc6255}#lslid .row.hot input::-moz-range-thumb{background:#fc6255}#lslid .row.hot label b{color:#fc6255}.lhint{font-size:13px;line-height:1.45;color:#f39a90;margin:0 0 6px;padding:6px 10px;border-left:2px solid #fc6255;background:rgba(252,98,85,.08);border-radius:0 6px 6px 0}.lpk{display:flex;align-items:center;gap:10px}.lpk>span{font:italic 19px "STIX Two Text",serif;color:var(--dim);width:14px}.lpk .seg{flex:1;margin:4px 0}.lpk .seg button{min-height:38px;padding:4px 0}
 @media(max-width:600px){#polynomials .figs{--fig-ar:1.3}#polynomials .stage .pane.mini{width:46%}#polynomials .swap{right:calc(46% + 12px)}#polynomials .cap .cx{display:none}}
 #backprop .pane.full .cap.bot{right:31%}@media(max-width:600px){#bp-cap{display:none}}
-#bp-pre{display:grid;grid-template-columns:repeat(3,1fr)}#bp-pre button{padding:8px 3px;font-size:13.5px}#bp-pre button:nth-child(n+4){border-top:1px solid var(--line)}#bp-pre button:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
+#bp-pre button{padding:8px 3px;font-size:13.5px}
 .bp-grp{border-top:1px solid var(--line);margin-top:12px;padding-top:2px}.bp-grp h3{margin:8px 0 4px}.bp-grp .gn{color:var(--ink);font-weight:600}.bp-grp .gw{color:var(--dim)}.bp-grp .btns{margin:6px 0}
-#backprop .bp-mt{position:absolute;z-index:2;padding:0;min-height:0;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:#05060a;overflow:hidden;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.65)}
-#backprop .bp-mt[hidden]{display:none}#backprop .bp-mt canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#backprop .bp-mt:hover{border-color:var(--blue)}
+#bp-stage .pane.top{right:10px;top:10px;width:min(27%,272px);aspect-ratio:1/1;z-index:2;border:1px solid rgba(255,255,255,.35);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.65);touch-action:none}
+#bp-stage .pane.top .cap{font-size:12.5px;left:8px;top:6px}#bp-stage .pane.top .cap .cf{display:none}#bp-stage.nonet .pane.top{display:none}
+#bp-stage .swap-t{display:none;position:absolute;right:6px;bottom:6px;z-index:3;width:30px;height:30px;min-height:30px;padding:0;border-radius:7px;background:rgba(20,22,27,.85);font-size:16px;line-height:1}
+#bp-stage .pane.top .swap-t{display:block}#bp-stage:not(.nonet) .pane.full>.cap:not(.bot){max-width:calc(73% - 34px)}#bp-stage .pane.full #bp-mtc{cursor:grab;touch-action:none}
+@media(max-width:600px){#bp-stage .pane.top{width:35%;right:6px;top:6px}#bp-stage:not(.nonet) .pane.full>.cap:not(.bot){max-width:calc(65% - 24px)}}
 @media(max-width:600px){#backprop .figs{--fig-ar:1.3}}
 input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row.off label{opacity:.5}
 :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
@@ -869,16 +872,16 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 </section>
 <section id="backprop">
   <div class="figs"><div class="fig wide stage" id="bp-stage">
-    <div class="pane full"><canvas id="bp-c" aria-label="The loss landscape: tap to drop a marble, drag to orbit"></canvas><div class="cap bot"><span class="cf" id="bp-cap">drag to orbit · tap to drop a marble · pinch to zoom</span><span class="cm" id="bp-capm">the terrain</span></div></div>
-    <div class="pane mini"><canvas id="bp-i"></canvas><div class="cap"><span class="cf" id="bp-icapf"></span><span class="cm" id="bp-icapm"></span></div></div>
+    <div class="pane full"><canvas id="bp-c" aria-label="The loss landscape: tap to drop a marble, drag to orbit"></canvas><div class="cap bot"><span class="cf" id="bp-cap">drag to orbit · tap to drop a marble · pinch to zoom</span><span class="cm" id="bp-capm">the terrain</span></div><button class="swap-t" type="button" aria-label="Swap the main view and the top inset">⇄</button></div>
+    <div class="pane mini"><canvas id="bp-i"></canvas><div class="cap"><span class="cf" id="bp-icapf"></span><span class="cm" id="bp-icapm"></span></div><button class="swap-t" type="button" aria-label="Swap the main view and the top inset">⇄</button></div>
     <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
-    <button class="bp-mt" id="bp-mt" type="button" hidden aria-label="Mini terrain: a 2D slice of the loss landscape, with the network's training as a rolling marble. Open the Terrain view"><canvas id="bp-mtc" aria-hidden="true"></canvas></button>
+    <div class="pane top" id="bp-slp"><canvas id="bp-mtc" role="img" aria-label="The loss slice: a 2D slice of the network's loss landscape, with its training as a rolling marble"></canvas><div class="cap bot"><span class="cf">drag to orbit · pinch to zoom</span></div><button class="swap-t" type="button" aria-label="Swap the main view and the top inset">⇄</button></div>
   </div></div>
   <aside class="ctl">
     <h2>Backpropagation</h2>
     <div class="seg" id="bp-mode"><button data-m="net" class="on">Network</button><button data-m="ter">Terrain</button><button data-m="unt">Untangle</button></div>
     <div id="bp-c-net">
-    <p>A small neural network learns to tell yellow points from blue ones, one example at a time. Watch the values flow forward through the layers, the error at the end, the blame flow backward (that's backpropagation), and every weight nudge itself downhill. An edge's thickness is the size of its weight: blue is positive, orange negative. Tap an edge to see its slope, or tap the data plane to add a point. The mini terrain in the corner is a 2D slice of the network's own loss landscape, with its training as a rolling marble; tap it to open that same slice, full size, on the Terrain view.</p>
+    <p>A small neural network learns to tell yellow points from blue ones, one example at a time. Watch the values flow forward through the layers, the error at the end, the blame flow backward (that's backpropagation), and every weight nudge itself downhill. An edge's thickness is the size of its weight: blue is positive, orange negative. Tap an edge to see its slope, or tap the data plane to add a point. The top inset is the loss slice: a 2D slice of the network's own loss landscape, with its training as a rolling marble. Each inset has a ⇄ that trades it with the main view, so the network, the data and the slice can each fill the viewer, and all three keep running in step.</p>
     <div id="bp-ngrps">
     <div class="bp-grp" id="bp-g-net"><h3><span class="gn">Network</span> <span class="gw" id="bp-gw-net">· main view</span></h3>
       <div id="bp-nslid"></div>
@@ -886,6 +889,8 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
     <div class="bp-grp" id="bp-g-tr"><h3><span class="gn">Training</span></h3>
       <div class="btns"><button class="pri" id="bp-nff">Fast-forward</button><button id="bp-npause">Pause</button><button id="bp-nstep">Step</button></div>
       <div id="bp-ntslid"></div></div>
+    <div class="bp-grp" id="bp-g-sl"><h3><span class="gn">Loss slice</span> <span class="gw" id="bp-gw-slice">· top inset</span></h3>
+      <div class="btns"><button id="bp-slreset">Reset view</button></div></div>
     <div class="bp-grp" id="bp-g-data"><h3><span class="gn">Data</span> <span class="gw" id="bp-gw-data">· the inset</span></h3>
       <div class="seg" id="bp-nd"><button data-d="blobs">Blobs</button><button data-d="xor" class="on">XOR</button><button data-d="circle">Circle</button><button data-d="spiral">Spiral</button></div>
       <div class="btns"><button id="bp-ncls">Adding: yellow</button><button id="bp-nclr">Clear points</button></div></div>
@@ -893,7 +898,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
     </div>
     <div id="bp-c-ter" hidden>
     <p>Each marble is a guess at two weights, w₁ and w₂. The height of the ground is the loss L(w₁, w₂): how wrong that guess is. Every step, a marble moves a little way against the slope, downhill. Tap the terrain to drop a marble, drag to orbit, then press Flatten to 2D to see the same descent as a map with arrows.</p>
-    <div class="seg" id="bp-pre"><button data-p="pot" class="on">Potholes</button><button data-p="rnd" id="bp-rand" aria-label="Random terrain: a new random pothole layout each tap">Random</button><button data-p="ros">Banana</button><button data-p="sad">Saddle</button><button data-p="nn">Tiny net</button><button data-p="mine" aria-label="Your network: the mini terrain’s slice of its loss, with its marble at the current weights">Your net</button></div>
+    <div class="seg" id="bp-pre"><button data-p="pot" class="on">Potholes</button><button data-p="rnd" id="bp-rand" aria-label="Random terrain: a new random pothole layout each tap">Random</button><button data-p="ros">Banana</button><button data-p="sad">Saddle</button><button data-p="nn">Tiny net</button></div>
     <div class="btns"><button class="pri" id="bp-rain">Rain marbles</button><button id="bp-flat">Flatten to 2D</button><button id="bp-pause">Pause</button><button id="bp-clear">Clear</button><button id="bp-view">Reset view</button></div>
     <div id="bp-slid"></div>
     </div>
@@ -906,7 +911,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
     <label class="bgopt"><input type="checkbox" data-bg="backprop" id="bg-backprop"> Keep running when I leave this tab</label>
     <div class="read" id="bp-read"></div>
     <p class="note" id="bp-note-net">Each hidden unit computes h = tanh(w · a + b) from the values a coming in, and the output ŷ = σ(w · h + b) is the network's confidence that the point is yellow. The loss on one example is the cross-entropy ℓ = −[y log ŷ + (1 − y) log(1 − ŷ)], and its slope at the output is simply ŷ − y. Going backward, a unit's blame δ is the weighted sum of the blame of the units it feeds, times tanh′ = 1 − h². An edge's slope is ∂ℓ/∂w = δ · a, and the update is w ← w − η ∂ℓ/∂w: stochastic gradient descent, one example at a time. Fast-forward trains on 600 examples per hidden layer quickly, then goes back to one at a time. The weights start random with spread 1.6/√(fan-in): Xavier-style scaling with the usual tanh gain of about 5/3, so signals neither fade nor saturate on their way through five layers. Deeper networks need a smaller η, so changing the layer count picks one; the gray stretch of the η slider is where a network that deep usually stalls. Up to 24 hidden units in all, so 5 layers hold at most 4 units each.</p>
-    <p class="note" id="bp-note-mt">The mini terrain is an honest slice: the network has dozens of weights θ, so it plots the real loss L(θ₀ + a d₁ + b d₂) on a 21 × 21 grid over the plane through the starting weights θ₀ and the current weights θ. Here d₁ points from θ₀ to θ, and d₂ is a random direction, filter-normalized as in Li et al. (2018) so each unit's share matches the size of its weights. The marble is the current θ, at its true loss; the trail is earlier weights projected onto the plane. The slice is recomputed every few steps as θ moves. Tapping it opens the Terrain view on Your net: the same plane on a finer grid, with the network’s marble at θ and its trail.</p>
+    <p class="note" id="bp-note-mt">The mini terrain is an honest slice: the network has dozens of weights θ, so it plots the real loss L(θ₀ + a d₁ + b d₂) on a 21 × 21 grid over the plane through the starting weights θ₀ and the current weights θ. Here d₁ points from θ₀ to θ, and d₂ is a random direction, filter-normalized as in Li et al. (2018) so each unit's share matches the size of its weights. The marble is the current θ, at its true loss; the trail is earlier weights projected onto the plane. The slice is recomputed every few steps as θ moves, on a 33 × 33 grid when it is the main view, where you can drag to orbit it and pinch or scroll to zoom. During each update the marble glides from θ to θ − η∇ℓ along with the network’s own animation.</p>
     <p class="note" id="bp-note-ter" hidden>Each step is w ← w − η∇L, or with momentum v ← βv − η∇L, w ← w + v. A marble settles when the slope under it is less than 10⁻⁵ and it has stopped moving, and it is counted under the pothole it settled in. A marble that leaves the map is marked as flown off and fades away. Past the gray stretch of the learning-rate slider, even the sharpest pothole can't hold a marble. Animation speed only sets how many steps play each second; it never changes where a marble goes. Random scatters the chosen number of potholes, a new layout each tap, kept apart so each one holds its own minimum.</p>
     <p class="note" id="bp-note-unt" hidden>The movie slides every point in a straight line from where it is to where the next step sends it. Training uses Adam, a form of gradient descent that gives each weight its own step size, on the cross-entropy loss plus a small penalty for each W straying far from the identity, which keeps the bending gentle; the slopes come from backpropagation. With 3 neurons per layer the plane starts as the flat sheet z = 0 in space.</p>
   </aside>
@@ -914,7 +919,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <h3>How a network learns</h3>
 <p>The Network view shows a small neural network: two inputs x₁ and x₂ (a point of the plane), one to five layers of hidden units, and one output ŷ, the network's confidence that the point is yellow. Every edge is a weight. Training repeats four moves, one example at a time. Forward pass: the point's coordinates flow left to right; each hidden unit adds up its weighted inputs plus a bias and squashes the sum with tanh, and the output squashes its sum into a probability with the sigmoid σ. Error: compare ŷ with the right answer y, 1 for yellow and 0 for blue. The loss ℓ = −[y log ŷ + (1 − y) log(1 − ŷ)] is small when the network is confidently right, and its slope at the output is simply ŷ − y. Backward pass: that error flows right to left. Each unit's share of the blame, δ, is the weighted sum of the blame of the units it feeds, times the slope of its own tanh, 1 − h². An edge's slope is then ∂ℓ/∂w = δ · a: the blame at its right end times the value at its left end. Update: every weight steps downhill, w ← w − η ∂ℓ/∂w, so the edges visibly thicken, thin or change color. Repeat for a few thousand examples and the colored map in the inset, the network's guess at every point of the plane, bends to fit the data. With more layers the blame passes back through more tanh slopes on its way to the first weights, each one 1 − h² or less, which is why deep networks want a gentler learning rate and a careful start.</p>
 <h3>A slice of a landscape with a hundred dimensions</h3>
-<p>The mini terrain in the Network view's corner is the network's own loss landscape, but the network has dozens of weights, so the landscape lives in that many dimensions and can only be shown as a slice. Following Hao Li and colleagues (2018), it plots the real loss L(θ₀ + a d₁ + b d₂) for weights in a plane through the starting weights θ₀. Their random directions are filter-normalized: each unit's piece of the direction is scaled to the size of that unit's weights, so the picture doesn't depend on how the weights happen to be scaled. They also point out that two random directions in a high-dimensional space are nearly at right angles to the path that training takes, so a trajectory drawn on such a plane barely moves; in a full five-layer run here it moved less than 1% of the way across the plot. So d₁ is the straight line from θ₀ to the current weights θ, and only d₂ is random. The marble then sits exactly on the plane, at the true current loss, and you see the ground the network actually rolled down.</p>
+<p>The loss slice in the Network view (the top inset, until you swap it into the main view) is the network's own loss landscape, but the network has dozens of weights, so the landscape lives in that many dimensions and can only be shown as a slice. Following Hao Li and colleagues (2018), it plots the real loss L(θ₀ + a d₁ + b d₂) for weights in a plane through the starting weights θ₀. Their random directions are filter-normalized: each unit's piece of the direction is scaled to the size of that unit's weights, so the picture doesn't depend on how the weights happen to be scaled. They also point out that two random directions in a high-dimensional space are nearly at right angles to the path that training takes, so a trajectory drawn on such a plane barely moves; in a full five-layer run here it moved less than 1% of the way across the plot. So d₁ is the straight line from θ₀ to the current weights θ, and only d₂ is random. The marble then sits exactly on the plane, at the true current loss, and you see the ground the network actually rolled down.</p>
 <h3>A landscape made of mistakes</h3>
 <p>A neural network is a machine with knobs, called weights. Show it an example, compare its answer with the right one, and score how wrong it was. Average that score over all the examples and you get one number, the loss L. Real networks have millions or billions of knobs. Give a machine just two, w₁ and w₂, and every setting of the knobs is a point on the floor, and the loss is the height of the ground above it. Training means finding a low spot. The Terrain view shows such landscapes, with marbles for guesses.</p>
 <h3>Which way is down?</h3>
@@ -2320,7 +2325,7 @@ guardGL(DG,DO,()=>{dpInitGL();DP.lost=false;dpRestart()},'Double pendulum');
 DG.cv.addEventListener('webglcontextlost',()=>{DP.lost=true});
 
 document.querySelectorAll('input[data-bg]').forEach(cb=>{const k=cb.dataset.bg;cb.checked=!!BGS[k];cb.addEventListener('change',()=>{BGS[k]=cb.checked;try{localStorage.setItem('bg-'+k,cb.checked?'1':'0')}catch(e){}})});
-document.querySelectorAll('.stage .swap').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.closest('.stage').querySelectorAll(':scope>.pane').forEach(p=>{p.classList.toggle('full');p.classList.toggle('mini')})}));
+document.querySelectorAll('.stage .swap').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.closest('.stage').querySelectorAll(':scope>.pane.full,:scope>.pane.mini').forEach(p=>{p.classList.toggle('full');p.classList.toggle('mini')})}));
 /* ================= RIEMANN ZETA ================= */
 const ZW={};/* Borwein weights w_k=(d_n-d_k)/d_n per n */
 function zWeights(n){if(ZW[n])return ZW[n];const d=[];let term=1,sum=1;d.push(1);for(let i=1;i<=n;i++){term*=(n+i-1)*(n-i+1)*4/((2*i)*(2*i-1));sum+=term;d.push(sum)}const dn=d[n],w=new Float64Array(n);for(let k=0;k<n;k++)w[k]=(dn-d[k])/dn;return ZW[n]=w}
@@ -4706,7 +4711,7 @@ function bpTerrain(st,cam){const p=bpP(),G=BP.grid,N=G.N,n1=N+1,dpr=st.dpr,cw=Ma
   /* axis names along the front edges */
   g.font=`italic ${fs+2}px ${SER}`;g.fillStyle='rgba(255,255,255,.8)';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=4;
   const lab=(X,Y,t,ix,iy)=>{const o=.13-.06*cam.e,B=cam.P(X+ix*o,Y+iy*o,-.06*(1-cam.e));skTxt(g,Math.max(14,Math.min(W-14,B[0])),Math.max(14,Math.min(H-6,B[1]+5)),t,fs+2,'center')};
-  const ey=flat||cam.P(0,-1,0)[2]<cam.P(0,1,0)[2]?-1:1,ex=flat||cam.P(-1,0,0)[2]<cam.P(1,0,0)[2]?-1:1;lab(0,ey,p.mine?[['a',0]]:[['w',0],['1',1]],0,ey);lab(ex,0,p.mine?[['b',0]]:[['w',0],['2',1]],ex,0);
+  const ey=flat||cam.P(0,-1,0)[2]<cam.P(0,1,0)[2]?-1:1,ex=flat||cam.P(-1,0,0)[2]<cam.P(1,0,0)[2]?-1:1;lab(0,ey,[['w',0],['1',1]],0,ey);lab(ex,0,[['w',0],['2',1]],ex,0);
   if(cam.e>.6){g.globalAlpha=bpEase((cam.e-.6)/.3);g.font=`${sm?10:12}px Inter,sans-serif`;g.fillStyle='rgba(255,255,255,.55)';const f2=v=>(v<0?'−':'')+Math.abs(v).toFixed(1);
     const A=cam.P(-1,-1,0),B=cam.P(1,1,0);g.textAlign='left';g.fillText(f2(p.c[0]-p.R),A[0],A[1]+14);g.textAlign='right';g.fillText(f2(p.c[0]+p.R),B[0],A[1]+14);g.fillText(f2(p.c[1]-p.R),A[0]-5,A[1]);g.fillText(f2(p.c[1]+p.R),A[0]-5,B[1]+10);g.globalAlpha=1}
   g.shadowBlur=0;BP.ckey=cam.key}
@@ -4749,8 +4754,6 @@ function bpDraw(){const st=BPC;if(!st.w||!BP.grid)return;const g=st.ctx,cam=bpCa
     if(n<1)continue;pts.push(cur);m.vis.splice(n,0,m.vis[n-1]);
     g.strokeStyle=col;for(let k=1;k<=n;k++){const a=(.08+.62*k/n)*m.fade*Math.min(m.vis[k-1],m.vis[k]);g.globalAlpha=a;g.lineWidth=sm?1.6:2.2;g.beginPath();g.moveTo(pts[k-1][0],pts[k-1][1]);g.lineTo(pts[k][0],pts[k][1]);g.stroke()}m.vis.splice(n,1)}
   g.globalAlpha=1;
-  /* Your net: a white ring at the starting weights θ₀ */
-  if(p.mine){const[X,Y]=bpXY(p,[0,0]);if(Math.abs(X)<=1&&Math.abs(Y)<=1){const A=cam.P(X,Y,hz*bpDisp(p.L(0,0))+lift);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.6;g.beginPath();g.arc(A[0],A[1],sm?4:5,0,7);g.stroke()}}
   /* marbles */
   const sel=bpSelM();g.globalCompositeOperation='lighter';
   for(const m of BP.M){if(m.fade<=0)continue;const at=bpAt(m,p),[X,Y]=bpXY(p,at),Z=hz*bpDisp(at[2])+lift,A=cam.P(X,Y,Z),v=bpVis(cam,X,Y,Z)?1:.3,r=(sm?11:15)*(m===sel?1.25:1);m.scr=A;
@@ -4761,7 +4764,7 @@ function bpDraw(){const st=BPC;if(!st.w||!BP.grid)return;const g=st.ctx,cam=bpCa
     if(sel.st==='roll'&&gm>1e-9&&fin(gm)){const[X,Y]=bpXY(p,bpAt(sel,p)),len=.05+.13*Math.tanh(gm/BP.grid.gref),X1=X-gr[0]/gm*len,Y1=Y-gr[1]/gm*len,B=cam.P(X1,Y1,hz*bpZd(X1,Y1)+lift);g.save();g.shadowColor=PINK;g.shadowBlur=8;skArrow(g,A,B,PINK,2.4,sm?8:10);g.restore()}}
   /* titles */
   if(!mini){const fs=sm?13:16;g.textAlign='left';g.font=`italic ${fs}px ${SER}`;g.fillStyle='rgba(255,255,255,.88)';g.shadowColor='#000';g.shadowBlur=5;g.fillText(p.name,12,fs+8);
-    g.fillStyle='rgba(255,255,255,.6)';g.font=`italic ${fs-2}px ${SER}`;g.fillText(cam.e>.5?'seen from above: arrows show −∇L, downhill':p.sub||'height = loss L(w₁, w₂)',12,2*fs+10);
+    g.fillStyle='rgba(255,255,255,.6)';g.font=`italic ${fs-2}px ${SER}`;g.fillText(cam.e>.5?'seen from above: arrows show −∇L, downhill':'height = loss L(w₁, w₂)',12,2*fs+10);
     if(BP.lr===0){g.fillStyle=C.yellow;g.fillText('η = 0: the marbles can’t move',12,3*fs+12)}g.shadowBlur=0}}
 /* ---- inset: loss curves ---- */
 function bpDrawCurves(st){const g=st.ctx,W=st.w,H=st.h,sm=W<300,p=bpP(),cr=bpCrit(p),fs=sm?10:13;g.globalAlpha=1;g.fillStyle='#06070a';g.fillRect(0,0,W,H);
@@ -4830,11 +4833,10 @@ function bpRead(){if(BP.mode==='net'){ntRead();return}if(BP.mode==='unt'){utRead
   let h=`<b>${p.name}</b>: ${p.lab}<br><b>${BP.M.length}</b> marble${BP.M.length===1?'':'s'} · ${BP.steps.toLocaleString('en-US')} steps · ${bpRateTxt(bpRate())} · η = ${BP.lr===0?'0':bpNum(BP.lr,BP.lr<.01?4:3)} · β = ${BP.mom.toFixed(2)}${BP.run?'':' · paused'}<br>`;
   const many=cr.mins.length>8;h+=cr.mins.map((m,i)=>`<span style="white-space:nowrap"><span class="sw" style="background:${m.col}"></span>${m.lab}${i===0?' (global)':''}${many&&i?'':` <small>L = ${bpNum(m.L)}</small>`}: <b>${k.c[i]}</b></span>`).join(' · ');
   h+=`<br><small>still rolling ${k.roll} · stuck on a saddle ${k.stall} · flew off ${k.div}${k.other?' · settled elsewhere '+k.other:''}</small>`;
-  h+=best?`<br>Best loss so far: L = <b>${bpNum(best.L,4)}</b> at ${p.mine?'(a, b)':'(w₁, w₂)'} = (${bpNum(best.w[0],2)}, ${bpNum(best.w[1],2)})`:'<br>Best loss so far: none yet. Rain some marbles.';
-  if(sel){const gr=p.G(sel.w[0],sel.w[1]);h+=`<br><small>${sel.net?'Your network’s marble':'Followed marble'}: ${p.mine?'(a, b)':'w'} = (${bpNum(sel.w[0],2)}, ${bpNum(sel.w[1],2)}), L = ${bpNum(sel.L,4)}, |∇L| = ${bpNum(Math.hypot(gr[0],gr[1]))}, ${sel.st==='set'?'settled':sel.st==='div'?'flew off':sel.st==='stall'?'stuck on a saddle':'rolling'}</small>`;
+  h+=best?`<br>Best loss so far: L = <b>${bpNum(best.L,4)}</b> at (w₁, w₂) = (${bpNum(best.w[0],2)}, ${bpNum(best.w[1],2)})`:'<br>Best loss so far: none yet. Rain some marbles.';
+  if(sel){const gr=p.G(sel.w[0],sel.w[1]);h+=`<br><small>Followed marble: w = (${bpNum(sel.w[0],2)}, ${bpNum(sel.w[1],2)}), L = ${bpNum(sel.L,4)}, |∇L| = ${bpNum(Math.hypot(gr[0],gr[1]))}, ${sel.st==='set'?'settled':sel.st==='div'?'flew off':sel.st==='stall'?'stuck on a saddle':'rolling'}</small>`;
     if(BP.pre==='nn'){const q=bpNet(sel.w[0],sel.w[1]),fd=bpFD(sel.w[0],sel.w[1]),err=Math.max(Math.abs(fd[0]-q.g[0]),Math.abs(fd[1]-q.g[1]));
       h+=`<br><small>Backprop there: ∂L/∂w₁ = ${bpNum(q.g[0],5)}, ∂L/∂w₂ = ${bpNum(q.g[1],5)}. Nudging each weight by 10⁻⁵ and measuring agrees to within ${err>0?bpNum(err):'0'}.</small>`}}
-  if(p.mine)h+=`<br><small>This is the slice from the Network view’s mini terrain, made finer: the white ring is the starting weights θ₀, the orange trail is how training moved θ, and the orange marble starts at θ. Here it can only roll within this plane; the network itself moves in all ${p.n} weights, so its next steps leave the plane.</small>`;
   if(BP.msg)h+='<br>'+BP.msg;$('#bp-read').innerHTML=h}
 function bpFD(a,b){const p=BPP.nn,e=1e-5;return[(p.L(a+e,b)-p.L(a-e,b))/(2*e),(p.L(a,b+e)-p.L(a,b-e))/(2*e)]}
 const reqBP=raf(()=>{if(BP.mode==='net'){ntDraw(BPC);ntDrawPlane(BPI);mtDraw()}else if(BP.mode==='unt'){utDraw();utDrawCurves(BPI)}else{bpDraw();bpDrawInset()}});
@@ -4851,10 +4853,10 @@ const sBPnp=slider($('#bp-slid'),{id:'bp-np',label:'Potholes',min:1,max:BPNPMAX,
 const sBPn=slider($('#bp-slid'),{id:'bp-n',label:'Marbles per rain',min:1,max:150,step:1,value:BPSM?30:40});
 function bpZones(){const lm=2*(1+BP.mom)/bpCrit(bpP()).lam;zones(sBPl,v=>bpLR(v)>lm)}
 function bpFlatBtn(){const t=BP.fT!==null?BP.fT:BP.f>=.5?1:0;$('#bp-flat').textContent=t>=.5?'Back to 3D':'Flatten to 2D';if(BP.mode==='ter')$('#bp-capm').textContent=t>=.5?'the map':'the terrain'}
-function bpPreset(k,keep){if(k==='mine'){const q=bpMineT();if(!q){BP.msg='Your network has no data to slice yet: add some points in the Network view.';BP.dirty=true;return false}BPP.mine=q;keep=false}if(!BPP[k])return false;BP.pre=k;for(const b of $('#bp-pre').children)b.classList.toggle('on',b.dataset.p===k);
+function bpPreset(k,keep){if(!BPP[k])return false;BP.pre=k;for(const b of $('#bp-pre').children)b.classList.toggle('on',b.dataset.p===k);
   if(k==='pot'&&BPP.pot.np!==BP.np)BPP.pot=bpPotT(BP.np);const p=BPP[k];bpCrit(p);bpGrid();sBPnp.el.disabled=!p.W;sBPnp.el.parentNode.classList.toggle('off',!p.W);
   BP.M=[];BP.sel=-1;BP.steps=0;BP.acc=0;BP.divN=0;BP.msg='';BP.arrows=[];if(!keep){BP.lr=p.lr;BP.mom=p.mom;BP.spd=p.spd;sBPl.set(Math.log10(p.lr),true);sBPm.set(p.mom,true);sBPs.set(p.spd,true)}
-  if(k==='mine')bpMineMarble();bpZones();bpCaps();BP.dirty=true;return true}
+  bpZones();bpCaps();BP.dirty=true;return true}
 function bpInit(){if(BP.inited)return;BP.inited=true;bpPreset('pot');bpRain(sBPn.v,7);if(!NT.th)ntSetData(NT.data);bpCaps()}
 /* the marble API works on the Terrain view, so it switches there from the Network view */
 function bpMar(){bpInit();if(BP.mode==='net')bpMode('ter')}
@@ -4864,7 +4866,7 @@ function bpRandom(seed,n){if(seed===undefined||seed===null)seed=Math.floor(Math.
 function bpSetNP(n){BP.np=Math.max(1,Math.min(BPNPMAX,Math.round(n)));sBPnp.set(BP.np,true)}
 function bpPotholes(n,rain){n=+n;if(!fin(n))return false;bpSetNP(n);const p=bpP();if(!p.W)return true;
   if(BP.pre==='rnd')BPP.rnd=bpGenRand(BP.seed,BP.np);bpPreset(BP.pre,true);if(rain)bpRain(sBPn.v);return true}
-$('#bp-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bpInit();if(b.dataset.p==='rnd')bpRandom();else if(b.dataset.p==='mine'){bpPreset('mine');return}else bpPreset(b.dataset.p);bpRain(sBPn.v)});
+$('#bp-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bpInit();if(b.dataset.p==='rnd')bpRandom();else bpPreset(b.dataset.p);bpRain(sBPn.v)});
 $('#bp-rain').onclick=()=>{bpInit();bpRain(sBPn.v)};
 /* the fold is the content the user asked for, so it animates even under reduced motion (just quicker) */
 $('#bp-flat').onclick=()=>{const t=(BP.fT!==null?BP.fT:BP.f>=.5?1:0)>=.5?0:1;BP.fT=t;bpFlatBtn();BP.dirty=true};
@@ -4891,7 +4893,7 @@ function bpTap(sp,touch){const rr=touch?22:15;let bi=-1,bd=rr;BP.M.forEach((m,i)
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(!pts.size)mode=null});
   cv.addEventListener('wheel',e=>{if(BP.mode==='net')return;e.preventDefault();if(!e.isTrusted)return;const k=Math.pow(.999,e.deltaY);if(BP.mode==='unt')UT.zoom=Math.max(.4,Math.min(4,UT.zoom*k));else BP.zoom=Math.max(.5,Math.min(4,BP.zoom*k));BP.dirty=true},{passive:false})}
 loop(t=>{const dt=Math.min(.05,Math.max(0,(t-BP.last)/1000));BP.last=t;if(!BP.inited){if(!$('#backprop').classList.contains('on'))return;bpInit()}if(!active('backprop'))return;
-  if(BP.mode==='net'){const ch=ntFrame(dt)||BP.dirty;BP.dirty=false;if(ch){ntDraw(BPC);ntDrawPlane(BPI)}if(MT.on){if(mtTick(t))MT.dk='';if(!MT.dk||t-MT.dt0>250)mtDraw()}if(ch&&t-BP.readT>150){BP.readT=t;ntRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;ntRead()}return}
+  if(BP.mode==='net'){const ch=ntFrame(dt)||BP.dirty;BP.dirty=false;if(ch){ntDraw(BPC);ntDrawPlane(BPI)}if(MT.on){mtTick(t);mtDraw()}if(ch&&t-BP.readT>150){BP.readT=t;ntRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;ntRead()}return}
   if(BP.mode==='unt'){const ch=utFrame(dt)||BP.dirty;BP.dirty=false;if(ch){utDraw();utDrawCurves(BPI)}if(ch&&t-BP.readT>150){BP.readT=t;utRead()}else if(ch)BP.rdue=true;else if(BP.rdue&&t-BP.readT>150){BP.rdue=false;BP.readT=t;utRead()}return}
   let ch=BP.dirty;BP.dirty=false;BP.t+=dt;
   if(BP.fT!==null){const d=BP.fT-BP.f,s=Math.min(.5,dt)*(reduce?1.7:.85);if(Math.abs(d)<=s){BP.f=BP.fT;BP.fT=null;bpFlatBtn()}else BP.f+=Math.sign(d)*s;sBPf.set(+BP.f.toFixed(2),true);ch=true}
@@ -5011,8 +5013,13 @@ const sUTs=slider($('#bp-uslid'),{id:'bp-ts',label:'Training speed',min:0,max:11
 function utPlay(on){UT.play=on;if(on&&UT.tau>=2*UT.K){UT.ph='hold';UT.hold=.8}$('#bp-lplay').textContent=on?'Pause the movie':'Play the movie'}
 function utSetData(k){if(!UTN[k])return false;UT.data=k;UT.P=utData(k);UT.K=UTK[k];sUTk.set(UT.K,true);for(const b of $('#bp-data').children)b.classList.toggle('on',b.dataset.d===k);utInit();UT.tau=sUTt.v*2*UT.K;UT.vw=null;BP.dirty=true;return true}
 function utLift(on){UT.d=on?3:2;$('#bp-lift').textContent=on?'Width 2 (plane)':'Width 3 (lift)';utInit();UT.vw=null;bpCaps();BP.dirty=true}
+/* the loss slice belongs to the Network view: leaving it puts the slice back in the top inset (hidden) and remembers the layout; coming back restores it */
+function bpNetSlots(m){const st=$('#bp-stage'),P=[...st.querySelectorAll(':scope>.pane')];
+  if(BP.mode==='net'&&m!=='net'){BP.netSlots=P.map(p=>p.className);const c=$('#bp-slp'),t=st.querySelector(':scope>.pane.top');if(t&&t!==c){const k=c.classList.contains('full')?'full':'mini';c.classList.replace(k,'top');t.classList.replace('top',k)}}
+  else if(m==='net'&&BP.mode!=='net'&&BP.netSlots)P.forEach((p,i)=>{p.className=BP.netSlots[i]});
+  st.classList.toggle('nonet',m!=='net')}
 /* the views: Network, Terrain ('ter'; 'mar' and 'terrain' are accepted as older names) and Untangle */
-function bpMode(m){if(m==='mar'||m==='terrain')m='ter';if(m!=='ter'&&m!=='unt'&&m!=='net')return false;bpInit();BP.mode=m;for(const b of $('#bp-mode').children)b.classList.toggle('on',b.dataset.m===m);
+function bpMode(m){if(m==='mar'||m==='terrain')m='ter';if(m!=='ter'&&m!=='unt'&&m!=='net')return false;bpInit();bpNetSlots(m);BP.mode=m;for(const b of $('#bp-mode').children)b.classList.toggle('on',b.dataset.m===m);
   $('#bp-c-net').hidden=$('#bp-note-net').hidden=m!=='net';$('#bp-note-mt').hidden=m!=='net';$('#bp-c-ter').hidden=$('#bp-note-ter').hidden=m!=='ter';if(m!=='net')mtPlace(null);$('#bp-c-unt').hidden=$('#bp-note-unt').hidden=m!=='unt';if(m==='unt'&&!UT.th)utSetData(UT.data);if(m==='net'&&!NT.th)ntSetData(NT.data);bpCaps();BP.dirty=true;bpRead();return true}
 $('#bp-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bpMode(b.dataset.m)});
 $('#bp-data').addEventListener('click',e=>{const b=e.target.closest('button');if(b)utSetData(b.dataset.d)});
@@ -5097,7 +5104,7 @@ function ntName(l,j){return l===0?'x'+ntSub(j+1):l===NT.S.length-1?'ŷ':NT.K>1?`
 function ntFit(g,txt,x,y,maxW,fs,font,minFs){const opts=Array.isArray(txt)?txt:[txt];for(const t of opts){g.font=`${font} ${fs}px ${SER}`;if(g.measureText(t).width<=maxW){g.fillText(t,x,y);return}}
   const t=opts[opts.length-1];g.font=`${font} ${fs}px ${SER}`;const w=g.measureText(t).width,f=Math.max(minFs||9,fs*maxW/w);g.font=`${font} ${f}px ${SER}`;g.fillText(t,x,y)}
 /* ---- the main view: the network itself ---- */
-function ntDraw(st){if(!st.w||!NT.th)return;const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<420,mini=st.cv.parentNode.classList.contains('mini'),S=NT.S,nl=S.length,F=NT.F,G=NT.g,ph=NT.ph,fr=Math.min(1,NT.u/NTPH[ph]);
+function ntDraw(st){if(!st.w||!NT.th)return;const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<420,mini=!st.cv.parentNode.classList.contains('full'),S=NT.S,nl=S.length,F=NT.F,G=NT.g,ph=NT.ph,fr=Math.min(1,NT.u/NTPH[ph]);
   g.setTransform(st.dpr,0,0,st.dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.setLineDash([]);g.textBaseline='alphabetic';g.shadowBlur=0;
   const bg=g.createRadialGradient(W*.45,H*.45,0,W*.45,H*.45,Math.max(W,H)*.8);bg.addColorStop(0,'#10151f');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H);
   /* keep clear of the inset, and find room for the mini terrain: the column above the inset when the viewer is wide, else the top-right corner */
@@ -5152,7 +5159,7 @@ function ntDraw(st){if(!st.w||!NT.th)return;const g=st.ctx,W=st.w,H=st.h,sm=Math
 /* ---- the inset: the data and the network's guess for every point of the plane ---- */
 function ntOut(x,y){return ntFB(NT.th,x,y,0,null).yh}
 function ntDrawPlane(st){if(!st.w||!NT.th)return;const g=st.ctx,W=st.w,H=st.h,sm=Math.min(W,H)<300,full=st.cv.parentNode.classList.contains('full');g.setTransform(st.dpr,0,0,st.dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.setLineDash([]);g.shadowBlur=0;g.fillStyle='#06070a';g.fillRect(0,0,W,H);
-  const top=full?(sm?36:44):(sm?22:28),pad=full?(sm?28:40):(sm?6:12),side=Math.max(20,Math.min(W-2*pad,H-top-pad)),x0=(W-side)/2,y0=top+Math.max(0,(H-top-pad-side)/2),R=NTR;NT.pl={x0,y0,side};
+  const top=full?(sm?36:44):(sm?22:28),pad=full?(sm?28:40):(sm?6:12),fit=full?bpFit(st,top,pad):null,side=fit?fit.side:Math.max(20,Math.min(W-2*pad,H-top-pad)),x0=fit?fit.x0:(W-side)/2,y0=fit?fit.y0:top+Math.max(0,(H-top-pad-side)/2),R=NTR;NT.pl={x0,y0,side};
   const n=sm?36:48;if(NT.iv!==NT.ver||!NT.img||NT.img.width!==n){const c=NT.img&&NT.img.width===n?NT.img:document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n),V=new Float32Array(n*n);
     for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=ntOut(-R+2*R*(i+.5)/n,R-2*R*(j+.5)/n),q=fin(v)?v:.5,a=.3+.55*Math.abs(2*q-1),o=4*(j*n+i);V[j*n+i]=q;im.data[o]=6+(88+(244-88)*q-6)*a;im.data[o+1]=7+(196+(211-196)*q-7)*a;im.data[o+2]=10+(221+(69-221)*q-10)*a;im.data[o+3]=255}
     x.putImageData(im,0,0);NT.img=c;NT.iv=NT.ver;NT.iV=V}
@@ -5212,11 +5219,13 @@ $('#bp-ncls').onclick=e=>{NT.cls=1-NT.cls;e.currentTarget.textContent=NT.cls?'Ad
 $('#bp-nclr').onclick=()=>ntClear();
 {const cv=BPI.cv;let d0=null;cv.addEventListener('pointerdown',e=>{d0={x:e.clientX,y:e.clientY,t:performance.now()}});
   cv.addEventListener('pointerup',e=>{if(!d0||BP.mode!=='net'){d0=null;return}const ok=Math.hypot(e.clientX-d0.x,e.clientY-d0.y)<8&&performance.now()-d0.t<600;d0=null;if(ok)ntTapPlane(pos(BPI,e))})}
-/* ---- the mini terrain: the real loss on a plane through the starting weights θ₀ and the current weights θ ----
+/* ---- the loss slice: the real loss on a plane through the starting weights θ₀ and the current weights θ ----
    d₁ = (θ − θ₀)/|θ − θ₀| (a random direction before the first step), d₂ = a random direction, filter-normalized as in Li et al. (2018) (each unit's
    incoming weights scaled to that unit's norm in θ₀, biases 0), then made orthogonal to d₁. The plot spans a ∈ [−0.22 s, 0.78 s], b ∈ [−s/2, s/2],
    where s doubles (never shrinks) to keep the marble on the map. A 21 × 21 grid is recomputed a few rows per frame, at most every 0.4 s. */
-const MTN=20,MT={sl:null,job:null,t0:0,dt0:0,key:'',box:null,on:false};
+const MTN=20,MTNB=32,MT={sl:null,job:null,t0:0,dt0:0,key:'',box:null,on:false,yaw:-.6,pitch:.62,zoom:1,ck:''};
+/* a finer grid when the slice is the main view */
+const mtN=()=>MTC&&MTC.cv.parentNode.classList.contains('full')?MTNB:MTN;
 function ntDirs(){const S=NT.S,off=NT.off,n=NT.th.length,r=bpRng(NT.seed*48271+NT.H*7+NT.K*131),mk=()=>{const d=new Float64Array(n);
     for(let l=1;l<S.length;l++){const m=S[l-1];for(let j=0;j<S[l];j++){const b=off[l-1]+j*(m+1);let nd=0,nt=0;for(let i=0;i<m;i++){d[b+i]=utGauss(r);nd+=d[b+i]*d[b+i];nt+=NT.th0[b+i]*NT.th0[b+i]}const k=Math.sqrt(nt/(nd||1));for(let i=0;i<m;i++)d[b+i]*=k}}return d};
   return[mk(),mk()]}
@@ -5226,12 +5235,12 @@ function mtStart(){if(!NT.th||!NT.th0)return null;const n=NT.th.length,u=new Flo
   const c=mtDot(r2,e1),e2=r2.map((v,i)=>v-c*e1[i]),m2=Math.sqrt(mtDot(e2,e2))||1;for(let i=0;i<n;i++)e2[i]/=m2;
   let U=0;for(let l=1;l<NT.S.length;l++)for(let j=0;j<NT.S[l];j++)for(let i=0;i<NT.S[l-1];i++){const w=NT.th0[ntK(l,j,i)];U+=w*w}U=Math.sqrt(U)||1;
   let s=Math.max(NT.mtS,U/2);while(D>.68*s)s*=2;NT.mtS=s;
-  return{e1,e2,s,a0:-.22*s,L:new Float64Array((MTN+1)*(MTN+1)),row:0,key:NT.ver+':'+NT.dv+':'+NT.th.length,D,n}}
+  const N=mtN();return{e1,e2,s,a0:-.22*s,N,L:new Float64Array((N+1)*(N+1)),row:0,key:mtKey(),D,n}}
 /* compute rows of the pending slice until the time budget runs out; true when a slice is finished */
-function mtWork(budget){const J=MT.job;if(!J)return false;const t1=performance.now(),n1=MTN+1,th=new Float64Array(J.n);
+function mtWork(budget){const J=MT.job;if(!J)return false;const t1=performance.now(),MTN=J.N,n1=MTN+1,th=new Float64Array(J.n);
   while(J.row<=MTN){const b=J.s*(J.row/MTN-.5);for(let i=0;i<=MTN;i++){const a=J.a0+J.s*i/MTN;for(let k=0;k<J.n;k++)th[k]=NT.th0[k]+a*J.e1[k]+b*J.e2[k];J.L[J.row*n1+i]=ntLossAt(th)}J.row++;if(budget&&performance.now()-t1>budget)break}
   if(J.row<=MTN)return false;let lo=Infinity,hi=-Infinity;for(const v of J.L)if(fin(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}J.lo=lo;J.hi=hi;J.ok=fin(lo)&&fin(hi);MT.sl=J;MT.job=null;return true}
-function mtKey(){return NT.ver+':'+NT.dv+':'+(NT.th?NT.th.length:0)}
+function mtKey(){return NT.ver+':'+NT.dv+':'+(NT.th?NT.th.length:0)+':'+mtN()}
 /* call every frame in the Network view: start a new slice when the weights have moved, then do a slice of the work */
 function mtTick(t,sync){if(!NT.th)return false;const want=mtKey();if(sync){MT.job=mtStart();if(!MT.job)return false;mtWork(0);return true}
   if(!MT.job&&(!MT.sl||MT.sl.key!==want)&&(!MT.sl||t-MT.t0>=400)){MT.job=mtStart();MT.t0=t}
@@ -5239,24 +5248,39 @@ function mtTick(t,sync){if(!NT.th)return false;const want=mtKey();if(sync){MT.jo
 /* where the current weights and the trail land on the plane (least squares: the basis is orthonormal, so just dot products) */
 function mtProj(sl,th){let a=0,b=0;for(let k=0;k<th.length;k++){const u=th[k]-NT.th0[k];a+=u*sl.e1[k];b+=u*sl.e2[k]}return[a,b]}
 function mtDisp(sl,L){const c=.02,lo=Math.log(Math.max(0,sl.lo)+c),hi=Math.log(Math.max(0,sl.hi)+c);if(!fin(L))return 1;return hi-lo<1e-9?.3:Math.max(0,Math.min(1.15,(Math.log(Math.max(0,L)+c)-lo)/(hi-lo)))}
-function mtPlace(box){const el=$('#bp-mt');if(!el)return;const ok=!!box&&BP.mode==='net';MT.on=ok;if(el.hidden!==!ok)el.hidden=!ok;if(!ok){MT.box=null;return}
-  const k=[box.x,box.y,box.w,box.h].map(v=>Math.round(v));if(!MT.box||MT.box.join()!==k.join()){MT.box=k;el.style.left=k[0]+'px';el.style.top=k[1]+'px';el.style.width=k[2]+'px';el.style.height=k[3]+'px';MT.dk=''}}
-const MTC=canv('#bp-mtc',()=>{MT.dk='';mtDraw()});
-function mtDraw(){const st=MTC,sl=MT.sl;if(!MT.on||!st.w||!NT.th)return;const key=[sl?sl.key+sl.s:'',NT.ver,st.w,st.h,st.dpr].join('|');if(MT.dk===key)return;MT.dk=key;MT.dt0=performance.now();
-  const g=st.ctx,W=st.w,H=st.h,sm=W<130;g.setTransform(st.dpr,0,0,st.dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;
-  const bg=g.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,Math.max(W,H)*.8);bg.addColorStop(0,'#101827');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H);
-  const fs=sm?9.5:11,capH=sm?2*fs+6:fs+8;
-  g.textAlign='left';g.textBaseline='alphabetic';g.font=`italic ${fs}px ${SER}`;g.fillStyle='rgba(255,255,255,.78)';g.shadowColor='#000';g.shadowBlur=3;
-  if(sm){g.fillText('a 2D slice of the',6,fs+3);g.fillText('loss landscape',6,2*fs+4)}else g.fillText('a 2D slice of the loss landscape',7,fs+4);g.shadowBlur=0;
-  if(!sl||!sl.ok){g.fillStyle=C.dim;g.textAlign='center';g.font=`italic ${fs}px ${SER}`;g.fillText(NT.P.length?'slicing…':'no data yet',W/2,H/2+capH/2);return}
-  /* a fixed camera, fitted to the box below the caption */
-  const yaw=-.6,pitch=.62,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),hz=.55,Dc=5.5;
+/* ---- three views, three places: the network, the data and the loss slice can each be the main view, the top inset or the bottom inset.
+   The bottom ⇄ trades the main view with the bottom inset, the top ⇄ with the top inset. Every view keeps running wherever it is. */
+const BPV={'bp-c':'net','bp-i':'data','bp-mtc':'slice'},BPSL=['left','top','width','height','right','aspectRatio'];
+const bpPlace=p=>p.classList.contains('full')?'main':p.classList.contains('top')?'top':'bottom';
+function bpSlots(){const o={};for(const[id,v]of Object.entries(BPV))o[bpPlace($('#'+id).parentNode)]=v;return o}
+function bpSwapTop(){const st=$('#bp-stage'),a=st.querySelector(':scope>.pane.full'),b=st.querySelector(':scope>.pane.top');if(!a||!b||a===b)return false;a.classList.replace('full','top');b.classList.replace('top','full');return true}
+$('#bp-stage').querySelectorAll('.swap-t').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();bpSwapTop()}));
+/* the top inset sits where the network leaves room for it when the network is the main view, else in the top-right corner */
+function mtPlace(box){MT.on=BP.mode==='net';const el=$('#bp-stage>.pane.top');if(!el)return;
+  if(!box||!MT.on||!BPC.cv.parentNode.classList.contains('full')){if(MT.box){for(const k of BPSL)el.style[k]='';MT.box=null;MT.dk=''}return}
+  const k=[box.x,box.y,box.w,box.h].map(v=>Math.round(v));if(!MT.box||MT.box.join()!==k.join()){MT.box=k;el.style.left=k[0]+'px';el.style.top=k[1]+'px';el.style.width=k[2]+'px';el.style.height=k[3]+'px';el.style.right='auto';el.style.aspectRatio='auto';MT.dk=''}}
+/* the biggest square a main view's content can have with neither inset over it (or the plain square, if dodging would shrink it by more than a third) */
+function bpFit(st,top,pad){const W=st.w,H=st.h,un={side:Math.max(20,Math.min(W-2*pad,H-top-pad))};un.x0=(W-un.side)/2;un.y0=top+Math.max(0,(H-top-pad-un.side)/2);
+  const cr=st.cv.getBoundingClientRect(),R=[...st.cv.closest('.stage').querySelectorAll(':scope>.pane.mini,:scope>.pane.top')].filter(p=>p.offsetParent).map(p=>{const q=p.getBoundingClientRect();return{l:q.left-cr.left,t:q.top-cr.top,r:q.right-cr.left,b:q.bottom-cr.top}});
+  if(!R.length)return un;const L=Math.min(...R.map(r=>r.l))-8,a={side:Math.min(L-pad,H-top-pad)};a.x0=pad+Math.max(0,(L-pad-a.side)/2);a.y0=top+Math.max(0,(H-top-pad-a.side)/2);
+  const y1=Math.max(top,...R.filter(r=>r.t<H/2).map(r=>r.b+8)),y2=Math.min(H-pad,...R.filter(r=>r.t>=H/2).map(r=>r.t-8)),b={side:Math.min(W-2*pad,y2-y1)};b.x0=(W-b.side)/2;b.y0=y1+Math.max(0,(y2-y1-b.side)/2);
+  const best=a.side>=b.side?a:b;return best.side>=.66*un.side?best:un}
+const MTC=canv('#bp-mtc',()=>{MT.dk='';MT.ck='';mtDraw()});
+/* the weights as drawn: during an update they glide from w to w − η ∂ℓ/∂w, in step with the network's own animation */
+function mtTheta(){if(NT.ph!=='upd'||!NT.g)return NT.th;const t=new Float64Array(NT.th.length);for(let k=0;k<t.length;k++)t[k]=ntW(k);return t}
+const mtTopW=()=>{const p=$('#bp-stage>.pane.top');return p&&p.offsetParent?p.offsetWidth+16:0};
+/* the camera: orbit and zoom work when the slice is the main view; an inset shows the same angle, unzoomed */
+function mtCam(st){const W=st.w,H=st.h,full=st.cv.parentNode.classList.contains('full'),sm=!full&&W<130,fs=sm?9.5:11,yaw=MT.yaw,pitch=MT.pitch,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),hz=.55,Dc=5.5;
   const P0=(X,Y,Z)=>{const x1=X*cy-Y*sy,y1=X*sy+Y*cy,y2=y1*cp-Z*sp,z2=y1*sp+Z*cp,k=Dc/Math.max(.5,Dc+y2);return[k*x1,-k*z2,y2]};
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const X of[-1,1])for(const Y of[-1,1])for(const Z of[-.05,hz]){const q=P0(X,Y,Z);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
-  const pad=6,bw=W-2*pad,bh=H-capH-pad-(sm?10:12),sc=Math.min(bw/(x1-x0),bh/(y1-y0)),ox=pad+(bw-sc*(x1-x0))/2-sc*x0,oy=capH+(bh-sc*(y1-y0))/2-sc*y0;
-  const P=(X,Y,Z)=>{const q=P0(X,Y,Z);return[ox+sc*q[0],oy+sc*q[1],q[2]]};
-  const N=MTN,n1=N+1,Dd=new Float64Array(n1*n1);for(let q=0;q<Dd.length;q++)Dd[q]=mtDisp(sl,sl.L[q]);
-  const toXY=(a,b)=>[2*(a-sl.a0)/sl.s-1,2*b/sl.s],zAt=(X,Y)=>{const u=Math.max(0,Math.min(N-1e-9,(X+1)/2*N)),v=Math.max(0,Math.min(N-1e-9,(Y+1)/2*N)),i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,o=j*n1+i;return(Dd[o]*(1-fu)+Dd[o+1]*fu)*(1-fv)+(Dd[o+n1]*(1-fu)+Dd[o+n1+1]*fu)*fv};
+  const two=sm||(()=>{const c=st.ctx;c.font=`italic ${fs}px ${SER}`;return c.measureText('a 2D slice of the loss landscape').width>W-12})();let rx,ry,rw,rh,tfs=0;if(full){tfs=Math.min(W,H)<420?13:16;const f=bpFit(st,2*tfs+26,Math.min(W,H)<420?16:26);rx=f.x0;ry=f.y0;rw=rh=f.side}else{const capH=two?2*fs+6:fs+8,pad=6;rx=pad;ry=capH;rw=W-2*pad;rh=H-capH-pad-(sm?10:12)}
+  const sc=Math.min(rw/(x1-x0),rh/(y1-y0))*(full?MT.zoom:1),ox=rx+rw/2-sc*(x0+x1)/2,oy=ry+rh/2-sc*(y0+y1)/2;
+  return{full,sm,fs,tfs,hz,P:(X,Y,Z)=>{const q=P0(X,Y,Z);return[ox+sc*q[0],oy+sc*q[1],q[2]]},key:[W,H,st.dpr,full,yaw.toFixed(4),pitch.toFixed(4),full?MT.zoom.toFixed(4):1].join('|')}}
+/* the shaded surface, drawn once per slice and camera into a cached image */
+function mtSurface(st,cam,sl){const dpr=st.dpr,cw=Math.max(1,Math.round(st.w*dpr)),ch=Math.max(1,Math.round(st.h*dpr));if(!MT.cv)MT.cv=document.createElement('canvas');const cv=MT.cv;if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
+  const g=cv.getContext('2d'),W=st.w,H=st.h,P=cam.P,hz=cam.hz;g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.shadowBlur=0;
+  const bg=g.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,Math.max(W,H)*.8);bg.addColorStop(0,'#101827');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const N=sl.N,n1=N+1,Dd=new Float64Array(n1*n1);for(let q=0;q<Dd.length;q++)Dd[q]=mtDisp(sl,sl.L[q]);
   const PX=new Float64Array(n1*n1),PY=new Float64Array(n1*n1),PD=new Float64Array(n1*n1);for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const o=j*n1+i,q=P(2*i/N-1,2*j/N-1,hz*Dd[o]);PX[o]=q[0];PY[o]=q[1];PD[o]=q[2]}
   const cells=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const o=j*n1+i;cells.push([(PD[o]+PD[o+1]+PD[o+n1]+PD[o+n1+1])/4,i,j])}cells.sort((p,q)=>q[0]-p[0]);
   const Ld=[-.42,.38,.82],ll=Math.hypot(...Ld),cell=2/N,NL=8;g.lineJoin='round';
@@ -5267,39 +5291,42 @@ function mtDraw(){const st=MTC,sl=MT.sl;if(!MT.on||!st.w||!NT.th)return;const ke
     /* contour lines, as on the Terrain view */
     const dv=[Dd[a],Dd[b],Dd[c],Dd[d]],cc=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]];for(let l=0;l<NL;l++){const lv=(l+.5)/NL,pts=[];for(let e=0;e<4;e++){const p0=dv[e],p1=dv[(e+1)%4];if((p0-lv)*(p1-lv)<0){const t=(lv-p0)/(p1-p0);pts.push(cc[e][0]+(cc[(e+1)%4][0]-cc[e][0])*t,cc[e][1]+(cc[(e+1)%4][1]-cc[e][1])*t)}}
       for(let q=0;q+3<pts.length;q+=4){const A=P(pts[q]*cell-1,pts[q+1]*cell-1,hz*lv+.002),B=P(pts[q+2]*cell-1,pts[q+3]*cell-1,hz*lv+.002);g.strokeStyle=l%4===3?'rgba(255,255,255,.4)':'rgba(255,255,255,.16)';g.lineWidth=l%4===3?1:.7;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}}}
+  if(cam.full){g.font=`italic ${cam.tfs-1}px ${SER}`;g.fillStyle='rgba(255,255,255,.6)';g.textAlign='center';g.textBaseline='middle';const A=P(0,-1.16,0),B=P(1.16,0,0);g.fillText('d₁',A[0],A[1]);g.fillText('d₂',B[0],B[1]);g.textBaseline='alphabetic'}
+  MT.surf={dd:Dd,N}}
+function mtDraw(){const st=MTC,sl=MT.sl;if(!MT.on||!st.w||!NT.th)return;const cam=mtCam(st),th=mtTheta(),gl=NT.ph==='upd'&&NT.g?NT.u.toFixed(3):'';
+  const key=[sl?sl.key+sl.s+':'+sl.N:'',NT.ver,gl,cam.key].join('|');if(MT.dk===key)return;MT.dk=key;MT.dt0=performance.now();
+  const g=st.ctx,W=st.w,H=st.h,sm=cam.sm,fs=cam.fs;g.setTransform(st.dpr,0,0,st.dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;
+  if(!sl||!sl.ok){const bg=g.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,Math.max(W,H)*.8);bg.addColorStop(0,'#101827');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H)}
+  else{const ck=sl.key+sl.s+':'+sl.N+'|'+cam.key;if(MT.ck!==ck||!MT.cv){mtSurface(st,cam,sl);MT.ck=ck}g.setTransform(1,0,0,1,0,0);g.drawImage(MT.cv,0,0);g.setTransform(st.dpr,0,0,st.dpr,0,0)}
+  /* titles */
+  g.textAlign='left';g.textBaseline='alphabetic';g.shadowColor='#000';g.shadowBlur=3;
+  if(cam.full){const t=cam.tfs;g.font=`italic ${t}px ${SER}`;g.fillStyle='rgba(255,255,255,.88)';g.fillText('The loss slice',12,t+8);g.font=`italic ${t-2}px ${SER}`;g.fillStyle='rgba(255,255,255,.6)';
+    ntFit(g,['height = loss on the plane through θ₀ (ring) and θ (marble)','height = loss on the plane through θ₀ and θ'],12,2*t+10,W-24-mtTopW(),t-2,'italic',10)}
+  else{g.font=`italic ${fs}px ${SER}`;g.fillStyle='rgba(255,255,255,.78)';if(sm||g.measureText('a 2D slice of the loss landscape').width>W-12){g.fillText('a 2D slice of the',6,fs+3);g.fillText('loss landscape',6,2*fs+4)}else g.fillText('a 2D slice of the loss landscape',7,fs+4)}
+  g.shadowBlur=0;
+  if(!sl||!sl.ok){g.fillStyle=C.dim;g.textAlign='center';g.font=`italic ${fs}px ${SER}`;g.fillText(NT.P.length?'slicing…':'no data yet',W/2,H/2);return}
+  const P=cam.P,hz=cam.hz,S=MT.surf,N=S.N,n1=N+1,Dd=S.dd,toXY=(a,b)=>[2*(a-sl.a0)/sl.s-1,2*b/sl.s],zAt=(X,Y)=>{const u=Math.max(0,Math.min(N-1e-9,(X+1)/2*N)),v=Math.max(0,Math.min(N-1e-9,(Y+1)/2*N)),i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,o=j*n1+i;return(Dd[o]*(1-fu)+Dd[o+1]*fu)*(1-fv)+(Dd[o+n1]*(1-fu)+Dd[o+n1+1]*fu)*fv};
   /* the start θ₀, the trail of earlier weights (fading), and the marble at θ */
-  const on=(X,Y)=>X>=-1&&X<=1&&Y>=-1&&Y<=1,lift=.03,col='#ffb347',S0=P(...toXY(0,0),hz*zAt(...toXY(0,0))+lift);
-  g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.2;g.beginPath();g.arc(S0[0],S0[1],sm?3:3.5,0,7);g.stroke();
-  const pts=[[0,0],...NT.tr.map(t=>mtProj(sl,t)),mtProj(sl,NT.th)].map(([a,b])=>toXY(a,b)).filter(([X,Y])=>on(X,Y)).map(([X,Y])=>P(X,Y,hz*zAt(X,Y)+lift));
-  g.lineCap='round';for(let k=1;k<pts.length;k++){g.globalAlpha=.15+.8*k/pts.length;g.strokeStyle=col;g.lineWidth=sm?1.4:1.8;g.beginPath();g.moveTo(pts[k-1][0],pts[k-1][1]);g.lineTo(pts[k][0],pts[k][1]);g.stroke()}g.globalAlpha=1;
-  const[ma,mb]=mtProj(sl,NT.th),[MX,MY]=toXY(ma,mb);if(on(MX,MY)){const A=P(MX,MY,hz*mtDisp(sl,NT.loss)+lift),rr=sm?6:7.5;g.globalCompositeOperation='lighter';g.drawImage(bpSprite(col),A[0]-rr,A[1]-rr,2*rr,2*rr);g.globalCompositeOperation='source-over'}
-  g.font=`${sm?9:10}px Inter,sans-serif`;g.textAlign='right';g.fillStyle='rgba(255,255,255,.6)';g.fillText('Terrain ↗',W-6,H-5)}
-/* ---- "Your net": the mini terrain's slice, opened big on the Terrain view ----
-   A snapshot of the same plane (θ₀ + a d₁ + b d₂) at a finer grid of true losses, smoothed between grid points by Catmull–Rom
-   (so the slope is continuous). The network's marble starts at its weights θ, with its trail; from there it rolls on this plane only. */
-function bpCR(t){const t2=t*t,t3=t2*t;return[[-.5*t3+t2-.5*t,1.5*t3-2.5*t2+1,-1.5*t3+2*t2+.5*t,.5*t3-.5*t2],[-1.5*t2+2*t-.5,4.5*t2-5*t,-4.5*t2+4*t+.5,1.5*t2-t]]}
-function bpMineT(){if(!NT.th||!NT.th0||!NT.P.length)return null;const J=mtStart();if(!J)return null;const N=BPSM?32:40,n1=N+1,Lg=new Float64Array(n1*n1),th=new Float64Array(J.n);
-  for(let j=0;j<=N;j++){const b=J.s*(j/N-.5);for(let i=0;i<=N;i++){const a=J.a0+J.s*i/N;for(let k=0;k<J.n;k++)th[k]=NT.th0[k]+a*J.e1[k]+b*J.e2[k];Lg[j*n1+i]=ntLossAt(th)}}
-  let hi=-Infinity;for(const v of Lg)if(fin(v))hi=Math.max(hi,v);if(!fin(hi))return null;for(let q=0;q<Lg.length;q++)if(!fin(Lg[q]))Lg[q]=hi;
-  const R=J.s/2,c=[J.a0+R,0],sc=N/J.s,at=(x,y)=>{const u=Math.max(0,Math.min(N,(x-J.a0)*sc)),v=Math.max(0,Math.min(N,(y+R)*sc)),i=Math.min(N-1,Math.floor(u)),j=Math.min(N-1,Math.floor(v)),
-      [wu,du]=bpCR(u-i),[wv,dv]=bpCR(v-j);let L=0,Lx=0,Ly=0;
-    for(let q=0;q<4;q++){const jj=Math.max(0,Math.min(N,j-1+q))*n1;for(let r=0;r<4;r++){const z=Lg[jj+Math.max(0,Math.min(N,i-1+r))];L+=wv[q]*wu[r]*z;Lx+=wv[q]*du[r]*z;Ly+=dv[q]*wu[r]*z}}
-    Lx*=sc;Ly*=sc;const xc=J.a0+u/sc,yc=v/sc-R;return[L+Lx*(x-xc)+Ly*(y-yc),Lx,Ly]};
-  const p={name:'Your network',R,c,k:.03,lr:.03,mom:.8,spd:5,mine:true,J,n:J.n,sub:'height = loss on the slice through θ₀ and θ',
-    lab:`the loss of your ${NT.S.join(' → ')} network on the mini terrain’s plane, L(θ₀ + a d₁ + b d₂), snapshotted when you opened it`,
-    L(x,y){return at(x,y)[0]},G(x,y){const q=at(x,y);return[q[1],q[2]]}};
-  /* η: well inside the stable range for the sharpest minimum, and small enough that a typical slope moves the marble about 1/250 of the map per step */
-  const cr=bpCrit(p);cr.sads=[];const gs=[];for(let j=0;j<12;j++)for(let i=0;i<12;i++){const g=p.G(c[0]+R*(2*(i+.5)/12-1),c[1]+R*(2*(j+.5)/12-1));gs.push(Math.hypot(g[0],g[1]))}gs.sort((a,b)=>a-b);
-  const gm=Math.max(1e-9,gs[gs.length>>1]);p.lr=Math.max(3.2e-5,Math.min(10,.5/cr.lam,.008*R/gm));return p}
-/* the network's own marble, at θ, carrying its trail of earlier weights */
-function bpMineMarble(){const p=bpP();if(!p.mine)return;const pr=t=>mtProj(p.J,t),[x,y]=pr(NT.th),m=bpNew(x,y);m.net=true;
-  m.tr=[[0,0],...NT.tr.map(pr),[x,y]].filter(([a,b])=>Math.abs(a-p.c[0])<=p.R&&Math.abs(b-p.c[1])<=p.R).slice(-110).map(([a,b])=>[a,b,bpDisp(p.L(a,b))]);bpAdd(m);BP.sel=BP.M.length-1}
-/* the Network view's controls follow the stage: the group for what fills the main view first, Training next, the inset's group last */
-function ntGroups(){const netMain=BPC.cv.parentNode.classList.contains('full'),box=$('#bp-ngrps'),order=netMain?['bp-g-net','bp-g-tr','bp-g-data']:['bp-g-data','bp-g-tr','bp-g-net'];
+  const big=cam.full,on=(X,Y)=>X>=-1&&X<=1&&Y>=-1&&Y<=1,lift=.03,col='#ffb347',S0=P(...toXY(0,0),hz*zAt(...toXY(0,0))+lift);
+  g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=big?1.8:1.2;g.beginPath();g.arc(S0[0],S0[1],big?6:sm?3:3.5,0,7);g.stroke();
+  const pts=[[0,0],...NT.tr.map(t=>mtProj(sl,t)),mtProj(sl,th)].map(([a,b])=>toXY(a,b)).filter(([X,Y])=>on(X,Y)).map(([X,Y])=>P(X,Y,hz*zAt(X,Y)+lift));
+  g.lineCap='round';for(let k=1;k<pts.length;k++){g.globalAlpha=.15+.8*k/pts.length;g.strokeStyle=col;g.lineWidth=big?2.6:sm?1.4:1.8;g.beginPath();g.moveTo(pts[k-1][0],pts[k-1][1]);g.lineTo(pts[k][0],pts[k][1]);g.stroke()}g.globalAlpha=1;
+  const L=gl?ntLossAt(th):NT.loss,[ma,mb]=mtProj(sl,th),[MX,MY]=toXY(ma,mb);if(on(MX,MY)){const A=P(MX,MY,hz*mtDisp(sl,L)+lift),rr=big?13:sm?6:7.5;g.globalCompositeOperation='lighter';g.drawImage(bpSprite(col),A[0]-rr,A[1]-rr,2*rr,2*rr);g.globalCompositeOperation='source-over'}}
+/* orbit, pinch and scroll on the slice when it is the main view */
+{const cv=MTC.cv,pts=new Map();let last=null,pin=null;const isMain=()=>cv.parentNode.classList.contains('full'),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  cv.addEventListener('pointerdown',e=>{if(!isMain())return;cv.setPointerCapture(e.pointerId);const p=pos(MTC,e);pts.set(e.pointerId,p);if(pts.size===2){const[a,b]=[...pts.values()];pin={d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),z:MT.zoom}}last=p});
+  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pos(MTC,e);pts.set(e.pointerId,p);
+    if(pts.size===2&&pin){const[a,b]=[...pts.values()];MT.zoom=cl(pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pin.d,.6,3)}else if(pts.size===1&&last){MT.yaw-=(p[0]-last[0])*.009;MT.pitch=cl(MT.pitch+(p[1]-last[1])*.009,.15,1.45)}last=p;mtDraw()});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pin=null;last=pts.size===1?[...pts.values()][0]:null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{if(!isMain())return;e.preventDefault();if(!e.isTrusted)return;MT.zoom=cl(MT.zoom*Math.pow(.999,e.deltaY),.6,3);mtDraw()},{passive:false})}
+$('#bp-slreset').onclick=()=>{Object.assign(MT,{yaw:-.6,pitch:.62,zoom:1});mtDraw()};
+/* the Network view's controls follow the stage: the main view's group first, then Training, then the top inset's, then the bottom inset's */
+function ntGroups(){const sl=bpSlots(),G={net:'bp-g-net',data:'bp-g-data',slice:'bp-g-sl'},T={main:'· main view',top:'· top inset',bottom:'· bottom inset'},order=[G[sl.main],'bp-g-tr',G[sl.top],G[sl.bottom]].filter(Boolean),box=$('#bp-ngrps');
   if([...box.children].map(e=>e.id).join()!==order.join())for(const id of order)box.appendChild($('#'+id));
-  $('#bp-gw-net').textContent=netMain?'· main view':'· the inset';$('#bp-gw-data').textContent=netMain?'· the inset':'· main view'}
-new MutationObserver(ntGroups).observe(BPC.cv.parentNode,{attributes:true,attributeFilter:['class']});ntGroups();
-$('#bp-mt').addEventListener('click',()=>{bpMode('ter');bpPreset('mine');const b=$('#bp-mode [data-m=ter]');if(b)b.focus({preventScroll:true})});
+  for(const[p,v]of Object.entries(sl))$('#bp-gw-'+v).textContent=T[p]}
+/* after any swap: only the top inset keeps a placed position, and every view redraws for its new size */
+function bpPanes(){for(const p of $('#bp-stage').querySelectorAll(':scope>.pane'))if(!p.classList.contains('top'))for(const k of BPSL)p.style[k]='';MT.box=null;MT.dk='';MT.ck='';BP.ckey='';BP.dirty=true;ntGroups();reqBP()}
+{const mo=new MutationObserver(bpPanes);for(const p of $('#bp-stage').querySelectorAll(':scope>.pane'))mo.observe(p,{attributes:true,attributeFilter:['class']})}ntGroups();
 function ntState(){const p=NT.cur>=0?NT.P[NT.cur]:null;return{data:NT.data,hidden:NT.H,layers:NT.K,maxHidden:ntCap(NT.K),sizes:NT.S.slice(),params:NT.th.length,lr:NT.lr,lrMax:NTLRMAX[NT.K-1],speed:NT.spd,running:NT.run,ff:NT.ff,steps:NT.steps,loss:NT.loss,acc:NT.acc,n:NT.P.length,
   classes:[NT.P.filter(q=>!q[2]).length,NT.P.filter(q=>q[2]).length],phase:NT.ph,u:NT.u,phases:Object.assign({},NTPH),seed:NT.seed,cls:NT.cls,sample:p&&NT.F?{i:NT.cur,x:[p[0],p[1]],y:p[2],yh:NT.F.yh,err:NT.F.yh-p[2],loss:NT.F.loss}:null,
   weights:Array.from(NT.th),grad:NT.g?Array.from(NT.g):null,deltas:NT.F&&NT.F.D?NT.F.D.slice(1).map(d=>d.slice()):null,pin:ntPinInfo(),edges:NT.edges.length,hist:NT.hist.length,trail:NT.tr.length}}
@@ -5314,7 +5341,7 @@ function ntGradCheck(){const P=NT.P.slice(0,12),th=NT.th,n=th.length,e=1e-6;let 
   for(let i=0;i<n;i++){const s=th[i];th[i]=s+e;const a=ntFB(th,p[0],p[1],p[2],null).loss;th[i]=s-e;const b=ntFB(th,p[0],p[1],p[2],null).loss;th[i]=s;const fd=(a-b)/(2*e);worst=Math.max(worst,Math.abs(fd-g[i])/(1+Math.abs(fd)))}}return worst}
 /* the slice for tests: the grid, its ranges, and where θ lands (sync computes a fresh one now) */
 function mtState(sync){if(sync||!MT.sl)mtTick(performance.now(),true);const sl=MT.sl;if(!sl)return null;const m=mtProj(sl,NT.th),L=Array.from(sl.L);
-  return{n:MTN+1,s:sl.s,a:[sl.a0,sl.a0+sl.s],b:[-sl.s/2,sl.s/2],L,lo:sl.lo,hi:sl.hi,finite:L.every(Number.isFinite),marble:m,loss:NT.loss,lossOnPlane:ntLossAt(NT.th0.map((w,k)=>w+m[0]*sl.e1[k]+m[1]*sl.e2[k])),
+  return{n:sl.N+1,s:sl.s,a:[sl.a0,sl.a0+sl.s],b:[-sl.s/2,sl.s/2],L,lo:sl.lo,hi:sl.hi,finite:L.every(Number.isFinite),marble:m,loss:NT.loss,lossOnPlane:ntLossAt(NT.th0.map((w,k)=>w+m[0]*sl.e1[k]+m[1]*sl.e2[k])),
     dist:sl.D,trail:NT.tr.length,visible:MT.on,key:sl.key}}
 function ntScreen(st,q){const r=st.cv.getBoundingClientRect();return[r.left+q[0],r.top+q[1]]}
 /* ---- a deterministic API (tests use it; nothing here depends on the frame rate) ---- */
@@ -5348,7 +5375,8 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{backprop:{set:bpSet,s
     add:(x,y,c)=>{bpMode('net');const k=ntAdd(x,y,c);ntRead();return k},clear:()=>{bpMode('net');ntClear();ntRead();return true},
     pin:(l,j,i)=>{bpMode('net');const q={l:+l,j:+j,i:+i};if(!ntPinOk(q))return false;NT.pin=q;BP.dirty=true;ntRead();return ntPinInfo()},
     predict:(x,y)=>{bpMode('net');x=+x;y=+y;return fin(x)&&fin(y)?ntOut(x,y):null},gradCheck:()=>{bpMode('net');return ntGradCheck()},
-    slice:sync=>{bpMode('net');return mtState(!!sync)},
+    slice:sync=>{bpMode('net');return mtState(!!sync)},slots:()=>bpSlots(),swapTop:()=>{bpMode('net');return bpSwapTop()},swapBottom:()=>{bpMode('net');$('#bp-stage>.swap').click();return bpSlots()},
+    sliceView:()=>({yaw:MT.yaw,pitch:MT.pitch,zoom:MT.zoom,n:MT.sl?MT.sl.N+1:null,drawn:MT.dk}),
     edgeScreen:(l,j,i,t)=>{const e=NT.edges.find(q=>q.l===+l&&q.j===+j&&q.i===+i);if(!e)return null;t=fin(+t)?+t:.3;return ntScreen(BPC,[e.A[0]+(e.B[0]-e.A[0])*t,e.A[1]+(e.B[1]-e.A[1])*t])},
     planeScreen:(x,y)=>{const q=NT.pl;if(!q||!fin(+x)||!fin(+y))return null;return ntScreen(BPI,[q.x0+(+x+NTR)/(2*NTR)*q.side,q.y0+(NTR-+y)/(2*NTR)*q.side])}},
   untangle:{set:utApiSet,state:()=>{bpMode('unt');return utState()},train:n=>{bpMode('unt');n=Math.floor(+n);if(!fin(n)||n<0)n=0;n=Math.min(n,2e4);for(let i=0;i<n;i++)utStep();utEval();utRead();return utState()},
