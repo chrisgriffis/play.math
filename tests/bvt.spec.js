@@ -78,6 +78,122 @@ test('quaternions: scenes switch and the readout tracks q', async ({ page }) => 
   await expect(page.locator('#qread')).toContainText('slice');
 });
 
+/* quaternions autoplay + barber poles */
+const qState = page => page.evaluate(() => window.mathExplorer.quaternions.state());
+const qFrames = page => page.evaluate(() => new Promise(r => { let n = 0; const f = () => (++n >= 4 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }));
+
+test('quaternions: opens on Multiply with a gentle autoplay that moves q and the striped poles', async ({ page }) => {
+  await go(page, 'quaternions');
+  await expect(page.locator('#qscene [data-s=multiply]')).toHaveClass(/on/);
+  await expect(page.locator('#qscene [data-s=multiply]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#qplay')).toHaveText('Pause');
+  const s0 = await qState(page);
+  expect(s0.scene).toBe('multiply');
+  expect(s0.act).toBe('left');
+  expect(s0.auto).toBe(true);
+  expect(s0.speed).toBe(1);
+  await expect.poll(async () => (await qState(page)).playing, { timeout: 10_000 }).toBe(true);
+  await expect.poll(async () => Math.abs((await qState(page)).theta - s0.theta), { timeout: 20_000 }).toBeGreaterThan(3);
+  await expect.poll(async () => Math.abs((await qState(page)).poles.slide - s0.poles.slide), { timeout: 20_000 }).toBeGreaterThan(.02);
+  await expect.poll(async () => Math.abs((await qState(page)).poles.cube - s0.poles.cube), { timeout: 20_000 }).toBeGreaterThan(.04);
+  await expect(page.locator('#qread')).toContainText('q =');
+});
+
+test('quaternions: autoplay gives way to a slider, a drag, a button and another tab; Play resumes it', async ({ page }) => {
+  await go(page, 'quaternions');
+  await expect.poll(async () => (await qState(page)).playing, { timeout: 10_000 }).toBe(true);
+  /* a slider takes over at once and stays where the user put it */
+  await setRange(page, 'q-th', 200);
+  await expect(page.locator('#qplay')).toHaveText('Play');
+  let s = await qState(page);
+  expect(s.auto).toBe(false);
+  expect(s.theta).toBe(200);
+  await qFrames(page);
+  const s1 = await qState(page);
+  expect(s1.theta).toBe(200);
+  expect(s1.autoT).toBe(s.autoT);
+  /* Play resumes, from where the user left it */
+  await page.click('#qplay');
+  await expect(page.locator('#qplay')).toHaveText('Pause');
+  expect((await qState(page)).autoUser).toBe(true);
+  await expect.poll(async () => (await qState(page)).theta, { timeout: 20_000 }).not.toBe(200);
+  /* a drag on the main view (Play may have scrolled it partly out of sight) */
+  await page.locator('#qc2').scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.getElementById('qc2').scrollIntoView({ block: 'center' }));
+  const box = await page.locator('#qc2').boundingBox();
+  await page.mouse.move(box.x + box.width * .6, box.y + box.height * .25);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * .6 + 30, box.y + box.height * .25 + 10);
+  await page.mouse.up();
+  await expect.poll(async () => (await qState(page)).auto).toBe(false);
+  await expect(page.locator('#qplay')).toHaveText('Play');
+  /* a scene button */
+  await page.click('#qplay');
+  await expect.poll(async () => (await qState(page)).auto).toBe(true);
+  await page.click('#qact [data-a=right]');
+  await expect.poll(async () => (await qState(page)).auto).toBe(false);
+  /* off the tab it holds still, and on return it carries on */
+  await page.click('#qplay');
+  await expect.poll(async () => (await qState(page)).playing, { timeout: 10_000 }).toBe(true);
+  await page.evaluate(() => { location.hash = 'zeta'; });
+  await expect(page.locator('#zeta')).toHaveClass(/on/);
+  await expect.poll(async () => (await qState(page)).playing, { timeout: 10_000 }).toBe(false);
+  const off = await qState(page);
+  await qFrames(page);
+  expect((await qState(page)).autoT).toBe(off.autoT);
+  expect((await qState(page)).auto).toBe(true);
+  await page.evaluate(() => { location.hash = 'quaternions'; });
+  await expect(page.locator('#quaternions')).toHaveClass(/on/);
+  await expect.poll(async () => (await qState(page)).autoT, { timeout: 20_000 }).toBeGreaterThan(off.autoT);
+  /* Spin, a user animation, takes over from the autoplay too */
+  await page.click('#qspin');
+  await expect(page.locator('#qspin')).toHaveText('Stop');
+  expect((await qState(page)).auto).toBe(false);
+  await page.click('#qspin');
+});
+
+test('quaternions: under reduced motion there is no ambient autoplay, but a pressed Play runs, faster', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'quaternions');
+  await expect(page.locator('#qscene [data-s=multiply]')).toHaveClass(/on/);
+  await expect(page.locator('#qplay')).toHaveText('Play');
+  const s0 = await qState(page);
+  expect(s0.auto).toBe(false);
+  expect(s0.theta).toBe(90);
+  await qFrames(page);
+  expect((await qState(page)).theta).toBe(90);
+  await page.click('#qplay');
+  await expect(page.locator('#qplay')).toHaveText('Pause');
+  const s1 = await qState(page);
+  expect(s1.autoUser).toBe(true);
+  expect(s1.speed).toBe(3);
+  await expect.poll(async () => Math.abs((await qState(page)).theta - 90), { timeout: 20_000 }).toBeGreaterThan(3);
+});
+
+test('quaternions: barber-pole stripes slide and twist exactly as the action moves points', async ({ page }) => {
+  await go(page, 'quaternions');
+  await setRange(page, 'q-az', 0); await setRange(page, 'q-el', 0);
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const at = async th => { await setRange(page, 'q-th', th); return (await qState(page)).poles; };
+  const near = (a, b) => expect(Math.abs(wrap(a - b))).toBeLessThan(1e-6);
+  const r = d => d * Math.PI / 180;
+  /* q·p: a screw, sliding θ/2 along the yellow line and twisting θ/2 around it */
+  let p = await at(0); near(p.slide, 0); near(p.twist, 0); near(p.cube, 0);
+  p = await at(100); near(p.slide, r(50)); near(p.twist, r(50)); near(p.cube, r(100));
+  p = await at(160); near(p.slide, r(80)); near(p.twist, r(80)); near(p.cube, r(160));
+  /* p·q twists the other way */
+  await page.click('#qact [data-a=right]');
+  p = (await qState(page)).poles; near(p.slide, r(80)); near(p.twist, r(-80));
+  /* q p q⁻¹ only spins the tube, by the full θ, like the cube's striped axis */
+  await page.click('#qact [data-a=conj]');
+  p = (await qState(page)).poles; near(p.slide, 0); near(p.twist, r(160)); near(p.cube, r(160));
+  /* Rotate shows left multiplication, as its white spokes do */
+  await page.click('#qscene [data-s=rotate]');
+  p = (await qState(page)).poles; near(p.slide, r(80)); near(p.twist, r(80));
+  await page.click('#qscene [data-s=slice]');
+  expect((await qState(page)).poles).toBe(null);
+});
+
 test('p-adic: glide toward x zooms in and views switch', async ({ page }) => {
   await go(page, 'padic');
   await page.click('#pz-x');

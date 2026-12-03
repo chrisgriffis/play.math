@@ -9,9 +9,15 @@ Live target: https://play.math.chrisgriffis.co
 
 Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/), one per playground.
 
-- Quaternions: rotate / multiply / slice scenes. Drag the cube (trackball), drag q anywhere
-  on the projected 3-sphere, drag the dashed circle to spin. Slice shows S3 passing through
-  3-space with a Flatland inset.
+- Quaternions: rotate / multiply / slice scenes. Opens on Multiply with a gentle autoplay
+  (q sweeps 0-720 degrees while its axis drifts, so S3 opens out through -1 and closes again);
+  any drag, slider or button takes over, Play/Pause resumes it, and it holds still off-tab and
+  waits for Play under reduced motion. Barber-pole stripes: a striped tube around the 1-q line
+  slides and twists exactly as the action moves those points (a screw for q.p, the opposite twist
+  for p.q, a pure spin for q p q^-1), the cube's axis turns its stripes by theta, and the 1-i/j/k
+  circles carry material stripes. Drag the cube (trackball), drag q anywhere on the projected
+  3-sphere, drag the dashed circle to spin. Slice shows S3 passing through 3-space with a
+  Flatland inset.
 - Riemann zeta: domain-colored zeta(s) (WebGL2) with the critical strip and line, trivial
   and nontrivial zeros marked; inset traces zeta(1/2 + it) with jumps to the first 10 zeros.
 - Hodge conjecture: the toy case X = E x E, E = C/(Z + Z tau). The varying classes form Z^3;
