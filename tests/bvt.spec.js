@@ -233,9 +233,7 @@ test('polynomials: a loop pauses while the tab is hidden, and a numbered root ca
   await page.evaluate(() => window.mathExplorer.polynomials.set({ c: [0.3, 0.2] }));
   const before = await page.evaluate(() => window.mathExplorer.polynomials.state());
   const p = await page.evaluate(() => { const s = window.mathExplorer.polynomials.state(); return s.roots[0] });
-  const scr = await page.evaluate(z => { const cv = document.getElementById('rc'), r = cv.getBoundingClientRect(), w = r.width, h = r.height, s = Math.min(w, h) / 4.4;
-    let cx = w / 2, cy = h / 2; if (w > h * 1.05) cx = Math.min(w / 2, h / 2 + (w - h) * .2); else if (h > w * 1.05) cy = Math.min(h / 2, w / 2 + 10);
-    return [r.left + cx + z[0] * s, r.top + cy - z[1] * s] }, p);
+  const scr = await page.evaluate(z => window.mathExplorer.polynomials.zScreen(z), p);
   await page.mouse.move(scr[0], scr[1]);
   await page.mouse.down();
   await page.mouse.move(scr[0] + 25, scr[1] + 15, { steps: 5 });

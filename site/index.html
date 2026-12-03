@@ -206,9 +206,9 @@ footer.homage a:hover{color:var(--blue)}
 #stokes .stage.sk-cells #sk-cap{display:none}
 #du-capa{color:#e9ebee;background:rgba(8,9,11,.72);padding:1px 8px 2px;border-radius:6px;left:8px;bottom:7px}.stage .pane.mini #du-capa{bottom:auto;left:8px;top:6px;padding:0 4px}
 #sk-scrub>button{min-width:62px;padding-left:10px;padding-right:10px}
-#polynomials .stage .pane.mini{width:min(31%,300px)}#polynomials .stage .pane.mini .cap{white-space:nowrap;font-size:12px}#polynomials .swap{right:calc(min(31%,300px) + 18px)}
+#polynomials .stage .pane.mini{width:min(34%,320px)}#polynomials .stage .pane.mini .cap{white-space:nowrap;font-size:12px}#polynomials .swap{right:calc(min(34%,320px) + 18px)}
 #lview button{line-height:1.2;padding:6px 6px}.lpk{display:flex;align-items:center;gap:10px}.lpk>span{font:italic 19px "STIX Two Text",serif;color:var(--dim);width:14px}.lpk .seg{flex:1;margin:4px 0}.lpk .seg button{min-height:38px;padding:4px 0}
-@media(max-width:600px){#polynomials .fig.wide{aspect-ratio:1/1.3}#polynomials .stage .pane.mini{width:46%}#polynomials .swap{right:calc(46% + 12px)}#polynomials .cap .cx{display:none}}
+@media(max-width:600px){#polynomials .figs{--fig-ar:1.3}#polynomials .stage .pane.mini{width:46%}#polynomials .swap{right:calc(46% + 12px)}#polynomials .cap .cx{display:none}}
 #backprop .pane.full .cap.bot{right:31%}@media(max-width:600px){#bp-cap{display:none}}
 #bp-pre{display:grid;grid-template-columns:repeat(3,1fr)}#bp-pre button{padding:8px 3px;font-size:13.5px}#bp-pre button:nth-child(n+4){border-top:1px solid var(--line)}#bp-pre button:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
 .bp-grp{border-top:1px solid var(--line);margin-top:12px;padding-top:2px}.bp-grp h3{margin:8px 0 4px}.bp-grp .gn{color:var(--ink);font-weight:600}.bp-grp .gw{color:var(--dim)}.bp-grp .btns{margin:6px 0}
@@ -1532,8 +1532,8 @@ function rsfFaces(){const sf=PL.sf;if(sf.faces&&sf.fk===PL.hgt+PL.col)return sf.
         const O=W(bp,zc);add([O,W(c00,A),W(c10,B)],k,[zc,A,B],[]);add([O,W(c10,B),W(c11,Cz)],k,[zc,B,Cz],rim?[[1,2]]:[]);add([O,W(c11,Cz),W(c01,D)],kC,[zc,Cz,D],[]);add([O,W(c01,D),W(c00,A2)],kC,[zc,D,A2],[])}
       else{add([W(c00,A),W(c10,B),W(c11,Cz)],k,[A,B,Cz],[]);add([W(c00,A),W(c11,Cz),W(c01,D)],k,[A,Cz,D],[])}}}
   sf.faces=F;sf.fk=PL.hgt+PL.col;return F}
-function rsfProj(st){const full=!!st.cv.closest('.pane.full'),Wd=st.w,Ht=st.h,S=Math.min(Wd,Ht)/(full?3.25:2.95)*PL.zoom,cy=Math.cos(PL.yaw),sy=Math.sin(PL.yaw),cp=Math.cos(PL.pitch),sp=Math.sin(PL.pitch);
-  let ox=Wd/2,oy=Ht/2;if(full){if(Wd>Ht*1.05)ox=Math.min(Wd/2,Ht/2+(Wd-Ht)*.2);else if(Ht>Wd*1.05)oy=Math.min(Ht/2,Wd/2+10)}oy+=S*.06;
+function rsfProj(st){const full=!!st.cv.closest('.pane.full'),Wd=st.w,Ht=st.h,S=Math.min(Wd,Ht)/(full?(Math.abs(Wd-Ht)<Ht*.05?3.6:3.25):2.95)*PL.zoom,cy=Math.cos(PL.yaw),sy=Math.sin(PL.yaw),cp=Math.cos(PL.pitch),sp=Math.sin(PL.pitch);
+  let ox=Wd/2,oy=Ht/2;if(full){if(Wd>Ht*1.05)ox=Math.min(Wd/2,Ht/2+(Wd-Ht)*.2);else if(Ht>Wd*1.05)oy=Math.min(Ht/2,Wd/2+10);else{ox-=.07*Wd;oy-=.06*Ht}}oy+=S*.06;
   const P=p=>{const x=p[0],y=p[1],z=p[2]+.12,x1=x*cy-y*sy,y1=x*sy+y*cy,y2=y1*cp-z*sp,z2=y1*sp+z*cp,f=7/(7+y2);return[ox+S*f*x1,oy-S*f*z2,y2,f]};P.tc=[-sy*cp,-cy*cp,sp];P.rt=[cy,-sy,0];return P}
 function plDot(g,x,y,r,col,txt){g.save();g.fillStyle=col;g.shadowColor=col;g.shadowBlur=10;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore();g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=1.5;g.beginPath();g.arc(x,y,r,0,7);g.stroke();
   if(txt){g.fillStyle='#0b0c0e';g.font=`600 ${Math.round(r*1.45)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y+.5);g.textBaseline='alphabetic'}}
@@ -1631,7 +1631,7 @@ function plWalkHTML(){if(!PL.cv.length)return'No branch points.';if(!PW.gens&&!P
 const fmtc=z=>`${z[0].toFixed(2)} ${z[1]<0?'−':'+'} ${Math.abs(z[1]).toFixed(2)}<i>i</i>`;
 function hsv(h,s,v){const k=h*6,i=Math.floor(k),f=k-i,p=v*(1-s),q=v*(1-s*f),t=v*(1-s*(1-f));switch(i%6){case 0:return[v,t,p];case 1:return[q,v,p];case 2:return[p,v,t];case 3:return[p,q,v];case 4:return[t,p,v];default:return[v,p,q]}}
 /* plane geometry: the main view sits a little toward the corner away from the inset */
-function plGeo(st,R){const w=st.w,h=st.h,s=Math.min(w,h)/(2*R);let cx=w/2,cy=h/2;if(st.cv.closest('.pane.full')){if(w>h*1.05)cx=Math.min(w/2,h/2+(w-h)*.2);else if(h>w*1.05)cy=Math.min(h/2,w/2+10)}return{s,cx,cy}}
+function plGeo(st,R){const w=st.w,h=st.h,s=Math.min(w,h)/(2*R);let cx=w/2,cy=h/2;if(st.cv.closest('.pane.full')){if(w>h*1.05)cx=Math.min(w/2,h/2+(w-h)*.2);else if(h>w*1.05)cy=Math.min(h/2,w/2+10);else{cx-=.06*w;cy-=.05*h}}return{s,cx,cy}}
 function domain(){const st=RS,q=PL.anim?.75:1,W=Math.max(1,Math.round(st.w*q)),H=Math.max(1,Math.round(st.h*q)),G=plGeo(st,PL.Rz);const oc=PL.dc||(PL.dc=document.createElement('canvas'));
   if(oc.width!==W||oc.height!==H){oc.width=W;oc.height=H;PL.img=oc.getContext('2d').createImageData(W,H)}const d=PL.img.data,B=PL.base,c=PL.c;let o=0;
   for(let j=0;j<H;j++){const zy=-((j+.5)/q-G.cy)/G.s;for(let i=0;i<W;i++){const zx=((i+.5)/q-G.cx)/G.s;let gr=1,gi=0;for(const r of B){const ar=zx-r[0],ai=zy-r[1],t=gr*ar-gi*ai;gi=gr*ai+gi*ar;gr=t}gr-=c[0];gi-=c[1];
@@ -1772,7 +1772,8 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{polynomials:{
     plWalk(!o.animate);plBuildPick();reqL();return plWalkState()},
   nest:()=>{plNest(false);return plWalkState()},
   skip:()=>{plSkip();return plWalkState()},
-  stop:()=>{stopLoop();reqL();return window.mathExplorer.polynomials.state()}}});
+  stop:()=>{stopLoop();reqL();return window.mathExplorer.polynomials.state()},
+  zScreen:z=>{const G=plGeo(RS,PL.Rz),r=RS.cv.getBoundingClientRect();return Array.isArray(z)&&fin(+z[0])&&fin(+z[1])?[r.left+G.cx+z[0]*G.s,r.top+G.cy-z[1]*G.s]:null}}});
 
 /* ================= SHARED: complex views, WebGL, slider zones ================= */
 const cview=(cx,cy,s)=>({cx,cy,s});
