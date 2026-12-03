@@ -2663,7 +2663,7 @@ test('network: no points, one class, extreme learning rates and junk input stay 
   expect(r.junk.data).toBe('circle');
   expect(r.junk.layers, 'at most 5 hidden layers').toBe(5);
   expect(r.junk.hidden, 'and at most 24 hidden units in all').toBe(4);
-  expect(r.junk.speed).toBe(0);
+  expect(r.junk.speed, 'a junk speed keeps the default 4x').toBe(2);
   expect(r.small.hidden).toBe(2);
   expect(r.small.layers).toBe(1);
   expect(r.small.speed).toBe(-2);
@@ -2811,8 +2811,8 @@ test('network: the mini terrain is an honest, finite slice whose marble rolls as
   await expect(page.locator('#bp-c-ter')).toBeVisible();
   await expect(page.locator('#bp-capm')).toHaveText('the terrain');
   await expect(mt).toBeHidden();
-  // it opens the same slice, not another terrain: the network's marble sits at θ, at (close to) its true loss, on a finite surface
-  const yn = await page.evaluate(() => { const m = window.mathExplorer.backprop, s = m.state(), sl = m.net.slice(); m.mode('ter'); return { s, sl }; });
+  // it opens the same slice, not another terrain (re-opened here in one task, before the marble rolls): the network's marble sits at θ, at (close to) its true loss, on a finite surface
+  const yn = await page.evaluate(() => { const m = window.mathExplorer.backprop; m.mode('net'); document.querySelector('#bp-mt').click(); const s = m.state(), sl = m.net.slice(); m.mode('ter'); return { s, sl }; });
   expect(yn.s.preset).toBe('mine');
   expect(yn.s.name).toBe('Your network');
   await expect(page.locator('#bp-pre [data-p=mine]')).toHaveClass(/on/);
@@ -3010,7 +3010,7 @@ test('untangle: controls, the movie, drag-orbit in 3D, and junk input stay finit
   expect((await utApi(page, u => u.state())).tau).toBe(0);
   await expect(page.locator('#bp-read')).toContainText('the input');
   await setRange(page, 'bp-tau', 0.5);
-  expect((await utApi(page, u => u.state())).tau).toBeCloseTo(3, 9);
+  expect((await utApi(page, u => u.state())).tau, 'halfway through 4 layers').toBeCloseTo(4, 9);
   await page.click('#bp-lplay');
   await expect(page.locator('#bp-lplay')).toHaveText('Pause the movie');
   expect((await utApi(page, u => u.state())).width, 'Untangle opens in 3D').toBe(3);
