@@ -458,7 +458,7 @@ test('rectangle: the Möbius strip animation plays, scrubs and hands back the su
   test.setTimeout(150000);
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no auto-spin: keeps the slow CI main thread free
   await go(page, 'rectangle');
-  await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-loop');
+  await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-surf'); // the surface is the default main view
   await page.click('#ir-mob');
   await expect(page.locator('#ir-scrub')).toBeVisible();
   await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-surf');
@@ -469,15 +469,17 @@ test('rectangle: the Möbius strip animation plays, scrubs and hands back the su
   expect(png.length, 'Möbius strip is drawn').toBeGreaterThan(6000);
   await page.click('#ir-mob-off');
   await expect(page.locator('#ir-scrub')).toBeHidden();
-  await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-loop');
-  await page.click('#rectangle .swap');
   await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-surf');
+  await page.click('#rectangle .swap');
+  await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-loop');
 });
 
 test('rectangle: dragging A along the loop and a freehand loop both work', async ({ page }) => {
   test.setTimeout(150000);
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no auto-spin: each synthetic mouse step waits a frame on slow CI
   await go(page, 'rectangle');
+  await page.click('#rectangle .swap'); // bring the loop to the main view for drawing
+  await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-loop');
   const s0 = await irState(page);
   const box = await page.locator('#ir-loop').boundingBox();
   const from = await page.evaluate(a => window.mathExplorer.rectangle.screen(a), s0.a);
@@ -657,12 +659,15 @@ test('stokes: tile area is |n| du dv, cells and morph animate, inset drags the p
 });
 
 test('stokes: the cells start at the finest grid; every level cancels its inside edges and keeps the rim', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' }); // starts paused, and keeps the canvas drag below cheap on slow CI
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // keeps the canvas drag below cheap on slow CI
   await go(page, 'stokes');
   await page.click('#sk-cells');
   await expect(page.locator('#sk-scrub')).toBeVisible();
   await expect(page.locator('#sk-cread')).toBeVisible();
-  const c0 = await page.evaluate(() => window.mathExplorer.stokes.cellState());
+  // pressing the button plays it right away, even under reduced motion (user-initiated)
+  expect((await page.evaluate(() => window.mathExplorer.stokes.cellState())).playing).toBe(true);
+  await expect(page.locator('#sk-cplay')).toHaveText('Pause');
+  const c0 = await page.evaluate(() => window.mathExplorer.stokes.cells({ play: false, t: 0 }));
   const lv0 = await page.evaluate(() => window.mathExplorer.stokes.levels());
   expect(c0.t).toBe(0);
   expect(c0.level).toBe(0);
@@ -1646,6 +1651,8 @@ test('rectangle: tiny, self-crossing and junk loops are rejected; degenerate pai
   test.setTimeout(150000);
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no auto-spin: each synthetic mouse step waits a frame on slow CI
   await go(page, 'rectangle');
+  await page.click('#rectangle .swap'); // bring the loop to the main view for drawing
+  await expect(page.locator('#rectangle .pane.full canvas')).toHaveId('ir-loop');
   const before = (await irState(page)).loop;
   const r = await page.evaluate(() => {
     const R = window.mathExplorer.rectangle, ring = (k, f) => Array.from({ length: 64 }, (_, i) => f(2 * Math.PI * i / 64));
