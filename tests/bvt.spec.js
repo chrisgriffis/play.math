@@ -4763,11 +4763,8 @@ test('neuralese: the plaque, the switcher and the exact-terrain labels', async (
   await expect(page.locator('#neuralese .ctl h2')).toHaveText('Neuralese');
   const plq = page.locator('#neuralese .plq');
   await expect(plq).toContainText('How a private language forms by itself between two networks that were never given one');
-  // the plaque opens with the word itself, defined: spontaneous, not text, unreadable by accident
-  const def = plq.locator('.nl-def');
-  expect(await def.evaluate(e => e.previousElementSibling && e.previousElementSibling.classList.contains('by'))).toBe(true);
-  await expect(def.locator('b')).toHaveText('neuralese');
-  for (const t of ['spontaneously forming', 'human-indecipherable', 'represented as text', 'inadvertently impossible']) await expect(def).toContainText(t);
+  // the definition lives once, as the panel's lede; the plaque doesn't repeat it
+  await expect(plq.locator('.nl-def')).toHaveCount(0);
   // the lede punches first: right under the title, before the switcher, and on the canvas
   const lede = page.locator('#nl-lede');
   await expect(lede).toContainText('a spontaneously forming, human-indecipherable language between two agents');
@@ -4775,8 +4772,8 @@ test('neuralese: the plaque, the switcher and the exact-terrain labels', async (
   expect(await lede.evaluate(e => e.previousElementSibling.tagName + '>' + e.nextElementSibling.id)).toBe('H2>nl-mag');
   await expect(page.locator('#nl-mag')).toContainText('It’s magnetism.');
   expect(await page.locator('#nl-mag').evaluate(e => e.previousElementSibling.id)).toBe('nl-lede');
-  // in the plaque, the magnet comes right after the definition
-  expect(await plq.locator('.nl-def').evaluate(e => e.nextElementSibling.textContent)).toBe('It’s a magnet');
+  // the plaque opens with the magnet
+  await expect(plq.locator('h3').first()).toHaveText('It’s a magnet');
   await expect(page.locator('#nl-help')).not.toContainText('must learn');
   for (const t of ['neuralese', 'symmetry breaking', 'It’s a magnet', 'not quantum entanglement', '½(1 + m', 'Potts', 'Fine print', 'saddles and wide flat regions'])
     await expect(plq).toContainText(t);
