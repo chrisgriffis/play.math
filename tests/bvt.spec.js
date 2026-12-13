@@ -4770,10 +4770,10 @@ test('neuralese: the plaque, the switcher and the exact-terrain labels', async (
   for (const t of ['spontaneously forming', 'human-indecipherable', 'represented as text', 'inadvertently impossible']) await expect(def).toContainText(t);
   // the lede punches first: right under the title, before the switcher, and on the canvas
   const lede = page.locator('#nl-lede');
-  await expect(lede).toContainText('Nobody taught these two networks a language');
-  await expect(lede).toContainText('all by themselves');
+  await expect(lede).toContainText('a spontaneously forming, human-indecipherable language between two agents');
+  await expect(lede.locator('b')).toHaveText('neuralese');
   expect(await lede.evaluate(e => e.previousElementSibling.tagName + '>' + e.nextElementSibling.id)).toBe('H2>nl-mag');
-  await expect(page.locator('#nl-mag')).toContainText('How? The same way a magnet forms.');
+  await expect(page.locator('#nl-mag')).toContainText('It’s magnetism.');
   expect(await page.locator('#nl-mag').evaluate(e => e.previousElementSibling.id)).toBe('nl-lede');
   // in the plaque, the magnet comes right after the definition
   expect(await plq.locator('.nl-def').evaluate(e => e.nextElementSibling.textContent)).toBe('It’s a magnet');
