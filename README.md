@@ -9,6 +9,14 @@ Live target: https://play.math.chrisgriffis.co
 
 Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/), one per playground.
 
+Draft tabs: a new playground can ship to production hidden. Its tile, its header nav link and its section carry a
+`data-draft` attribute; without `?lab` in the URL the draft tile and nav link are removed at load, so drafts are left out
+of the tiles grid, the tab row, the desktop thumbnail strip, the favicon rotation and the lede's count (which is computed
+from the published tiles). Visiting `/?lab` shows the drafts with a small "lab" badge, as the last tiles of the grid and
+at the end of the tab row and strip. A deep link such as `/#neuralese` (or `/?lab#neuralese`) always opens a draft tab.
+To publish a draft, remove `data-draft` from its tile, nav link and section, move its tile, nav link and TABS entry to
+where it belongs in the curated order, and in tests/bvt.spec.js drop it from DRAFT (and update the lede count tests).
+
 - Quaternions: rotate / multiply / slice scenes. Opens on Multiply with a gentle autoplay
   (q sweeps 0-720 degrees while its axis drifts, so S3 opens out through -1 and closes again);
   any drag, slider or button takes over, Play/Pause resumes it, and it holds still off-tab and
@@ -122,6 +130,21 @@ Landing page: eighteen square tiles with live-captured thumbnails (site/thumbs/)
   tilted 50 degrees at 7.3 rev/s with a backward push (Loops): a crown of 7 loops per turn, seen from
   the side and a little above, with the path from above in the inset. The sims advance on wall-clock
   time, at most 0.5 s per frame.
+- Neuralese (draft, at /?lab#neuralese): how a private code forms between two networks trained together. It forms (the
+  first view; It gets stuck and Two pairs can't talk are coming next): the 2 x 2 Lewis signaling game with a uniform prior,
+  sender knob a with p = sigmoid(a), receiver knob b with q = sigmoid(b), success = pq + (1 - p)(1 - q). The terrain is
+  the exact, whole parameter space (a, b in [-6, 6], height 1 - success): a babble saddle at the center, two mirror-image
+  valleys (convention A: "<- means orange", convention B: "<- means blue") and two "misread" corners. Balls are pairs
+  trained by gradient ascent (eta = 0.8, 24 steps a second at speed x1) with Gaussian noise on every step (Shake, sized
+  Shake x 0.1 x 2 sqrt(p(1 - p)), like sampling noise); a ball joins a valley's tally at 90% success and stops at 99%.
+  The followed ball carries the sender's push (along a, proportional to 2q - 1) and the receiver's push (along b,
+  proportional to 2p - 1); the readout gives p, q, m_s = 2p - 1, m_r = 2q - 1 and both pushes. Opens on a gentle autoplay
+  (12 balls at the saddle, trembling, tumble into the valleys, a running tally, then re-seed and loop); not under reduced
+  motion, where it waits for Play. "Place one ball exactly on the saddle" sets Shake to 0: it stays forever until Shake
+  is raised. Drag to orbit, pinch or scroll to zoom, tap to drop or follow a ball. Inset (swap with the terrain): the
+  followed pair's conversation, rounds sampled from p and q with a running success rate. The plaque covers the feedback
+  loop, symmetry breaking, the magnet (Ising) reading success = 1/2 (1 + m_s m_r), failure modes, translation between
+  pairs, caveats and references.
 - Backpropagation: three views. Network (the default): a 2-input, 1-5 hidden layer (2-8 units,
   at most 24 hidden units in all, so 4 per layer at depth 5), 1-output tanh/sigmoid network trained by SGD one example at a time, animated in four beats:
   forward pulses, the error y-hat - y, pink backward pulses carrying each edge's dL/dw, and the

@@ -2,7 +2,11 @@
 // Every test fails on any uncaught page error and on NaN / undefined / Infinity in a readout.
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['hodge', 'zeta', 'backprop', 'polynomials', 'mandelbrot', 'padic', 'pendulum', 'duality', 'newton', 'sandpile', 'stokes', 'rectangle', 'coloring', 'quaternions', 'spin', 'times', 'life', 'collatz'];
+// TABS matches the app's TABS (less 'home'), in order. DRAFT tabs ship to prod hidden: they are left out of the tiles, the tab row, the strip
+// and the lede count unless the URL has ?lab, but a deep link (#neuralese) always opens them. Publishing one = removing its data-draft.
+const TABS = ['hodge', 'zeta', 'backprop', 'polynomials', 'mandelbrot', 'padic', 'pendulum', 'duality', 'newton', 'sandpile', 'stokes', 'rectangle', 'coloring', 'quaternions', 'spin', 'times', 'life', 'collatz', 'neuralese'];
+const DRAFT = ['neuralese'];
+const PUBLIC = TABS.filter(t => !DRAFT.includes(t));
 
 test.beforeEach(async ({ page }, info) => {
   info.errors = [];
@@ -36,7 +40,7 @@ test('landing page shows every tile with loaded thumbnails and links work', asyn
   await page.goto('/index.html');
   await expect(page.locator('#home')).toHaveClass(/on/);
   const tiles = page.locator('.tile');
-  await expect(tiles).toHaveCount(TABS.length);
+  await expect(tiles).toHaveCount(PUBLIC.length);
   await page.waitForFunction(() => [...document.querySelectorAll('.tile img')].every(i => i.complete && i.naturalWidth > 0), null, { timeout: 15_000 }).catch(() => {});
   for (const img of await page.locator('.tile img').all()) await img.scrollIntoViewIfNeeded();
   const ok = await page.evaluate(() => [...document.querySelectorAll('.tile img')].every(i => i.naturalWidth > 0));
@@ -727,7 +731,7 @@ test('gallery: strip on playgrounds (desktop), hidden on landing and phones', as
   const gal = page.locator('#gallery');
   if (info.project.name === 'phone') { await expect(gal).toBeHidden(); return; }
   await expect(gal).toBeVisible();
-  await expect(gal.locator('a')).toHaveCount(TABS.length);
+  await expect(gal.locator('a')).toHaveCount(PUBLIC.length);
   await expect(gal.locator('a.on')).toHaveAttribute('href', '#newton');
   await gal.locator('a[href="#zeta"]').click();
   await expect(page.locator('#zeta')).toHaveClass(/on/);
@@ -992,7 +996,7 @@ test('no caret exponents in visible text anywhere', async ({ page }) => {
 
 test('order: tiles, tab row and gallery share the curated order', async ({ page }, info) => {
   await page.goto('/index.html');
-  const want = TABS.map(t => '#' + t);
+  const want = PUBLIC.map(t => '#' + t);
   expect(await page.locator('.tile').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
   expect(await page.locator('header nav a').evaluateAll(a => a.map(e => e.getAttribute('href')).filter(h => h !== '#home'))).toEqual(want);
   expect(await page.locator('#gallery a').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
@@ -4697,4 +4701,238 @@ test('duality: the cocircular grid is counted honestly; tap-circle mode never de
   await page.click('#du-greset');
   s = await st();
   expect([s.globe.yaw, s.globe.pitch, s.globe.zoom, s.globe.plane]).toEqual([0.6, 0.38, 1, 3.4]);
+});
+
+/* ---------- draft tabs and the hidden ?lab path ---------- */
+test('lab: draft tabs are hidden from the tiles, tab row, strip and lede count without ?lab', async ({ page }, info) => {
+  await page.goto('/index.html');
+  await expect(page.locator('.tile')).toHaveCount(PUBLIC.length);
+  for (const t of DRAFT) {
+    await expect(page.locator(`.tile[href="#${t}"]`)).toHaveCount(0);
+    await expect(page.locator(`header nav a[href="#${t}"]`)).toHaveCount(0);
+    await expect(page.locator(`#gallery a[href="#${t}"]`)).toHaveCount(0);
+  }
+  await expect(page.locator('#home .lede')).toContainText('Eighteen playgrounds');
+  await expect(page.locator('.labb')).toHaveCount(0);
+});
+
+test('lab: ?lab shows the draft tiles last, badged, and in the tab row and strip; the lede still counts published tiles', async ({ page }, info) => {
+  await page.goto('/index.html?lab');
+  const want = [...PUBLIC, ...DRAFT].map(t => '#' + t);
+  expect(await page.locator('.tile').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
+  expect(await page.locator('header nav a').evaluateAll(a => a.map(e => e.getAttribute('href')).filter(h => h !== '#home'))).toEqual(want);
+  expect(await page.locator('#gallery a').evaluateAll(a => a.map(e => e.getAttribute('href')))).toEqual(want);
+  for (const t of DRAFT) {
+    await expect(page.locator(`.tile[href="#${t}"] .labb`)).toBeVisible();
+    await expect(page.locator(`.tile[href="#${t}"] .labb`)).toHaveText('lab');
+    await expect(page.locator(`#tab-${t} .labb`)).toHaveCount(1);
+  }
+  await expect(page.locator(`.tile:not([data-draft]) .labb`)).toHaveCount(0);
+  await expect(page.locator('#home .lede')).toContainText('Eighteen playgrounds');
+  await page.locator(`.tile[href="#${DRAFT[0]}"]`).click();
+  await expect(page.locator('#' + DRAFT[0])).toHaveClass(/on/);
+  expect(await page.evaluate(() => location.search + location.hash)).toBe('?lab#' + DRAFT[0]);
+  await expect(page.locator(`#tab-${DRAFT[0]}`)).toHaveAttribute('aria-current', 'page');
+  if (info.project.name === 'desktop') await expect(page.locator(`#gallery a[href="#${DRAFT[0]}"]`)).toHaveClass(/on/);
+});
+
+test('lab: a deep link opens a draft tab directly, with or without ?lab', async ({ page }) => {
+  for (const url of ['/index.html#neuralese', '/index.html?lab#neuralese', '/index.html#Neuralese']) {
+    await page.goto(url);
+    await expect(page.locator('#neuralese')).toHaveClass(/on/);
+    await expect(page.locator('#home')).not.toHaveClass(/on/);
+    await expect.poll(() => page.evaluate(() => location.hash)).toBe('#neuralese');
+    await expect.poll(() => page.evaluate(() => scrollY), { timeout: 4000 }).toBe(0);
+    await expect(page.locator('header')).toBeInViewport();
+    await expect(page.locator('footer.homage')).toBeHidden();
+  }
+  await page.goto('/index.html#neuralese');
+  await expect(page.locator('header nav a[aria-current]')).toHaveCount(0);
+  await page.goto('/index.html');
+  await page.evaluate(() => { location.hash = 'neuralese' });
+  await expect(page.locator('#neuralese')).toHaveClass(/on/);
+});
+
+/* ---------- neuralese ---------- */
+const nlS = page => page.evaluate(() => window.mathExplorer.neuralese.state());
+const nlApi = (page, fn, ...a) => page.evaluate(([fn, a]) => window.mathExplorer.neuralese[fn](...a), [fn, a]);
+
+test('neuralese: the plaque, the switcher and the exact-terrain labels', async ({ page }) => {
+  await go(page, 'neuralese');
+  await expect(page.locator('#neuralese .plq h2')).toHaveText('Neuralese');
+  await expect(page.locator('#neuralese .ctl h2')).toHaveText('Neuralese');
+  const plq = page.locator('#neuralese .plq');
+  await expect(plq).toContainText('How a private language forms between two networks that were never given one');
+  for (const t of ['neuralese', 'symmetry breaking', "It's a magnet, not entanglement", '½(1 + m', 'Potts', 'Fine print', 'saddles and wide flat regions'])
+    await expect(plq).toContainText(t);
+  const hrefs = await plq.locator('a').evaluateAll(a => a.map(e => e.getAttribute('href')));
+  for (const h of ['arxiv.org/abs/1903.05168', 'arxiv.org/abs/1710.04087', 'arxiv.org/abs/1805.03620', 'arxiv.org/abs/2405.07987', 'arxiv.org/abs/1712.09913', 'arxiv.org/abs/2106.07682', 'jphyscol:1981202', 'Ising_model', 'Spontaneous_symmetry_breaking'])
+    expect(hrefs.some(x => x.includes(h)), h).toBe(true);
+  await expect(page.locator('#neuralese .plq .credit')).toHaveCount(0);
+  expect(await page.locator('#nl-view button').evaluateAll(b => b.map(x => x.dataset.v))).toEqual(['forms', 'stuck', 'talk']);
+  await expect(page.locator('#nl-view [data-v=forms]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#nl-note')).toContainText('The terrain is exact');
+});
+
+test('neuralese: the gradient formulas match finite differences of the success', async ({ page }) => {
+  await go(page, 'neuralese');
+  const worst = await page.evaluate(() => { const n = window.mathExplorer.neuralese, e = 1e-5; let w = 0;
+    for (const [a, b] of [[0, 0], [0.3, -0.7], [-2, 1.5], [4, 4], [-5.5, 3], [1e-3, -2e-3], [6, -6]]) {
+      const g = n.grad(a, b), fa = (n.success(a + e, b) - n.success(a - e, b)) / (2 * e), fb = (n.success(a, b + e) - n.success(a, b - e)) / (2 * e);
+      w = Math.max(w, Math.abs(g[0] - fa), Math.abs(g[1] - fb)); }
+    return w; });
+  expect(worst).toBeLessThan(1e-8);
+  const s = await page.evaluate(() => { const n = window.mathExplorer.neuralese, sg = x => 1 / (1 + Math.exp(-x)); return [n.success(1.3, -0.4), sg(1.3) * sg(-0.4) + (1 - sg(1.3)) * (1 - sg(-0.4)), n.grad(0, 0)]; });
+  expect(s[0]).toBeCloseTo(s[1], 12);
+  expect(s[2]).toEqual([0, 0]);
+});
+
+test('neuralese: a ball exactly on the saddle stays put at Shake 0 and leaves once Shake is raised', async ({ page }) => {
+  await go(page, 'neuralese');
+  await page.click('#nl-saddle');
+  await expect(page.locator('#nl-read')).toContainText('stays here forever');
+  let st = await nlS(page);
+  expect(st).toMatchObject({ n: 1, shake: 0, running: true, auto: false });
+  expect([st.followed.a, st.followed.b]).toEqual([0, 0]);
+  await expect.poll(async () => (await nlS(page)).steps, { timeout: 20_000 }).toBeGreaterThan(30);
+  st = await nlApi(page, 'step', 3000);
+  expect([st.balls[0].a, st.balls[0].b, st.balls[0].s]).toEqual([0, 0, 0.5]);
+  await setRange(page, 'nl-shake', 0.5);
+  await expect(page.locator('#nl-read')).not.toContainText('stays here forever');
+  await nlApi(page, 'set', { running: false });
+  st = await nlApi(page, 'step', 600);
+  expect(Math.abs(st.balls[0].a) + Math.abs(st.balls[0].b)).toBeGreaterThan(2);
+  expect(st.balls[0].valley).not.toBe(null);
+});
+
+test('neuralese: from the saddle cluster both valleys fill, and every ball ends winning over 99% of rounds', async ({ page }) => {
+  await go(page, 'neuralese');
+  let A = 0, B = 0;
+  for (const seed of [3, 11]) {
+    const st = await page.evaluate(seed => { const n = window.mathExplorer.neuralese; n.set({ running: false, shake: 0.5, n: 40, seed }); return n.step(4000); }, seed);
+    expect(st.n).toBe(40);
+    expect(st.tally.undecided).toBe(0);
+    A += st.tally.A; B += st.tally.B;
+    for (const m of st.balls) { expect(m.s).toBeGreaterThan(0.99); expect(m.settled).toBe(true); expect(m.a * m.b).toBeGreaterThan(0); }
+  }
+  expect(A).toBeGreaterThan(10);
+  expect(B).toBeGreaterThan(10);
+  await expect(page.locator('#nl-read')).toContainText('Convention A:');
+});
+
+test('neuralese: the conversation samples rounds from p and q, so its success tracks pq + (1 − p)(1 − q)', async ({ page }) => {
+  await go(page, 'neuralese');
+  await nlApi(page, 'set', { running: false });
+  for (const [a, b] of [[0, 0], [1.2, -0.4], [-2.5, -1], [3, 0.5]]) {
+    const i = await nlApi(page, 'drop', a, b);
+    expect(await nlApi(page, 'follow', i)).toBe(true);
+    const r = await nlApi(page, 'sample', 40000);
+    expect(Math.abs(r.rate - r.expected), JSON.stringify(r)).toBeLessThan(0.012);
+  }
+  // the live inset keeps a running tally of real rounds
+  await nlApi(page, 'set', { running: true });
+  await expect.poll(async () => (await nlS(page)).conv.window, { timeout: 20_000 }).toBeGreaterThan(2);
+  const c = (await nlS(page)).conv;
+  expect(c.rate).toBeGreaterThanOrEqual(0); expect(c.rate).toBeLessThanOrEqual(1);
+  expect(Number.isFinite(c.expected)).toBe(true);
+});
+
+test('neuralese: autoplays on open, and the balls leave the saddle cluster', async ({ page }) => {
+  await go(page, 'neuralese');
+  const s0 = await nlS(page);
+  expect(s0).toMatchObject({ running: true, auto: true, n: 12, view: 'forms' });
+  await expect(page.locator('#nl-play')).toHaveText('Pause');
+  await expect.poll(async () => (await nlS(page)).steps, { timeout: 20_000 }).toBeGreaterThan(20);
+  await expect.poll(async () => { const s = await nlS(page); return s.tally.A + s.tally.B; }, { timeout: 30_000 }).toBeGreaterThan(0);
+  await page.click('#nl-play');
+  await expect(page.locator('#nl-play')).toHaveText('Play');
+  const k = (await nlS(page)).steps;
+  await frames(page);
+  expect((await nlS(page)).steps).toBe(k);
+});
+
+test('neuralese: under reduced motion it opens on a still frame and waits for Play; a pressed Play runs', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'neuralese');
+  await frames(page);
+  expect(await nlS(page)).toMatchObject({ running: false, auto: false, steps: 0, n: 12 });
+  await expect(page.locator('#nl-play')).toHaveText('Play');
+  await expect(page.locator('#nl-read')).toContainText('press Play');
+  expect((await nlS(page)).jitter).toEqual([0, 0]);
+  await page.click('#nl-play');
+  await expect(page.locator('#nl-play')).toHaveText('Pause');
+  await expect.poll(async () => (await nlS(page)).steps, { timeout: 20_000 }).toBeGreaterThan(20);
+  expect((await nlS(page)).auto).toBe(false);
+});
+
+test('neuralese: it pauses when you leave the tab and resumes when you come back', async ({ page }) => {
+  await go(page, 'neuralese');
+  await expect.poll(async () => (await nlS(page)).steps, { timeout: 20_000 }).toBeGreaterThan(5);
+  await page.evaluate(() => { location.hash = 'times' });
+  await expect(page.locator('#times')).toHaveClass(/on/);
+  const k = (await nlS(page)).steps, m0 = (await tState(page)).m;
+  await expect.poll(async () => (await tState(page)).m, { timeout: 20_000 }).toBeGreaterThan(m0 + 0.01);
+  expect((await nlS(page)).steps, 'paused while the tab is hidden').toBe(k);
+  await page.evaluate(() => { location.hash = 'neuralese' });
+  await expect.poll(async () => (await nlS(page)).steps, { timeout: 20_000 }).toBeGreaterThan(k);
+});
+
+test('neuralese: ⇄ swaps the terrain and the conversation', async ({ page }) => {
+  await go(page, 'neuralese');
+  expect((await nlS(page)).big).toBe('terrain');
+  await expect(page.locator('#neuralese .pane.full canvas')).toHaveId('nl-c');
+  await page.click('#neuralese .swap');
+  await expect(page.locator('#neuralese .pane.full canvas')).toHaveId('nl-i');
+  expect((await nlS(page)).big).toBe('conversation');
+  await frames(page, 10);
+  const png = await page.locator('#neuralese .pane.full').screenshot();
+  expect(png.length, 'the big conversation is drawn').toBeGreaterThan(6000);
+  await page.click('#neuralese .swap');
+  await expect(page.locator('#neuralese .pane.full canvas')).toHaveId('nl-c');
+});
+
+test('neuralese: drag orbits, the wheel zooms, Reset view restores, and a tap drops a ball where it lands', async ({ page }) => {
+  await go(page, 'neuralese');
+  await nlApi(page, 'set', { running: false });
+  const d = (await nlS(page)).camDefault;
+  const box = await page.locator('#nl-c').boundingBox();
+  const x0 = box.x + box.width * 0.3, y0 = box.y + box.height * 0.45;
+  await page.mouse.move(x0, y0);
+  await page.mouse.down();
+  await page.mouse.move(x0 + 80, y0 + 30, { steps: 6 });
+  await page.mouse.up();
+  let c = (await nlS(page)).cam;
+  expect(Math.abs(c.yaw - d.yaw)).toBeGreaterThan(0.3);
+  expect(Math.abs(c.pitch - d.pitch)).toBeGreaterThan(0.1);
+  await page.mouse.move(x0, y0);
+  await page.mouse.wheel(0, -800);
+  await expect.poll(async () => (await nlS(page)).cam.zoom).toBeGreaterThan(1.2);
+  await page.click('#nl-reset');
+  await expect.poll(async () => (await nlS(page)).cam).toEqual(d);
+  // tap the terrain where (a, b) = (-2.5, 2) is drawn: a new ball appears there, and is followed
+  // (clicking the button may have scrolled the page: bring the viewer back first)
+  await page.evaluate(() => document.getElementById('nl-c').scrollIntoView({ block: 'center' }));
+  await frames(page, 5);
+  const n0 = (await nlS(page)).n;
+  const sp = await nlApi(page, 'screen', -2.5, 2);
+  await page.mouse.click(sp[0], sp[1]);
+  await expect.poll(async () => (await nlS(page)).n).toBe(n0 + 1);
+  const st = await nlS(page);
+  expect(Math.hypot(st.followed.a + 2.5, st.followed.b - 2)).toBeLessThan(0.4);
+  expect(st.custom).toBe(true);
+  expect(st.auto).toBe(false);
+});
+
+test('neuralese: readouts and API values stay finite', async ({ page }) => {
+  await go(page, 'neuralese');
+  for (const v of ['', 'abc', 'NaN', '1e400', '-5'])
+    await page.evaluate(v => window.mathExplorer.neuralese.set({ shake: v, speed: v, n: v, yaw: v, zoom: v }), v);
+  await nlApi(page, 'drop', 'x', 1);
+  await nlApi(page, 'drop', 99, -99);
+  const st = await nlApi(page, 'step', 50);
+  const nums = [st.shake, st.speed, st.cam.yaw, st.cam.zoom, ...st.balls.flatMap(m => [m.a, m.b, m.s])];
+  expect(nums.every(Number.isFinite)).toBe(true);
+  for (const m of st.balls) { expect(Math.abs(m.a)).toBeLessThanOrEqual(6); expect(Math.abs(m.b)).toBeLessThanOrEqual(6); }
+  await expect(page.locator('#nl-read')).toContainText('off the map');
+  await frames(page, 10);
 });

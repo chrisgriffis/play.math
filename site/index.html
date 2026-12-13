@@ -153,6 +153,9 @@ h1 a{color:inherit;text-decoration:none}
 .legend{display:grid;gap:6px;margin-top:10px;font-size:13px;color:var(--dim)}.legend span{display:flex;align-items:center;gap:8px}.legend i{width:14px;height:14px;border-radius:3px;flex:none}
 textarea{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;background:#0b0c0e;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
 #gallery{display:none}
+/* draft tabs (in prod, hidden until published): /?lab shows them with this badge */
+.labb{font:600 10.5px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--yellow);color:#0b0c0e;padding:4px 7px 3px;border-radius:999px}
+.tile .labb{position:absolute;left:12px;top:12px;z-index:2}nav a .labb{margin-left:7px;font-size:9.5px;padding:3px 6px 2px}#gallery a .labb{position:absolute;left:4px;top:4px;font-size:8.5px;padding:2px 5px 1px}
 footer.homage{margin:28px auto 10px;max-width:760px;padding:16px 14px 6px;border-top:1px solid var(--line);text-align:center;font:italic 13px/1.6 "STIX Two Text",serif;color:var(--dim)}
 footer.homage a{color:var(--dim);text-decoration:underline;text-decoration-color:rgba(154,160,168,.4);text-underline-offset:3px}
 footer.homage a:hover{color:var(--blue)}
@@ -220,6 +223,15 @@ footer.homage a:hover{color:var(--blue)}
 @media(max-width:600px){#bp-stage .pane.top{width:35%;right:6px;top:6px}#bp-stage:not(.nonet) .pane.full>.cap:not(.bot){max-width:calc(65% - 24px)}}
 @media(max-width:600px){#backprop .figs{--fig-ar:1.3}}
 input[type=range]:disabled{opacity:.35;cursor:not-allowed}.row.off label{opacity:.5}
+/* tab: neuralese */
+#nl-view button{flex:1 1 0;line-height:1.2;padding:6px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}#nl-view button small{font-size:10.5px;opacity:.75;font-weight:400}
+.seg button:disabled{opacity:.5;cursor:not-allowed}.seg button:disabled:hover{border-color:transparent}
+#neuralese .pane.full .cap.bot{right:31%}#neuralese .stage .pane.mini{width:min(34%,320px)}#neuralese .pane.full canvas{cursor:grab;touch-action:none}
+#neuralese .btns button{flex:1 1 auto}
+.plq .nl-fine{font-size:13.5px;line-height:1.55;color:var(--dim)}
+.plq .nl-refs{padding-left:18px;margin:4px 0 8px;font-size:14px;line-height:1.5}.plq .nl-refs li{margin:0 0 6px}
+.plq .nl-refs a{display:inline;min-height:0;margin:0;padding:6px 0;font:inherit;font-style:italic;color:var(--blue);text-decoration:underline;text-decoration-color:rgba(88,196,221,.4);text-underline-offset:3px}
+@media(max-width:600px){#neuralese .figs{--fig-ar:1.25}#neuralese .stage .pane.mini{width:40%}#neuralese .pane.full .cap.bot{right:43%;font-size:13px}}
 :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 /* these sit in overflow-clipped rows, so their focus ring goes inside */
 header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{outline:2px solid var(--yellow);outline-offset:-4px}
@@ -247,12 +259,13 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
     <a href="#times" id="tab-times">Times tables</a>
     <a href="#life" id="tab-life">Game of Life</a>
     <a href="#collatz" id="tab-collatz">Collatz family</a>
+    <a href="#neuralese" id="tab-neuralese" data-draft>Neuralese</a>
   </nav>
 </header>
 <div id="toast" role="status" hidden></div>
 <nav id="gallery" aria-label="Playground thumbnails"></nav>
 <main>
-<section id="home"><p class="lede">Eighteen playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg?v=b6f1afca64" alt="" loading="eager" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg?v=940e3407a1" alt="" loading="eager" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#backprop"><img src="thumbs/backprop.jpg?v=665f38b59e" alt="" loading="eager" decoding="async"><div class="t"><h2>Backpropagation</h2><p>Rain marbles on a loss landscape and watch them roll into potholes. Then flatten it into a map of downhill arrows.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg?v=aa9bfc4ad5" alt="" loading="eager" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg?v=385abd368d" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg?v=87f55551cc" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg?v=f2700f3647" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#duality"><img src="thumbs/duality.jpg?v=c246a603dd" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Duality</h2><p>Voronoi cells and Delaunay triangles, a globe and its shadow, tangent planes and normals: one picture, read two ways.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg?v=6d8b4df85c" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg?v=a3658525a6" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg?v=cb71379204" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg?v=af6a32b640" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg?v=2d28715e39" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Map coloring</h2><p>Four colors for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg?v=f59e7a7df4" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#spin"><img src="thumbs/spin.jpg?v=d76d135dc8" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Spinning bodies</h2><p>A T-handle that flips forever, a coin that whirs to infinity, a top that will not fall.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg?v=5592cdb7d3" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg?v=cef8306a73" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg?v=647d67bfff" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a></div></section>
+<section id="home"><p class="lede"><span id="lede-n">Eighteen</span> playgrounds for ideas you can drag, zoom and break. <a class="repo" href="https://github.com/chrisgriffis/play.math#readme" target="_blank" rel="noopener">GitHub repo&nbsp;&#8599;</a></p><div class="tiles"><a class="tile" href="#hodge"><img src="thumbs/hodge.jpg?v=b6f1afca64" alt="" loading="eager" decoding="async"><div class="t"><h2>Hodge conjecture</h2><p>Turn τ until a lattice point lands on the line: a cohomology class becomes a curve.</p></div></a><a class="tile" href="#zeta"><img src="thumbs/zeta.jpg?v=940e3407a1" alt="" loading="eager" decoding="async"><div class="t"><h2>Riemann zeta</h2><p>The function that knows where the primes are, and the million-dollar line its zeros sit on.</p></div></a><a class="tile" href="#backprop"><img src="thumbs/backprop.jpg?v=665f38b59e" alt="" loading="eager" decoding="async"><div class="t"><h2>Backpropagation</h2><p>Rain marbles on a loss landscape and watch them roll into potholes. Then flatten it into a map of downhill arrows.</p></div></a><a class="tile" href="#polynomials"><img src="thumbs/polynomials.jpg?v=aa9bfc4ad5" alt="" loading="eager" decoding="async"><div class="t"><h2>Polynomial roots</h2><p>Carry c around a branch point and watch two roots trade places.</p></div></a><a class="tile" href="#mandelbrot"><img src="thumbs/mandelbrot.jpg?v=385abd368d" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Mandelbrot & Julia</h2><p>z² + c, forever. Steer c, z₀ and the exponent through their own planes.</p></div></a><a class="tile" href="#padic"><img src="thumbs/padic.jpg?v=87f55551cc" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>p-adic numbers</h2><p>A world where 1 + 2 + 4 + 8 + … = −1. Glide into nested balls of digits.</p></div></a><a class="tile" href="#pendulum"><img src="thumbs/pendulum.jpg?v=f2700f3647" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Double pendulum</h2><p>262,144 pendulums at once: watch chaos spread across every starting angle.</p></div></a><a class="tile" href="#duality"><img src="thumbs/duality.jpg?v=c246a603dd" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Duality</h2><p>Voronoi cells and Delaunay triangles, a globe and its shadow, tangent planes and normals: one picture, read two ways.</p></div></a><a class="tile" href="#newton"><img src="thumbs/newton.jpg?v=6d8b4df85c" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Newton fractal</h2><p>Newton’s method from every starting point. Drag the roots, watch the lace.</p></div></a><a class="tile" href="#sandpile"><img src="thumbs/sandpile.jpg?v=a3658525a6" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Sandpiles</h2><p>Pour sand until it topples. Then meet the strange pile that acts as zero.</p></div></a><a class="tile" href="#stokes"><img src="thumbs/stokes.jpg?v=cb71379204" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Stokes' theorem</h2><p>Spin through a potato-shaped cap equals the flow around its rim, however you squash it.</p></div></a><a class="tile" href="#rectangle"><img src="thumbs/rectangle.jpg?v=af6a32b640" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Inscribed rectangle</h2><p>Every loop hides a rectangle. The proof runs through a Möbius strip.</p></div></a><a class="tile" href="#coloring"><img src="thumbs/coloring.jpg?v=2d28715e39" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Map coloring</h2><p>Four colors for any map, seven on a doughnut. Watch Kempe chains swap.</p></div></a><a class="tile" href="#quaternions"><img src="thumbs/quaternions.jpg?v=f59e7a7df4" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Quaternions</h2><p>Spin a cube with 4D numbers, then watch the 3-sphere pass through our space.</p></div></a><a class="tile" href="#spin"><img src="thumbs/spin.jpg?v=d76d135dc8" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Spinning bodies</h2><p>A T-handle that flips forever, a coin that whirs to infinity, a top that will not fall.</p></div></a><a class="tile" href="#times"><img src="thumbs/times.jpg?v=5592cdb7d3" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Times tables</h2><p>Multiply around a circle and a heart appears.</p></div></a><a class="tile" href="#life"><img src="thumbs/life.jpg?v=cef8306a73" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Game of Life</h2><p>Three rules, one grid, gliders and guns. Paint a seed and run it.</p></div></a><a class="tile" href="#collatz"><img src="thumbs/collatz.jpg?v=647d67bfff" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Collatz family</h2><p>Halve it, or triple it and add one. Every orbit grows into seaweed.</p></div></a><a class="tile" href="#neuralese" data-draft><img src="thumbs/neuralese.jpg?v=73b17e5a64" alt="" loading="lazy" decoding="async" fetchpriority="low"><div class="t"><h2>Neuralese</h2><p>Two networks trained together invent a private code. Shake the terrain and watch one appear.</p></div></a></div></section>
 
 
 <section id="quaternions">
@@ -986,6 +999,58 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <h3>Room to move</h3>
 <p>Now press Width 3 (lift). With 3 neurons per layer, the plane becomes a flat sheet inside space and the layers bend it in three dimensions. The inner ring can simply rise out of the sheet, past the outer one, and a flat plane slides between them. Extra dimensions make untangling possible. The same happens one step up: a knotted loop of string in space can't be untied without cutting it, but in four dimensions every such knot comes undone. Olah notes that any n-dimensional shape can be untangled in 2n + 2 dimensions. That is one picture of why wider layers help.</p><div><a href="https://en.wikipedia.org/wiki/Backpropagation" target="_blank" rel="noopener">Backpropagation &rarr;</a><a href="https://en.wikipedia.org/wiki/Gradient_descent" target="_blank" rel="noopener">Gradient descent &rarr;</a><a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener">Rumelhart, Hinton and Williams (1986) &rarr;</a><a href="https://arxiv.org/abs/1406.2572" target="_blank" rel="noopener">Dauphin et al. (2014) &rarr;</a><a href="https://arxiv.org/abs/1712.09913" target="_blank" rel="noopener">Li et al. (2018) &rarr;</a><a href="https://en.wikipedia.org/wiki/Ambient_isotopy" target="_blank" rel="noopener">Ambient isotopy &rarr;</a></div></aside>
 </section>
+<section id="neuralese" data-draft>
+  <div class="figs"><div class="fig wide stage" id="nl-stage">
+    <div class="pane full"><canvas id="nl-c"></canvas><div class="cap bot"><span class="cf" id="nl-capf">drag to orbit · tap to drop a ball · pinch to zoom</span><span class="cm">the terrain</span></div></div>
+    <div class="pane mini"><canvas id="nl-i"></canvas><div class="cap"><span class="cf">the followed pair's conversation, one round at a time</span><span class="cm">the conversation</span></div></div>
+    <button class="swap" type="button" aria-label="Swap the main view and the inset">⇄</button>
+  </div></div>
+  <aside class="ctl">
+    <h2>Neuralese</h2>
+    <div class="seg" id="nl-view"><button data-v="forms" class="on">It forms</button><button data-v="stuck" disabled title="Coming next">It gets stuck<small>coming next</small></button><button data-v="talk" disabled title="Coming next">Two pairs can't talk<small>coming next</small></button></div>
+    <p id="nl-help">Two tiny networks, a sender and a receiver, must learn to talk through a channel of two signals. Each glowing ball is one such pair: where it sits says how both of them behave. They start in the middle, babbling, while training shakes the ground. One by one they roll off into one of two valleys, two private codes that work equally well. Nobody picked which. Tap the terrain to drop a ball of your own; ⇄ puts the followed pair's conversation in the big view.</p>
+    <div class="btns"><button class="pri" id="nl-play">Pause</button><button id="nl-seed">New seed</button><button id="nl-saddle">Place one ball exactly on the saddle</button><button id="nl-reset">Reset view</button></div>
+    <div id="nl-sl"></div>
+    <label class="bgopt"><input type="checkbox" data-bg="neuralese" id="bg-neuralese"> Keep running when I leave this tab</label>
+    <div class="read" id="nl-read"></div>
+    <p class="note" id="nl-note">The terrain is exact: x is the sender's knob a, y the receiver's knob b, both from −6 to 6, and the height is 1 − success. Each step moves both knobs uphill on the shared success, a ← a + η ∂success/∂a and b ← b + η ∂success/∂b, with η = 0.8 and 24 steps a second at speed ×1. Shake adds Gaussian noise to every step, standing in for training on random samples. Like real sampling noise it is strongest while an agent is undecided and fades as it grows sure: its size is Shake × 0.1 × 2√(p(1 − p)) on a, and likewise with q on b. A ball joins a valley's tally once the pair wins 90% of rounds, and stops once it wins 99%; training would creep on toward the corner of the map forever, ever more slowly. The terrain's wobble is only a picture of the noise.</p>
+  </aside>
+  <aside class="plq" aria-label="About neuralese"><h2>Neuralese</h2><div class="by">How a private language forms between two networks that were never given one</div>
+<h3>What neuralese is</h3>
+<p>Train two neural networks together on a task where they must cooperate, one seeing something the other needs, with nothing between them but a channel for signals or vectors of numbers. Something odd happens: a code appears in that channel that nobody designed. Researchers call such codes neuralese. They show up when game-playing agents learn to message each other, and when one model hands another its internal vectors instead of words. No one decides what any signal means. The meanings form during training, as a side effect of both networks chasing the same score.</p>
+<p>The smallest case is a game the philosopher David Lewis described in 1969. A sender sees one of two colors, orange or blue, and sends one of two signals, ← or →. A receiver sees only the signal and opens one of two doors, orange or blue. Both win if the door matches the color. Here the sender has a single knob a, which sets p, its chance of using the code "orange → ←, blue → →". The receiver has a single knob b, which sets q, its chance of reading ← as orange. (Each chance is the logistic curve of its knob, p = σ(a).) They win a round with probability pq + (1 − p)(1 − q).</p>
+<h3>The terrain is the whole game</h3>
+<p>Every setting of the two knobs is a point on the floor, and the height is how often a round fails. Because this game has only two knobs, the terrain is not a slice or a sketch of something bigger. It is the exact and entire space of possible senders and receivers. In the middle, p = q = ½: the sender flips a coin, the receiver flips a coin, and they win half the time. That is babble. On two sides lie low valleys, each a working language: in convention A, ← means orange; in convention B, ← means blue. The two high corners are the worst case, where the receiver reads every message backwards.</p>
+<h3>The feedback loop</h3>
+<p>Training nudges both knobs uphill on the shared success. The slopes are ∂/∂a = (2q − 1) · p(1 − p) for the sender and ∂/∂b = (2p − 1) · q(1 − q) for the receiver. Read them slowly. The sender's push is proportional to 2q − 1, how much the receiver already treats ← as meaning orange. The receiver's push is proportional to 2p − 1, how much the sender already means anything at all. Neither side can learn alone. But a sliver of meaning on one side gives the other a reason to listen, which gives the first a reason to mean it more, and round it goes. The two arrows on the followed ball show it: each grows only as the other side becomes informative. The factor p(1 − p) is why the balls slow down on the valley floor: an agent that is already nearly certain barely changes.</p>
+<h3>Why the code you get is arbitrary</h3>
+<p>At the exact center both pushes are zero. Put a ball precisely on the saddle with Shake at 0 and it stays there forever; try it. The game is perfectly symmetric: swap the meanings of the two signals on both sides and nothing about the score changes. So something outside the rules has to break the tie, either a slightly lopsided random start or the noise of training on random samples, which Shake adds. Whichever way the first tiny tilt points, the feedback loop amplifies it into a full convention. Physicists call this spontaneous symmetry breaking: the rules favor neither language, yet the system has to end up in one. Start again from a new seed and you get the other language about half the time, just as good and completely incompatible.</p>
+<h3>It's a magnet, not entanglement</h3>
+<p>Write each agent's informativeness as a magnetization, running from −1 to 1: m<sub>s</sub> = 2p − 1 for the sender and m<sub>r</sub> = 2q − 1 for the receiver. Then the success is exactly ½(1 + m<sub>s</sub> m<sub>r</sub>), since pq + (1 − p)(1 − q) = 1 − p − q + 2pq. Up to sign and a constant, that is the energy of two coupled spins that want to point the same way, the smallest possible Ising model. Every part of the story has a magnet's name. The force on each spin is proportional to the other's magnetization: the feedback loop. Zero magnetization feels zero force: the babble saddle. Noise plays the part of temperature, and as things settle it picks a direction. The two valleys are "both up" and "both down". Two magnets cooled separately point in unrelated directions, which is why two separately trained pairs can't talk, and translating from one to the other means flipping every spin: the mirror. With more than two signals, the same picture becomes the Potts model.</p>
+<p>Two systems in perfect private agreement can look spooky, but this is not entanglement. Entanglement's hallmark is correlation that no shared hidden cause can explain, as John Bell argued in "Bertlmann's socks" (1981); neuralese is fully explained by one, since the pair interacted through a shared loss during training and the convention is stored in their weights.</p>
+<h3>How it fails</h3>
+<p>Babbling. In this little game the middle is a saddle, so the shake always pushes a pair off it eventually. In bigger games the babbling region can be a wide, nearly flat plateau where both slopes are close to zero and training crawls, and a cost for sending informative signals can turn it into a real trap. With three or more colors, training can also lock into partial pooling, where one signal covers two colors and the pair settles for a code that only half works (Skyrms 2010).</p>
+<p>The common-case shortcut. If one color comes up 90% of the time, the receiver can win 90% of rounds by always opening that door and ignoring the signal. The score looks good while the channel carries nothing. Ryan Lowe and colleagues (2019) found agents whose messages looked meaningful, since they predicted what the speaker would do next, yet had no effect on the listener. A good score, or messages that look meaningful, doesn't prove anything was communicated.</p>
+<h3>Why two systems can't read each other</h3>
+<p>Train a second pair from a different seed and it may land in the other valley. Each pair works perfectly on its own, but swap their receivers and every message is read backwards. Nothing in either pair says which convention is the right one, because neither is. Translating between them means applying the terrain's mirror symmetry, flipping the meaning of each signal.</p>
+<p>Large models have the same problem on a grand scale. Their internal vectors are coordinates in a basis that training picked arbitrarily, so the raw numbers from one model mean nothing to another trained separately. There are two known bridges. With anchors, examples both systems have seen, you can learn a map from one space to the other: model stitching, which Yamini Bansal and colleagues (2021) used to show that differently trained networks can often be joined by one simple learned layer. Without anchors, you can sometimes align two spaces by their shape alone: Alexis Conneau and colleagues (2017) matched the word vectors of two languages with no dictionary at all. That only works when the shapes really match. Anders Søgaard and colleagues (2018) showed it breaking down for some languages, and when the two sides were trained on text from different domains. Minyoung Huh and colleagues (2024) argue that as models grow they converge toward similar representations, the "Platonic representation hypothesis", which would make such bridges easier to build.</p>
+<h3>Fine print</h3>
+<p class="nl-fine">This terrain is the exact space of this tiny game. A real network has millions or billions of parameters, so any 2D picture of its landscape is a slice through hand-picked directions, and it changes with the choice (Li and colleagues, 2018, show how to choose them fairly). In high dimensions, saddles and wide flat regions dominate; the true dead-end local minima of 2D intuition matter less than the picture suggests. A real network's symmetries are also not this clean mirror. With elementwise nonlinearities, the exact ones are permuting hidden units and, for ReLU-like units, scaling a unit's incoming weights up and its outgoing weights down by the same positive factor (tanh units also allow a sign flip). Rotations of a layer's space are exact symmetries only in purely linear parts of a network, and hold approximately in a transformer's residual stream. The conclusion stands: raw internal coordinates don't transfer between independently trained models.</p>
+<h3>References</h3>
+<ul class="nl-refs">
+<li>David Lewis (1969). <a href="https://philarchive.org/rec/LEWCAP-4" target="_blank" rel="noopener">Convention: A Philosophical Study</a>. Harvard University Press.</li>
+<li>Brian Skyrms (2010). <a href="https://academic.oup.com/book/3092" target="_blank" rel="noopener">Signals: Evolution, Learning, and Information</a>. Oxford University Press.</li>
+<li>Ryan Lowe, Jakob Foerster, Y-Lan Boureau, Joelle Pineau, Yann Dauphin (2019). <a href="https://arxiv.org/abs/1903.05168" target="_blank" rel="noopener">On the pitfalls of measuring emergent communication</a>.</li>
+<li>Alexis Conneau, Guillaume Lample, Marc'Aurelio Ranzato, Ludovic Denoyer, Hervé Jégou (2017). <a href="https://arxiv.org/abs/1710.04087" target="_blank" rel="noopener">Word translation without parallel data</a>.</li>
+<li>Anders Søgaard, Sebastian Ruder, Ivan Vulić (2018). <a href="https://arxiv.org/abs/1805.03620" target="_blank" rel="noopener">On the limitations of unsupervised bilingual dictionary induction</a>.</li>
+<li>Minyoung Huh, Brian Cheung, Tongzhou Wang, Phillip Isola (2024). <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">The Platonic representation hypothesis</a>.</li>
+<li>Hao Li, Zheng Xu, Gavin Taylor, Christoph Studer, Tom Goldstein (2018). <a href="https://arxiv.org/abs/1712.09913" target="_blank" rel="noopener">Visualizing the loss landscape of neural nets</a>.</li>
+<li>Yamini Bansal, Preetum Nakkiran, Boaz Barak (2021). <a href="https://arxiv.org/abs/2106.07682" target="_blank" rel="noopener">Revisiting model stitching to compare neural representations</a>.</li>
+<li>John S. Bell (1981). <a href="https://doi.org/10.1051/jphyscol:1981202" target="_blank" rel="noopener">Bertlmann's socks and the nature of reality</a>. Journal de Physique Colloques 42, C2-41.</li>
+</ul>
+<div><a href="https://en.wikipedia.org/wiki/Lewis_signaling_game" target="_blank" rel="noopener">Lewis signaling game &rarr;</a><a href="https://en.wikipedia.org/wiki/Spontaneous_symmetry_breaking" target="_blank" rel="noopener">Spontaneous symmetry breaking &rarr;</a><a href="https://en.wikipedia.org/wiki/Ising_model" target="_blank" rel="noopener">Ising model &rarr;</a></div>
+  </aside>
+</section>
 <footer class="homage" id="homage"><p id="homage-p"></p></footer>
 </main>
 
@@ -1021,7 +1086,7 @@ addEventListener('error',e=>report(e.error||e.message));addEventListener('unhand
 function loop(fn){const f=t=>{try{fn(t)}catch(e){report(e)}requestAnimationFrame(f)};requestAnimationFrame(f)}
 const fin=v=>Number.isFinite(v);
 const sup=n=>String(n).replace(/[0-9-]/g,d=>d==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
-const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic','zeta','hodge','rectangle','sandpile','stokes','coloring','duality','spin','backprop'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
+const BGS={};try{for(const k of ['pendulum','life','times','mandelbrot','padic','zeta','hodge','rectangle','sandpile','stokes','coloring','duality','spin','backprop','neuralese'])BGS[k]=localStorage.getItem('bg-'+k)==='1'}catch(e){}
 function active(id){return !!BGS[id]||(!document.hidden&&document.getElementById(id).classList.contains('on'))}
 function pos(st,e){const r=st.cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 
@@ -5821,11 +5886,250 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{backprop:{set:bpSet,s
     map:(x,y,tau)=>{bpMode('unt');x=+x;y=+y;tau=tau===undefined?2*UT.K:+tau;if(!fin(x)||!fin(y)||!fin(tau))return null;return Array.from(utMap(x,y,Math.max(0,Math.min(2*UT.K,tau)),new Float64Array(3))).slice(0,UT.d)},
     gradCheck:()=>{bpMode('unt');return utGradCheck()}},
   screen:(a,b)=>{const cam=BP.cam;if(!cam)return null;const p=bpP(),X=(a-p.c[0])/p.R,Y=(b-p.c[1])/p.R,q=cam.P(X,Y,cam.hz*bpDisp(p.L(a,b))),r=BPC.cv.getBoundingClientRect();return[r.left+q[0],r.top+q[1]]}}});
+/* ================= NEURALESE (a private code forms between two networks trained together) ================= */
+/* View 1 is the 2 x 2 Lewis signaling game with a uniform prior: the sender's one knob a sets p = σ(a) = P(state i → signal i), the receiver's
+   knob b sets q = σ(b) = P(signal i → act i), and success = pq + (1 − p)(1 − q). Its terrain (height 1 − success over a, b in [−6, 6]) is the
+   exact, whole parameter space. Each ball is a pair trained by gradient ascent on the shared success, with Gaussian noise (Shake) on every step. */
+const NLR=6,NLN=BPSM?30:38,NLETA=.8,NLSPS=24,NLSIG=.1,NLMAX=60,NLHZ=.58,NLCAM={yaw:-.62,pitch:.74,zoom:1};
+const NLC_={snd:C.yellow,rcv:PINK,A:C.teal,B:C.purple,roll:'#dfe9ff',st:[C.orange,C.blue]};
+const nlSg=x=>1/(1+Math.exp(-x));
+function nlSucc(a,b){const p=nlSg(a),q=nlSg(b);return p*q+(1-p)*(1-q)}
+function nlGrad(a,b){const p=nlSg(a),q=nlSg(b);return[(2*q-1)*p*(1-p),(2*p-1)*q*(1-q)]}
+const NL={view:'forms',...NLCAM,run:!reduce,auto:!reduce,custom:false,shake:.5,spd:0,n:12,seed:1,rng:null,B:[],sel:0,id:0,steps:0,acc:0,ph:'roll',pt:0,rt:0,fade:1,
+  inited:false,dirty:true,ck:'',cache:null,proj:null,G:null,last:0,readT:0,t:0,msg:'',
+  cv:{t:0,cur:null,hist:[],n:0,hits:0,rng:bpRng(97)}};
+function nlGauss(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r())}
+function nlBall(a,b){const m={id:++NL.id,a,b,s:nlSucc(a,b),v:0,st:'roll',tr:[[a,b]],ct:null};nlClass(m);return m}
+/* a ball joins a valley's tally once the pair wins 90% of rounds, and stops once it wins 99% */
+function nlClass(m){m.s=nlSucc(m.a,m.b);if(m.s>.9)m.v=m.a>0?1:-1;if(m.s>.99)m.st='set'}
+/* a tight cluster of balls around the saddle; the seed fixes both the cluster and the noise that follows */
+function nlSeed(seed,n){if(seed!==undefined&&fin(+seed))NL.seed=Math.floor(Math.abs(+seed))%4294967296;if(n!==undefined&&fin(+n))NL.n=Math.max(1,Math.min(40,Math.round(+n)));
+  NL.rng=bpRng((Math.imul(NL.seed+1,0x9E3779B1)^0x5bd1e995)>>>0);const r=NL.rng;NL.B=[];
+  for(let i=0;i<NL.n;i++){const th=2*Math.PI*r(),rad=.06*Math.sqrt(r());NL.B.push(nlBall(rad*Math.cos(th),rad*Math.sin(th)))}
+  NL.sel=0;NL.steps=0;NL.acc=0;NL.ph=NL.auto?'wait':'roll';NL.pt=0;NL.rt=0;NL.fade=1;NL.custom=false;NL.msg='';NL.dirty=true}
+function nlStep1(m){if(m.st==='set')return;const r=NL.rng,p=nlSg(m.a),q=nlSg(m.b),ga=(2*q-1)*p*(1-p),gb=(2*p-1)*q*(1-q),k=NL.shake*NLSIG;
+  let a=m.a+NLETA*ga,b=m.b+NLETA*gb;if(k>0){a+=k*2*Math.sqrt(p*(1-p))*nlGauss(r);b+=k*2*Math.sqrt(q*(1-q))*nlGauss(r)}
+  if(!fin(a)||!fin(b))return;m.a=Math.max(-NLR,Math.min(NLR,a));m.b=Math.max(-NLR,Math.min(NLR,b));nlClass(m);
+  const t=m.tr[m.tr.length-1];if(Math.hypot(m.a-t[0],m.b-t[1])>.06){m.tr.push([m.a,m.b]);if(m.tr.length>120)m.tr.shift()}}
+function nlStepAll(){for(const m of NL.B)nlStep1(m);NL.steps++;NL.dirty=true}
+function nlTally(){let A=0,B=0,u=0;for(const m of NL.B){if(m.v>0)A++;else if(m.v<0)B++;else u++}return{A,B,undecided:u}}
+const nlRate=()=>NLSPS*Math.pow(2,NL.spd);
+function nlFol(){return NL.B[NL.sel]||NL.B[0]||null}
+/* ---- the height grid and its contour segments (the surface never changes, so this is computed once) ---- */
+function nlGrid(){const N=NLN,n1=N+1,D=new Float64Array(n1*n1);for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)D[j*n1+i]=1-nlSucc(NLR*(2*i/N-1),NLR*(2*j/N-1));
+  const NLv=14,segs=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const d=[D[j*n1+i],D[j*n1+i+1],D[(j+1)*n1+i+1],D[(j+1)*n1+i]],c=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],s=[];
+    for(let l=0;l<NLv;l++){const lv=(l+.5)/NLv,pts=[];for(let e=0;e<4;e++){const a=d[e],b=d[(e+1)%4];if((a-lv)*(b-lv)<0){const t=(lv-a)/(b-a);pts.push(c[e][0]+(c[(e+1)%4][0]-c[e][0])*t,c[e][1]+(c[(e+1)%4][1]-c[e][1])*t)}}
+      for(let q=0;q+3<pts.length;q+=4)s.push(pts[q],pts[q+1],pts[q+2],pts[q+3],lv,l)}segs.push(s.length?s:null)}
+  NL.G={N,D,segs}}
+function nlZd(X,Y){const G=NL.G,N=G.N,n1=N+1,u=Math.max(0,Math.min(N-1e-9,(X+1)/2*N)),v=Math.max(0,Math.min(N-1e-9,(Y+1)/2*N)),i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,D=G.D,o=j*n1+i;
+  return(D[o]*(1-fu)+D[o+1]*fu)*(1-fv)+(D[o+n1]*(1-fu)+D[o+n1+1]*fu)*fv}
+/* ---- the camera: orbit and zoom; the terrain is fitted beside the inset (wide viewer) or above it (tall viewer), at a size that doesn't breathe while orbiting ---- */
+function nlCam(st){const W=st.w,H=st.h,full=st.cv.parentNode.classList.contains('full'),sm=Math.min(W,H)<420,yaw=NL.yaw,pitch=NL.pitch,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),hz=NLHZ,Dc=5.5;
+  const P0=(X,Y,Z,cyw,syw)=>{const x1=X*cyw-Y*syw,y1=X*syw+Y*cyw,y2=y1*cp-Z*sp,z2=y1*sp+Z*cp,k=Dc/Math.max(.5,Dc+y2);return[k*x1,-k*z2,y2]};
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(let s=0;s<8;s++){const w=s*Math.PI/4+.39,c=Math.cos(w),n=Math.sin(w);for(const X of[-1,1])for(const Y of[-1,1])for(const Z of[-.06,hz]){const q=P0(X,Y,Z,c,n);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}}
+  let rx,ry,rw,rh,tfs=0;if(full){tfs=sm?13:16;const top=3*tfs+(sm?16:22),f=bpFit(st,top,sm?10:18);rx=f.x0;ry=f.y0;rw=rh=f.side;if(H/W>1.08||f.side<Math.min(W,H)*.62){rx=6;ry=top;rw=W-12;rh=H-top-(H/W>1.08?H*.2:28)}}else{rx=4;ry=sm?14:20;rw=W-8;rh=H-ry-4}
+  const sc=Math.min(rw/(x1-x0),rh/(y1-y0))*(full?NL.zoom:1)*1.04,ox=rx+rw/2-sc*(x0+x1)/2,oy=ry+rh/2-sc*(y0+y1)/2;
+  return{full,sm,tfs,hz,tc:[-sy*cp,-cy*cp,sp],P:(X,Y,Z)=>{const q=P0(X,Y,Z,cy,sy);return[ox+sc*q[0],oy+sc*q[1],q[2]]},key:[W,H,st.dpr,full,yaw.toFixed(4),pitch.toFixed(4),full?NL.zoom.toFixed(4):1].join('|')}}
+function nlVis(cam,X,Y,Z){const t=cam.tc;for(let s=.04;s<3;s+=.05){const x=X+t[0]*s,y=Y+t[1]*s,z=Z+t[2]*s;if(x<-1||x>1||y<-1||y>1||z>cam.hz*1.1)return true;if(cam.hz*nlZd(x,y)>z+.004)return false}return true}
+/* text with a dark halo, so it reads on any part of the terrain */
+function nlTxt(g,x,y,t,font,col,align){g.font=font;g.textAlign=align||'center';g.lineJoin='round';g.lineWidth=3.5;g.strokeStyle='rgba(3,4,8,.82)';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
+/* ---- the terrain, drawn once per camera into a cached image ---- */
+function nlTerrain(st,cam){const G=NL.G,N=G.N,n1=N+1,dpr=st.dpr,cw=Math.max(1,Math.round(st.w*dpr)),ch=Math.max(1,Math.round(st.h*dpr));
+  if(!NL.cache)NL.cache=document.createElement('canvas');const cv=NL.cache;if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const W=st.w,H=st.h,bg=g.createRadialGradient(W*.5,H*.4,0,W*.5,H*.4,Math.max(W,H)*.8);bg.addColorStop(0,'#101827');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const PX=new Float64Array(n1*n1),PY=new Float64Array(n1*n1),PD=new Float64Array(n1*n1),hz=cam.hz,D=G.D;
+  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const o=j*n1+i,q=cam.P(2*i/N-1,2*j/N-1,hz*D[o]);PX[o]=q[0];PY[o]=q[1];PD[o]=q[2]}
+  NL.proj={PX,PY,PD,key:cam.key};
+  const items=[],Ld=[-.42,.38,.82],ll=Math.hypot(...Ld),cell=2/N;for(let k=0;k<3;k++)Ld[k]/=ll;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const o=j*n1+i;items.push({d:(PD[o]+PD[o+1]+PD[o+n1]+PD[o+n1+1])/4,q:o,i,j})}
+  const wall=(i0,j0,i1,j1)=>{const a=j0*n1+i0,b=j1*n1+i1,A=cam.P(2*i0/N-1,2*j0/N-1,-.06),B=cam.P(2*i1/N-1,2*j1/N-1,-.06);items.push({d:(PD[a]+PD[b]+A[2]+B[2])/4,w:[PX[a],PY[a],PX[b],PY[b],B[0],B[1],A[0],A[1]]})};
+  for(let k=0;k<N;k++){wall(k,0,k+1,0);wall(k,N,k+1,N);wall(0,k,0,k+1);wall(N,k,N,k+1)}
+  items.sort((a,b)=>b.d-a.d);g.lineJoin='round';
+  for(const it of items){
+    if(it.q!==undefined){const o=it.q,a=o,b=o+1,c=o+n1+1,d=o+n1,z0=hz*D[a],z1=hz*D[b],z2=hz*D[c],z3=hz*D[d];
+      const ux=cell,uy=cell,uz=z2-z0,vx=-cell,vy=cell,vz=z3-z1,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz)||1,lam=Math.max(0,(nx*Ld[0]+ny*Ld[1]+nz*Ld[2])/nl),sh=.42+.62*lam;
+      const col=bpCol(.06+.9*(D[a]+D[b]+D[c]+D[d])/4),cs=`rgb(${Math.min(255,col[0]*sh)|0},${Math.min(255,col[1]*sh)|0},${Math.min(255,col[2]*sh)|0})`;
+      g.fillStyle=cs;g.strokeStyle=cs;g.lineWidth=.8;g.beginPath();g.moveTo(PX[a],PY[a]);g.lineTo(PX[b],PY[b]);g.lineTo(PX[c],PY[c]);g.lineTo(PX[d],PY[d]);g.closePath();g.fill();g.stroke();
+      const s=G.segs[it.j*N+it.i];if(s){for(let q=0;q<s.length;q+=6){const z=hz*s[q+4]+.002,A=cam.P(s[q]*cell-1,s[q+1]*cell-1,z),B=cam.P(s[q+2]*cell-1,s[q+3]*cell-1,z);
+        g.strokeStyle=s[q+5]===6||s[q+5]===7?'rgba(255,255,255,.5)':'rgba(255,255,255,.17)';g.lineWidth=s[q+5]===6||s[q+5]===7?1.1:.8;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}}}
+    else{const w=it.w;g.fillStyle='#0b1430';g.strokeStyle='#0b1430';g.lineWidth=.8;g.beginPath();g.moveTo(w[0],w[1]);g.lineTo(w[2],w[3]);g.lineTo(w[4],w[5]);g.lineTo(w[6],w[7]);g.closePath();g.fill();g.stroke()}}
+  NL.ck=cam.key}
+/* ---- labels on the terrain: axes, the two conventions, the misread corners and babble ---- */
+function nlLabels(g,cam,full,W){const sm=cam.sm||!full,hz=cam.hz,fs=full?(cam.sm?12:15):10,P=cam.P;if(!full&&W<150)return;
+  const at=(a,b,dz)=>{const X=a/NLR,Y=b/NLR;return P(X,Y,hz*nlZd(X,Y)+(dz||0))};
+  /* axis names along the front edges */
+  const ey=P(0,-1,0)[2]<P(0,1,0)[2]?-1:1,ex=P(-1,0,0)[2]<P(1,0,0)[2]?-1:1;
+  const ax=(X,Y,t)=>{const B=P(X,Y,-.06);nlTxt(g,Math.max(34,Math.min(W-34,B[0])),B[1]+fs+3,t,`italic ${fs+1}px ${SER}`,'rgba(255,255,255,.85)')};
+  if(full){ax(0,ey*1.08,'sender a');ax(ex*1.1,0,'receiver b')}
+  const vf=`600 ${fs}px ${SER}`,sf=`italic ${fs-1}px ${SER}`;
+  const two=(A,l1,l2,c)=>{nlTxt(g,A[0],A[1]-fs*1.25,l1,vf,c);if(l2&&!sm)nlTxt(g,A[0],A[1]-fs*.15,l2,sf,'rgba(255,255,255,.8)')};
+  const up=full?(sm?16:22):10,va=at(4.6,4.6,.02),vb=at(-4.6,-4.6,.02);two([va[0],va[1]-up],'convention A','← means orange',NLC_.A);two([vb[0],vb[1]-up],'convention B','← means blue',NLC_.B);
+  if(full){for(const s of[1,-1]){const A=at(3.9*s,-3.9*s,.03);nlTxt(g,A[0],A[1],'misread',sf,'rgba(255,255,255,.62)')}}
+  const S=at(0,0,.03);nlTxt(g,S[0],S[1]-(full?22:14),'babble',`italic ${fs}px ${SER}`,'rgba(255,255,255,.9)')}
+/* the shake: a small, smooth wobble of the whole scene, in proportion to the noise (never under reduced motion, never while paused) */
+function nlJit(){if(reduce||!NL.run||NL.shake<=0)return[0,0];const t=NL.t,k=2.2*NL.shake;return[k*(.6*Math.sin(t*19.1)+.4*Math.sin(t*31.7+1.3)),k*(.6*Math.sin(t*23.3+.7)+.4*Math.sin(t*37.9+2.1))]}
+/* ---- the main drawing: cached terrain, then trails, balls, the followed ball's two pushes and the titles ---- */
+function nlDraw(){const st=NLC;if(!st.w||!NL.G)return;const g=st.ctx,cam=nlCam(st),full=cam.full,sm=cam.sm,hz=cam.hz;NL.cam=cam;
+  if(NL.ck!==cam.key||!NL.cache)nlTerrain(st,cam);const[jx,jy]=nlJit();
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#05070b';g.fillRect(0,0,st.cv.width,st.cv.height);g.drawImage(NL.cache,Math.round(jx*st.dpr),Math.round(jy*st.dpr));
+  g.setTransform(st.dpr,0,0,st.dpr,jx*st.dpr,jy*st.dpr);
+  nlLabels(g,cam,full,st.w);
+  const lift=.018,PT=(a,b)=>{const X=a/NLR,Y=b/NLR;return cam.P(X,Y,hz*(1-nlSucc(a,b))+lift)},fade=NL.fade;
+  /* trails, brighter toward the ball */
+  g.lineCap='round';g.lineJoin='round';
+  for(const m of NL.B){const T=m.tr;if(T.length<1)continue;const pts=T.map(q=>PT(q[0],q[1]));pts.push(PT(m.a,m.b));const n=pts.length,col=nlBallCol(m);g.strokeStyle=col;g.lineWidth=full?(sm?1.6:2.2):1.2;
+    for(let k=1;k<n;k++){g.globalAlpha=(.06+.6*k/n)*fade;g.beginPath();g.moveTo(pts[k-1][0],pts[k-1][1]);g.lineTo(pts[k][0],pts[k][1]);g.stroke()}}
+  g.globalAlpha=1;
+  /* balls */
+  const fol=nlFol();g.globalCompositeOperation='lighter';
+  for(const m of NL.B){const X=m.a/NLR,Y=m.b/NLR,Z=hz*(1-m.s)+lift,A=cam.P(X,Y,Z),v=nlVis(cam,X,Y,Z)?1:.35,r=(full?(sm?10:14):7)*(m===fol?1.2:1);m.scr=[A[0]+jx,A[1]+jy];
+    g.globalAlpha=fade*v;g.drawImage(bpSprite(nlBallCol(m)),A[0]-r,A[1]-r,2*r,2*r)}
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  /* the followed ball: a ring and its two pushes, the sender's along a and the receiver's along b */
+  if(fol&&fade>.5){const A=PT(fol.a,fol.b),[ga,gb]=nlGrad(fol.a,fol.b),hw=full?1:.7;g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(A[0],A[1],full?(sm?9:12):6,0,7);g.stroke();
+    if(fol.st!=='set'){const arr=(g0,dir,col,lab)=>{const L=.5*Math.min(1,Math.abs(g0)/.25);if(L<.012)return;const X=fol.a/NLR+(dir?0:Math.sign(g0)*L),Y=fol.b/NLR+(dir?Math.sign(g0)*L:0),Xc=Math.max(-1,Math.min(1,X)),Yc=Math.max(-1,Math.min(1,Y)),B=cam.P(Xc,Yc,hz*nlZd(Xc,Yc)+lift+.01);
+        g.save();g.shadowColor=col;g.shadowBlur=8;skArrow(g,A,B,col,(full?2.6:1.6)*hw+.4,full?(sm?8:10):6);g.restore();if(full&&Math.hypot(B[0]-A[0],B[1]-A[1])>34)nlTxt(g,B[0]+(B[0]>A[0]?8:-8),B[1]+(dir?-6:4),lab,`600 ${sm?11:13}px Inter,sans-serif`,col,B[0]>A[0]?'left':'right')};
+      arr(ga,0,NLC_.snd,'sender');arr(gb,1,NLC_.rcv,'receiver')}}
+  g.setTransform(st.dpr,0,0,st.dpr,0,0);
+  /* titles and the tally (steady: they don't shake) */
+  if(full){const t=cam.tfs,k=nlTally(),x=12;g.textBaseline='alphabetic';nlTxt(g,x,t+8,'The whole game, exactly',`italic ${t}px ${SER}`,'rgba(255,255,255,.92)','left');
+    nlTxt(g,x,2*t+10,sm?'height = how often the pair fails':'height = how often the pair fails · every sender and receiver is one point',`italic ${t-2}px ${SER}`,'rgba(255,255,255,.66)','left');
+    g.font=`600 ${t}px ${SER}`;const y3=3*t+14,a1=sm?`A: ${k.A}`:`convention A: ${k.A}`,b1=sm?`B: ${k.B}`:`convention B: ${k.B}`;let xx=x;
+    nlTxt(g,xx,y3,a1,`600 ${t}px ${SER}`,NLC_.A,'left');xx+=g.measureText(a1).width;nlTxt(g,xx,y3,'  ·  ',`600 ${t}px ${SER}`,'rgba(255,255,255,.55)','left');xx+=g.measureText('  ·  ').width;
+    nlTxt(g,xx,y3,b1,`600 ${t}px ${SER}`,NLC_.B,'left');xx+=g.measureText(b1).width;if(k.undecided)nlTxt(g,xx,y3,`  ·  deciding: ${k.undecided}`,`italic ${t-2}px ${SER}`,'rgba(255,255,255,.6)','left');
+    const f=nlFol();if(f&&f.a===0&&f.b===0&&NL.shake===0)nlTxt(g,x,4*t+20,'exactly on the saddle, no shake: both pushes are 0',`italic ${t-2}px ${SER}`,C.yellow,'left')}}
+function nlBallCol(m){return m.v>0?NLC_.A:m.v<0?NLC_.B:NLC_.roll}
+/* ---- the inset: the followed pair's conversation, one sampled round at a time ---- */
+function nlRound(p,q,r){const s=r()<.5?0:1,sig=r()<p?s:1-s,act=r()<q?sig:1-sig;return{s,sig,act,ok:act===s}}
+const NLRD=1.2;
+function nlConvTick(dt){const c=NL.cv,f=nlFol();if(!f)return;c.t+=dt;if(!c.cur||c.t>=NLRD){if(c.cur){c.hist.push(c.cur.ok);if(c.hist.length>40)c.hist.shift();c.n++;if(c.cur.ok)c.hits++}c.t=c.cur?c.t%NLRD:0;c.cur=nlRound(nlSg(f.a),nlSg(f.b),c.rng)}}
+function nlConvRate(){const h=NL.cv.hist;return h.length?h.filter(Boolean).length/h.length:NaN}
+function nlConv(){const st=NLI;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h,full=st.cv.parentNode.classList.contains('full'),c=NL.cv,f=nlFol();
+  g.setTransform(st.dpr,0,0,st.dpr,0,0);g.globalAlpha=1;g.shadowBlur=0;g.textBaseline='alphabetic';const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b0e15');bg.addColorStop(1,'#050608');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  if(!f){nlTxt(g,W/2,H/2,'no ball to follow',`italic 13px ${SER}`,C.dim);return}
+  const p=nlSg(f.a),q=nlSg(f.b),ex=p*q+(1-p)*(1-q),tiny=W<170,big=W>=360,u=Math.max(.55,Math.min(1.6,W/420)),cur=c.cur,ph=cur?Math.min(1,c.t/NLRD):1,still=!NL.run;
+  const top=full?(W<420?40:46):(tiny?18:24),yRow=top+(H-top)*(big?.2:tiny?.28:.24),xs=W*(tiny?.18:.17),xr=W*(tiny?.8:.8),R=tiny?Math.max(9,W*.1):Math.max(10,Math.min(42,W*.075,H*.09));
+  /* sender: sees the state */
+  const sOn=still||ph>.05,rOn=still||ph>.58,res=still||ph>.76,sigT=still?1:Math.max(0,Math.min(1,(ph-.2)/.36));
+  g.lineWidth=1.5;g.strokeStyle='rgba(244,211,69,.7)';g.fillStyle='#11141a';g.beginPath();g.roundRect(xs-R*1.25,yRow-R*1.25,R*2.5,R*2.5,R*.35);g.fill();g.stroke();
+  if(cur&&sOn){g.save();g.shadowColor=NLC_.st[cur.s];g.shadowBlur=14;g.fillStyle=NLC_.st[cur.s];g.beginPath();g.arc(xs,yRow,R*.72*Math.min(1,still?1:ph/.12),0,7);g.fill();g.restore()}
+  /* receiver: two doors, the chosen one lit */
+  const dw=R*.78,dh=R*1.5;for(let k=0;k<2;k++){const x=xr+(k?1:-1)*(dw*.62),y=yRow-dh/2,on=cur&&rOn&&cur.act===k;g.fillStyle=on?NLC_.st[k]:'rgba(255,255,255,.06)';g.strokeStyle=NLC_.st[k];g.lineWidth=on?2.4:1.4;
+    if(on){g.save();g.shadowColor=NLC_.st[k];g.shadowBlur=12}g.beginPath();g.roundRect(x-dw/2,y,dw,dh,[dw*.45,dw*.45,3,3]);g.fill();g.stroke();if(on)g.restore()}
+  /* the signal flying across */
+  if(cur){const x=xs+R*1.4+(xr-xs-R*2.6-dw*.6)*sigT,glyph=cur.sig===0?'←':'→';nlTxt(g,x,yRow+R*.42,glyph,`600 ${Math.round(R*1.25)}px Inter,sans-serif`,NLC_.snd)}
+  if(cur&&res){const ok=cur.ok;nlTxt(g,(xs+xr)/2,yRow+R*2.3,ok?'✓':'✗',`700 ${Math.round(R*1.3)}px Inter,sans-serif`,ok?C.green:C.red)}
+  if(!tiny){const lf=`${Math.max(10,Math.round(12*u))}px Inter,sans-serif`;nlTxt(g,xs,yRow-R*1.25-7,'sender',lf,NLC_.snd);nlTxt(g,xr,yRow-R*1.25-7,'receiver',lf,NLC_.rcv);
+    if(cur&&big){nlTxt(g,xs,yRow+R*1.25+16*u,cur.s?'sees blue':'sees orange',`italic ${Math.round(13*u)}px ${SER}`,'rgba(255,255,255,.75)');nlTxt(g,xr,yRow+R*1.25+16*u,rOn?(cur.act?'opens blue':'opens orange'):'listens…',`italic ${Math.round(13*u)}px ${SER}`,'rgba(255,255,255,.75)')}}
+  /* the code as it stands: how often each side follows "← means orange" */
+  let y=yRow+R*(big?3.4:2.9);
+  if(W>=280){const bw=Math.min(W-28,big?W*.62:W-24),x0=(W-bw)/2,fs=Math.max(10,Math.round(12.5*u)),bar=(lab,v,col)=>{nlTxt(g,x0,y,lab,`${fs}px Inter,sans-serif`,'rgba(255,255,255,.78)','left');nlTxt(g,x0+bw,y,Math.round(v*100)+'%',`600 ${fs}px Inter,sans-serif`,col,'right');
+      g.fillStyle='rgba(255,255,255,.1)';g.fillRect(x0,y+5,bw,5);g.fillStyle=col;g.fillRect(x0,y+5,bw*v,5);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(x0+bw/2-.5,y+3,1,9);y+=fs*2.5};
+    bar(big?'sender says ← for orange (p)':'sender: ← for orange',p,NLC_.snd);bar(big?'receiver reads ← as orange (q)':'receiver: ← as orange',q,NLC_.rcv)}
+  /* the last rounds, and the running success */
+  const hist=c.hist,n=tiny?12:Math.min(40,Math.floor((W-24)/(big?16:9))),hs=hist.slice(-n),cw=Math.min(big?14:8,(W-24)/n),hy=tiny?H-30:Math.min(H-44*u,y+4);
+  hs.forEach((ok,i)=>{g.fillStyle=ok?'rgba(131,193,103,.85)':'rgba(252,98,85,.85)';g.fillRect(12+i*cw,hy,cw-2,tiny?4:7)});
+  const rate=nlConvRate();if(tiny){nlTxt(g,W/2,H-8,fin(rate)?Math.round(rate*100)+'% right':'…',`600 12px Inter,sans-serif`,'#fff')}
+  else{const fs=Math.max(11,Math.round(13*u));nlTxt(g,12,hy+18*u+4,fin(rate)?(W<280?`${Math.round(rate*100)}% right (last ${hist.length})`:`right in ${Math.round(rate*100)}% of the last ${hist.length} rounds`):'first round…',`600 ${fs}px Inter,sans-serif`,'#fff','left');
+    nlTxt(g,12,hy+(18*u+4)+fs*1.4,W<280?`expected ${Math.round(ex*100)}%`:`expected pq + (1 − p)(1 − q) = ${Math.round(ex*100)}%`,`italic ${fs}px ${SER}`,'rgba(255,255,255,.7)','left')}}
+/* ---- readout ---- */
+const nlF=(v,d)=>{if(!fin(v))return'—';const t=Math.abs(v).toFixed(d===undefined?2:d);return(v<0&&+t!==0?'−':'')+t};
+function nlRead(){const k=nlTally(),f=nlFol();let h=`<b><span style="color:${NLC_.A}">Convention A: ${k.A}</span> · <span style="color:${NLC_.B}">Convention B: ${k.B}</span></b>${k.undecided?` · still deciding: ${k.undecided}`:''}<br>`;
+  h+=`<small>${NL.B.length} ball${NL.B.length===1?'':'s'} · Shake ${NL.shake.toFixed(2)} · ${nlRateTxt()}${NL.run?'':' · paused'}${!NL.run&&!NL.steps?' · press Play to start':''}</small>`;
+  if(f){const p=nlSg(f.a),q=nlSg(f.b),[ga,gb]=nlGrad(f.a,f.b);
+    h+=`<br>Followed ball: sender p = ${nlF(p)} (m<sub>s</sub> = 2p − 1 = ${nlF(2*p-1)}), receiver q = ${nlF(q)} (m<sub>r</sub> = 2q − 1 = ${nlF(2*q-1)}), success pq + (1 − p)(1 − q) = <b>${nlF(p*q+(1-p)*(1-q),3)}</b>${f.st==='set'?' · settled':''}`;
+    h+=`<br><small><span style="color:${NLC_.snd}">Sender's push</span> ∝ how much the receiver already means something: (2q − 1) · p(1 − p) = ${nlF(ga,4)}. <span style="color:${NLC_.rcv}">Receiver's push</span> ∝ how much the sender already means something: (2p − 1) · q(1 − q) = ${nlF(gb,4)}.</small>`;
+    if(f.a===0&&f.b===0)h+=NL.shake===0?'<br>Exactly on the saddle with no shake: both pushes are exactly 0, so this ball stays here forever. Raise Shake to break the tie.':'<br>Exactly on the saddle: the slope is 0 here, so only the shake can move it.'}
+  if(NL.msg)h+='<br>'+NL.msg;$('#nl-read').innerHTML=h}
+const nlRateTxt=()=>{const r=nlRate();return`${r<10?+r.toFixed(1):Math.round(r)} steps a second`};
+const reqNL=raf(()=>{nlDraw();nlConv()});
+const NLC=canv('#nl-c',()=>{NL.ck='';reqNL()}),NLI=canv('#nl-i',()=>reqNL());
+/* ---- controls ---- */
+const sNLn=slider($('#nl-sl'),{id:'nl-n',label:'Balls',min:1,max:40,step:1,value:12,on:v=>{nlSeed(undefined,v);nlTake(false)}});
+const sNLs=slider($('#nl-sl'),{id:'nl-shake',label:'Shake (noise on every step)',min:0,max:1,step:.01,value:.5,fmt:v=>v===0?'0 (none)':v.toFixed(2),on:v=>{NL.shake=v;NL.msg='';NL.dirty=true}});
+const sNLv=slider($('#nl-sl'),{id:'nl-spd',label:'Speed',min:-2,max:2,step:.25,value:0,fmt:v=>`×${+Math.pow(2,v).toFixed(2)}`,on:v=>{NL.spd=v;NL.dirty=true}});
+function nlPlayBtn(){$('#nl-play').textContent=NL.run?'Pause':'Play'}
+/* the user takes over: the gentle re-seeding loop stops (it only runs for the ambient opening, and never under reduced motion) */
+function nlTake(custom){if(custom)NL.custom=true;NL.auto=!reduce&&!NL.custom&&NL.run;NL.dirty=true}
+$('#nl-play').onclick=()=>{NL.run=!NL.run;if(NL.run&&NL.B.length&&NL.B.every(m=>m.st==='set')&&!NL.custom)nlSeed(NL.seed+1);nlTake(false);nlPlayBtn()};
+$('#nl-seed').onclick=()=>{nlSeed(NL.seed+1);NL.run=true;nlTake(false);nlPlayBtn()};
+function nlSaddle(){NL.B=[nlBall(0,0)];NL.sel=0;NL.steps=0;NL.acc=0;NL.shake=0;sNLs.set(0,true);NL.run=true;nlTake(true);nlPlayBtn();NL.cv.hist=[];NL.cv.cur=null;NL.msg='';NL.dirty=true;return true}
+$('#nl-saddle').onclick=nlSaddle;
+$('#nl-reset').onclick=()=>{Object.assign(NL,NLCAM);NL.dirty=true};
+function nlDrop(a,b){a=+a;b=+b;if(!fin(a)||!fin(b))return-1;const x=Math.max(-NLR,Math.min(NLR,a)),y=Math.max(-NLR,Math.min(NLR,b));if(NL.B.length>=NLMAX){NL.B.shift()}
+  NL.B.push(nlBall(x,y));NL.sel=NL.B.length-1;NL.cv.hist=[];NL.cv.cur=null;nlTake(true);NL.msg=x!==a||y!==b?'That spot is off the map, so the ball was placed on its edge.':'';return NL.sel}
+/* ---- picking the point of the terrain under the finger ---- */
+function nlPick(sp){const cam=NL.cam,pr=NL.proj;if(!cam||!pr||pr.key!==cam.key||!NL.G)return null;const N=NL.G.N,n1=N+1;let best=-1,bd=1e9,bz=1e9;
+  for(let o=0;o<n1*n1;o++){const d=Math.hypot(pr.PX[o]-sp[0],pr.PY[o]-sp[1]);if(d<14){if(pr.PD[o]<bz){bz=pr.PD[o];best=o;bd=Math.min(bd,d)}}else if(best<0&&d<bd){bd=d;best=o;bz=1e9}}
+  if(best<0||bd>40)return null;let X=2*(best%n1)/N-1,Y=2*Math.floor(best/n1)/N-1;const F=(x,y)=>{const q=cam.P(x,y,cam.hz*nlZd(x,y));return[q[0]-sp[0],q[1]-sp[1]]};
+  for(let it=0;it<10;it++){const f0=F(X,Y),h=1e-3,fx=F(X+h,Y),fy=F(X,Y+h),a=(fx[0]-f0[0])/h,b=(fy[0]-f0[0])/h,c=(fx[1]-f0[1])/h,d=(fy[1]-f0[1])/h,det=a*d-b*c;if(!(Math.abs(det)>1e-9))break;
+    let dx=(d*f0[0]-b*f0[1])/det,dy=(-c*f0[0]+a*f0[1])/det;const s=Math.hypot(dx,dy);if(s>.1){dx*=.1/s;dy*=.1/s}X=Math.max(-1,Math.min(1,X-dx));Y=Math.max(-1,Math.min(1,Y-dy))}
+  const f=F(X,Y);if(Math.hypot(f[0],f[1])>12)return null;return[NLR*X,NLR*Y]}
+function nlTap(sp,touch){let bi=-1,bd=touch?22:15;NL.B.forEach((m,i)=>{if(!m.scr)return;const d=Math.hypot(m.scr[0]-sp[0],m.scr[1]-sp[1]);if(d<bd){bd=d;bi=i}});
+  if(bi>=0){NL.sel=bi;NL.cv.hist=[];NL.cv.cur=null;NL.dirty=true;return}const w=nlPick(sp);if(w)nlDrop(w[0],w[1]);NL.dirty=true}
+/* one finger orbits, a tap drops a ball (or follows one), two fingers pinch; the wheel zooms (the global double-tap zoom is ignored here, since taps drop balls) */
+{const cv=NLC.cv,pts=new Map();let mode=null,last=null,start=null,t0=0,moved=false,pin=null;const isMain=()=>cv.parentNode.classList.contains('full');
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=pos(NLC,e);pts.set(e.pointerId,p);
+    if(pts.size===2){const[a,b]=[...pts.values()];pin={d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),z:NL.zoom};mode='pinch';return}mode='orbit';last=p;start=p;t0=performance.now();moved=false});
+  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pos(NLC,e);pts.set(e.pointerId,p);
+    if(mode==='pinch'&&pts.size===2){if(!isMain())return;const[a,b]=[...pts.values()];NL.zoom=Math.max(.5,Math.min(4,pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pin.d));NL.dirty=true;return}
+    if(mode==='orbit'){if(!moved&&Math.hypot(p[0]-start[0],p[1]-start[1])>6)moved=true;if(moved&&isMain()){NL.yaw-=(p[0]-last[0])*.009;NL.pitch=Math.max(.15,Math.min(1.5,NL.pitch+(p[1]-last[1])*.009));NL.dirty=true}last=p}});
+  const up=e=>{if(!pts.has(e.pointerId))return;const p=pos(NLC,e);pts.delete(e.pointerId);if(!pts.size){if(mode==='orbit'&&!moved&&performance.now()-t0<600&&isMain())nlTap(p,e.pointerType==='touch');mode=null}else if(mode==='pinch')mode='done'};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(!pts.size)mode=null});
+  cv.addEventListener('wheel',e=>{if(!isMain())return;e.preventDefault();if(!e.isTrusted)return;NL.zoom=Math.max(.5,Math.min(4,NL.zoom*Math.pow(.999,e.deltaY)));NL.dirty=true},{passive:false})}
+$('#neuralese .swap').addEventListener('click',()=>{NL.ck='';NL.dirty=true;requestAnimationFrame(()=>{NL.ck='';reqNL()})});
+function nlSetView(v){if(v!=='forms')return false;NL.view=v;for(const b of $('#nl-view').children)b.classList.toggle('on',b.dataset.v===v);return true}
+$('#nl-view').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)nlSetView(b.dataset.v)});
+function nlInit(){if(NL.inited)return;NL.inited=true;nlGrid();nlSeed(1,sNLn.v);nlConvTick(0);NL.run=!reduce;NL.auto=!reduce;nlPlayBtn();nlRead()}
+/* ---- the frame loop: wall-clock time, at most 0.5 s a frame; a user-started run under reduced motion goes twice as fast ---- */
+loop(t=>{const dt=Math.min(.5,Math.max(0,(t-NL.last)/1000));NL.last=t;if(!NL.inited){if(!$('#neuralese').classList.contains('on'))return;nlInit()}if(!active('neuralese'))return;
+  let ch=NL.dirty;NL.dirty=false;
+  if(NL.run){NL.t+=dt;const live=NL.B.some(m=>m.st!=='set');
+    if(NL.ph==='wait'){NL.pt+=dt;if(NL.pt>1.1||!NL.auto){NL.ph='roll';NL.pt=0}}
+    else if(live){NL.acc+=dt*nlRate()*(reduce?2:1);const n=Math.floor(NL.acc),t1=performance.now();NL.acc-=n;for(let i=0;i<n;i++){nlStepAll();if(performance.now()-t1>12){NL.acc=0;break}}}
+    /* the ambient loop: once every ball has picked a valley, let them settle a while, hold, fade and re-seed */
+    if(NL.auto&&!NL.custom){NL.rt+=dt;const k=nlTally();
+      if(NL.ph==='roll'){if(!k.undecided||NL.rt>24){NL.pt+=dt;if(NL.pt>4.5||!live){NL.ph='hold';NL.pt=0}}}
+      else if(NL.ph==='hold'){NL.pt+=dt;if(NL.pt>2.5){NL.ph='fade';NL.pt=0}}
+      else if(NL.ph==='fade'){NL.pt+=dt;NL.fade=Math.max(0,1-NL.pt/.9);if(NL.pt>=.9)nlSeed(NL.seed+1)}}
+    nlConvTick(dt*Math.sqrt(Math.pow(2,NL.spd))*(reduce?2:1));ch=true}
+  if(ch){nlDraw();nlConv();if(t-NL.readT>150){NL.readT=t;nlRead()}else NL.rdue=true}else if(NL.rdue&&t-NL.readT>150){NL.rdue=false;NL.readT=t;nlRead()}});
+window.mathExplorer=Object.assign(window.mathExplorer||{},{neuralese:{
+  grad:(a,b)=>{a=+a;b=+b;return fin(a)&&fin(b)?nlGrad(a,b):null},
+  success:(a,b)=>{a=+a;b=+b;return fin(a)&&fin(b)?nlSucc(a,b):null},
+  state:()=>{nlInit();const k=nlTally(),f=nlFol(),c=NL.cv,big=$('#nl-i').closest('.pane').classList.contains('full')?'conversation':'terrain';
+    return{view:NL.view,running:NL.run,auto:NL.auto,custom:NL.custom,phase:NL.ph,shake:NL.shake,speed:Math.pow(2,NL.spd),stepsPerSecond:nlRate(),steps:NL.steps,seed:NL.seed,n:NL.B.length,sel:NL.sel,tally:k,
+      balls:NL.B.map(m=>({a:m.a,b:m.b,p:nlSg(m.a),q:nlSg(m.b),s:m.s,valley:m.v>0?'A':m.v<0?'B':null,settled:m.st==='set',trail:m.tr.length})),
+      followed:f?{a:f.a,b:f.b,p:nlSg(f.a),q:nlSg(f.b),ms:2*nlSg(f.a)-1,mr:2*nlSg(f.b)-1,s:f.s,grad:nlGrad(f.a,f.b)}:null,
+      conv:{rounds:c.n,hits:c.hits,window:c.hist.length,rate:nlConvRate(),expected:f?nlSucc(f.a,f.b):null},
+      cam:{yaw:NL.yaw,pitch:NL.pitch,zoom:NL.zoom},camDefault:{...NLCAM},big,jitter:nlJit(),drawnKey:NL.ck}},
+  set:o=>{nlInit();o=o&&typeof o==='object'?o:{};const num=k=>o[k]!==undefined&&o[k]!==null&&fin(+o[k])?+o[k]:null;let v=num('shake');if(v!==null){NL.shake=Math.max(0,Math.min(1,v));sNLs.set(NL.shake,true)}
+    v=num('speed');if(v!==null&&v>0){NL.spd=Math.max(-2,Math.min(2,Math.log2(v)));sNLv.set(NL.spd,true)}
+    if(o.running!==undefined){NL.run=!!o.running;nlTake(false);nlPlayBtn()}if(o.auto===false){NL.auto=false}
+    v=num('n');const s=num('seed');if(v!==null||s!==null){if(v!==null)sNLn.set(Math.max(1,Math.min(40,Math.round(v))),true);nlSeed(s!==null?s:NL.seed,v!==null?v:NL.n)}
+    v=num('yaw');if(v!==null)NL.yaw=v;v=num('pitch');if(v!==null)NL.pitch=Math.max(.15,Math.min(1.5,v));v=num('zoom');if(v!==null)NL.zoom=Math.max(.5,Math.min(4,v));
+    NL.dirty=true;nlRead();return window.mathExplorer.neuralese.state()},
+  step:n=>{nlInit();n=Math.floor(+n);if(!fin(n)||n<0)n=0;n=Math.min(n,2e5);for(let i=0;i<n;i++)nlStepAll();nlRead();return window.mathExplorer.neuralese.state()},
+  saddle:()=>{nlInit();nlSaddle();nlRead();return window.mathExplorer.neuralese.state()},
+  drop:(a,b)=>{nlInit();const i=nlDrop(a,b);nlRead();return i},
+  follow:i=>{i=Math.floor(+i);if(!(i>=0&&i<NL.B.length))return false;NL.sel=i;NL.cv.hist=[];NL.cv.cur=null;NL.dirty=true;return true},
+  /* the inset's sampler, run n times at the followed ball's p and q */
+  sample:n=>{const f=nlFol();n=Math.floor(+n);if(!f||!(n>0))return null;n=Math.min(n,1e6);const p=nlSg(f.a),q=nlSg(f.b),r=bpRng(12345);let k=0;for(let i=0;i<n;i++)if(nlRound(p,q,r).ok)k++;return{rate:k/n,expected:p*q+(1-p)*(1-q),p,q,n}},
+  screen:(a,b)=>{const cam=NL.cam;if(!cam)return null;const X=a/NLR,Y=b/NLR,q=cam.P(X,Y,cam.hz*(1-nlSucc(a,b))),r=NLC.cv.getBoundingClientRect();return[r.left+q[0],r.top+q[1]]},
+  view:v=>nlSetView(v)}});
+/* ================= DRAFT TABS: shipped to prod but hidden until published (remove data-draft from the tile, nav link and section to publish).
+   /?lab shows them, badged, at the end of the tiles, the tab row and the strip; a deep link (#neuralese) opens one either way ================= */
+const LAB=(()=>{try{return new URLSearchParams(location.search).has('lab')}catch(e){return false}})();
+const DRAFT=new Set([...document.querySelectorAll('main>section[data-draft]')].map(s=>s.id));
+function numWord(n){const W=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],T=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  if(!(n>=0&&n<100&&n===Math.floor(n)))return String(n);return n<20?W[n]:T[Math.floor(n/10)]+(n%10?'-'+W[n%10].toLowerCase():'')}
+{document.querySelectorAll('#home .tile[data-draft],header nav a[data-draft]').forEach(a=>{if(!LAB){a.remove();return}const b=document.createElement('span');b.className='labb';b.textContent='lab';a.appendChild(b)});
+  const ln=$('#lede-n');if(ln)ln.textContent=numWord(document.querySelectorAll('#home .tile:not([data-draft])').length)}
 /* ================= GALLERY (persistent tile strip) ================= */
-{const gal=$('#gallery');document.querySelectorAll('#home .tile').forEach(t=>{const a=document.createElement('a');a.href=t.getAttribute('href');a.dataset.tab=a.href.split('#')[1];const im=document.createElement('img');im.src=t.querySelector('img').getAttribute('src');im.alt='';im.loading='lazy';im.decoding='async';im.setAttribute('fetchpriority','low');const sp=document.createElement('span');sp.textContent=t.querySelector('h2').textContent;a.append(im,sp);gal.appendChild(a)});
+{const gal=$('#gallery');document.querySelectorAll('#home .tile').forEach(t=>{const a=document.createElement('a');a.href=t.getAttribute('href');a.dataset.tab=a.href.split('#')[1];if(t.hasAttribute('data-draft')){a.dataset.draft='';const b=document.createElement('span');b.className='labb';b.textContent='lab';a.appendChild(b)}const im=document.createElement('img');im.src=t.querySelector('img').getAttribute('src');im.alt='';im.loading='lazy';im.decoding='async';im.setAttribute('fetchpriority','low');const sp=document.createElement('span');sp.textContent=t.querySelector('h2').textContent;a.prepend(im,sp);gal.appendChild(a)});
   const hdr=()=>document.documentElement.style.setProperty('--hdr',(document.querySelector('header').offsetHeight+8)+'px');hdr();addEventListener('resize',hdr)}
 /* ================= ROUTING ================= */
-const TABS=['home','hodge','zeta','backprop','polynomials','mandelbrot','padic','pendulum','duality','newton','sandpile','stokes','rectangle','coloring','quaternions','spin','times','life','collatz'];
+const TABS=['home','hodge','zeta','backprop','polynomials','mandelbrot','padic','pendulum','duality','newton','sandpile','stokes','rectangle','coloring','quaternions','spin','times','life','collatz','neuralese'];
 try{history.scrollRestoration='manual'}catch(e){}
 /* an unknown or miscased hash normalizes (#Times -> #times, #nope -> no hash); going back to the landing page restores
    where it was scrolled, while a playground always opens at the top */
@@ -5859,7 +6163,7 @@ function credFoot(h){const f=$('#homage'),p=$('#homage-p');if(!f)return;const k=
   p.innerHTML=c.essay?`This exhibit is an independent homage to ${c.name}’s essay ${credA(c.yt,c.ytL)} (${credA(c.sup,c.supL)}). Not affiliated with or endorsed by ${c.name}.`
     :`This exhibit is an independent homage to ${credA(c.yt,c.name)}${c.by?' ('+c.by+')':''}. Not affiliated with or endorsed by ${c.name}. Support their work: ${credA(c.sup,c.supL)}.`}
 /* ================= FAVICON: a random exhibit's icon, switching to another every few seconds ================= */
-{const L=document.getElementById('favicon'),IC=["backprop", "collatz", "coloring", "duality", "hodge", "life", "mandelbrot", "newton", "padic", "pendulum", "polynomials", "quaternions", "rectangle", "sandpile", "spin", "stokes", "times", "zeta"];let cur=-1,tm=0;
+{const L=document.getElementById('favicon'),IC=["backprop", "collatz", "coloring", "duality", "hodge", "life", "mandelbrot", "newton", "padic", "pendulum", "polynomials", "quaternions", "rectangle", "sandpile", "spin", "stokes", "times", "zeta", "neuralese"].filter(k=>LAB||!DRAFT.has(k));let cur=-1,tm=0;
   const pick=()=>{let k;do k=Math.floor(Math.random()*IC.length);while(k===cur&&IC.length>1);cur=k;if(L){L.type='image/png';L.href='icons/'+IC[k]+'.png'}};
   const go=()=>{clearInterval(tm);if(!document.hidden)tm=setInterval(pick,4000)};
   if(L){pick();go();document.addEventListener('visibilitychange',go)}}
