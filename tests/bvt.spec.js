@@ -4767,7 +4767,7 @@ test('neuralese: the plaque, the switcher and the exact-terrain labels', async (
   const def = plq.locator('.nl-def');
   expect(await def.evaluate(e => e.previousElementSibling && e.previousElementSibling.classList.contains('by'))).toBe(true);
   await expect(def.locator('b')).toHaveText('neuralese');
-  for (const t of ['spontaneously', 'not words', 'Nobody designs it', 'by accident']) await expect(def).toContainText(t);
+  for (const t of ['spontaneously forming', 'human-indecipherable', 'represented as text', 'inadvertently impossible']) await expect(def).toContainText(t);
   // the lede punches first: right under the title, before the switcher, and on the canvas
   const lede = page.locator('#nl-lede');
   await expect(lede).toContainText('Nobody taught these two networks a language');
