@@ -4936,3 +4936,223 @@ test('neuralese: readouts and API values stay finite', async ({ page }) => {
   await expect(page.locator('#nl-read')).toContainText('off the map');
   await frames(page, 10);
 });
+
+/* ---------- neuralese views 2 and 3 ---------- */
+const nlStuck = (page, fn, ...a) => page.evaluate(([fn, a]) => window.mathExplorer.neuralese.stuck[fn](...a), [fn, a]);
+const nlTalk = (page, fn, ...a) => page.evaluate(([fn, a]) => window.mathExplorer.neuralese.talk[fn](...a), [fn, a]);
+
+test('neuralese: the view switcher shows each view with its own controls, captions and plaque links', async ({ page }) => {
+  await go(page, 'neuralese');
+  await expect(page.locator('#nl-view button[disabled]')).toHaveCount(0);
+  for (const [v, ctl, note, cap] of [['stuck', '#nl2-play', '#nl2-note', 'the 3 × 3 game'], ['talk', '#nl3-swap', '#nl3-note', 'ten signals'], ['forms', '#nl-play', '#nl-note', 'the conversation']]) {
+    await page.click(`#nl-view [data-v=${v}]`);
+    await expect(page.locator(`#nl-view [data-v=${v}]`)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator(ctl)).toBeVisible();
+    await expect(page.locator(note)).toBeVisible();
+    await expect(page.locator('#nl-icm')).toHaveText(cap);
+    expect((await nlS(page)).view).toBe(v);
+  }
+  await expect(page.locator('#nl2-play')).toBeHidden();
+  await expect(page.locator('#nl3-swap')).toBeHidden();
+  expect(await nlApi(page, 'view', 'translate')).toBe(true);
+  expect((await nlS(page)).view).toBe('talk');
+  expect(await nlApi(page, 'view', 'nope')).toBe(false);
+  await expect(page.locator('#nl3-note')).toContainText('iterative closest point');
+  await expect(page.locator('#nl2-note')).toContainText('projection');
+  const hrefs = await page.locator('#neuralese .plq a').evaluateAll(a => a.map(e => e.getAttribute('href')));
+  for (const h of ['academic.oup.com/book/3092', '10.1007/s11229-009-9477-0', 'arxiv.org/abs/1903.05168', 'arxiv.org/abs/1710.04087', 'arxiv.org/abs/1805.03620'])
+    expect(hrefs.some(x => x.includes(h)), h).toBe(true);
+  for (const t of ['It gets stuck', 'Partial pooling', 'Procrustes', 'iterative closest point'])
+    await expect(page.locator('#neuralese .plq')).toContainText(t);
+});
+
+test('neuralese stuck: the 4-knob success, its slopes, the exact projection at π = ½ and the best-response ground', async ({ page }) => {
+  await go(page, 'neuralese');
+  const r = await page.evaluate(() => { const S = window.mathExplorer.neuralese.stuck, sg = x => 1 / (1 + Math.exp(-x)); let w = 0, wid = 0, wg = 0, lo = 0;
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let t = 0; t < 200; t++) {
+      const x = [0, 0, 0, 0].map(() => 8 * rnd() - 4), pi = 0.5 + 0.45 * rnd(), c = 0.3 * rnd(), e = 1e-6, g = S.grad(x, pi, c);
+      for (let i = 0; i < 4; i++) { const a = x.slice(), b = x.slice(); a[i] += e; b[i] -= e; wg = Math.max(wg, Math.abs((S.objective(a, pi, c) - S.objective(b, pi, c)) / (2 * e) - g[i])); }
+      const [s1, s2, r1, r2] = x.map(sg);
+      wid = Math.max(wid, Math.abs(S.success(s1, s2, r1, r2, 0.5) - 0.5 * (1 + (s1 - s2) * (r1 - r2))));
+      // the ground is never beaten by any pair with the same informativeness, and is reached
+      const ms = s1 - s2, mr = r1 - r2, best = S.best(ms, mr, pi); lo = Math.min(lo, best - S.success(s1, s2, r1, r2, pi));
+      let top = -1; for (let i = 0; i <= 40; i++) for (let j = 0; j <= 40; j++) { const sb = Math.abs(ms) / 2 + (1 - Math.abs(ms)) * i / 40, rb = Math.abs(mr) / 2 + (1 - Math.abs(mr)) * j / 40; top = Math.max(top, S.success(sb + ms / 2, sb - ms / 2, rb + mr / 2, rb - mr / 2, pi)); }
+      w = Math.max(w, Math.abs(top - best));
+    }
+    // babbling: zero slope at c = 0 and π = ½; a saddle (one direction climbs) at c = 0; strictly lower all around at c > 0
+    const z = S.grad([0.7, 0.7, -1.2, -1.2], 0.5, 0), up = S.objective([0.3, -0.3, 0.3, -0.3], 0.5, 0) - S.objective([0, 0, 0, 0], 0.5, 0);
+    let worst = -1; for (let t = 0; t < 300; t++) { const d = [0, 0, 0, 0].map(() => 0.4 * (rnd() - 0.5)); worst = Math.max(worst, S.objective(d, 0.5, 0.1) - S.objective([0, 0, 0, 0], 0.5, 0.1)); }
+    return { w, wid, wg, lo, z, up, worst }; });
+  expect(r.wid).toBeLessThan(1e-12);
+  expect(r.wg).toBeLessThan(1e-6);
+  expect(r.lo).toBeGreaterThan(-1e-12);
+  expect(r.w).toBeLessThan(2e-3);
+  expect(r.z.every(v => Math.abs(v) < 1e-15)).toBe(true);
+  expect(r.up).toBeGreaterThan(0);
+  expect(r.worst).toBeLessThan(0);
+});
+
+test('neuralese stuck: a cost makes babbling a pit, Shake carries balls over its rim, and an uneven prior lets receivers ignore the signal', async ({ page }) => {
+  await go(page, 'neuralese');
+  await nlApi(page, 'view', 'stuck');
+  await nlStuck(page, 'set', { running: false, c: 0.1, shake: 0, n: 1, seed: 1 });
+  // just off babble, inside the rim: with a cost it slides back to exact babbling; with no cost it rolls out to a code
+  await nlStuck(page, 'drop', 0.15, 0.15);
+  let st = await nlStuck(page, 'step', 3000);
+  expect(Math.abs(st.followed.ms) + Math.abs(st.followed.mr)).toBeLessThan(1e-3);
+  expect(st.followed.stuck).toBe(true);
+  expect(st.rim.pass).toBeCloseTo(0.2, 1);
+  await nlStuck(page, 'set', { c: 0 });
+  await nlStuck(page, 'drop', 0.15, 0.15);
+  st = await nlStuck(page, 'step', 3000);
+  expect(st.followed.talking).toBe(true);
+  expect(st.followed.s).toBeGreaterThan(0.99);
+  // a crowd exactly at babbling stays there with no shake, and Shake 1.5 frees some of them
+  st = await nlStuck(page, 'set', { c: 0.1, shake: 0, init: 0, n: 24, seed: 3 });
+  st = await nlStuck(page, 'step', 1500);
+  expect(st.tally.stuck).toBe(24);
+  await setRange(page, 'nl2-shake', 1.5);
+  st = await nlStuck(page, 'step', 1500);
+  expect(st.shake).toBe(1.5);
+  expect(st.tally.talking).toBeGreaterThan(3);
+  for (const m of st.balls.filter(m => m.talking)) expect(m.ms * m.mr).toBeGreaterThan(0.5);
+  // every ball sits on or above the ground (exact at π = ½)
+  for (const m of st.balls) expect(Math.abs(m.height - m.ground)).toBeLessThan(1e-9);
+  // the common-color shortcut: at π = 0.9 some receivers settle on always guessing the common color
+  st = await nlStuck(page, 'set', { c: 0, pi: 0.9, shake: 0.5, init: 0.5, n: 40, seed: 5 });
+  st = await nlStuck(page, 'step', 3000);
+  const ign = st.balls.filter(m => m.stuck);
+  expect(ign.length).toBeGreaterThan(0);
+  for (const m of ign) { expect(m.s).toBeCloseTo(0.9, 1); expect(Math.abs(m.mr)).toBeLessThan(0.1); expect(m.r1 + m.r2).toBeGreaterThan(1.8); }
+  expect(st.tally.talking).toBeGreaterThan(0);
+  for (const m of st.balls) expect(m.height).toBeGreaterThanOrEqual(m.ground - 1e-9);
+  await expect(page.locator('#nl-read')).toContainText('Ignoring the signal');
+});
+
+test('neuralese stuck: the 3 × 3 basin run is chunked across frames, counts every seed and finds perfect codes', async ({ page }) => {
+  await go(page, 'neuralese');
+  await nlApi(page, 'view', 'stuck');
+  const one = await nlStuck(page, 'run33', 5, 0.5, 4, 2000);
+  expect(one.succ).toBeGreaterThan(0.99);
+  let b = await nlStuck(page, 'basin', { init: 2, eta: 4 });
+  expect(b.running).toBe(true);
+  expect(b.done).toBeLessThan(b.n);
+  await expect.poll(async () => (await nlStuck(page, 'basinState')).finished, { timeout: 30_000 }).toBe(true);
+  b = await nlStuck(page, 'basinState');
+  const k = b.counts;
+  expect(b.n).toBe(1000);
+  expect(k.perfect + k.partial + k.babbling + k.between).toBe(1000);
+  expect(k.perfect).toBeGreaterThan(500);
+  expect(k.partial).toBeGreaterThan(0);
+  await expect(page.locator('#nl-read')).toContainText(`perfect ${k.perfect}`);
+  // a wider start pools more often (computed, not stored)
+  await setRange(page, 'nl2-binit', 4);
+  await expect.poll(async () => (await nlStuck(page, 'basinState')).finished, { timeout: 30_000 }).toBe(true);
+  const k4 = (await nlStuck(page, 'basinState')).counts;
+  expect(k4.perfect + k4.partial + k4.babbling + k4.between).toBe(1000);
+  expect(k4.partial).toBeGreaterThan(k.partial);
+});
+
+test('neuralese talk: swapping receivers lands on the high corner, and Translate (a → −a) fixes it', async ({ page }) => {
+  await go(page, 'neuralese');
+  await nlApi(page, 'view', 'talk');
+  await nlTalk(page, 'set', { seed: 1 });
+  let st = await nlTalk(page, 'train');
+  const [p1, p2] = st.pairs;
+  expect(st.trained).toBe(true);
+  for (const p of st.pairs) expect(p.s).toBeGreaterThan(0.99);
+  expect(p1.valley).not.toBe(p2.valley);
+  await page.click('#nl3-swap');
+  await expect.poll(async () => (await nlTalk(page, 'state')).mixed?.moving, { timeout: 20_000 }).toBe(false);
+  st = await nlTalk(page, 'state');
+  expect(st.mixed.a).toBeCloseTo(p1.a, 9);
+  expect(st.mixed.b).toBeCloseTo(p2.b, 9);
+  expect(st.mixed.a * st.mixed.b).toBeLessThan(0);
+  expect(st.mixed.s).toBeLessThan(0.02);
+  const hi = await nlApi(page, 'success', p1.a, p2.b);
+  expect(st.mixed.s).toBeCloseTo(hi, 12);
+  await expect(page.locator('#nl-read')).toContainText('high corner');
+  await page.click('#nl3-tr');
+  await expect.poll(async () => (await nlTalk(page, 'state')).mixed.moving, { timeout: 20_000 }).toBe(false);
+  st = await nlTalk(page, 'state');
+  expect(st.mixed.kind).toBe('translate');
+  expect(st.mixed.a).toBeCloseTo(-p1.a, 9);
+  expect(st.mixed.s).toBeGreaterThan(0.98);
+  // the mirror: success(−a, b) = 1 − success(a, b)
+  expect(st.mixed.s + hi).toBeCloseTo(1, 12);
+});
+
+test('neuralese talk: ten signals, raw numbers score about 1/N, anchors climb to 1, and shape alone works only on a lopsided shape', async ({ page }) => {
+  await go(page, 'neuralese');
+  await nlApi(page, 'view', 'talk');
+  let st = await nlTalk(page, 'set', { N: 10, noise: 0.05, sym: false, codeSeed: 1 });
+  const cu = st.clouds.curve;
+  expect(cu.length).toBe(11);
+  expect(cu[10]).toBe(1);
+  expect(cu[2]).toBeGreaterThan(cu[0]);
+  expect(cu[3]).toBeGreaterThan(0.9);
+  for (let k = 1; k <= 10; k++) expect(cu[k]).toBeGreaterThanOrEqual(cu[k - 1] - 0.03);
+  // over many codes the raw score averages 1/N
+  const mean = await page.evaluate(() => { const t = window.mathExplorer.neuralese.talk; let s = 0; for (let i = 1; i <= 300; i++) s += t.set({ codeSeed: i }).clouds.raw; t.set({ codeSeed: 1 }); return s / 300; });
+  expect(Math.abs(mean - 0.1)).toBeLessThan(0.04);
+  await page.click('#nl3-icp');
+  await expect.poll(async () => (await nlTalk(page, 'state')).clouds.moving, { timeout: 20_000 }).toBe(false);
+  st = await nlTalk(page, 'state');
+  expect(st.clouds.mode).toBe('shape');
+  expect(st.clouds.shape.score).toBe(1);
+  expect(st.clouds.shape.ambiguous).toBe(false);
+  await page.click('#nl3-shape [data-s=sym]');
+  const sym = await nlTalk(page, 'align', 'shape', true);
+  expect(sym.shape.ambiguous).toBe(true);
+  expect(sym.text).toContain('several maps fit');
+  await setRange(page, 'nl3-k', 4);
+  st = await nlTalk(page, 'state');
+  expect(st.clouds.mode).toBe('anchors');
+  expect(st.clouds.k).toBe(4);
+});
+
+test('neuralese views 2 and 3: autoplay on open, stay finite under junk input, and pause off-tab', async ({ page }) => {
+  await go(page, 'neuralese');
+  await page.click('#nl-view [data-v=stuck]');
+  await expect.poll(async () => (await nlStuck(page, 'state')).steps, { timeout: 20_000 }).toBeGreaterThan(20);
+  expect((await nlStuck(page, 'state')).auto).toBe(true);
+  for (const v of ['', 'abc', 'NaN', '1e400', '-5']) {
+    await page.evaluate(v => window.mathExplorer.neuralese.stuck.set({ shake: v, c: v, pi: v, n: v, init: v, speed: v }), v);
+    await page.evaluate(v => window.mathExplorer.neuralese.talk.set({ N: v, k: v, noise: v, codeSeed: v }), v);
+  }
+  await nlStuck(page, 'drop', 'x', 1);
+  await nlStuck(page, 'drop', 9, -9);
+  let st = await nlStuck(page, 'step', 50);
+  expect(st.balls.flatMap(m => [m.ms, m.mr, m.s, m.J, m.ground]).every(Number.isFinite)).toBe(true);
+  await frames(page, 10);
+  expect(await page.locator('#nl-read').textContent()).not.toMatch(/NaN|undefined|Infinity/);
+  await page.click('#nl-view [data-v=talk]');
+  await expect.poll(async () => (await nlTalk(page, 'state')).steps, { timeout: 20_000 }).toBeGreaterThan(20);
+  await frames(page, 10);
+  expect(await page.locator('#nl-read').textContent()).not.toMatch(/NaN|undefined|Infinity/);
+  await page.evaluate(() => { location.hash = 'times' });
+  await expect(page.locator('#times')).toHaveClass(/on/);
+  const k = (await nlTalk(page, 'state')).steps;
+  await frames(page, 20);
+  expect((await nlTalk(page, 'state')).steps).toBe(k);
+  await page.evaluate(() => { location.hash = 'neuralese' });
+  await expect.poll(async () => (await nlS(page)).view).toBe('talk');
+});
+
+test('neuralese views 2 and 3: under reduced motion nothing autoplays, but pressed buttons still animate', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'neuralese');
+  await page.click('#nl-view [data-v=stuck]');
+  await frames(page);
+  expect(await nlStuck(page, 'state')).toMatchObject({ running: false, auto: false, steps: 0 });
+  await page.click('#nl2-play');
+  await expect.poll(async () => (await nlStuck(page, 'state')).steps, { timeout: 20_000 }).toBeGreaterThan(20);
+  await page.click('#nl-view [data-v=talk]');
+  let st = await nlTalk(page, 'state');
+  expect(st).toMatchObject({ running: false, auto: false, trained: true });
+  await page.click('#nl3-swap');
+  await expect.poll(async () => (await nlTalk(page, 'state')).mixed?.moving, { timeout: 20_000 }).toBe(false);
+  st = await nlTalk(page, 'state');
+  expect(st.mixed.kind).toBe('swap');
+});

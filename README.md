@@ -130,8 +130,8 @@ where it belongs in the curated order, and in tests/bvt.spec.js drop it from DRA
   tilted 50 degrees at 7.3 rev/s with a backward push (Loops): a crown of 7 loops per turn, seen from
   the side and a little above, with the path from above in the inset. The sims advance on wall-clock
   time, at most 0.5 s per frame.
-- Neuralese (draft, at /?lab#neuralese): how a private code forms between two networks trained together. It forms (the
-  first view; It gets stuck and Two pairs can't talk are coming next): the 2 x 2 Lewis signaling game with a uniform prior,
+- Neuralese (draft, at /?lab#neuralese): how a private code forms between two networks trained together. Three views.
+  It forms: the 2 x 2 Lewis signaling game with a uniform prior,
   sender knob a with p = sigmoid(a), receiver knob b with q = sigmoid(b), success = pq + (1 - p)(1 - q). The terrain is
   the exact, whole parameter space (a, b in [-6, 6], height 1 - success): a babble saddle at the center, two mirror-image
   valleys (convention A: "<- means orange", convention B: "<- means blue") and two "misread" corners. Balls are pairs
@@ -145,6 +145,20 @@ where it belongs in the curated order, and in tests/bvt.spec.js drop it from DRA
   followed pair's conversation, rounds sampled from p and q with a running success rate. The plaque covers the feedback
   loop, symmetry breaking, the magnet (Ising) reading success = 1/2 (1 + m_s m_r), failure modes, translation between
   pairs, caveats and references.
+  It gets stuck: the same game with all four knobs free (s1 = P(sig1 | state1), s2 = P(sig1 | state2), r1, r2, each a
+  sigmoid of a logit), a prior pi and a cost c(|s1 - s2| + |r1 - r2|) (|x| smoothed within 0.01 of 0). Drawn as a labeled
+  projection over m_s = s1 - s2, m_r = r1 - r2: at pi = 1/2 success = 1/2 (1 + m_s m_r) exactly, so heights are exact;
+  otherwise the ground is the best-response envelope pi_hi + pi_lo m_s m_r (pi_hi + pi_hi m_s m_r when m_s m_r < 0) and
+  balls float above it on stems. For any c > 0 babbling is a strict local optimum (a pit, rim at |m| ~ 2c, marked);
+  Shake (0 to 2) throws balls over the rim; an uneven prior lets receivers ignore the signal. Inset: the 3 x 3 game
+  (9 + 9 softmax logits) trained from 1000 seeds, chunked across frames, each classed as perfect, partial pooling or
+  babbling by its final success; computed live, with sliders for the starting spread and learning rate.
+  Two pairs can't talk: two pairs trained from their own seeds on It forms' terrain; Swap receivers slides the mixed pair
+  to (a1, b2), the high corner when the conventions differ; Translate applies the mirror a -> -a. Inset: ten signals
+  (N = 8 to 12), both pairs' codes the same 2D shape under their own rotation or reflection, noise and signal numbering;
+  raw numbers score 1/N on average, alignment by k anchors (Procrustes, with a success-vs-k curve) and by shape alone
+  (iterative closest point from 32 starts), which fails on a symmetric or noisy shape. API: mathExplorer.neuralese.view,
+  .stuck and .talk.
 - Backpropagation: three views. Network (the default): a 2-input, 1-5 hidden layer (2-8 units,
   at most 24 hidden units in all, so 4 per layer at depth 5), 1-output tanh/sigmoid network trained by SGD one example at a time, animated in four beats:
   forward pulses, the error y-hat - y, pink backward pulses carrying each edge's dL/dw, and the
