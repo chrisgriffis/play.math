@@ -1019,7 +1019,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
     <div class="btns"><button class="pri" id="nl-play">Pause</button><button id="nl-seed">New seed</button><button id="nl-saddle">Place one ball exactly on the saddle</button><button id="nl-reset">Reset view</button></div>
     <div id="nl-sl"></div>
     <div data-nlv="runs" hidden>
-    <p id="nlr-help">Each run trains two fresh pairs, side by side, from pure noise on the same exact terrain as It forms. Nobody tells either pair what a signal means. Each one still ends up with a working code, all by itself, but which code is a coin flip, so two runs often invent opposite languages. Swap receivers to put pair 1's sender with pair 2's receiver, then Translate.</p>
+    <p id="nlr-help">Same setup, every run, and each time a language appears that nobody chose. Two fresh pairs start from pure noise on It forms' exact terrain, and nobody tells either one what any signal means. Each still ends up with a working code, all by itself. Which code is a coin flip, so two runs often invent opposite languages that can't read each other. Swap receivers to put pair 1's sender with pair 2's receiver, then Translate.</p>
     <div class="btns"><button class="pri" id="nlr-again">Run again</button><button id="nlr-many">Run 10 more at once</button><button id="nlr-swap">Swap receivers</button><button id="nlr-tr">Translate</button><button id="nlr-play">Pause</button><button class="nl-rv">Reset view</button></div>
     <div class="nl-grp"><h3>Ten signals (inset)</h3><p class="nl-sub">With more signals, each pair's code is a shape: one point per meaning. Both pairs' shapes match, but each pair turned or flipped its shape its own way and numbered its signals in its own order.</p>
     <div class="seg" id="nlr-inset"><button data-i="talk" class="on">Inset: the conversation</button><button data-i="codes">Inset: ten signals</button></div>
@@ -1027,7 +1027,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
     <p class="nl-sub" id="nlr-sog">Shape alone only works when the two shapes really match (Søgaard et al. 2018). Raise “Shapes differ” to watch it fail.</p></div>
     </div>
     <div data-nlv="bigger" hidden>
-    <p id="nlb-help">Now N colors, N signals and N doors. The sender is a table: for each color, how likely it is to send each signal. The receiver is another table: for each signal, which door it opens. Both start as pure noise, nearly uniform, and are scored together only on whether the right door opens. Watch the tables crystallize, on their own, into a codebook: one signal per color.</p>
+    <p id="nlb-help">A whole codebook appears out of noise, by itself. Now there are N colors, N signals and N doors, and nobody says which signal should mean which color. The sender is a table of how likely it is to send each signal for each color; the receiver is a table of which door it opens for each signal. Both start as near-uniform noise, and they are scored together only on whether the right door opens. Watch the tables crystallize on their own into a one-to-one code.</p>
     <div class="btns"><button class="pri" id="nlb-play">Pause</button><button id="nlb-seed">New seed</button></div>
     <div id="nlb-sl"></div>
     </div>
@@ -6213,7 +6213,7 @@ function nrDraw(){const st=NLC;if(!st.w||!NL.G)return;const g=st.ctx,cam=nlCam(s
       lab(M[0],M[1]+dy,H.kind==='swap'?'sender 1 + receiver 2':(sm?'1 → translator → 2':'sender 1 → translator → receiver 2'),hs>.5?C.green:'#ffb4a8')}}
   g.globalAlpha=1;g.setTransform(st.dpr,0,0,st.dpr,0,0);
   if(full){const tf=cam.tfs,x=12,[p1,p2]=NR.P,k=nrTally(),cv=m=>m.v>0?'A':m.v<0?'B':'…';
-    nlTxt(g,x,tf+8,'Every run, a new language',`italic ${tf}px ${SER}`,'rgba(255,255,255,.92)','left');
+    nlTxt(g,x,tf+8,sm?'Every run: a new language nobody chose':'Same setup, every run: a different language nobody chose',`italic ${tf}px ${SER}`,'rgba(255,255,255,.92)','left');
     let line,col='#fff';if(!nrDone())line=sm?'two pairs, training from pure noise…':'two fresh pairs, training from pure noise on the same exact terrain…';
     else if(!H)line=nrSame()?`pair 1: ${cv(p1)} · pair 2: ${cv(p2)} · same language, by chance`:`pair 1: convention ${cv(p1)} · pair 2: convention ${cv(p2)}`;
     else{line=`${H.kind==='swap'?(sm?'swapped':'receivers swapped'):(sm?'translated':'with a translator')}: right ${Math.round(hs*100)}% of the time`;col=hs>.5?C.green:C.red}
@@ -6402,9 +6402,9 @@ function nbDraw(){const st=NLC;if(!st.w||!NBV.S)return;const g=st.ctx,W=st.w,H=s
   /* the sparkline sits left of the inset */
   const sy=useBand?top+bandH+fs*1.2:top+th+fs*1.4,sw=Math.max(120,W-mw-34),sh=Math.max(28,H-sy-fs*1.2-(sm?38:42));nbSpark(g,16,sy,Math.min(sw,useBand?W*.6:sw),Math.min(sh,useBand?130:90),fs);
   const pl=nbPool(NBV.S,N),done=nbDone();
-  nlTxt(g,12,tf+8,`Bigger codes: ${N} colors, ${N} signals`,`italic ${tf}px ${SER}`,'rgba(255,255,255,.92)','left');
-  nlTxt(g,12,2*tf+10,sm?`${2*N*N} knobs: too many to draw as a terrain`:`${2*N*N} knobs, so there is no terrain to draw: these are the two tables themselves`,`italic ${tf-2}px ${SER}`,'rgba(255,255,255,.66)','left');
-  let line,col;if(NBV.succ>.95){line=sm?'a one-to-one codebook, formed by itself':'a one-to-one codebook, one signal per color, formed by itself';col=C.teal}
+  nlTxt(g,12,tf+8,'A whole codebook, out of noise, by itself',`italic ${tf}px ${SER}`,'rgba(255,255,255,.92)','left');
+  nlTxt(g,12,2*tf+10,sm?`${N} colors, ${N} signals · ${2*N*N} knobs, no terrain to draw`:`${N} colors, ${N} signals, ${2*N*N} knobs: too many to draw as a terrain, so here are the tables`,`italic ${tf-2}px ${SER}`,'rgba(255,255,255,.66)','left');
+  let line,col;if(NBV.succ>.95){line=sm?'a one-to-one codebook':'a one-to-one codebook: one signal per color, and nobody assigned them';col=C.teal}
   else if(done&&pl.shared.length){line=sm?'stuck: colors share a signal':'partial pooling: two colors ended up sharing one signal';col=C.orange}
   else if(NBV.steps===0){line='pure noise: no signal means anything yet';col='rgba(255,255,255,.8)'}else{line=sm?'crystallizing…':'crystallizing, with nobody saying what any signal means…';col='rgba(255,255,255,.8)'}
   nlTxt(g,12,3*tf+14,line,`600 ${tf}px ${SER}`,col,'left')}

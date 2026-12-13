@@ -4968,6 +4968,8 @@ test('neuralese: the switcher shows each view with only its own controls, and th
   expect(await vis()).toEqual(['#nl-help', '#nl-play', '#nl-sl']);
   // the code forms by itself: no view tells the networks to talk
   for (const id of ['#nlr-help', '#nlb-help']) await expect(page.locator(id)).not.toContainText('must');
+  await expect(page.locator('#nlr-help')).toContainText('nobody chose');
+  await expect(page.locator('#nlb-help')).toContainText('by itself');
   await expect(page.locator('#nlr-sog')).toContainText('Søgaard');
   const plq = page.locator('#neuralese .plq');
   for (const t of ['Every run, a new language', 'Bigger codes', '1 time in N', 'no exact terrain here', 'partial pooling', 'Platonic representation hypothesis'])
