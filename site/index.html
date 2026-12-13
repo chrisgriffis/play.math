@@ -6394,7 +6394,7 @@ function nbDraw(){const st=NLC;if(!st.w||!NBV.S)return;const g=st.ctx,W=st.w,H=s
   g.setTransform(st.dpr,0,0,st.dpr,0,0);g.globalAlpha=1;g.shadowBlur=0;g.textBaseline='alphabetic';g.globalCompositeOperation='source-over';
   const bg=g.createRadialGradient(W*.5,H*.4,0,W*.5,H*.4,Math.max(W,H)*.8);bg.addColorStop(0,'#101827');bg.addColorStop(1,'#030405');g.fillStyle=bg;g.fillRect(0,0,W,H);
   const N=NBV.N,fade=NBV.fade,glow=!reduce||!NBV.run;
-  if(!full){const fs=10;g.globalAlpha=fade;nbTable(g,4,14,W-8,H-18,'s',fs,false);g.globalAlpha=1;return}
+  if(!full){const fs=10,y=W<170?18:30;g.globalAlpha=fade;nbTable(g,4,y,W-8,H-y-4,'s',fs,false);g.globalAlpha=1;return}
   const tf=sm?13:16,top=3*tf+(sm?26:34),fs=sm?11:13,mini=$('#nl-i').closest('.pane'),mw=mini&&mini.classList.contains('mini')?mini.offsetWidth+(sm?12:20):0,mh=mw?mini.offsetHeight+(sm?12:20):0;
   const bandH=H-top-mh-6,useBand=bandH>=Math.min(220,H*.32),tx=10,tw=useBand?W-20:W-mw-14,th=useBand?bandH:H-top-fs*5.5-10;
   g.globalAlpha=fade;const gap=Math.max(16,tw*.06),half=(tw-gap)/2,L=nbTable(g,tx,top,half,th,'s',fs,glow);nbTable(g,tx+half+gap,top,half,th,'r',fs,glow);
@@ -6413,14 +6413,15 @@ function nqDraw(){const st=NLI;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h,full
   g.setTransform(st.dpr,0,0,st.dpr,0,0);g.globalAlpha=1;g.shadowBlur=0;g.textBaseline='alphabetic';const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b0e15');bg.addColorStop(1,'#050608');g.fillStyle=bg;g.fillRect(0,0,W,H);
   const u=Math.max(.6,Math.min(1.6,W/420)),fs=Math.max(10,Math.round(12.5*u)),top=full?(W<420?40:46):(tiny?18:24),pad=tiny?6:12;
   if(!tiny)nlTxt(g,pad,top+fs*.5,`${NBSEEDS} more seeds, N = ${NQ.N}, Shake ${NQ.shake.toFixed(2)}`,`italic ${fs}px ${SER}`,'rgba(255,255,255,.8)','left');
-  const cols=20,rows=Math.ceil(NBSEEDS/cols),y0=top+(tiny?2:fs*1.3),avail=H-y0-(tiny?24:fs*(full?6:4.4)),cw=Math.max(2,Math.min((W-2*pad)/cols,avail/rows)),gx=(W-cw*cols)/2;
+  const mb=$('#nl-stage>.pane.mini'),bot=full&&mb?mb.offsetTop-8:H;
+  const cols=20,rows=Math.ceil(NBSEEDS/cols),y0=top+(tiny?2:fs*1.3),avail=bot-y0-(tiny?24:fs*(full?6:4.4)),cw=Math.max(2,Math.min((W-2*pad)/cols,avail/rows)),gx=(W-cw*cols)/2;
   for(let i=0;i<NBSEEDS;i++){const c=NQ.cls?NQ.cls[i]:255;g.fillStyle=c===255?'rgba(255,255,255,.07)':NBCOL[c];const s=Math.max(1,cw-(cw>4?1.5:.5));g.fillRect(gx+(i%cols)*cw,y0+Math.floor(i/cols)*cw,s,s)}
   let y=y0+rows*cw+fs*1.4;
   if(tiny){const f=`600 11px Inter,sans-serif`,yy=Math.min(H-6,y+2);if(NQ.running){nlTxt(g,W/2,yy,`${NQ.i}/${NBSEEDS}`,f,'#fff');return}g.font=f;const parts=NQ.k.map(String),sep='  ',tw=parts.reduce((a,t)=>a+g.measureText(t).width,0)+2*g.measureText(sep).width;let x=(W-tw)/2;
     parts.forEach((t,c)=>{nlTxt(g,x,yy,t,f,NBCOL[c],'left');x+=g.measureText(t+sep).width});return}
   g.font=`600 ${fs}px Inter,sans-serif`;let x=pad;for(let c=0;c<3;c++){const s=`${NBLAB[c]} ${NQ.k[c]}`,w=g.measureText(s).width;if(x+w>W-pad){x=pad;y+=fs*1.35}nlTxt(g,x,y,s,`600 ${fs}px Inter,sans-serif`,NBCOL[c],'left');x+=w+fs*1.1}
   y+=fs*1.45;nlTxt(g,pad,y,NQ.running?`training seed ${NQ.i + 1} of ${NBSEEDS}…`:(W<300?'one square per seed':'each square is one seed, trained from noise'),`italic ${fs}px ${SER}`,'rgba(255,255,255,.7)','left');
-  if(full){y+=fs*1.4;nlTxt(g,pad,y,'not every run reaches a perfect code: sometimes two colors end up sharing a signal',`italic ${fs}px ${SER}`,'rgba(255,255,255,.6)','left')}}
+  if(full){y+=fs*1.4;nlTxt(g,pad,y,'not every run ends in a perfect code: sometimes two colors share a signal',`italic ${fs}px ${SER}`,'rgba(255,255,255,.6)','left')}}
 function nbInit(){if(NBV.inited)return;NBV.inited=true;NBV.run=!reduce;NBV.auto=!reduce;nbNew(1);nbPlay();nqStart()}
 function nbPlay(){$('#nlb-play').textContent=NBV.run?'Pause':'Play'}
 function nbTake(){NBV.custom=true;NBV.auto=false;NBV.fade=1;NL.dirty=true}
