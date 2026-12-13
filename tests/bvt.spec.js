@@ -4762,8 +4762,20 @@ test('neuralese: the plaque, the switcher and the exact-terrain labels', async (
   await expect(page.locator('#neuralese .plq h2')).toHaveText('Neuralese');
   await expect(page.locator('#neuralese .ctl h2')).toHaveText('Neuralese');
   const plq = page.locator('#neuralese .plq');
-  await expect(plq).toContainText('How a private language forms between two networks that were never given one');
-  for (const t of ['neuralese', 'symmetry breaking', "It's a magnet, not entanglement", '½(1 + m', 'Potts', 'Fine print', 'saddles and wide flat regions'])
+  await expect(plq).toContainText('How a private language forms by itself between two networks that were never given one');
+  // the definition lives once, as the panel's lede; the plaque doesn't repeat it
+  await expect(plq.locator('.nl-def')).toHaveCount(0);
+  // the lede punches first: right under the title, before the switcher, and on the canvas
+  const lede = page.locator('#nl-lede');
+  await expect(lede).toContainText('a spontaneously forming, human-indecipherable language between two agents');
+  await expect(lede.locator('b')).toHaveText('neuralese');
+  expect(await lede.evaluate(e => e.previousElementSibling.tagName + '>' + e.nextElementSibling.id)).toBe('H2>nl-mag');
+  await expect(page.locator('#nl-mag')).toContainText('It’s magnetism.');
+  expect(await page.locator('#nl-mag').evaluate(e => e.previousElementSibling.id)).toBe('nl-lede');
+  // the plaque opens with the magnet
+  await expect(plq.locator('h3').first()).toHaveText('It’s a magnet');
+  await expect(page.locator('#nl-help')).not.toContainText('must learn');
+  for (const t of ['neuralese', 'symmetry breaking', 'It’s a magnet', 'not quantum entanglement', '½(1 + m', 'Potts', 'Fine print', 'saddles and wide flat regions'])
     await expect(plq).toContainText(t);
   const hrefs = await plq.locator('a').evaluateAll(a => a.map(e => e.getAttribute('href')));
   for (const h of ['arxiv.org/abs/1903.05168', 'arxiv.org/abs/1710.04087', 'arxiv.org/abs/1805.03620', 'arxiv.org/abs/2405.07987', 'arxiv.org/abs/1712.09913', 'arxiv.org/abs/2106.07682', 'jphyscol:1981202', 'Ising_model', 'Spontaneous_symmetry_breaking'])
