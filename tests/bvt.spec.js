@@ -4762,7 +4762,14 @@ test('neuralese: the plaque, the switcher and the exact-terrain labels', async (
   await expect(page.locator('#neuralese .plq h2')).toHaveText('Neuralese');
   await expect(page.locator('#neuralese .ctl h2')).toHaveText('Neuralese');
   const plq = page.locator('#neuralese .plq');
-  await expect(plq).toContainText('How a private language forms between two networks that were never given one');
+  await expect(plq).toContainText('How a private language forms by itself between two networks that were never given one');
+  // the plaque opens with the word itself, defined: spontaneous, not text, unreadable by accident
+  const def = plq.locator('.nl-def');
+  expect(await def.evaluate(e => e.previousElementSibling && e.previousElementSibling.classList.contains('by'))).toBe(true);
+  await expect(def.locator('b')).toHaveText('neuralese');
+  for (const t of ['spontaneously', 'not words', 'Nobody designs it', 'by accident']) await expect(def).toContainText(t);
+  await expect(page.locator('#nl-help')).toContainText('nobody tells them what either signal means');
+  await expect(page.locator('#nl-help')).not.toContainText('must learn');
   for (const t of ['neuralese', 'symmetry breaking', "It's a magnet, not entanglement", '½(1 + m', 'Potts', 'Fine print', 'saddles and wide flat regions'])
     await expect(plq).toContainText(t);
   const hrefs = await plq.locator('a').evaluateAll(a => a.map(e => e.getAttribute('href')));
