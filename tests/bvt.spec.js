@@ -4772,10 +4772,13 @@ test('neuralese: the plaque, the switcher and the exact-terrain labels', async (
   const lede = page.locator('#nl-lede');
   await expect(lede).toContainText('Nobody taught these two networks a language');
   await expect(lede).toContainText('all by themselves');
-  expect(await lede.evaluate(e => e.previousElementSibling.tagName + '>' + e.nextElementSibling.id)).toBe('H2>nl-view');
-  await expect(page.locator('#nl-help')).toContainText('Nobody tells them what a signal means');
+  expect(await lede.evaluate(e => e.previousElementSibling.tagName + '>' + e.nextElementSibling.id)).toBe('H2>nl-mag');
+  await expect(page.locator('#nl-mag')).toContainText('How? The same way a magnet forms.');
+  expect(await page.locator('#nl-mag').evaluate(e => e.previousElementSibling.id)).toBe('nl-lede');
+  // in the plaque, the magnet comes right after the definition
+  expect(await plq.locator('.nl-def').evaluate(e => e.nextElementSibling.textContent)).toBe('It’s a magnet');
   await expect(page.locator('#nl-help')).not.toContainText('must learn');
-  for (const t of ['neuralese', 'symmetry breaking', "It's a magnet, not entanglement", '½(1 + m', 'Potts', 'Fine print', 'saddles and wide flat regions'])
+  for (const t of ['neuralese', 'symmetry breaking', 'It’s a magnet', 'not quantum entanglement', '½(1 + m', 'Potts', 'Fine print', 'saddles and wide flat regions'])
     await expect(plq).toContainText(t);
   const hrefs = await plq.locator('a').evaluateAll(a => a.map(e => e.getAttribute('href')));
   for (const h of ['arxiv.org/abs/1903.05168', 'arxiv.org/abs/1710.04087', 'arxiv.org/abs/1805.03620', 'arxiv.org/abs/2405.07987', 'arxiv.org/abs/1712.09913', 'arxiv.org/abs/2106.07682', 'jphyscol:1981202', 'Ising_model', 'Spontaneous_symmetry_breaking'])
