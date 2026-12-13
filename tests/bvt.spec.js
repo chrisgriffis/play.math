@@ -4781,7 +4781,7 @@ test('neuralese: the plaque, the switcher and the exact-terrain labels', async (
   for (const h of ['arxiv.org/abs/1903.05168', 'arxiv.org/abs/1710.04087', 'arxiv.org/abs/1805.03620', 'arxiv.org/abs/2405.07987', 'arxiv.org/abs/1712.09913', 'arxiv.org/abs/2106.07682', 'jphyscol:1981202', 'Ising_model', 'Spontaneous_symmetry_breaking'])
     expect(hrefs.some(x => x.includes(h)), h).toBe(true);
   await expect(page.locator('#neuralese .plq .credit')).toHaveCount(0);
-  expect(await page.locator('#nl-view button').evaluateAll(b => b.map(x => x.dataset.v))).toEqual(['forms', 'stuck', 'talk']);
+  expect(await page.locator('#nl-view button').evaluateAll(b => b.map(x => x.dataset.v))).toEqual(['forms', 'runs', 'bigger']);
   await expect(page.locator('#nl-view [data-v=forms]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#nl-note')).toContainText('The terrain is exact');
 });
@@ -4947,4 +4947,181 @@ test('neuralese: readouts and API values stay finite', async ({ page }) => {
   for (const m of st.balls) { expect(Math.abs(m.a)).toBeLessThanOrEqual(6); expect(Math.abs(m.b)).toBeLessThanOrEqual(6); }
   await expect(page.locator('#nl-read')).toContainText('off the map');
   await frames(page, 10);
+});
+
+/* ---------- neuralese views 2 (Every run, a new language) and 3 (Bigger codes) ---------- */
+const nlV = (page, sub, fn, ...a) => page.evaluate(([sub, fn, a]) => window.mathExplorer.neuralese[sub][fn](...a), [sub, fn, a]);
+const finiteDeep = o => { const bad = []; const walk = (v, k) => { if (typeof v === 'number') { if (!Number.isFinite(v)) bad.push(k); } else if (v && typeof v === 'object') for (const [i, w] of Object.entries(v)) walk(w, k + '.' + i); }; walk(o, ''); return bad; };
+
+test('neuralese: the switcher shows each view with only its own controls, and the plaque covers views 2 and 3', async ({ page }) => {
+  await go(page, 'neuralese');
+  const vis = () => page.evaluate(() => ['#nl-help', '#nl-play', '#nl-sl', '#nlr-help', '#nlr-swap', '#nlr-sl', '#nlb-help', '#nlb-play', '#nlb-sl'].filter(s => document.querySelector(s).offsetParent !== null));
+  expect(await vis()).toEqual(['#nl-help', '#nl-play', '#nl-sl']);
+  await page.click('#nl-view [data-v=runs]');
+  await expect(page.locator('#nl-view [data-v=runs]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await vis()).toEqual(['#nlr-help', '#nlr-swap', '#nlr-sl']);
+  expect((await nlS(page)).view).toBe('runs');
+  await page.click('#nl-view [data-v=bigger]');
+  expect(await vis()).toEqual(['#nlb-help', '#nlb-play', '#nlb-sl']);
+  await expect(page.locator('#nl-capf')).toHaveText('the two tables, live');
+  await page.click('#nl-view [data-v=forms]');
+  expect(await vis()).toEqual(['#nl-help', '#nl-play', '#nl-sl']);
+  // the code forms by itself: no view tells the networks to talk
+  for (const id of ['#nlr-help', '#nlb-help']) await expect(page.locator(id)).not.toContainText('must');
+  await expect(page.locator('#nlr-help')).toContainText('nobody chose');
+  await expect(page.locator('#nlb-help')).toContainText('by itself');
+  await expect(page.locator('#nlr-sog')).toContainText('Søgaard');
+  const plq = page.locator('#neuralese .plq');
+  for (const t of ['Every run, a new language', 'Bigger codes', '1 time in N', 'no exact terrain here', 'partial pooling', 'Platonic representation hypothesis'])
+    await expect(plq).toContainText(t);
+  expect(await plq.locator('a').evaluateAll(a => a.some(e => e.href.includes('s11229-009-9477-0')))).toBe(true);
+});
+
+test('neuralese runs: swapping receivers of opposite codes lands on the high corner, and Translate drops it into a valley', async ({ page }) => {
+  await go(page, 'neuralese');
+  await nlApi(page, 'view', 'runs');
+  await nlV(page, 'runs', 'set', { auto: false, seed: 1 });
+  let st = await nlV(page, 'runs', 'train');
+  expect(st.trained).toBe(true);
+  expect(st.pairs.map(p => p.valley).sort()).toEqual(['A', 'B']);
+  for (const p of st.pairs) expect(p.s).toBeGreaterThan(0.99);
+  await page.click('#nlr-swap');
+  await expect.poll(async () => (await nlV(page, 'runs', 'state')).mixed.t).toBe(1);
+  st = await nlV(page, 'runs', 'state');
+  expect(st.mixed.kind).toBe('swap');
+  expect(st.mixed.s).toBeLessThan(0.03);
+  expect(st.mixed.a).toBeCloseTo(st.pairs[0].a, 9); expect(st.mixed.b).toBeCloseTo(st.pairs[1].b, 9);
+  // the conversation inset fails: its rounds are sampled at the mixed pair
+  expect(st.inset).toBe('talk');
+  const r = await nlV(page, 'runs', 'sample', 20000);
+  expect(r.expected).toBeLessThan(0.03); expect(Math.abs(r.rate - r.expected)).toBeLessThan(0.01);
+  await expect.poll(async () => (await nlV(page, 'runs', 'state')).conv.window, { timeout: 20_000 }).toBeGreaterThan(2);
+  expect((await nlV(page, 'runs', 'state')).conv.rate).toBeLessThan(0.5);
+  await expect(page.locator('#nl-read')).toContainText('read backwards');
+  await page.click('#nlr-tr');
+  await expect.poll(async () => (await nlV(page, 'runs', 'state')).mixed.t).toBe(1);
+  st = await nlV(page, 'runs', 'state');
+  expect(st.mixed.kind).toBe('translate');
+  expect(st.mixed.s).toBeGreaterThan(0.97);
+  expect(st.mixed.a).toBeCloseTo(-st.pairs[0].a, 9);
+  const r2 = await nlV(page, 'runs', 'sample', 20000);
+  expect(r2.expected).toBeGreaterThan(0.97); expect(Math.abs(r2.rate - r2.expected)).toBeLessThan(0.01);
+});
+
+test('neuralese runs: Run again starts from noise, and over many runs both conventions keep coming up', async ({ page }) => {
+  await go(page, 'neuralese');
+  await nlApi(page, 'view', 'runs');
+  await nlV(page, 'runs', 'set', { auto: false });
+  const s0 = await nlV(page, 'runs', 'state');
+  await page.click('#nlr-again');
+  let st = await nlV(page, 'runs', 'state');
+  expect(st.seed).toBe(s0.seed + 1);
+  expect(st.mixed).toBe(null);
+  for (const p of st.pairs) expect(Math.hypot(p.a, p.b)).toBeLessThan(0.5);
+  await expect.poll(async () => (await nlV(page, 'runs', 'state')).steps, { timeout: 20_000 }).toBeGreaterThan(10);
+  st = await nlV(page, 'runs', 'many', 60);
+  const k = st.tally;
+  expect(k.A + k.B).toBe(k.pairs);
+  expect(k.pairs).toBeGreaterThanOrEqual(120);
+  expect(k.A).toBeGreaterThan(30); expect(k.B).toBeGreaterThan(30);
+  await expect(page.locator('#nl-read')).toContainText('chose convention A');
+});
+
+test('neuralese codes: a mismatched N-signal pair scores about 1/N, and anchors lift it with k', async ({ page }) => {
+  await go(page, 'neuralese');
+  await nlApi(page, 'view', 'runs');
+  for (const N of [8, 12]) {
+    await nlV(page, 'codes', 'set', { N });
+    const m = await nlV(page, 'codes', 'mismatch', 4000);
+    expect(m.N).toBe(N);
+    expect(Math.abs(m.mean - 1 / N), JSON.stringify(m)).toBeLessThan(0.012);
+  }
+  const c = await nlV(page, 'codes', 'set', { N: 10, differ: 0.15, seed: 1 });
+  const cu = c.curve;
+  expect(cu.length).toBe(11);
+  expect(cu[0]).toBeCloseTo(c.raw, 12);
+  expect(cu[10]).toBe(1);
+  expect(cu[3]).toBeGreaterThan(cu[0] + 0.4);
+  for (let k = 1; k <= 10; k++) expect(cu[k], `k = ${k}`).toBeGreaterThan(cu[k - 1] - 0.05);
+  const a = await nlV(page, 'codes', 'anchors', 6);
+  expect(a.mode).toBe('anchors');
+  expect(a.fit.right).toBeGreaterThanOrEqual(8);
+});
+
+test('neuralese codes: shape alone snaps the clouds together on the default shape', async ({ page }) => {
+  await go(page, 'neuralese');
+  await page.click('#nl-view [data-v=runs]');
+  await nlV(page, 'runs', 'set', { auto: false });
+  await page.click('#nlr-icp');
+  let c = await nlV(page, 'codes', 'state');
+  expect(c).toMatchObject({ N: 10, differ: 0.05, mode: 'shape' });
+  expect((await nlV(page, 'runs', 'state')).inset).toBe('codes');
+  await expect.poll(async () => (await nlV(page, 'codes', 'state')).animating, { timeout: 20_000 }).toBe(false);
+  c = await nlV(page, 'codes', 'state');
+  expect(c.shape.right).toBe(10);
+  expect(c.shape.ambiguous).toBe(false);
+  expect(c.fit.map).toEqual([...Array(10).keys()]);
+  expect(c.raw).toBeLessThan(0.5);
+});
+
+test('neuralese bigger: the tables crystallize into a codebook, and the quiet-seed tally adds up', async ({ page }) => {
+  await go(page, 'neuralese');
+  await page.click('#nl-view [data-v=bigger]');
+  // it autoplays on entering
+  await expect.poll(async () => (await nlV(page, 'bigger', 'state')).steps, { timeout: 20_000 }).toBeGreaterThan(3);
+  let st = await nlV(page, 'bigger', 'set', { running: false, seed: 1, N: 5 });
+  expect(st.steps).toBe(0);
+  // from near-uniform noise: every chance starts within reach of 1/N
+  for (const v of st.sender) expect(Math.abs(v - 0.2)).toBeLessThan(0.3);
+  st = await nlV(page, 'bigger', 'step', 600);
+  expect(st.success).toBeGreaterThan(0.95);
+  expect(st.own).toBe(5);
+  const ok = await page.evaluate(() => [1, 2, 3, 4, 5].map(s => window.mathExplorer.neuralese.bigger.run(s, 8)));
+  expect(ok.some(o => o.success > 0.95)).toBe(true);
+  await expect.poll(async () => (await nlV(page, 'bigger', 'state')).tally.finished, { timeout: 40_000 }).toBe(true);
+  const t = (await nlV(page, 'bigger', 'state')).tally;
+  expect(t.counts.perfect + t.counts.partial + t.counts.babbling).toBe(t.seeds);
+  expect(t.seeds).toBe(200);
+  expect(t.counts.perfect).toBeGreaterThan(100);
+  await expect(page.locator('#nl-read')).toContainText('200 quiet seeds');
+  // a new N restarts the tally at that N
+  await setRange(page, 'nlb-n', 3);
+  st = await nlV(page, 'bigger', 'state');
+  expect(st.N).toBe(3); expect(st.tally.N).toBe(3);
+});
+
+test('neuralese views 2 and 3: garbage input keeps every value finite', async ({ page }) => {
+  await go(page, 'neuralese');
+  await nlApi(page, 'view', 'runs');
+  for (const v of ['', 'abc', 'NaN', '1e400', '-5', null]) {
+    await page.evaluate(v => { const n = window.mathExplorer.neuralese; n.runs.set({ seed: v, running: true }); n.codes.set({ N: v, k: v, differ: v, seed: v }); n.codes.anchors(v); n.bigger.set({ N: v, seed: v, shake: v }); n.bigger.step(v); n.codes.mismatch(v); }, v);
+  }
+  await nlV(page, 'runs', 'swap', true); await nlV(page, 'runs', 'translate', true); await nlV(page, 'codes', 'shape');
+  const all = await page.evaluate(() => { const n = window.mathExplorer.neuralese; return { r: n.runs.state(), c: n.codes.state(), b: n.bigger.state(), m: n.codes.mismatch(50), x: n.bigger.run('x') }; });
+  expect(finiteDeep(all)).toEqual([]);
+  await frames(page, 6);
+  await nlApi(page, 'view', 'bigger');
+  await frames(page, 6);
+  await expect(page.locator('#nl-read')).toContainText('Success');
+});
+
+test('neuralese views 2 and 3: under reduced motion they open still, and a pressed button still animates', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await go(page, 'neuralese');
+  await page.click('#nl-view [data-v=runs]');
+  let st = await nlV(page, 'runs', 'state');
+  expect(st).toMatchObject({ running: false, auto: false, trained: true });
+  await frames(page, 10);
+  expect((await nlV(page, 'runs', 'state')).steps).toBe(st.steps);
+  await page.click('#nlr-swap');
+  await expect.poll(async () => (await nlV(page, 'runs', 'state')).mixed.t).toBe(1);
+  await page.click('#nl-view [data-v=bigger]');
+  st = await nlV(page, 'bigger', 'state');
+  expect(st).toMatchObject({ running: false, auto: false, steps: 0 });
+  await expect(page.locator('#nlb-play')).toHaveText('Play');
+  await frames(page, 10);
+  expect((await nlV(page, 'bigger', 'state')).steps).toBe(0);
+  await page.click('#nlb-play');
+  await expect.poll(async () => (await nlV(page, 'bigger', 'state')).steps, { timeout: 20_000 }).toBeGreaterThan(10);
+  expect((await nlV(page, 'bigger', 'state')).auto).toBe(false);
 });
