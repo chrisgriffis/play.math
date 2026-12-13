@@ -62,6 +62,7 @@ main>section.on{display:grid}
 .plq .credit a:hover{text-decoration-color:var(--blue)}
 .plq p{margin:0 0 10px}
 .plq h3{font:600 14px Inter,sans-serif;color:var(--yellow);margin:16px 0 6px}
+#neuralese .nl-lede{font:500 19px/1.45 Inter,sans-serif;color:var(--ink);margin:4px 0 12px}#neuralese .nl-lede b{color:var(--yellow);font-weight:600}
 #neuralese .nl-def{font-size:17px;line-height:1.55;border-left:3px solid var(--yellow);padding:2px 0 2px 12px;margin:12px 0 14px}
 .plq .lad{list-style:none;padding:0;margin:4px 0 10px}
 .plq .lad li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14.5px;line-height:1.45}
@@ -1008,8 +1009,9 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
   </div></div>
   <aside class="ctl">
     <h2>Neuralese</h2>
+    <p class="nl-lede" id="nl-lede">Nobody taught these two networks a language. Nobody even told them to talk. <b>They invent one anyway, all by themselves.</b></p>
     <div class="seg" id="nl-view"><button data-v="forms" class="on">It forms</button><button data-v="stuck" disabled title="Coming next">It gets stuck<small>coming next</small></button><button data-v="talk" disabled title="Coming next">Two pairs can't talk<small>coming next</small></button></div>
-    <p id="nl-help">Two tiny networks share a channel of two signals, and nobody tells them what either signal means, or even to use it. They are only ever scored on whether the receiver ends up doing the right thing. Each glowing ball is one such pair, starting in the middle where the signals mean nothing. Watch: shaken by the noise of training, they roll off on their own into one of two valleys, each a working private code. Nobody designed it, and nobody picked which. Tap the terrain to drop a ball of your own; ⇄ puts the followed pair's conversation in the big view.</p>
+    <p id="nl-help">Each glowing ball is a pair of networks, sender and receiver, starting where their two signals mean nothing at all. Nobody tells them what a signal means; they are only ever scored on whether the receiver does the right thing. Shaken by nothing but the noise of training, they roll off on their own into one of two valleys, each a working private code. Nobody designed either one, and nobody picked which. Tap the terrain to drop a ball of your own; ⇄ puts the followed pair’s conversation in the big view.</p>
     <div class="btns"><button class="pri" id="nl-play">Pause</button><button id="nl-seed">New seed</button><button id="nl-saddle">Place one ball exactly on the saddle</button><button id="nl-reset">Reset view</button></div>
     <div id="nl-sl"></div>
     <label class="bgopt"><input type="checkbox" data-bg="neuralese" id="bg-neuralese"> Keep running when I leave this tab</label>
@@ -5929,7 +5931,7 @@ function nlZd(X,Y){const G=NL.G,N=G.N,n1=N+1,u=Math.max(0,Math.min(N-1e-9,(X+1)/
 function nlCam(st){const W=st.w,H=st.h,full=st.cv.parentNode.classList.contains('full'),sm=Math.min(W,H)<420,yaw=NL.yaw,pitch=NL.pitch,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),hz=NLHZ,Dc=5.5;
   const P0=(X,Y,Z,cyw,syw)=>{const x1=X*cyw-Y*syw,y1=X*syw+Y*cyw,y2=y1*cp-Z*sp,z2=y1*sp+Z*cp,k=Dc/Math.max(.5,Dc+y2);return[k*x1,-k*z2,y2]};
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(let s=0;s<8;s++){const w=s*Math.PI/4+.39,c=Math.cos(w),n=Math.sin(w);for(const X of[-1,1])for(const Y of[-1,1])for(const Z of[-.06,hz]){const q=P0(X,Y,Z,c,n);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}}
-  let rx,ry,rw,rh,tfs=0;if(full){tfs=sm?13:16;const top=3*tfs+(sm?16:22),f=bpFit(st,top,sm?10:18);rx=f.x0;ry=f.y0;rw=rh=f.side;if(H/W>1.08||f.side<Math.min(W,H)*.62){rx=6;ry=top;rw=W-12;rh=H-top-(H/W>1.08?H*.2:28)}}else{rx=4;ry=sm?14:20;rw=W-8;rh=H-ry-4}
+  let rx,ry,rw,rh,tfs=0;if(full){tfs=sm?13:16;const top=Math.round(tfs*1.45)+2*tfs+(sm?22:28),f=bpFit(st,top,sm?10:18);rx=f.x0;ry=f.y0;rw=rh=f.side;if(H/W>1.08||f.side<Math.min(W,H)*.62){rx=6;ry=top;rw=W-12;rh=H-top-(H/W>1.08?H*.2:28)}}else{rx=4;ry=sm?14:20;rw=W-8;rh=H-ry-4}
   const sc=Math.min(rw/(x1-x0),rh/(y1-y0))*(full?NL.zoom:1)*1.04,ox=rx+rw/2-sc*(x0+x1)/2,oy=ry+rh/2-sc*(y0+y1)/2;
   return{full,sm,tfs,hz,tc:[-sy*cp,-cy*cp,sp],P:(X,Y,Z)=>{const q=P0(X,Y,Z,cy,sy);return[ox+sc*q[0],oy+sc*q[1],q[2]]},key:[W,H,st.dpr,full,yaw.toFixed(4),pitch.toFixed(4),full?NL.zoom.toFixed(4):1].join('|')}}
 function nlVis(cam,X,Y,Z){const t=cam.tc;for(let s=.04;s<3;s+=.05){const x=X+t[0]*s,y=Y+t[1]*s,z=Z+t[2]*s;if(x<-1||x>1||y<-1||y>1||z>cam.hz*1.1)return true;if(cam.hz*nlZd(x,y)>z+.004)return false}return true}
@@ -5994,9 +5996,9 @@ function nlDraw(){const st=NLC;if(!st.w||!NL.G)return;const g=st.ctx,cam=nlCam(s
       arr(ga,0,NLC_.snd,'sender');arr(gb,1,NLC_.rcv,'receiver')}}
   g.setTransform(st.dpr,0,0,st.dpr,0,0);
   /* titles and the tally (steady: they don't shake) */
-  if(full){const t=cam.tfs,k=nlTally(),x=12;g.textBaseline='alphabetic';nlTxt(g,x,t+8,'The whole game, exactly',`italic ${t}px ${SER}`,'rgba(255,255,255,.92)','left');
-    nlTxt(g,x,2*t+10,sm?'height = how often the pair fails':'height = how often the pair fails · every sender and receiver is one point',`italic ${t-2}px ${SER}`,'rgba(255,255,255,.66)','left');
-    g.font=`600 ${t}px ${SER}`;const y3=3*t+14,a1=sm?`A: ${k.A}`:`convention A: ${k.A}`,b1=sm?`B: ${k.B}`:`convention B: ${k.B}`;let xx=x;
+  if(full){const t=cam.tfs,T=Math.round(t*1.45),k=nlTally(),x=12;g.textBaseline='alphabetic';nlTxt(g,x,T+8,'Nobody taught them a language.',`italic 600 ${T}px ${SER}`,'#fff','left');
+    nlTxt(g,x,T+t+12,sm?'watch one appear by itself':'watch one appear by itself · each ball is a pair · height = how often it fails',`italic ${t-2}px ${SER}`,'rgba(255,255,255,.66)','left');
+    g.font=`600 ${t}px ${SER}`;const y3=T+2*t+18,a1=sm?`A: ${k.A}`:`convention A: ${k.A}`,b1=sm?`B: ${k.B}`:`convention B: ${k.B}`;let xx=x;
     nlTxt(g,xx,y3,a1,`600 ${t}px ${SER}`,NLC_.A,'left');xx+=g.measureText(a1).width;nlTxt(g,xx,y3,'  ·  ',`600 ${t}px ${SER}`,'rgba(255,255,255,.55)','left');xx+=g.measureText('  ·  ').width;
     nlTxt(g,xx,y3,b1,`600 ${t}px ${SER}`,NLC_.B,'left');xx+=g.measureText(b1).width;if(k.undecided)nlTxt(g,xx,y3,`  ·  deciding: ${k.undecided}`,`italic ${t-2}px ${SER}`,'rgba(255,255,255,.6)','left');
     const f=nlFol();if(f&&f.a===0&&f.b===0&&NL.shake===0)nlTxt(g,x,4*t+20,'exactly on the saddle, no shake: both pushes are 0',`italic ${t-2}px ${SER}`,C.yellow,'left')}}
