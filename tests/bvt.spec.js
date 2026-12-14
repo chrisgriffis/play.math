@@ -4864,6 +4864,23 @@ test('neuralese: autoplays on open, and the balls leave the saddle cluster', asy
   expect((await nlS(page)).steps).toBe(k);
 });
 
+test('neuralese: the visible tremble plays for a few seconds when you act, then settles while the training noise keeps going', async ({ page }) => {
+  test.setTimeout(90_000);
+  await go(page, 'neuralese');
+  await page.click('#nl-seed');
+  expect((await nlS(page)).tremble).toBeGreaterThan(0.5);
+  await expect.poll(async () => (await nlS(page)).tremble, { timeout: 30_000 }).toBe(0);
+  const s = await nlS(page);
+  expect(s.jitter).toEqual([0, 0]);
+  expect(s.shake).toBeGreaterThan(0);
+  const k0 = s.steps;
+  await expect.poll(async () => (await nlS(page)).steps, { timeout: 20_000 }).toBeGreaterThan(k0);
+  // moving the noise slider brings the tremble back briefly
+  await setRange(page, 'nl-shake', 0.7);
+  expect((await nlS(page)).tremble).toBeGreaterThan(0.5);
+  await expect(page.locator('label[for=nl-shake]')).toContainText('Training noise (drawn as shaking)');
+});
+
 test('neuralese: under reduced motion it opens on a still frame and waits for Play; a pressed Play runs', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await go(page, 'neuralese');
