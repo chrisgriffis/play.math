@@ -4767,15 +4767,16 @@ test('neuralese: the plaque, the switcher and the exact-terrain labels', async (
   await expect(plq.locator('.nl-def')).toHaveCount(0);
   // the lede punches first: right under the title, before the switcher, and on the canvas
   const lede = page.locator('#nl-lede');
-  await expect(lede).toContainText('a spontaneously forming, human-indecipherable language between two agents');
-  await expect(lede.locator('b')).toHaveText('neuralese');
+  await expect(lede).toContainText('A spontaneously forming, human-indecipherable language between two agents');
+  await expect(lede.locator('b')).toHaveCount(0);
+  expect((await lede.textContent()).startsWith('A spontaneously forming')).toBe(true);
   expect(await lede.evaluate(e => e.previousElementSibling.tagName + '>' + e.nextElementSibling.id)).toBe('H2>nl-mag');
-  await expect(page.locator('#nl-mag')).toContainText('It’s magnetism.');
+  await expect(page.locator('#nl-mag')).toContainText('It’s basically magnetism.');
   expect(await page.locator('#nl-mag').evaluate(e => e.previousElementSibling.id)).toBe('nl-lede');
   // the plaque opens with the magnet
-  await expect(plq.locator('h3').first()).toHaveText('It’s a magnet');
+  await expect(plq.locator('h3').first()).toHaveText('It’s basically magnetism');
   await expect(page.locator('#nl-help')).not.toContainText('must learn');
-  for (const t of ['neuralese', 'symmetry breaking', 'It’s a magnet', 'not quantum entanglement', '½(1 + m', 'Potts', 'Fine print', 'saddles and wide flat regions'])
+  for (const t of ['neuralese', 'symmetry breaking', 'It’s basically magnetism', 'not quantum entanglement', '½(1 + m', 'Potts', 'Fine print', 'saddles and wide flat regions'])
     await expect(plq).toContainText(t);
   const hrefs = await plq.locator('a').evaluateAll(a => a.map(e => e.getAttribute('href')));
   for (const h of ['arxiv.org/abs/1903.05168', 'arxiv.org/abs/1710.04087', 'arxiv.org/abs/1805.03620', 'arxiv.org/abs/2405.07987', 'arxiv.org/abs/1712.09913', 'arxiv.org/abs/2106.07682', 'jphyscol:1981202', 'Ising_model', 'Spontaneous_symmetry_breaking'])
