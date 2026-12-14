@@ -4767,15 +4767,16 @@ test('neuralese: the plaque, the switcher and the exact-terrain labels', async (
   await expect(plq.locator('.nl-def')).toHaveCount(0);
   // the lede punches first: right under the title, before the switcher, and on the canvas
   const lede = page.locator('#nl-lede');
-  await expect(lede).toContainText('a spontaneously forming, human-indecipherable language between two agents');
-  await expect(lede.locator('b')).toHaveText('neuralese');
+  await expect(lede).toContainText('A spontaneously forming, human-indecipherable language between two agents');
+  await expect(lede.locator('b')).toHaveCount(0);
+  expect((await lede.textContent()).startsWith('A spontaneously forming')).toBe(true);
   expect(await lede.evaluate(e => e.previousElementSibling.tagName + '>' + e.nextElementSibling.id)).toBe('H2>nl-mag');
-  await expect(page.locator('#nl-mag')).toContainText('It’s magnetism.');
+  await expect(page.locator('#nl-mag')).toContainText('It’s basically magnetism.');
   expect(await page.locator('#nl-mag').evaluate(e => e.previousElementSibling.id)).toBe('nl-lede');
   // the plaque opens with the magnet
-  await expect(plq.locator('h3').first()).toHaveText('It’s a magnet');
+  await expect(plq.locator('h3').first()).toHaveText('It’s basically magnetism');
   await expect(page.locator('#nl-help')).not.toContainText('must learn');
-  for (const t of ['neuralese', 'symmetry breaking', 'It’s a magnet', 'not quantum entanglement', '½(1 + m', 'Potts', 'Fine print', 'saddles and wide flat regions'])
+  for (const t of ['neuralese', 'symmetry breaking', 'It’s basically magnetism', 'not quantum entanglement', '½(1 + m', 'Potts', 'Fine print', 'saddles and wide flat regions'])
     await expect(plq).toContainText(t);
   const hrefs = await plq.locator('a').evaluateAll(a => a.map(e => e.getAttribute('href')));
   for (const h of ['arxiv.org/abs/1903.05168', 'arxiv.org/abs/1710.04087', 'arxiv.org/abs/1805.03620', 'arxiv.org/abs/2405.07987', 'arxiv.org/abs/1712.09913', 'arxiv.org/abs/2106.07682', 'jphyscol:1981202', 'Ising_model', 'Spontaneous_symmetry_breaking'])
@@ -4861,6 +4862,23 @@ test('neuralese: autoplays on open, and the balls leave the saddle cluster', asy
   const k = (await nlS(page)).steps;
   await frames(page);
   expect((await nlS(page)).steps).toBe(k);
+});
+
+test('neuralese: the visible tremble plays for a few seconds when you act, then settles while the training noise keeps going', async ({ page }) => {
+  test.setTimeout(90_000);
+  await go(page, 'neuralese');
+  await page.click('#nl-seed');
+  expect((await nlS(page)).tremble).toBeGreaterThan(0.5);
+  await expect.poll(async () => (await nlS(page)).tremble, { timeout: 30_000 }).toBe(0);
+  const s = await nlS(page);
+  expect(s.jitter).toEqual([0, 0]);
+  expect(s.shake).toBeGreaterThan(0);
+  const k0 = s.steps;
+  await expect.poll(async () => (await nlS(page)).steps, { timeout: 20_000 }).toBeGreaterThan(k0);
+  // moving the noise slider brings the tremble back briefly
+  await setRange(page, 'nl-shake', 0.7);
+  expect((await nlS(page)).tremble).toBeGreaterThan(0.5);
+  await expect(page.locator('label[for=nl-shake]')).toContainText('Training noise (drawn as shaking)');
 });
 
 test('neuralese: under reduced motion it opens on a still frame and waits for Play; a pressed Play runs', async ({ page }) => {

@@ -1012,8 +1012,8 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
   </div></div>
   <aside class="ctl">
     <h2>Neuralese</h2>
-    <p class="nl-lede" id="nl-lede"><b>neuralese</b>: a spontaneously forming, human-indecipherable language between two agents that can’t be represented as text. It inadvertently becomes nearly impossible for humans to see what these agents are talking about.</p>
-    <p class="nl-mag" id="nl-mag"><b>It’s magnetism.</b> The pair’s success is exactly ½(1 + m<sub>s</sub>·m<sub>r</sub>), two coupled spins (an Ising model). Training noise breaks the symmetry; the language is the direction they freeze in.</p>
+    <p class="nl-lede" id="nl-lede">A spontaneously forming, human-indecipherable language between two agents. The language itself is not naturally represented by text or words, even though it essentially serves as a dialog between language models. It inadvertently becomes nearly impossible for humans to see what these agents are talking about.</p>
+    <p class="nl-mag" id="nl-mag"><b>It’s basically magnetism.</b> The pair’s success is exactly ½(1 + m<sub>s</sub>·m<sub>r</sub>), two coupled spins (an Ising model). Training noise breaks the symmetry; the language is the direction they freeze in.</p>
     <div class="seg" id="nl-view"><button data-v="forms" class="on">It forms</button><button data-v="runs">Every run, a new language</button><button data-v="bigger">Bigger codes</button></div>
     <p id="nl-help">Each ball is a pair of networks. Tap the terrain to drop your own; ⇄ shows its conversation.</p>
     <div class="btns"><button class="pri" id="nl-play">Pause</button><button id="nl-seed">New seed</button><button id="nl-saddle">Place one ball exactly on the saddle</button><button id="nl-reset">Reset view</button></div>
@@ -1033,14 +1033,14 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
     </div>
     <label class="bgopt"><input type="checkbox" data-bg="neuralese" id="bg-neuralese"> Keep running when I leave this tab</label>
     <div class="read" id="nl-read"></div>
-    <p class="note" id="nlr-note" data-nlv="runs" hidden>The terrain is It forms' exact terrain, and each pair trains by its rule (η = 0.8, Shake 0.5, here 48 steps a second), from its own random start within 0.06 of the saddle, until it wins 99% of rounds. Swapping receivers puts the mixed pair at (a<sub>1</sub>, b<sub>2</sub>). Translate inserts the mirror a → −a between sender 1 and receiver 2, which swaps the two signals. In the inset each pair's code is one shared 2D shape (N points scattered in a disk) under the pair's own random turn or flip, with Gaussian noise of size “Shapes differ” added to pair 2's points, and its own random numbering of the signals. Read raw, a signal number means the same to both pairs only where the two numberings agree, 1 time in N on average. Anchors fit the best turn or flip to the anchored points (Procrustes); the curve averages 150 random picks of anchors for each k. Shape alone runs iterative closest point from 32 starting turns and flips and keeps the best fit; it never sees a meaning.</p>
-    <p class="note" id="nlb-note" data-nlv="bigger" hidden>The sender's table holds N × N logits, one row per color, turned into chances by a softmax; so does the receiver's, one row per signal. Success is the average over colors of the chance that the right door opens, (1/N) Σ<sub>c,s</sub> S(s | c) R(c | s). Each step moves every logit uphill on that shared success with η = 2, plus Gaussian noise of size Shake × 0.3 × √(p(1 − p)) on each logit, 15 steps a second. Logits start as Gaussian noise of size 0.3. The tally trains 200 more seeds the same way in the background, a few each frame, each for up to 1,200 steps (stopping early once it wins 99% of rounds). Perfect: success above 0.95. Babbling: success below 1.5/N, no better than one and a half colors' worth. Partial pooling: in between, where some signal covers two or more colors.</p>
-    <p class="note" id="nl-note">The terrain is exact: x is the sender's knob a, y the receiver's knob b, both from −6 to 6, and the height is 1 − success. Each step moves both knobs uphill on the shared success, a ← a + η ∂success/∂a and b ← b + η ∂success/∂b, with η = 0.8 and 24 steps a second at speed ×1. Shake adds Gaussian noise to every step, standing in for training on random samples. Like real sampling noise it is strongest while an agent is undecided and fades as it grows sure: its size is Shake × 0.1 × 2√(p(1 − p)) on a, and likewise with q on b. A ball joins a valley's tally once the pair wins 90% of rounds, and stops once it wins 99%; training would creep on toward the corner of the map forever, ever more slowly. The terrain's wobble is only a picture of the noise.</p>
+    <p class="note" id="nlr-note" data-nlv="runs" hidden>The terrain is It forms' exact terrain, and each pair trains by its rule (η = 0.8, noise 0.5, here 48 steps a second), from its own random start within 0.06 of the saddle, until it wins 99% of rounds. Swapping receivers puts the mixed pair at (a<sub>1</sub>, b<sub>2</sub>). Translate inserts the mirror a → −a between sender 1 and receiver 2, which swaps the two signals. In the inset each pair's code is one shared 2D shape (N points scattered in a disk) under the pair's own random turn or flip, with Gaussian noise of size “Shapes differ” added to pair 2's points, and its own random numbering of the signals. Read raw, a signal number means the same to both pairs only where the two numberings agree, 1 time in N on average. Anchors fit the best turn or flip to the anchored points (Procrustes); the curve averages 150 random picks of anchors for each k. Shape alone runs iterative closest point from 32 starting turns and flips and keeps the best fit; it never sees a meaning.</p>
+    <p class="note" id="nlb-note" data-nlv="bigger" hidden>The sender's table holds N × N logits, one row per color, turned into chances by a softmax; so does the receiver's, one row per signal. Success is the average over colors of the chance that the right door opens, (1/N) Σ<sub>c,s</sub> S(s | c) R(c | s). Each step moves every logit uphill on that shared success with η = 2, plus Gaussian noise of size noise × 0.3 × √(p(1 − p)) on each logit, 15 steps a second. Logits start as Gaussian noise of size 0.3. The tally trains 200 more seeds the same way in the background, a few each frame, each for up to 1,200 steps (stopping early once it wins 99% of rounds). Perfect: success above 0.95. Babbling: success below 1.5/N, no better than one and a half colors' worth. Partial pooling: in between, where some signal covers two or more colors.</p>
+    <p class="note" id="nl-note">The terrain is exact: x is the sender's knob a, y the receiver's knob b, both from −6 to 6, and the height is 1 − success. Each step moves both knobs uphill on the shared success, a ← a + η ∂success/∂a and b ← b + η ∂success/∂b, with η = 0.8 and 24 steps a second at speed ×1. The training-noise slider adds Gaussian noise to every step, standing in for training on random samples; the shaking terrain is just a picture of that noise. Like real sampling noise it is strongest while an agent is undecided and fades as it grows sure: its size is noise × 0.1 × 2√(p(1 − p)) on a, and likewise with q on b. A ball joins a valley's tally once the pair wins 90% of rounds, and stops once it wins 99%; training would creep on toward the corner of the map forever, ever more slowly. The terrain's wobble is only a picture of the noise.</p>
   </aside>
   <aside class="plq" aria-label="About neuralese"><h2>Neuralese</h2><div class="by">How a private language forms by itself between two networks that were never given one</div>
-<h3>It’s a magnet</h3>
+<h3>It’s basically magnetism</h3>
 <p>How can a language just appear by itself? You’ve seen it happen before: it’s how a magnet forms. Cool a piece of hot iron and its atoms line up into a magnet. Nobody points them. Each atom leans the way its neighbors lean, and a random jiggle decides which way the whole thing ends up.</p>
-<p>That is exactly what the two networks do, and here it’s math, not a metaphor. Let m<sub>s</sub> = 2p − 1 be how much the sender means something and m<sub>r</sub> = 2q − 1 how much the receiver listens, each from −1 to 1. The pair’s success is exactly ½(1 + m<sub>s</sub>·m<sub>r</sub>): the formula for two magnets that want to line up (physicists call it the Ising model; with more signals, the Potts model). Each side leans toward the other, so a sliver of meaning on one side pulls the other along. Training noise is the jiggle that decides which way it goes. The two languages are “both up” and “both down”, and two pairs trained separately are two magnets pointing different ways, which is why they can’t understand each other.</p>
+<p>The two networks do basically the same thing, and the math matches exactly. Let m<sub>s</sub> = 2p − 1 be how much the sender means something and m<sub>r</sub> = 2q − 1 how much the receiver listens, each from −1 to 1. The pair’s success is exactly ½(1 + m<sub>s</sub>·m<sub>r</sub>): the formula for two magnets that want to line up (physicists call it the Ising model; with more signals, the Potts model). Each side leans toward the other, so a sliver of meaning on one side pulls the other along. Training noise is the jiggle that decides which way it goes. The two languages are “both up” and “both down”, and two pairs trained separately are two magnets pointing different ways, which is why they can’t understand each other.</p>
 <p><b>And no, it’s not quantum entanglement.</b> The agreement has an ordinary cause: they learned together, and it’s stored in their weights. It’s Bell’s “Bertlmann’s socks”, not spooky action.</p>
 <h3>How it happens</h3>
 <p>Take two neural networks. One sees something the other needs; between them is nothing but a channel for signals or vectors of numbers. Score them together on the outcome, and only on the outcome. Nobody tells them to communicate. Nobody says what any signal means. At the start the channel carries pure noise. And then, unattended, a code appears in it, spontaneously, all by itself. Researchers call such codes neuralese. They show up when game-playing agents learn to message each other, and when one model hands another its internal vectors instead of words. No one decides what any signal means. The meanings form on their own during training, a side effect of both networks chasing the same score. The rest of this page is about how something can come out of nothing like that.</p>
@@ -1050,7 +1050,7 @@ header nav a:focus-visible,.seg button:focus-visible,#gallery a:focus-visible{ou
 <h3>The feedback loop</h3>
 <p>Training nudges both knobs uphill on the shared success. The slopes are ∂/∂a = (2q − 1) · p(1 − p) for the sender and ∂/∂b = (2p − 1) · q(1 − q) for the receiver. Read them slowly. The sender's push is proportional to 2q − 1, how much the receiver already treats ← as meaning orange. The receiver's push is proportional to 2p − 1, how much the sender already means anything at all. Neither side can learn alone. But a sliver of meaning on one side gives the other a reason to listen, which gives the first a reason to mean it more, and round it goes. The two arrows on the followed ball show it: each grows only as the other side becomes informative. The factor p(1 − p) is why the balls slow down on the valley floor: an agent that is already nearly certain barely changes.</p>
 <h3>Why the code you get is arbitrary</h3>
-<p>At the exact center both pushes are zero. Put a ball precisely on the saddle with Shake at 0 and it stays there forever; try it. The game is perfectly symmetric: swap the meanings of the two signals on both sides and nothing about the score changes. So something outside the rules has to break the tie, either a slightly lopsided random start or the noise of training on random samples, which Shake adds. Whichever way the first tiny tilt points, the feedback loop amplifies it into a full convention. Physicists call this spontaneous symmetry breaking: the rules favor neither language, yet the system has to end up in one. Start again from a new seed and you get the other language about half the time, just as good and completely incompatible.</p>
+<p>At the exact center both pushes are zero. Put a ball precisely on the saddle with the training noise at 0 and it stays there forever; try it. The game is perfectly symmetric: swap the meanings of the two signals on both sides and nothing about the score changes. So something outside the rules has to break the tie, either a slightly lopsided random start or the noise of training on random samples, which the training-noise slider adds. Whichever way the first tiny tilt points, the feedback loop amplifies it into a full convention. Physicists call this spontaneous symmetry breaking: the rules favor neither language, yet the system has to end up in one. Start again from a new seed and you get the other language about half the time, just as good and completely incompatible.</p>
 
 <h3>How it fails</h3>
 <p>Babbling. In this little game the middle is a saddle, so the shake always pushes a pair off it eventually. In bigger games the babbling region can be a wide, nearly flat plateau where both slopes are close to zero and training crawls, and a cost for sending informative signals can turn it into a real trap. With three or more colors, training can also lock into partial pooling, where one signal covers two colors and the pair settles for a code that only half works (Skyrms 2010).</p>
@@ -5996,7 +5996,9 @@ function nlLabels(g,cam,full,W){const sm=cam.sm||!full,hz=cam.hz,fs=full?(cam.sm
   if(full){for(const s of[1,-1]){const A=at(3.9*s,-3.9*s,.03);nlTxt(g,A[0],A[1],'misread',sf,'rgba(255,255,255,.62)')}}
   const S=at(0,0,.03);nlTxt(g,S[0],S[1]-(full?22:14),'babble',`italic ${fs}px ${SER}`,'rgba(255,255,255,.9)')}
 /* the shake: a small, smooth wobble of the whole scene, in proportion to the noise (never under reduced motion, never while paused) */
-function nlJit(){if(reduce||!NL.run||NL.shake<=0)return[0,0];const t=NL.t,k=2.2*NL.shake;return[k*(.6*Math.sin(t*19.1)+.4*Math.sin(t*31.7+1.3)),k*(.6*Math.sin(t*23.3+.7)+.4*Math.sin(t*37.9+2.1))]}
+/* the visible tremble plays for about 2.5 s when the tab opens and whenever you act (New seed, Play, a noise change), not on the autoplay's own re-seeds, then settles; the noise itself keeps going, and a quiet line says so */
+function nlEnv(t0,t){const d=t-t0;return d<2.4?1:d<3?1-(d-2.4)/.6:0}
+function nlJit(){if(reduce||!NL.run||NL.shake<=0)return[0,0];const t=NL.t,k=2.2*NL.shake*nlEnv(NL.jt0??-1e9,t);if(!k)return[0,0];return[k*(.6*Math.sin(t*19.1)+.4*Math.sin(t*31.7+1.3)),k*(.6*Math.sin(t*23.3+.7)+.4*Math.sin(t*37.9+2.1))]}
 /* ---- the main drawing: cached terrain, then trails, balls, the followed ball's two pushes and the titles ---- */
 function nlDraw(){const st=NLC;if(!st.w||!NL.G)return;const g=st.ctx,cam=nlCam(st),full=cam.full,sm=cam.sm,hz=cam.hz;NL.cam=cam;
   if(NL.ck!==cam.key||!NL.cache)nlTerrain(st,cam);const[jx,jy]=nlJit();
@@ -6026,7 +6028,8 @@ function nlDraw(){const st=NLC;if(!st.w||!NL.G)return;const g=st.ctx,cam=nlCam(s
     g.font=`600 ${t}px ${SER}`;const y3=T+2*t+18,a1=sm?`A: ${k.A}`:`convention A: ${k.A}`,b1=sm?`B: ${k.B}`:`convention B: ${k.B}`;let xx=x;
     nlTxt(g,xx,y3,a1,`600 ${t}px ${SER}`,NLC_.A,'left');xx+=g.measureText(a1).width;nlTxt(g,xx,y3,'  ·  ',`600 ${t}px ${SER}`,'rgba(255,255,255,.55)','left');xx+=g.measureText('  ·  ').width;
     nlTxt(g,xx,y3,b1,`600 ${t}px ${SER}`,NLC_.B,'left');xx+=g.measureText(b1).width;if(k.undecided)nlTxt(g,xx,y3,`  ·  deciding: ${k.undecided}`,`italic ${t-2}px ${SER}`,'rgba(255,255,255,.6)','left');
-    const f=nlFol();if(f&&f.a===0&&f.b===0&&NL.shake===0)nlTxt(g,x,4*t+20,'exactly on the saddle, no shake: both pushes are 0',`italic ${t-2}px ${SER}`,C.yellow,'left')}}
+    const f=nlFol();if(f&&f.a===0&&f.b===0&&NL.shake===0)nlTxt(g,x,y3+t+6,'exactly on the saddle, no noise: both pushes are 0',`italic ${t-2}px ${SER}`,C.yellow,'left');
+    else if(NL.run&&NL.shake>0&&!reduce)nlTxt(g,x,y3+t+6,nlEnv(NL.jt0??-1e9,NL.t)>=1?(sm?'the shaking is training noise':'the shaking is training noise, kicking every step'):(sm?'training noise continues':'training noise continues on every step (no longer drawn as shaking)'),`italic ${t-2}px ${SER}`,'rgba(255,255,255,.55)','left')}}
 function nlBallCol(m){return m.v>0?NLC_.A:m.v<0?NLC_.B:NLC_.roll}
 /* ---- the inset: the followed pair's conversation, one sampled round at a time ---- */
 /* one round: the sender codes the color with p, an optional translator flips the signal, the receiver reads it with q */
@@ -6070,24 +6073,24 @@ function nlConv(o){o=o||nlCvSrc();const st=NLI;if(!st.w)return;const g=st.ctx,W=
 /* ---- readout ---- */
 const nlF=(v,d)=>{if(!fin(v))return'—';const t=Math.abs(v).toFixed(d===undefined?2:d);return(v<0&&+t!==0?'−':'')+t};
 function nlRead(){const k=nlTally(),f=nlFol();let h=`<b><span style="color:${NLC_.A}">Convention A: ${k.A}</span> · <span style="color:${NLC_.B}">Convention B: ${k.B}</span></b>${k.undecided?` · still deciding: ${k.undecided}`:''}<br>`;
-  h+=`<small>${NL.B.length} ball${NL.B.length===1?'':'s'} · Shake ${NL.shake.toFixed(2)} · ${nlRateTxt()}${NL.run?'':' · paused'}${!NL.run&&!NL.steps?' · press Play to start':''}</small>`;
+  h+=`<small>${NL.B.length} ball${NL.B.length===1?'':'s'} · noise ${NL.shake.toFixed(2)} · ${nlRateTxt()}${NL.run?'':' · paused'}${!NL.run&&!NL.steps?' · press Play to start':''}</small>`;
   if(f){const p=nlSg(f.a),q=nlSg(f.b),[ga,gb]=nlGrad(f.a,f.b);
     h+=`<br>Followed ball: sender p = ${nlF(p)} (m<sub>s</sub> = 2p − 1 = ${nlF(2*p-1)}), receiver q = ${nlF(q)} (m<sub>r</sub> = 2q − 1 = ${nlF(2*q-1)}), success pq + (1 − p)(1 − q) = <b>${nlF(p*q+(1-p)*(1-q),3)}</b>${f.st==='set'?' · settled':''}`;
     h+=`<br><small><span style="color:${NLC_.snd}">Sender's push</span> ∝ how much the receiver already means something: (2q − 1) · p(1 − p) = ${nlF(ga,4)}. <span style="color:${NLC_.rcv}">Receiver's push</span> ∝ how much the sender already means something: (2p − 1) · q(1 − q) = ${nlF(gb,4)}.</small>`;
-    if(f.a===0&&f.b===0)h+=NL.shake===0?'<br>Exactly on the saddle with no shake: both pushes are exactly 0, so this ball stays here forever. Raise Shake to break the tie.':'<br>Exactly on the saddle: the slope is 0 here, so only the shake can move it.'}
+    if(f.a===0&&f.b===0)h+=NL.shake===0?'<br>Exactly on the saddle with no noise: both pushes are exactly 0, so this ball stays here forever. Raise the training noise to break the tie.':'<br>Exactly on the saddle: the slope is 0 here, so only the shake can move it.'}
   if(NL.msg)h+='<br>'+NL.msg;$('#nl-read').innerHTML=h}
 const nlRateTxt=()=>{const r=nlRate();return`${r<10?+r.toFixed(1):Math.round(r)} steps a second`};
 const reqNL=raf(()=>{nlDrawV();nlInsetV()});
 const NLC=canv('#nl-c',()=>{NL.ck='';reqNL()}),NLI=canv('#nl-i',()=>reqNL());
 /* ---- controls ---- */
 const sNLn=slider($('#nl-sl'),{id:'nl-n',label:'Balls',min:1,max:40,step:1,value:12,on:v=>{nlSeed(undefined,v);nlTake(false)}});
-const sNLs=slider($('#nl-sl'),{id:'nl-shake',label:'Shake (noise on every step)',min:0,max:1,step:.01,value:.5,fmt:v=>v===0?'0 (none)':v.toFixed(2),on:v=>{NL.shake=v;NL.msg='';NL.dirty=true}});
+const sNLs=slider($('#nl-sl'),{id:'nl-shake',label:'Training noise (drawn as shaking)',min:0,max:1,step:.01,value:.5,fmt:v=>v===0?'0 (none)':v.toFixed(2),on:v=>{NL.shake=v;NL.jt0=NL.t||0;NL.msg='';NL.dirty=true}});
 const sNLv=slider($('#nl-sl'),{id:'nl-spd',label:'Speed',min:-2,max:2,step:.25,value:0,fmt:v=>`×${+Math.pow(2,v).toFixed(2)}`,on:v=>{NL.spd=v;NL.dirty=true}});
 function nlPlayBtn(){$('#nl-play').textContent=NL.run?'Pause':'Play'}
 /* the user takes over: the gentle re-seeding loop stops (it only runs for the ambient opening, and never under reduced motion) */
 function nlTake(custom){if(custom)NL.custom=true;NL.auto=!reduce&&!NL.custom&&NL.run;NL.dirty=true}
-$('#nl-play').onclick=()=>{NL.run=!NL.run;if(NL.run&&NL.B.length&&NL.B.every(m=>m.st==='set')&&!NL.custom)nlSeed(NL.seed+1);nlTake(false);nlPlayBtn()};
-$('#nl-seed').onclick=()=>{nlSeed(NL.seed+1);NL.run=true;nlTake(false);nlPlayBtn()};
+$('#nl-play').onclick=()=>{NL.run=!NL.run;if(NL.run)NL.jt0=NL.t||0;if(NL.run&&NL.B.length&&NL.B.every(m=>m.st==='set')&&!NL.custom)nlSeed(NL.seed+1);nlTake(false);nlPlayBtn()};
+$('#nl-seed').onclick=()=>{nlSeed(NL.seed+1);NL.jt0=NL.t||0;NL.run=true;nlTake(false);nlPlayBtn()};
 function nlSaddle(){NL.B=[nlBall(0,0)];NL.sel=0;NL.steps=0;NL.acc=0;NL.shake=0;sNLs.set(0,true);NL.run=true;nlTake(true);nlPlayBtn();NL.cv.hist=[];NL.cv.cur=null;NL.msg='';NL.dirty=true;return true}
 $('#nl-saddle').onclick=nlSaddle;
 $('#nl-reset').onclick=()=>{Object.assign(NL,NLCAM);NL.dirty=true};
@@ -6114,7 +6117,7 @@ function nlTap(sp,touch){if(NL.view!=='forms')return;let bi=-1,bd=touch?22:15;NL
   cv.addEventListener('wheel',e=>{if(!isMain())return;e.preventDefault();if(!e.isTrusted)return;NL.zoom=Math.max(.5,Math.min(4,NL.zoom*Math.pow(.999,e.deltaY)));NL.dirty=true},{passive:false})}
 $('#neuralese .swap').addEventListener('click',()=>{if(NL.view!=='forms')nlCaps();NL.ck='';NL.dirty=true;requestAnimationFrame(()=>{NL.ck='';reqNL()})});
 $('#nl-view').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)nlSetView(b.dataset.v)});
-function nlInit(){if(NL.inited)return;NL.inited=true;nlGrid();nlSeed(1,sNLn.v);nlConvTick(0);NL.run=!reduce;NL.auto=!reduce;nlPlayBtn();nlRead()}
+function nlInit(){if(NL.inited)return;NL.inited=true;nlGrid();nlSeed(1,sNLn.v);NL.jt0=NL.t||0;nlConvTick(0);NL.run=!reduce;NL.auto=!reduce;nlPlayBtn();nlRead()}
 /* ---- the frame loop: wall-clock time, at most 0.5 s a frame; a user-started run under reduced motion goes twice as fast ---- */
 loop(t=>{const dt=Math.min(.5,Math.max(0,(t-NL.last)/1000));NL.last=t;if(!NL.inited){if(!$('#neuralese').classList.contains('on'))return;nlInit()}if(!active('neuralese'))return;
   if(NL.view!=='forms'){nlOther(dt,t);return}
@@ -6137,7 +6140,7 @@ window.mathExplorer=Object.assign(window.mathExplorer||{},{neuralese:{
       balls:NL.B.map(m=>({a:m.a,b:m.b,p:nlSg(m.a),q:nlSg(m.b),s:m.s,valley:m.v>0?'A':m.v<0?'B':null,settled:m.st==='set',trail:m.tr.length})),
       followed:f?{a:f.a,b:f.b,p:nlSg(f.a),q:nlSg(f.b),ms:2*nlSg(f.a)-1,mr:2*nlSg(f.b)-1,s:f.s,grad:nlGrad(f.a,f.b)}:null,
       conv:{rounds:c.n,hits:c.hits,window:c.hist.length,rate:nlConvRate(),expected:f?nlSucc(f.a,f.b):null},
-      cam:{yaw:NL.yaw,pitch:NL.pitch,zoom:NL.zoom},camDefault:{...NLCAM},big,jitter:nlJit(),drawnKey:NL.ck}},
+      cam:{yaw:NL.yaw,pitch:NL.pitch,zoom:NL.zoom},camDefault:{...NLCAM},big,jitter:nlJit(),tremble:nlEnv(NL.jt0??-1e9,NL.t||0),drawnKey:NL.ck}},
   set:o=>{nlInit();o=o&&typeof o==='object'?o:{};const num=k=>o[k]!==undefined&&o[k]!==null&&fin(+o[k])?+o[k]:null;let v=num('shake');if(v!==null){NL.shake=Math.max(0,Math.min(1,v));sNLs.set(NL.shake,true)}
     v=num('speed');if(v!==null&&v>0){NL.spd=Math.max(-2,Math.min(2,Math.log2(v)));sNLv.set(NL.spd,true)}
     if(o.running!==undefined){NL.run=!!o.running;nlTake(false);nlPlayBtn()}if(o.auto===false){NL.auto=false}
@@ -6188,7 +6191,7 @@ const nrMixS=()=>NR.H?nlSucc(NR.H.a,NR.H.b):null;
 /* where the inset sits over the main canvas, in its coordinates (null when the main view is the small one) */
 function nlInsetBox(){const m=$('#nl-stage>.pane.mini');if(!m||!NLC.cv.parentNode.classList.contains('full'))return null;return[m.offsetLeft-6,m.offsetTop-6,m.offsetLeft+m.offsetWidth+6,m.offsetTop+m.offsetHeight+6]}
 function nrDraw(){const st=NLC;if(!st.w||!NL.G)return;const g=st.ctx,cam=nlCam(st),full=cam.full,sm=cam.sm,hz=cam.hz;NL.cam=cam;
-  if(NL.ck!==cam.key||!NL.cache)nlTerrain(st,cam);const jit=!reduce&&NR.run&&!nrDone(),t=NR.t,jx=jit?1.1*(.6*Math.sin(t*19.1)+.4*Math.sin(t*31.7+1.3)):0,jy=jit?1.1*(.6*Math.sin(t*23.3+.7)+.4*Math.sin(t*37.9+2.1)):0;
+  if(NL.ck!==cam.key||!NL.cache)nlTerrain(st,cam);const jit=!reduce&&NR.run&&!nrDone(),t=NR.t,je=nlEnv(NR.jt0??-1e9,t),jx=jit?je*1.1*(.6*Math.sin(t*19.1)+.4*Math.sin(t*31.7+1.3)):0,jy=jit?je*1.1*(.6*Math.sin(t*23.3+.7)+.4*Math.sin(t*37.9+2.1)):0;
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#05070b';g.fillRect(0,0,st.cv.width,st.cv.height);g.drawImage(NL.cache,Math.round(jx*st.dpr),Math.round(jy*st.dpr));
   g.setTransform(st.dpr,0,0,st.dpr,jx*st.dpr,jy*st.dpr);nlLabels(g,cam,full,st.w);
   const lift=.018,PT=(a,b)=>cam.P(a/NLR,b/NLR,hz*(1-nlSucc(a,b))+lift),fade=NR.fade,fs=full?(sm?12:14):10;
@@ -6313,7 +6316,7 @@ function nrTick(dt){let ch=false;if(NR.inset==='codes'&&ncTick(dt))ch=true;if(NR
     else if(NR.ph==='translated'&&NR.pt>3.4){NR.ph='fade';NR.pt=0}
     else if(NR.ph==='fade'){NR.fade=Math.max(0,1-NR.pt/.9);if(NR.pt>=.9)nrNew(NR.seed+1)}}
   return true}
-function nrAgain(){nrTake();nrNew(NR.seed+1);NR.ph='train';NR.msg='';return true}
+function nrAgain(){nrTake();nrNew(NR.seed+1);NR.jt0=NR.t||0;NR.ph='train';NR.msg='';return true}
 function nrMany(n){n=Math.max(1,Math.min(500,Math.floor(+n)||10));const k0=nrTally();for(let i=0;i<n;i++){nrNew(NR.seed+1);nrTrain()}const k=nrTally();NR.ph='train';
   NR.msg=`${n} more run${n===1?'':'s'}, ${2*n} more pairs: ${k.A-k0.A} chose convention A, ${k.B-k0.B} chose convention B.`;NL.dirty=true;return k}
 $('#nlr-again').onclick=()=>{nrAgain();nrRead()};
@@ -6412,7 +6415,7 @@ function nbDraw(){const st=NLC;if(!st.w||!NBV.S)return;const g=st.ctx,W=st.w,H=s
 function nqDraw(){const st=NLI;if(!st.w)return;const g=st.ctx,W=st.w,H=st.h,full=st.cv.parentNode.classList.contains('full'),tiny=W<170;
   g.setTransform(st.dpr,0,0,st.dpr,0,0);g.globalAlpha=1;g.shadowBlur=0;g.textBaseline='alphabetic';const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b0e15');bg.addColorStop(1,'#050608');g.fillStyle=bg;g.fillRect(0,0,W,H);
   const u=Math.max(.6,Math.min(1.6,W/420)),fs=Math.max(10,Math.round(12.5*u)),top=full?(W<420?40:46):(tiny?18:24),pad=tiny?6:12;
-  if(!tiny)nlTxt(g,pad,top+fs*.5,`${NBSEEDS} more seeds, N = ${NQ.N}, Shake ${NQ.shake.toFixed(2)}`,`italic ${fs}px ${SER}`,'rgba(255,255,255,.8)','left');
+  if(!tiny)nlTxt(g,pad,top+fs*.5,`${NBSEEDS} more seeds, N = ${NQ.N}, noise ${NQ.shake.toFixed(2)}`,`italic ${fs}px ${SER}`,'rgba(255,255,255,.8)','left');
   const mb=$('#nl-stage>.pane.mini'),bot=full&&mb?mb.offsetTop-8:H;
   const cols=20,rows=Math.ceil(NBSEEDS/cols),y0=top+(tiny?2:fs*1.3),avail=bot-y0-(tiny?24:fs*(full?6:4.4)),cw=Math.max(2,Math.min((W-2*pad)/cols,avail/rows)),gx=(W-cw*cols)/2;
   for(let i=0;i<NBSEEDS;i++){const c=NQ.cls?NQ.cls[i]:255;g.fillStyle=c===255?'rgba(255,255,255,.07)':NBCOL[c];const s=Math.max(1,cw-(cw>4?1.5:.5));g.fillRect(gx+(i%cols)*cw,y0+Math.floor(i/cols)*cw,s,s)}
@@ -6434,9 +6437,9 @@ function nbTick(dt){if(!NBV.run)return false;NBV.t+=dt;
 $('#nlb-play').onclick=()=>{NBV.run=!NBV.run;if(NBV.run&&nbDone())nbNew(NBV.seed+1);nbTake();nbPlay()};
 $('#nlb-seed').onclick=()=>{nbTake();nbNew(NBV.seed+1);NBV.run=true;nbPlay()};
 const sNBn=slider($('#nlb-sl'),{id:'nlb-n',label:'States and signals N',min:3,max:8,step:1,value:5,on:v=>{NBV.N=v;nbTake();nbNew();NBV.run=true;nbPlay();nqStart()}});
-const sNBs=slider($('#nlb-sl'),{id:'nlb-shake',label:'Shake (noise on every step)',min:0,max:1,step:.01,value:.5,fmt:v=>v===0?'0 (none)':v.toFixed(2),on:v=>{NBV.shake=v;nbTake();nqStart()}});
+const sNBs=slider($('#nlb-sl'),{id:'nlb-shake',label:'Training noise (drawn as shaking)',min:0,max:1,step:.01,value:.5,fmt:v=>v===0?'0 (none)':v.toFixed(2),on:v=>{NBV.shake=v;nbTake();nqStart()}});
 function nbRead(){const N=NBV.N,pl=nbPool(NBV.S,N),k=NQ.k;
-  let h=`<b>Success ${nlF(NBV.succ,3)}</b> after ${NBV.steps} step${NBV.steps===1?'':'s'} <small>(chance is 1/${N} = ${nlF(1/N,3)}) · seed ${NBV.seed} · Shake ${NBV.shake.toFixed(2)}${NBV.run?'':' · paused'}${!NBV.run&&!NBV.steps?' · press Play to start':''}</small>`;
+  let h=`<b>Success ${nlF(NBV.succ,3)}</b> after ${NBV.steps} step${NBV.steps===1?'':'s'} <small>(chance is 1/${N} = ${nlF(1/N,3)}) · seed ${NBV.seed} · noise ${NBV.shake.toFixed(2)}${NBV.run?'':' · paused'}${!NBV.run&&!NBV.steps?' · press Play to start':''}</small>`;
   if(nbDone()||NBV.succ>.6){h+=`<br>${pl.own} of ${N} colors have a signal of their own`;if(pl.shared.length)h+=` · shared: ${pl.shared.map(x=>`${NBG[x.signal]} by ${x.colors.length} colors`).join(', ')}`}
   else h+=NBV.steps?'<br>Still forming: no color has a reliable signal of its own yet.':'<br>Pure noise: no signal means anything yet.';
   h+=`<br>${NBSEEDS} quiet seeds at N = ${NQ.N}: `+(NQ.running?`training… ${NQ.i} done · `:'')+`<span style="color:${NBCOL[0]}">perfect ${k[0]}</span> · <span style="color:${NBCOL[1]}">partial pooling ${k[1]}</span> · babbling ${k[2]}`;
@@ -6453,7 +6456,7 @@ const NLCAP={forms:[$('#nl-capf').textContent,'the terrain',"the followed pair's
 function nlCaps(){const cd=NL.view==='runs'&&NR.inset==='codes',c=NLCAP[cd?'codes':NL.view];$('#nl-stage').classList.toggle('nl-wide',cd&&NLI.cv.parentNode.classList.contains('mini'));$('#nl-capf').textContent=c[0];$('#nl-ccm').textContent=c[1];$('#nl-icf').textContent=c[2];$('#nl-icm').textContent=c[3]}
 /* view 1's own controls (the rest are grouped by data-nlv) */
 const NLFORMS=['#nl-help','#nl-play','#nl-sl','#nl-note'].map(s=>{const e=$(s);return s==='#nl-play'?e.parentNode:e});
-function nlSetView(v){if(!['forms','runs','bigger'].includes(v))return false;if(!NL.inited)nlInit();NL.view=v;
+function nlSetView(v){if(!['forms','runs','bigger'].includes(v))return false;if(v==='runs')NR.jt0=NR.t||0;if(v==='forms')NL.jt0=NL.t||0;if(!NL.inited)nlInit();NL.view=v;
   for(const b of $('#nl-view').children)b.classList.toggle('on',b.dataset.v===v);
   for(const el of document.querySelectorAll('#neuralese [data-nlv]'))el.hidden=el.dataset.nlv!==v;for(const el of NLFORMS)el.hidden=v!=='forms';
   $('#nl-stage').classList.toggle('nl-flat',v==='bigger');
